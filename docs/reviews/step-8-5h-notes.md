@@ -2,6 +2,8 @@
 
 ## Resume point
 
+2026-11-29: PART C started (C0 to C3, then B4).
+
 2026-11-28 (latest): Part B (B1-B3) deployed (Study 8aa98702, Studio 79a22ee2) and pushed; see PROGRESS "Step 8.5h Part B close". NEXT: PART C in a fresh session. The paragraph and list below are history.
 
 2026-11-28, PAUSED by the owner during Part B. B0-B3 committed locally, NOT deployed, NOT pushed. B4 NOT built: STOP, the size limit (core alone Study +202 against +200; see PROGRESS "Step 8.5h Part B"). It needs the owner's / reviewer's decision.
@@ -25,3 +27,8 @@ B4 design thought of so far (not built): optional `attachedTo[].asDrawing` (laye
 - Base initial JS gzip: Study 340,090 / Studio 344,186 (limit +200); worker-chem 72,970.
 - RED (07:47-07:48): double-bonds + crowding 9 failed; mechanism-textbook 9 failed; Pixel 7 specs 2 failed (36-73 % shown). Logs in scratchpad.
 - A3 cause: add_hs() molblock marks double bonds "either" (flag 3). A1 cause: family-scheme.module.css phone tile rules. A2 cause: 8.5g turn cost 2 per 30 degrees.
+
+## Part C START (2026-11-29)
+
+- NOT restarted for Part C (last boot 2026-11-28 07:37:43); the owner was asked and said "go ahead now". Speed check before each Playwright run.
+- git status clean, stash empty, HEAD = 14962f4, equal to upstream. No app port in use.
