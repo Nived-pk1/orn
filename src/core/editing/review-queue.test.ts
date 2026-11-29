@@ -189,3 +189,12 @@ describe('needsReviewEnvelope', () => {
     expect(answer).toEqual({ ok: false, message: expect.stringContaining('already has 32 reasons') });
   });
 });
+
+describe('an owner picture standing in is never silent (8.5h B4)', () => {
+  it('the picture has a line that says which species’ drawing it replaced', () => {
+    const base = loadFixtureState('maximal-valid');
+    const rows = queueRows(base, NONE, { kinds: ['asset'] });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.reasons).toContain('drawing replaced by the owner’s picture: Butan-2-ol');
+  });
+});

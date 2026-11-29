@@ -1,7 +1,7 @@
 /**
  * The STUDY edition (studio step E6, ADR-041), PRODUCTION build, every engine. This spec runs against the Study build: a second preview
  * server (port 4174, `dist-study-e2e`, built over a published-dataset FIXTURE the config makes with `npm run publish:dataset`'s own script
- * from data/fixtures/schema/v2/minimal-valid.orn.json); every other spec runs against the Studio build (port 4173). With ORN_BASE_URL set it
+ * from data/fixtures/schema/v3/minimal-valid.orn.json); every other spec runs against the Studio build (port 4173). With ORN_BASE_URL set it
  * checks a live Study site instead (no fixture there: the published-dataset tests skip).
  *  (1) desktop: no Workbench, Edit, New or Drafts anywhere (navigation, inspector, the palette's commands, the File menu, no Undo / Redo
  *      buttons or keys), the page title and the header have no "Studio"; every study view is used (the family page, the inspector on a species

@@ -15,7 +15,7 @@ import { withVersionOffset, withVersionOffsetToCurrent } from '@/test-support/ve
 
 const read = (path: string): string => readFileSync(new URL(`../fixtures/migrations/${path}`, import.meta.url), 'utf8');
 const v0 = JSON.parse(read('synthetic-v0.orn.json')) as MigratableDocument;
-const minimal = JSON.parse(readFileSync(new URL('../../data/fixtures/schema/v2/minimal-valid.orn.json', import.meta.url), 'utf8')) as MigratableDocument;
+const minimal = JSON.parse(readFileSync(new URL('../../data/fixtures/schema/v3/minimal-valid.orn.json', import.meta.url), 'utf8')) as MigratableDocument;
 const runner = withVersionOffset(SYNTHETIC_STEPS);
 
 function migrate(doc: MigratableDocument): MigratableDocument {
@@ -70,11 +70,11 @@ describe('P-03 (framework form): synthetic migration over a frozen synthetic fix
   });
 
   it('the result passes the strict schema and equals the current minimal fixture apart from the moved field', () => {
-    // v0 -> v1 (synthetic) -> v2 (the real step): a current document, and the strict schema accepts it
+    // v0 -> v1 (synthetic) -> v3 (the real steps): a current document, and the strict schema accepts it
     const result = withVersionOffsetToCurrent(SYNTHETIC_STEPS).run(v0);
     if (!result.ok) throw new Error(result.message);
     const migrated = result.doc;
-    expect(result.steps.map((s) => [s.from, s.to])).toEqual([[0, 1], [1, 2]]);
+    expect(result.steps.map((s) => [s.from, s.to])).toEqual([[0, 1], [1, 2], [2, 3]]);
     expect(DatasetDocumentSchema.safeParse(migrated).success).toBe(true);
     const species = (migrated.records['species'] as { provenance: { legacy?: { system: string } } }[])[0];
     expect(species?.provenance.legacy?.system).toBe(SYNTHETIC_SYSTEM);
@@ -84,7 +84,7 @@ describe('P-03 (framework form): synthetic migration over a frozen synthetic fix
   });
 });
 
-describe('P-03 (real form, first bump 1 to 2, step 5.5c): the frozen v1 fixtures migrate to the committed v2 outputs', () => {
+describe('P-03 (real form, first bump 1 to 2, step 5.5c): the frozen v1 fixtures migrate to the committed current outputs', () => {
   const fixture = (path: string): string => readFileSync(new URL(`../../data/fixtures/schema/${path}.orn.json`, import.meta.url), 'utf8');
   const CASES = [['minimal', 'minimal-valid'], ['maximal', 'maximal-valid']] as const;
 
@@ -93,7 +93,7 @@ describe('P-03 (real form, first bump 1 to 2, step 5.5c): the frozen v1 fixtures
     const input = JSON.parse(fixture(`v1/${name}`)) as MigratableDocument;
     const result = migrationRunner.run(input);
     if (!result.ok) throw new Error(result.message);
-    expect(canonicalJson(result.doc)).toBe(canonicalJson(JSON.parse(fixture(`v2/expected/${short}-from-v1`))));
+    expect(canonicalJson(result.doc)).toBe(canonicalJson(JSON.parse(fixture(`v3/expected/${short}-from-v1`))));
     expect(DatasetDocumentSchema.safeParse(result.doc).success).toBe(true);
   });
 
@@ -109,12 +109,14 @@ describe('P-03 (real form, first bump 1 to 2, step 5.5c): the frozen v1 fixtures
     const kept = new Set(leaves(first.doc));
     const lost = leaves(input).filter((leaf) => !leaf.startsWith('schemaVersion = ') && !kept.has(leaf));
     expect(lost).toEqual([]);
-    expect(first.steps).toEqual([expect.objectContaining({ from: 1, to: 2, changedRecordIds: [] })]);
+    expect(first.steps).toEqual([expect.objectContaining({ from: 1, to: 2, changedRecordIds: [] }), expect.objectContaining({ from: 2, to: 3, changedRecordIds: [] })]);
   });
 
-  it('a version 2 file written by this app is not migrated again (the chain starts at the file\'s own version)', async () => {
+  it('a current file is not migrated again, and a version 2 file takes the one step 2 to 3', async () => {
     const { migrationRunner } = await import('@/core/migrations');
+    const current = JSON.parse(fixture('v3/maximal-valid')) as MigratableDocument;
+    expect(migrationRunner.run(current)).toMatchObject({ ok: true, steps: [] });
     const v2 = JSON.parse(fixture('v2/maximal-valid')) as MigratableDocument;
-    expect(migrationRunner.run(v2)).toMatchObject({ ok: true, steps: [] });
+    expect(migrationRunner.run(v2)).toMatchObject({ ok: true, steps: [{ from: 2, to: 3 }] });
   });
 });

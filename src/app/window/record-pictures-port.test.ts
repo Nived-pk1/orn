@@ -144,3 +144,26 @@ describe('delete and merge', () => {
     expect(r.port.list(B)).toEqual([]);
   });
 });
+
+describe('a species picture as the drawing (8.5h B4)', () => {
+  const ethanol: RecordRef = { kind: 'species', id: 'spc_ethanol' } as RecordRef;
+  it('on and off are one undo entry each, the species is untouched, and the list says which one is used', async () => {
+    const r = rig();
+    const before = r.store.getState().records.species['spc_ethanol' as never];
+    await r.port.add(ethanol, await prepared(r.port), { altText: 'mine', caption: '', width: 96, height: 64 });
+    const depth = undoDepth(r);
+    expect(r.port.drawing(ethanol, 'ast_rec1', true)).toEqual({ ok: true });
+    expect(undoDepth(r)).toBe(depth + 1);
+    expect(r.port.list(ethanol)[0]).toMatchObject({ id: 'ast_rec1', drawing: true });
+    expect(r.store.getState().records.species['spc_ethanol' as never]).toBe(before);
+    expect(r.port.drawing(ethanol, 'ast_rec1', false)).toEqual({ ok: true });
+    expect(r.port.list(ethanol)[0]?.drawing).toBeUndefined();
+  });
+  it('a species without a structure is refused in words', async () => {
+    const base = stateWithConcepts();
+    const { structure: _gone, ...bare } = base.records.species['spc_ethanol' as never] as { structure?: unknown };
+    const r = rig({ ...base, records: { ...base.records, species: { ...base.records.species, spc_ethanol: bare } } } as unknown as CanonicalState);
+    await r.port.add(ethanol, await prepared(r.port), { altText: 'mine', caption: '' });
+    expect(r.port.drawing(ethanol, 'ast_rec1', true)).toEqual({ ok: false, message: 'This species has no structure, so there is no drawing for a picture to stand in for.' });
+  });
+});

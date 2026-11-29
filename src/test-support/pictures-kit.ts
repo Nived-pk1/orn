@@ -22,6 +22,7 @@ export interface FakePictures {
   readonly add: ReturnType<typeof vi.fn>;
   readonly edit: ReturnType<typeof vi.fn>;
   readonly detach: ReturnType<typeof vi.fn>;
+  readonly drawing: ReturnType<typeof vi.fn>;
   readonly image: ReturnType<typeof vi.fn>;
   readonly revoke: ReturnType<typeof vi.fn>;
   /** Tells every subscriber that the list changed. */
@@ -44,8 +45,9 @@ export function fakePictures(initial: readonly PictureView[] = [], answers: { pr
   });
   const image = vi.fn(async (): Promise<PictureImage> => answers.image ?? { ok: true, url: `blob:test/${++made}` });
   const revoke = vi.fn();
-  const port: PicturesPort = { list: () => [...views], subscribe: (listener) => (listeners.add(listener), () => listeners.delete(listener)), prepare, add, edit, detach, image, revoke };
-  return { port, views, prepare, add, edit, detach, image, revoke, changed: () => listeners.forEach((listener) => listener()) };
+  const drawing = vi.fn((): PictureResult => ({ ok: true }));
+  const port: PicturesPort = { list: () => [...views], subscribe: (listener) => (listeners.add(listener), () => listeners.delete(listener)), prepare, add, edit, detach, drawing, image, revoke };
+  return { port, views, prepare, add, edit, detach, drawing, image, revoke, changed: () => listeners.forEach((listener) => listener()) };
 }
 
 export const view = (id: string, altText: string, caption = '', filename = ''): PictureView => ({ id, mediaType: 'image/png', altText, caption, filename });

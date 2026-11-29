@@ -26,7 +26,7 @@ beforeAll(async () => {
   await loadOtherViews();
 });
 
-const text = readFileSync(resolve(process.cwd(), 'data/fixtures/schema/v2/maximal-valid.orn.json'), 'utf8');
+const text = readFileSync(resolve(process.cwd(), 'data/fixtures/schema/v3/maximal-valid.orn.json'), 'utf8');
 const parsed = deserializeDocument(text);
 if (!parsed.ok) throw new Error('the maximal fixture does not load');
 const loaded = documentToState(parsed.document);

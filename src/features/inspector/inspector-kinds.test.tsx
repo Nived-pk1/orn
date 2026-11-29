@@ -187,7 +187,7 @@ describe('the asset image (ADV-033 asset part, AST-002)', () => {
   it('shows what it is attached to and its metadata', async () => {
     await show({ kind: 'asset', id: asset.id } as RecordRef);
     await openLevels();
-    expect(screen.getByRole('list', { name: /^Attached to \(1\)$/ })).toBeTruthy();
+    expect(screen.getByRole('list', { name: /^Attached to \(2\)$/ })).toBeTruthy();
     expect(screen.getByText('Media type')).toBeTruthy();
     expect(screen.getByText('SHA-256')).toBeTruthy();
   });

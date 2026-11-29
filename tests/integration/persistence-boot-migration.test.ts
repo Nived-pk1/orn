@@ -110,7 +110,7 @@ describe('ADV-045 redo after migration (migration part): the migrated data start
     const result = opened(await t.adapter.open());
     expect(result).toMatchObject({ mode: 'read_write', revision: 5, storedSchemaVersion: 0, quarantinedCount: 0 });
     expect(result.state).toEqual(migrated);
-    expect(result.bootReport?.migrationSteps).toEqual([expect.objectContaining({ from: 0, to: 1, changedRecordIds: [speciesId] }), expect.objectContaining({ from: 1, to: 2, changedRecordIds: [] })]);
+    expect(result.bootReport?.migrationSteps).toEqual([expect.objectContaining({ from: 0, to: 1, changedRecordIds: [speciesId] }), expect.objectContaining({ from: 1, to: 2, changedRecordIds: [] }), expect.objectContaining({ from: 2, to: 3, changedRecordIds: [] })]);
     expect(result.bootReport?.findings.filter((f) => f.severity === 'error')).toEqual([]);
 
     const stored = await loadState(t.adapter);

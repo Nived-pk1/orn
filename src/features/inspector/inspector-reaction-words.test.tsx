@@ -24,7 +24,7 @@ beforeAll(async () => {
   await loadOtherViews();
 });
 
-const parsed = deserializeDocument(readFileSync(resolve(process.cwd(), 'data/fixtures/schema/v2/maximal-valid.orn.json'), 'utf8'));
+const parsed = deserializeDocument(readFileSync(resolve(process.cwd(), 'data/fixtures/schema/v3/maximal-valid.orn.json'), 'utf8'));
 if (!parsed.ok) throw new Error('the maximal fixture does not load');
 const loaded = documentToState(parsed.document);
 if (!loaded.ok) throw new Error('duplicate IDs in the maximal fixture');

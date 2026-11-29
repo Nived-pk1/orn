@@ -18,9 +18,9 @@ beforeEach(() => {
 
 const REF = { kind: 'species', id: 'sp-wide' } as never;
 
-function setup(width: number, open?: FamilyEnv['openStructure'], more: { readonly allAtoms?: boolean; readonly inScheme?: boolean } = {}) {
+function setup(width: number, open?: FamilyEnv['openStructure'], more: { readonly allAtoms?: boolean; readonly inScheme?: boolean; readonly note?: string } = {}) {
   const timers = manualTimers();
-  const manager = createDepictionManager({ fetchSvg: () => Promise.resolve({ ok: true, svg: '<svg/>', width, height: 100, ...(more.allAtoms === undefined ? {} : { allAtoms: more.allAtoms }) }), createUrl: () => 'blob:drawn', revokeUrl: () => undefined, setTimer: (cb, ms) => timers.after(ms, cb), clearTimer: (h) => (h as () => void)(), isPending: () => false });
+  const manager = createDepictionManager({ fetchSvg: () => Promise.resolve({ ok: true, svg: '<svg/>', width, height: 100, ...(more.allAtoms === undefined ? {} : { allAtoms: more.allAtoms }), ...(more.note === undefined ? {} : { note: more.note }) }), createUrl: () => 'blob:drawn', revokeUrl: () => undefined, setTimer: (cb, ms) => timers.after(ms, cb), clearTimer: (h) => (h as () => void)(), isPending: () => false });
   const asked: (number | undefined)[] = [];
   const env: FamilyEnv = { describe: () => ({ name: 'Wide' }), keyOf: (_ref, bondPx) => (asked.push(bondPx), 'key-wide'), manager, timers, ...(open === undefined ? {} : { openStructure: open }) };
   const box = <Structure substance={REF} />;
@@ -85,5 +85,13 @@ describe('Full mode and the card (8.5g B)', () => {
     const img = await screen.findByRole('img', { name: 'Structure of Wide' });
     expect(Number(img.getAttribute('width'))).toBe(Math.round((600 * SIZE_RULES.family.standard) / 54));
     expect(document.querySelector('[data-scrolls]')).toBeNull();
+  });
+});
+
+describe('an owner picture stands in (8.5h B4)', () => {
+  it('says so in its text alternative and with a small visible mark', async () => {
+    setup(100, undefined, { note: 'Owner’s picture' });
+    expect(await screen.findByRole('img', { name: 'Structure of Wide. Owner’s picture' })).toBeTruthy();
+    expect(screen.getByText('Owner’s picture')).toBeTruthy();
   });
 });

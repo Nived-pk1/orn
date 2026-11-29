@@ -77,3 +77,33 @@ describe('the pictures of a concept', () => {
     expect(await screen.findByRole('dialog', { name: 'Add picture' })).toBeTruthy();
   });
 });
+
+describe('"Use as the drawing" (8.5h B4)', () => {
+  const species = (fake = fakePictures(ONE)) => {
+    render(<RecordPicturesSection target={{ kind: 'species', id: 'spc_x' } as never} port={fake.port} saved />);
+    return fake;
+  };
+  it('a species picture can be made its drawing, and the section says what that means', () => {
+    const fake = species();
+    fireEvent.click(screen.getByRole('button', { name: 'Use picture 1 as the drawing' }));
+    expect(fake.drawing).toHaveBeenCalledWith({ kind: 'species', id: 'spc_x' }, 'ast_1', true);
+    expect(screen.getByText(/Mechanism steps keep the computer drawing/)).toBeTruthy();
+  });
+  it('the one in use says so and can be turned off', () => {
+    const fake = species(fakePictures([{ ...view('ast_1', 'A projection'), drawing: true }]));
+    expect(screen.getByText('Used as the drawing')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Use the computer drawing instead of picture 1' }));
+    expect(fake.drawing).toHaveBeenCalledWith({ kind: 'species', id: 'spc_x' }, 'ast_1', false);
+  });
+  it('a refusal is said', () => {
+    const fake = fakePictures(ONE);
+    fake.drawing.mockReturnValue({ ok: false, message: 'This species has no structure to stand in for.' });
+    species(fake);
+    fireEvent.click(screen.getByRole('button', { name: 'Use picture 1 as the drawing' }));
+    expect(screen.getByRole('alert').textContent).toBe('This species has no structure to stand in for.');
+  });
+  it('a record of another kind has no such button', () => {
+    show('concept');
+    expect(screen.queryByRole('button', { name: /as the drawing/ })).toBeNull();
+  });
+});

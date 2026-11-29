@@ -46,10 +46,16 @@ export function RecordPicturesSection(props: RecordPicturesProps) {
 
   const locked = props.unavailable;
   const off = (action: () => void) => (locked !== undefined ? { unavailable: locked } : { onClick: action });
+  // a species' picture can stand in for its computer drawing (8.5h B4)
+  const drawingOf = (picture: PictureView, n: number) => () => {
+    const result = port.drawing(target, picture.id, picture.drawing !== true);
+    setNotice(result.ok ? { kind: 'status', text: picture.drawing === true ? `The computer drawing is shown again (picture ${n}).` : `Picture ${n} is now shown as the drawing.` } : { kind: 'alert', text: result.message });
+  };
   const notSaved = notSavedWords(target.kind);
   return (
     <div className={styles.field}>
       {pictures.length === 0 ? <p className={styles.hint}>No pictures yet.</p> : null}
+      {target.kind === 'species' && pictures.length > 0 ? <p className={styles.hint}>A picture used as the drawing is shown instead of the computer drawing. Mechanism steps keep the computer drawing (arrows need the atoms). It is never checked against the structure.</p> : null}
       <ul className={styles.list} aria-label="Pictures">
         {pictures.map((picture, index) => {
           const n = index + 1;
@@ -61,6 +67,7 @@ export function RecordPicturesSection(props: RecordPicturesProps) {
                 </div>
                 <div className={own.text}>
                   <p>{picture.altText === '' ? 'No alt text is written.' : picture.altText}</p>
+                  {picture.drawing === true ? <p className={styles.hint}>Used as the drawing</p> : null}
                   {picture.caption === '' ? null : (
                     <div className={styles.hint}>
                       <RichTextPreview source={picture.caption} />
@@ -68,6 +75,11 @@ export function RecordPicturesSection(props: RecordPicturesProps) {
                   )}
                 </div>
                 <div className={own.actions}>
+                  {target.kind === 'species' ? (
+                    <Button aria-label={picture.drawing === true ? `Use the computer drawing instead of picture ${n}` : `Use picture ${n} as the drawing`} {...off(drawingOf(picture, n))}>
+                      {picture.drawing === true ? 'Use the computer drawing' : 'Use as the drawing'}
+                    </Button>
+                  ) : null}
                   <Button aria-label={`Edit picture ${n}`} {...off(() => setDialog({ kind: 'edit', picture, target }))}>
                     Edit
                   </Button>

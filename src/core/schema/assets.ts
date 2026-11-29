@@ -34,7 +34,8 @@ export const AssetSchema = z.strictObject({
   altText: ShortTextSchema.optional(),
   assetRole: z.enum(ASSET_ROLES),
   attachedTo: z
-    .array(z.strictObject({ ref: RecordRefSchema, note: ShortTextSchema.optional() }))
+    // asDrawing (schema 3, step 8.5h B4): this picture stands in for the computer drawing of that species
+    .array(z.strictObject({ ref: RecordRefSchema, note: ShortTextSchema.optional(), asDrawing: z.literal(true).optional() }))
     .max(LIMITS.attachments),
   caption: RichTextSchema.optional(),
   ...recordMetaShape,

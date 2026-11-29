@@ -5,12 +5,14 @@
  */
 import { depictionKeyOf, type AppServices } from '@/app/services';
 import type { StructureMode } from '@/chem/contracts';
+import { drawingPictureOf } from '@/core/editing/drawing-picture'; // deep, not the barrel (7.3c A1)
+import type { StructureRep } from '@/core/schema';
 import type { TextMeasurer } from '@/app/text-measurer';
 import type { NavigatorPorts, NavigatorStructures } from '@/features/navigator';
 import type { StructureFactsPort } from '@/render/equation';
 import type { NavigatorUi } from '@/ui/state';
 
-export type NavigatorPortServices = Pick<AppServices, 'store' | 'indexes' | 'layout' | 'logApp' | 'depictions' | 'status'>;
+export type NavigatorPortServices = Pick<AppServices, 'store' | 'indexes' | 'layout' | 'logApp' | 'depictions' | 'status'> & Partial<Pick<AppServices, 'assets' | 'persistence'>>;
 
 /**
  * `structures` is the Structures setting (equation step, part 4: the panels store gives it). The depictions' keys and calls carry the mode
@@ -25,6 +27,9 @@ export function createNavigatorPorts(
   facts?: StructureFactsPort,
 ): NavigatorPorts {
   const modeOf = (): StructureMode => structures?.mode() ?? 'skeletal';
+  // an owner picture stands in for the computer drawing (8.5h B4) only for a reading drawing (one with a bond standard)
+  const pictureFor = (structure: StructureRep, size: { readonly bondPx?: number }) => (size.bondPx === undefined ? undefined : drawingPictureOf(services.store.getState(), structure));
+  const held = new Map<string, Blob>();
   return {
     store: services.store,
     indexes: { current: () => services.indexes.current() },
@@ -32,8 +37,18 @@ export function createNavigatorPorts(
     measurer: { measure: measurer.measure, ready: measurer.ready },
     timers,
     depictions: {
-      keyOf: (structure, size, mode) => depictionKeyOf(structure, { width: size.width, height: size.height, showAtomMaps: false, mode: mode ?? 'skeletal', ...(size.fixedScale === true ? { fixedScale: true } : {}), ...(size.bondPx === undefined ? {} : { bondPx: size.bondPx }) }),
-      depict: (structure, size, mode) => services.depictions.depict(structure, { width: size.width, height: size.height, showAtomMaps: false, mode: mode ?? 'skeletal', ...(size.fixedScale === true ? { fixedScale: true } : {}), ...(size.bondPx === undefined ? {} : { bondPx: size.bondPx }), atomPositions: size.atomPositions, turn: size.turn }),
+      keyOf: (structure, size, mode) => {
+        const key = depictionKeyOf(structure, { width: size.width, height: size.height, showAtomMaps: false, mode: mode ?? 'skeletal', ...(size.fixedScale === true ? { fixedScale: true } : {}), ...(size.bondPx === undefined ? {} : { bondPx: size.bondPx }) });
+        const picture = pictureFor(structure, size);
+        return picture === undefined ? key : `${key}|${picture.id}|${picture.sha256}`;
+      },
+      depict: (structure, size, mode) => {
+        const drawn = services.depictions.depict(structure, { width: size.width, height: size.height, showAtomMaps: false, mode: mode ?? 'skeletal', ...(size.fixedScale === true ? { fixedScale: true } : {}), ...(size.bondPx === undefined ? {} : { bondPx: size.bondPx }), atomPositions: size.atomPositions, turn: size.turn });
+        const picture = pictureFor(structure, size);
+        if (picture === undefined) return drawn;
+        const bytes = async () => services.assets?.held(picture.sha256) ?? services.persistence?.getAssetBlob(picture.id);
+        return import('./owner-picture').then((lazy) => lazy.ownerAnswer(picture, drawn, bytes, held));
+      },
       cancel: (key) => services.depictions.cancel(key),
       mode: modeOf,
       onMode(listener) {
@@ -72,7 +87,8 @@ export function createNavigatorPorts(
         });
       },
       // Object URLs are a browser API: made and revoked here, never in the feature. The SVG is sanitised text from the chem service.
-      createUrl: (svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })),
+      // (an owner picture's answer is a token: its stored bytes are held under it)
+      createUrl: (svg) => URL.createObjectURL(held.get(svg) ?? new Blob([svg], { type: 'image/svg+xml' })),
       revokeUrl: (url) => URL.revokeObjectURL(url),
     },
     ...(structures === undefined ? {} : { structures }),

@@ -60,6 +60,12 @@ interface Reviewed {
 }
 const reviewed = (record: AnyRecord | undefined): (AnyRecord & Reviewed) | undefined => (record !== undefined && 'review' in record ? (record as AnyRecord & Reviewed) : undefined);
 
+/** A picture standing in for a species' computer drawing says so in its line (8.5h B4): it is never checked against the structure. */
+function drawingReasons(state: CanonicalState, record: AnyRecord): readonly string[] {
+  if (record.kind !== 'asset') return [];
+  return record.attachedTo.filter((one) => one.asDrawing === true).map((one) => `drawing replaced by the owner’s picture: ${nameOfRef(state, one.ref as RecordRef)}`);
+}
+
 function rowOf(state: CanonicalState, record: AnyRecord & Reviewed, findings: FindingsOf): QueueRow {
   const ref = { kind: record.kind, id: record.id } as RecordRef;
   const all = findings(ref);
@@ -71,7 +77,7 @@ function rowOf(state: CanonicalState, record: AnyRecord & Reviewed, findings: Fi
     kindWords: kindWordsOf(record.kind),
     status: record.review.status,
     statusWords: STATUS_WORDS[record.review.status],
-    reasons: record.review.reasons,
+    reasons: [...drawingReasons(state, record), ...record.review.reasons],
     errors: errors.length,
     warnings: warnings.length,
     firstError: errors[0]?.message,

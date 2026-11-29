@@ -8,6 +8,7 @@
 import type { StoreHandle } from '@/core/commands';
 import type { CommitResult } from '@/core/commands';
 import { assetRoleOfPictureKind, isPictureKind, kindWordsOf, nameOfRef, picturesOf } from '@/core/editing';
+import { ownerDrawingEnvelope } from '@/core/editing/owner-drawing';
 import { ASSET_MEDIA_TYPES, type Asset, type CanonicalState, type RecordRef } from '@/core/schema';
 import { IMPORT_LIMITS } from '@/io';
 import { magicBytesMatch } from '@/io/asset-magic';
@@ -59,7 +60,7 @@ export function createPicturesPort(deps: PicturesPortDeps): PicturesPort {
 
   return {
     list(target) {
-      return picturesOf(state(), target).map((asset): PictureView => ({ id: asset.id, mediaType: asset.mediaType, altText: asset.altText ?? '', caption: asset.caption ?? '', filename: asset.filename ?? '' }));
+      return picturesOf(state(), target).map((asset): PictureView => ({ id: asset.id, mediaType: asset.mediaType, altText: asset.altText ?? '', caption: asset.caption ?? '', filename: asset.filename ?? '', ...(asset.attachedTo.some((one) => one.asDrawing === true && sameRecord(one.ref as RecordRef, target)) ? { drawing: true } : {}) }));
     },
     subscribe: (listener) => store.subscribe(() => listener()),
 
@@ -138,6 +139,15 @@ export function createPicturesPort(deps: PicturesPortDeps): PicturesPort {
       const kept = asset.attachedTo.filter((one) => !sameRecord(one.ref as RecordRef, target));
       const next = { ...asset, attachedTo: kept, provenance: { ...asset.provenance, updatedAt: assets.now() } } as Asset;
       const result = store.dispatch({ label: `Remove picture from ${nameOf(target)}`, commands: [{ type: 'record.update', record: next }], selectionHint: [target] });
+      return result.ok ? { ok: true } : failure(result);
+    },
+
+    drawing(target, assetId, on) {
+      if (store.isReadOnly()) return { ok: false, message: 'This tab cannot save changes: it is read-only.' };
+      if (on && state().records.species[target.id as never]?.['structure'] === undefined) return { ok: false, message: 'This species has no structure, so there is no drawing for a picture to stand in for.' };
+      const envelope = ownerDrawingEnvelope(state(), target.id, assetId, on, assets.now());
+      if (envelope === undefined) return { ok: false, message: 'Nothing changed: this picture is no longer attached to the species, or it is already so.' };
+      const result = store.dispatch(envelope);
       return result.ok ? { ok: true } : failure(result);
     },
 

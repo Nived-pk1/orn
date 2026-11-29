@@ -14,6 +14,8 @@ export interface PictureView {
   readonly altText: string;
   readonly caption: string;
   readonly filename: string;
+  /** This picture stands in for the species' computer drawing (8.5h B4). */
+  readonly drawing?: boolean;
 }
 
 /** The file the person chose: only what a `File` offers, so a test can stand in for it. */
@@ -59,6 +61,8 @@ export interface PicturesPort {
   edit(assetId: string, fields: Pick<PictureFields, 'altText' | 'caption'>): Promise<PictureResult>;
   /** Detaches the picture from the record; the asset record stays in the data. */
   detach(target: RecordRef, assetId: string): PictureResult;
+  /** "Use as the drawing" on or off for a species picture, as ONE undoable change of the picture record; a refusal is words (8.5h B4). */
+  drawing(target: RecordRef, assetId: string, on: boolean): PictureResult;
   /** A blob URL for the stored bytes, made here and revoked by `revoke` (never by the view). */
   image(assetId: string, mediaType: string): Promise<PictureImage>;
   revoke(url: string): void;
