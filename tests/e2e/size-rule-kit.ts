@@ -58,8 +58,8 @@ export async function problemsIn(root: Locator, allAtoms = false): Promise<strin
 
 export const cardOf = (page: Page, item: Awkward): Locator => page.getByRole('article').filter({ has: page.getByRole('heading', { name: reactionName(item) }) }).last();
 
-export async function importAwkward(page: Page): Promise<void> {
-  await chooseFile(page, awkwardFile());
+export async function importAwkward(page: Page, file = awkwardFile()): Promise<void> {
+  await chooseFile(page, file);
   await expectPreview(page);
   await page.getByRole('dialog', { name: 'Import summary' }).getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByText(/^Imported \d+ records from /)).toBeVisible({ timeout: 120_000 });

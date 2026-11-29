@@ -9,7 +9,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { isPictureKind, picturesOf } from '@/core/editing/picture-kinds'; // deep, not the barrel: see chapters-lazy.test.ts (7.3c A1)
 import type { Asset, RecordRef } from '@/core/schema';
-import { DepictionSurface } from '@/render/svg';
 import { revokeWhenUnused } from '@/ui/hooks';
 import { Button, Dialog } from '@/ui/primitives';
 import { FullPicture } from './full-picture';
@@ -115,13 +114,11 @@ export function HeroPicture(props: { readonly target: RecordRef }) {
   );
 }
 
-/** A species' structure when an owner picture stands in for it (8.5h B4): the picture on the paper surface with its mark, the computer drawing folded. */
+/** A species' structure when an owner picture stands in for it (8.5h B4): the picture (on its paper backing, 8.5f) with its mark, the computer drawing folded. */
 export function OwnerDrawing(props: { readonly asset: Asset; readonly children: ReactNode }) {
   return (
     <div data-owner-drawing="">
-      <DepictionSurface>
-        <PictureFigure asset={props.asset} />
-      </DepictionSurface>
+      <PictureFigure asset={props.asset} />
       <p className={styles.muted}>Owner’s picture</p>
       <details>
         <summary>Computer drawing</summary>
