@@ -1,5 +1,5 @@
 /**
- * An owner picture in place of a computer drawing (step 8.5h B4; ADR-047). Loaded only when a species that uses one is drawn. The size is
+ * An owner picture in place of a computer drawing (step 8.5h B4; ADR-050). Loaded only when a species that uses one is drawn. The size is
  * display arithmetic in drawing units (a bond is `FIXED_SCALE_BOND_UNITS`): the computer drawing's HEIGHT in that context and the picture's
  * own proportions, within bounds; the one size rule then treats it as any drawing (nothing clipped). The picture is never checked against
  * the structure and is only ever shown as an image.

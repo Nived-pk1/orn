@@ -226,6 +226,8 @@ Hubs (`navigator_anchor`), reaction drawing choices (`reaction_scheme`), saved v
 
 Asset records hold metadata (media type, size ≤ 20 MB, SHA-256, dimensions, alt text, role, `attachedTo[]`); bytes live in the `assetBlobs` store. An image may accompany chemistry but is never its only representation (INV-17). SVG assets are displayed only through `<img>` with blob URLs (SECURITY.md §2).
 
+A picture attached to a species may be marked `asDrawing` on that attachment (schema 3, ADR-050): it is then shown instead of the computer drawing. The structure stays the representation of the chemistry; the picture is never checked against it.
+
 ## 12. Compound and structure authoring (#12, data side)
 
 - Entry order: name first, structure optional. A structure can be typed (SMILES/CXSMILES), pasted (molfile), or drawn in a structure editor (ARCHITECTURALLY SUPPORTED: Ketcher adapter behind a `StructureEditor` interface in `src/features/workbench`).
