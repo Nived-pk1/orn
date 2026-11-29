@@ -23,7 +23,7 @@ export const MAX_TRIES = 3000;
 const ROUND_BULGE = 44;
 const LEANS = [0, 0.3, -0.3];
 /** The second pass, run only when the first finds nothing clean: heads pulled back past a wide label, and flatter curves too (a narrow way in between two bonds). */
-const FLAT_BULGES = [6, 10, 3];
+const FLAT_BULGES = [6, 10, 3, 60, 80];
 /** A charge sign (a stroke at most this thick) may not be cut even next to the arrow's own tail, beyond this distance of it. */
 const SIGN = 3;
 const SIGN_FROM = 4;

@@ -22,7 +22,7 @@ const apart = block([[0, 0], [1.5, 0], [3, 0]], [[0, 1], [1, 2]]);
 
 describe('crowdingOf', () => {
   it('green: labels apart, bonds touching only their own labels, atoms a bond apart', () => {
-    expect(crowdingOf(svg(label(0, 0, 0), label(2, 100, 0), bond(0, 1, 10, 6, 50, 6), bond(1, 2, 50, 6, 100, 6)), apart)).toEqual({ labels: 0, bonds: 0, atoms: 0, crossings: 0 });
+    expect(crowdingOf(svg(label(0, 0, 0), label(2, 100, 0), bond(0, 1, 10, 6, 50, 6), bond(1, 2, 50, 6, 100, 6)), apart)).toEqual({ labels: 0, bonds: 0, atoms: 0, crossings: 0, short: 0 });
   });
   it('red: two labels whose boxes overlap', () => {
     expect(crowdingOf(svg(label(0, 0, 0), label(2, 5, 4)), apart)).toMatchObject({ labels: 1 });
@@ -39,7 +39,18 @@ describe('crowdingOf', () => {
   it('green: bonds that share an atom, and the two lines of one bond, are not counted (8.5h)', () => {
     expect(crowdingOf(svg(bond(0, 1, 0, 0, 50, 50), bond(1, 2, 0, 50, 50, 0), bond(3, 4, 60, 0, 110, 50), bond(3, 4, 60, 50, 110, 0)), apart)).toMatchObject({ crossings: 0 });
   });
+  it('red: a bond between two labels with less line showing than the least asked for (8.5h C2)', () => {
+    // labels 10 wide at x 0 and x 24; the line between them is 6 units long
+    const drawing = svg(label(0, 0, 0), label(1, 24, 0), bond(0, 1, 14, 6, 20, 6));
+    expect(crowdingOf(drawing, apart, 8)).toMatchObject({ short: 1 });
+    expect(crowdingOf(drawing, apart, 6)).toMatchObject({ short: 0 });
+    expect(crowdingOf(drawing, apart)).toMatchObject({ short: 0 });
+  });
+  it('red: two labels with no line at all between them; green: a bond with a bare atom at one end (8.5h C2)', () => {
+    expect(crowdingOf(svg(label(0, 0, 0), label(1, 11, 0), bond(0, 1, 10.5, 6, 10.5, 6)), apart, 8)).toMatchObject({ short: 1 });
+    expect(crowdingOf(svg(label(0, 0, 0), bond(0, 1, 10, 6, 12, 6)), apart, 8)).toMatchObject({ short: 0 });
+  });
   it('glyphs of one label overlapping each other are one label, not a clash', () => {
-    expect(crowdingOf(svg(label(0, 0, 0), label(0, 8, 0)), apart)).toEqual({ labels: 0, bonds: 0, atoms: 0, crossings: 0 });
+    expect(crowdingOf(svg(label(0, 0, 0), label(0, 8, 0)), apart)).toEqual({ labels: 0, bonds: 0, atoms: 0, crossings: 0, short: 0 });
   });
 });

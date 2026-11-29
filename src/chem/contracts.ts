@@ -80,6 +80,15 @@ export const FIXED_SCALE_BOND_UNITS = 54;
  */
 export const FULL_BOND_FACTOR = 1.4;
 /**
+ * Step 8.5h C2: a Condensed drawing with a bond standard (`bondPx`) is MADE with bonds this many times as long, so that every bond between
+ * two labels keeps at least 12 px of line (the labels stay `LABEL_GLYPH_PX`). The viewer shows it at the same units-per-px as any other
+ * drawing of its context: the picture is simply larger, and a bond is `bondPx * CONDENSED_BOND_FACTOR` px on the page. A structure
+ * with no bond is left as it is.
+ */
+export const CONDENSED_BOND_FACTOR = 1.8;
+/** Step 8.5h C2: a bond between two labels with less line than this showing (px at `bondPx`) makes a drawing crowded. */
+export const MIN_BOND_LINE_PX = 8;
+/**
  * Labels set apart from the bond length (step 8.5e): a fixed-scale drawing asked with `bondPx` (the bond length the viewer shows it at, in px) has its atom
  * labels drawn with RDKit's `fixedFontSize`, so a capital letter is `LABEL_GLYPH_PX` high AS SHOWN at every bond length. RDKit's glyph is 0.73 of the font size
  * (measured, 8.5e notes).

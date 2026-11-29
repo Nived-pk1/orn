@@ -46,8 +46,8 @@ const OWNER = [
   { name: '2-methylpropan-2-ol', smiles: 'CC(C)(C)O', atomsWithLabels: 11 },
   { name: 'pinacol', smiles: 'CC(C)(O)C(C)(C)O', atomsWithLabels: 16 },
 ];
-/** Tetra-tert-butylmethane: no flat drawing has room for its 36 hydrogens. */
-const TOO_CROWDED = 'CC(C)(C)C(C(C)(C)C)(C(C)(C)C)C(C)(C)C';
+/** Tetra-tert-butylcyclobutane: no flat drawing has room for its 40 hydrogens, and its condensed drawing is clean. */
+const TOO_CROWDED = 'CC(C)(C)C1C(C(C)(C)C)C(C(C)(C)C)C1C(C)(C)C';
 
 describe('the owner’s structures in Full', () => {
   for (const one of OWNER) {
@@ -74,5 +74,24 @@ describe('too crowded for all atoms', () => {
   it('without a bond standard (a map or compound drawing scaled to its area) there is no fallback to say, and none is made', async () => {
     const out = await toolkit.depict({ format: 'smiles', value: TOO_CROWDED }, { width: 128, height: 80, showAtomMaps: false, mode: 'full' });
     expect(out.ok && out.depiction.allAtoms).toBeUndefined();
+  });
+});
+
+/** Step 8.5h C1: the fallback is used only when it helps, that is when the condensed drawing passes the crowding check itself. */
+describe('crowded in every mode: the chosen mode is kept, with no line', () => {
+  const EVERY_MODE = [
+    { name: 'phosphorus pentoxide', smiles: 'O=P12OP3(=O)OP(=O)(O1)OP(=O)(O2)O3' },
+    { name: 'magnesium bromide', smiles: '[Mg+2].[Br-].[Br-]' },
+    { name: 'zinc iodide', smiles: '[Zn+2].[I-].[I-]' },
+  ];
+  for (const one of EVERY_MODE) {
+    it(`${one.name}: stays Full (all atoms), says nothing about a fallback`, async () => {
+      const d = await draw(one.smiles, 'full');
+      expect(d.allAtoms).toBe(true);
+    });
+  }
+  it('phosphorus pentoxide is not shown as the condensed drawing that is worse', async () => {
+    const smiles = 'O=P12OP3(=O)OP(=O)(O1)OP(=O)(O2)O3';
+    expect((await draw(smiles, 'full')).svg).not.toBe((await draw(smiles, 'condensed', 28)).svg);
   });
 });

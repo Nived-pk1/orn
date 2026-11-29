@@ -2,6 +2,7 @@
  * How crowded a drawing the worker made itself is (step 8.5g B1), pure: pairs of atom labels whose boxes overlap, labels lying on a bond
  * that is not their own (both from the SVG's `atom-N` and `bond-N atom-i atom-j` classes) and pairs of atoms closer than half a bond (from
  * the molblock the drawing was made from; the bond is the median one) and, since 8.5h, pairs of bonds that cross without sharing an atom.
+ * `short` (8.5h C2) counts the bonds between two labels with less line showing than `least` (SVG units; 0: not looked at).
  * All zeros: every atom has its own room.
  */
 export interface Crowding {
@@ -9,6 +10,7 @@ export interface Crowding {
   readonly bonds: number;
   readonly atoms: number;
   readonly crossings: number;
+  readonly short: number;
 }
 
 /** Samples along each segment of a bond path. */
@@ -60,6 +62,22 @@ function bondHits(paths: ReturnType<typeof pathsOf>, labels: ReadonlyMap<string,
   return hits.size;
 }
 
+/** Bonds between two labels whose drawing, measured from one label's middle towards the other's, is shorter than `least`. */
+function shortBonds(paths: ReturnType<typeof pathsOf>, labels: ReadonlyMap<string, Box>, least: number): number {
+  const points = new Map<string, number[]>();
+  for (const path of paths) if (path.cls.startsWith('bond-')) points.set(path.cls, [...(points.get(path.cls) ?? []), ...path.points]);
+  let short = 0;
+  for (const [cls, drawn] of points) {
+    const [one, other] = cls.split(' ').slice(1).map((word) => labels.get(word.slice('atom-'.length)));
+    if (one === undefined || other === undefined) continue;
+    const dx = other.x0 + other.x1 - one.x0 - one.x1;
+    const dy = other.y0 + other.y1 - one.y0 - one.y1;
+    const along = Array.from({ length: drawn.length / 2 }, (_, i) => ((drawn[2 * i] as number) * dx + (drawn[2 * i + 1] as number) * dy) / (Math.hypot(dx, dy) || 1));
+    if (Math.max(...along) - Math.min(...along) < least) short += 1;
+  }
+  return short;
+}
+
 type At = readonly [number, number];
 const side = (a: At, b: At, p: At): number => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
 
@@ -104,15 +122,15 @@ export function blockGeometry(block: string): { readonly atoms: readonly (readon
   return { atoms, bond: lengths[Math.floor(lengths.length / 2)] ?? 0 };
 }
 
-export function crowdingOf(svg: string, block: string): Crowding {
+export function crowdingOf(svg: string, block: string, least = 0): Crowding {
   const paths = pathsOf(svg);
   const labels = labelsOf(paths);
   const geometry = blockGeometry(block);
-  if (geometry === undefined || geometry.atoms.length > MAX_ATOMS) return { labels: 0, bonds: 0, atoms: 1, crossings: 0 };
+  if (geometry === undefined || geometry.atoms.length > MAX_ATOMS) return { labels: 0, bonds: 0, atoms: 1, crossings: 0, short: 0 };
   const boxes = [...labels.values()];
   const overlapping = boxes.reduce((sum, a, i) => sum + boxes.slice(i + 1).filter((b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1).length, 0);
   const near = geometry.atoms.reduce((sum, a, i) => sum + geometry.atoms.slice(i + 1).filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < geometry.bond / 2).length, 0);
-  return { labels: overlapping, bonds: bondHits(paths, labels), atoms: near, crossings: bondCrossings(paths) };
+  return { labels: overlapping, bonds: bondHits(paths, labels), atoms: near, crossings: bondCrossings(paths), short: least > 0 ? shortBonds(paths, labels, least) : 0 };
 }
 
-export const crowdingScore = (c: Crowding): number => c.labels + c.bonds + c.atoms + c.crossings;
+export const crowdingScore = (c: Crowding): number => c.labels + c.bonds + c.atoms + c.crossings + c.short;

@@ -5,8 +5,9 @@
  * that case: it is drawn again from the SMILES. Highlights are by atom map number (`highlightAtomMaps`), found from the
  * canonical SMILES and RDKit's `_smilesAtomOutputOrder`; a map number that is not in the structure highlights nothing.
  */
-import { FIXED_SCALE_BOND_UNITS, FIXED_SCALE_FACTOR, FULL_BOND_FACTOR, LABEL_GLYPH_PX } from '../contracts';
+import { CONDENSED_BOND_FACTOR, FIXED_SCALE_BOND_UNITS, FIXED_SCALE_FACTOR, FULL_BOND_FACTOR, LABEL_GLYPH_PX, MIN_BOND_LINE_PX } from '../contracts';
 import type { DrawDetails } from '../depiction-options';
+import { blockGeometry, crowdingOf, crowdingScore } from './crowding';
 import { isTrap } from './errors';
 import { drawAllAtoms } from './full-mode';
 import { condensedLabels, groupLabels } from './modes';
@@ -24,6 +25,10 @@ export function viewBoxSize(svg: string): { readonly width: number; readonly hei
 
 const GLYPH_PER_FONT = 0.73;
 const fontFor = (bondPx: number): number => Math.round((LABEL_GLYPH_PX / GLYPH_PER_FONT) * FIXED_SCALE_BOND_UNITS / bondPx);
+/** RDKit's own blank edge, a share of the picture: divided for a lengthened drawing, so the edge stays as wide as it was (8.5h C2). */
+const DRAWING_PADDING = 0.05;
+/** `MIN_BOND_LINE_PX` in the SVG units of a drawing shown at `bondPx` per `FIXED_SCALE_BOND_UNITS`; 0 without a bond standard. */
+const leastLine = (bondPx: number): number => (bondPx > 0 ? (MIN_BOND_LINE_PX * FIXED_SCALE_BOND_UNITS) / bondPx : 0);
 
 /** `allAtoms`: only for an all-atom request with a bond standard (`Depiction.allAtoms`). */
 export type DrawResult = { readonly ok: true; readonly svg: string; readonly allAtoms?: boolean } | { readonly ok: false; readonly error: string };
@@ -41,18 +46,24 @@ export function svgOf(module: RdkitModule, mol: RdkitMol, details: DrawDetails, 
   if (details.mode === 'full') {
     const atomLabels = groupLabels(mol);
     const options = Object.keys(atomLabels).length === 0 ? base : { ...base, atomLabels };
-    const drawn = drawAllAtoms(module, mol, JSON.stringify(options));
+    const drawn = drawAllAtoms(module, mol, JSON.stringify(options), leastLine(details.bondPx));
     if (drawn === undefined) return { ok: false, error: 'the structure could not be drawn with all its hydrogens' };
     if (details.bondPx === 0) return { ok: true, svg: drawn.svg };
     if (drawn.score === 0) return { ok: true, svg: drawn.svg, allAtoms: true };
-    // too crowded: Condensed, drawn for the standard without the Full factor, and the answer says so
+    // too crowded: Condensed (at the standard without the Full factor) when THAT drawing passes the check, and the answer says so; a
+    // structure crowded in every mode keeps the mode asked for, with no line (8.5h C1)
     const plain = svgOf(module, mol, { ...details, mode: 'condensed', bondPx: Math.round(details.bondPx / FULL_BOND_FACTOR) }, atoms);
-    return plain.ok ? { ...plain, allAtoms: false } : plain;
+    if (!plain.ok) return plain;
+    const helps = crowdingScore(crowdingOf(plain.svg, mol.get_molblock?.() ?? '', leastLine(details.bondPx / FULL_BOND_FACTOR))) === 0;
+    return helps ? { ...plain, allAtoms: false } : { ok: true, svg: drawn.svg, allAtoms: true };
   }
   if (details.mode === 'condensed') {
     const atomLabels = condensedLabels(module, mol);
     if (atomLabels === undefined) return { ok: false, error: 'the structure could not be drawn with its carbons labelled' };
-    return { ok: true, svg: mol.get_svg_with_highlights(JSON.stringify({ ...base, atomLabels })) };
+    // longer bonds, the same labels (8.5h C2): the picture grows, the viewer's scale does not change
+    // (a structure with no bond, a salt of bare ions, has nothing to lengthen and is not spread apart)
+    const longer = details.bondPx > 0 && (blockGeometry(mol.get_molblock?.() ?? '')?.bond ?? 0) > 0 ? { scalingFactor: FIXED_SCALE_FACTOR * CONDENSED_BOND_FACTOR, padding: DRAWING_PADDING / CONDENSED_BOND_FACTOR } : {};
+    return { ok: true, svg: mol.get_svg_with_highlights(JSON.stringify({ ...base, ...longer, atomLabels })) };
   }
   return { ok: true, svg: mol.get_svg_with_highlights(JSON.stringify(base)) };
 }

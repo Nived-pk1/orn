@@ -3,7 +3,8 @@
  * R1 every context draws at a FIXED BOND LENGTH (its standard), so every molecule has the same scale, like a textbook; the box follows the
  * drawing, with a minimum box so a tiny molecule is not lost. R2 when it does not fit: (a) the box grows into the free space of its row,
  * (b) the drawing shrinks, never below FLOOR of the standard, (c) a row of drawings wraps (`rowScale`), (d) a single drawing still wider
- * than its space keeps the floor scale in a box that scrolls. Nothing is clipped. R3 text is never clipped: `formulaBreaks` and
+ * than its space keeps the floor scale in a box that scrolls. Nothing is clipped. A Condensed drawing arrives with bonds
+ * CONDENSED_BOND_FACTOR times as long (8.5h C2): the scale and `data-bond-px` stay those of the context's standard. R3 text is never clipped: `formulaBreaks` and
  * `nameBreaks` say where it may wrap.
  */
 import { FIXED_SCALE_BOND_UNITS, FULL_BOND_FACTOR } from '@/chem/contracts';

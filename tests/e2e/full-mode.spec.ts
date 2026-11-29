@@ -17,7 +17,7 @@ const CROWDED = 'Too crowded with all atoms; shown condensed';
 const swapped = () =>
   changedDemo((records) => {
     const species = recordsOf<{ id: string; structure?: unknown }>(records, 'species');
-    for (const [id, value] of [['spc_ethanal', 'CCCCCC'], ['spc_ethanol', 'CC(C)(C)C(C(C)(C)C)(C(C)(C)C)C(C)(C)C']] as const) {
+    for (const [id, value] of [['spc_ethanal', 'CCCCCC'], ['spc_ethanol', 'CC(C)(C)C1C(C(C)(C)C)C(C(C)(C)C)C1C(C)(C)C']] as const) {
       const found = species.find((s) => s.id === id);
       if (found === undefined) throw new Error(`no ${id}`);
       found.structure = { format: 'smiles', value };

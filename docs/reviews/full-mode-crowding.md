@@ -37,3 +37,21 @@ Fallbacks (id, name, SMILES; what failed in Full; what the condensed drawing sho
 
 For P4O10 the drawing shown after the fallback is worse than the one the rule refused: it has no hydrogens, so nothing is gained by
 falling back, and RDKit's flat layout puts labels on bonds. For the 8.7 list, with the two salts: no fallback when condensed does not help.
+
+## Fallback only when it helps, and longer Condensed bonds (step 8.5h C1 and C2, 2026-11-29; report only, no data edits)
+
+Same file, same method. Rules now: a crowded Full drawing is replaced by the condensed one only when the condensed drawing passes the same
+check; otherwise Full is kept, with no line. The check also fails a bond between two labels with under 8 px of line showing. Condensed bonds
+are 1.8 times the context's standard (a structure with no bond at all is not spread out).
+
+- Species: 622. Clean in Full: 618. Fallen back to condensed: 0. Crowded in every mode (Full kept): 4. Not drawn: 0.
+- Condensed, family standard: the least line showing between two labels on any species is 12.34 px (2-ethoxyethanol, `CCOCCO`).
+
+### Crowded in every mode (id, name, SMILES; what the condensed drawing would still have)
+
+- spc_hexamethylenetetramine | Hexamethylenetetramine | `C1N2CN3CN1CN(C2)C3` | 1 crossing (a cage)
+- spc_magnesium-bromide | Magnesium bromide | `[Mg+2].[Br-].[Br-]` | 1 label overlap (the same picture in every mode)
+- spc_phosphorus-pentoxide | Phosphorus pentoxide | `O=P12OP3(=O)OP(=O)(O1)OP(=O)(O2)O3` | 1 label on a bond, 1 atom pair too close (a cage)
+- spc_zinc-iodide | Zinc iodide | `[Zn+2].[I-].[I-]` | 1 label overlap (the same picture in every mode)
+
+The "salts drawn as formula text" item of the 8.7 list is closed by this rule.

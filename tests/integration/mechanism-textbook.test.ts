@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createRdkitToolkit, loadRdkit, type StructureToolkit } from '@/chem';
 import type { StructureMode } from '@/chem/contracts';
 import type { StructureRep } from '@/core/schema';
+import { SIZE_RULES } from '@/render/equation';
 import type { DrawableStep, StepDrawingPort } from '@/render/mechanism/contracts';
 import { composeStep, type CurvedArrow, type MovementInput } from '@/render/mechanism/geometry';
 import { loadStep, type LoadedStep } from '@/render/mechanism/step-model';
@@ -30,7 +31,7 @@ beforeAll(async () => {
 let mode: StructureMode = 'skeletal';
 const port: StepDrawingPort = {
   async depict(structure: StructureRep, positions: boolean, turn?: number) {
-    const out = await toolkit.depict(structure, { width: 120, height: 80, showAtomMaps: false, fixedScale: true, mode, atomPositions: positions, ...(turn === undefined ? {} : { turn }) });
+    const out = await toolkit.depict(structure, { width: 120, height: 80, showAtomMaps: false, fixedScale: true, mode, bondPx: SIZE_RULES.mechanism.standard, atomPositions: positions, ...(turn === undefined ? {} : { turn }) });
     if (!out.ok) return { ok: false, reason: out.reason, message: out.error };
     const d = out.depiction;
     return { ok: true, svg: d.svg, width: d.width, height: d.height, ...(d.atoms === undefined ? {} : { atoms: d.atoms, bonds: d.bonds ?? [], glyphs: d.glyphs ?? [] }) };

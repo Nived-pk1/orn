@@ -32,3 +32,4 @@ B4 design thought of so far (not built): optional `attachedTo[].asDrawing` (laye
 
 - NOT restarted for Part C (last boot 2026-11-28 07:37:43); the owner was asked and said "go ahead now". Speed check before each Playwright run.
 - git status clean, stash empty, HEAD = 14962f4, equal to upstream. No app port in use.
+- Part C base initial JS gzip: Study 340,156 / Studio 344,252 (limit +1,000). Chunks (gzip): worker-chem 73,405; mechanisms-host Study 4,651 / Studio 4,781; Study depictions-port 10,964; Studio step-drawing 10,646, mechanism-pictures 10,051.

@@ -32,13 +32,13 @@ function rescaled(block: string): string | undefined {
   return lines.join('\n');
 }
 
-const drawn = (mol: RdkitMol, options: string): Drawn => {
+const drawn = (mol: RdkitMol, options: string, least: number): Drawn => {
   const svg = mol.get_svg_with_highlights(options);
-  return { svg, score: crowdingScore(crowdingOf(svg, mol.get_molblock?.() ?? '')) };
+  return { svg, score: crowdingScore(crowdingOf(svg, mol.get_molblock?.() ?? '', least)) };
 };
 
 /** CoordGen's drawing of the explicit-hydrogen molecule; `undefined` when it cannot be made or is not the same molecule. */
-function coordGen(module: RdkitModule, withH: RdkitMol, options: string): Drawn | undefined {
+function coordGen(module: RdkitModule, withH: RdkitMol, options: string, least: number): Drawn | undefined {
   const block = withH.get_molblock?.();
   if (block === undefined) return undefined;
   const laidOut = withHandle(
@@ -51,7 +51,7 @@ function coordGen(module: RdkitModule, withH: RdkitMol, options: string): Drawn 
       if (moved === undefined) return undefined;
       const read = withHandle(
         () => module.get_mol(moved, KEEP_HYDROGENS),
-        (final) => (final.get_smiles() === smiles ? drawn(final, options) : undefined),
+        (final) => (final.get_smiles() === smiles ? drawn(final, options, least) : undefined),
       );
       return read.opened ? read.value : undefined;
     },
@@ -60,11 +60,11 @@ function coordGen(module: RdkitModule, withH: RdkitMol, options: string): Drawn 
 }
 
 /** The least crowded drawing of `mol` with all its atoms; `undefined`: the hydrogens could not be added. */
-export function drawAllAtoms(module: RdkitModule, mol: RdkitMol, options: string): Drawn | undefined {
+export function drawAllAtoms(module: RdkitModule, mol: RdkitMol, options: string, least = 0): Drawn | undefined {
   const made = withExplicitHydrogens(module, mol, (withH) => {
-    const own = drawn(withH, options);
+    const own = drawn(withH, options, least);
     if (own.score === 0 || withH.get_molblock === undefined) return own;
-    const other = coordGen(module, withH, options);
+    const other = coordGen(module, withH, options, least);
     return other !== undefined && other.score < own.score ? other : own;
   });
   return made.opened ? made.value : undefined;
