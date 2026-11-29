@@ -63,6 +63,19 @@
   inset: -6px 0;
 }
 
+/* A phone's top bar (step 8.5h C3): the chip gives way before anything overlaps, and a long exam name takes two lines inside it. */
+@media (max-width: 899px) {
+  .examScope {
+    flex: 0 1 auto;
+  }
+
+  .examScope button[aria-haspopup="menu"] {
+    white-space: normal;
+    line-height: 1.15;
+    text-align: left;
+  }
+}
+
 .examLabel {
   color: var(--color-ink-2);
   font-size: var(--text-14);
