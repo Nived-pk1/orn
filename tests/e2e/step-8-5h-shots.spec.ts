@@ -127,3 +127,58 @@ test.describe('Part B, Pixel 7', () => {
     await page.screenshot({ path: 'screenshots/8.5h/after-b-structures-phone-menu.png' });
   });
 });
+
+test('Part C, desktop: Reactions and the mechanism steps in Condensed; P4O10 and magnesium bromide in Full', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'screenshots are taken in Chromium');
+  test.setTimeout(600_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const swapped = changedDemo((records) => {
+    const species = recordsOf<{ id: string; structure?: unknown; names?: { canonical: string }; formula?: string }>(records, 'species');
+    for (const [id, value, called] of [['spc_ethanal', 'O=P12OP3(=O)OP(=O)(O1)OP(=O)(O2)O3', 'Phosphorus pentoxide'], ['spc_ethanol', '[Mg+2].[Br-].[Br-]', 'Magnesium bromide']] as const) {
+      const found = species.find((s) => s.id === id);
+      if (found === undefined) throw new Error(`no ${id}`);
+      found.structure = { format: 'smiles', value };
+      found.names = { ...found.names, canonical: called };
+      delete found.formula;
+    }
+  });
+  await importOwn(page, swapped);
+  await leaveChapters(page);
+  await setStructures(page, 'Full');
+  await rail(page).getByRole('button', { name: 'Reactions', exact: true }).click();
+  for (const [name, file] of [['Structure of Phosphorus pentoxide', 'c-full-p4o10'], ['Structure of Magnesium bromide', 'c-full-mgbr2']] as const) {
+    const picture = page.getByRole('region', { name: 'Reactions', exact: true }).getByRole('img', { name }).filter({ visible: true }).first();
+    await expect(picture).toBeVisible({ timeout: 90_000 });
+    await both(page, picture.locator('xpath=ancestor::article[1]'), file);
+  }
+});
+
+test('Part C, desktop: the bromobutane cards and the demo mechanism steps in Condensed', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'screenshots are taken in Chromium');
+  test.setTimeout(600_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await importOwn(page, changedDemo(() => undefined));
+  await openMechanism(page, 'Aldol addition of ethanal');
+  await page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Condensed' }).check({ force: true });
+  const shoot = async (title: string, name: string): Promise<void> => {
+    const one = view(page).locator('[data-step]').filter({ hasText: title }).first();
+    await one.scrollIntoViewIfNeeded();
+    await expect(drawn(one)).toBeVisible({ timeout: 90_000 });
+    await page.waitForTimeout(1_000);
+    await both(page, one, name);
+  };
+  for (const [title, name] of ALDOL_STEPS) await shoot(title, `c-condensed-${name}`);
+  await view(page).getByRole('button', { name: 'All mechanisms' }).click();
+  await openMechanism(page, 'SN2 substitution of a haloalkane');
+  await shoot('Hydroxide attacks the carbon opposite the leaving group', 'c-condensed-sn2');
+  await rail(page).getByRole('button', { name: 'Reactions', exact: true }).click();
+  const reactions = page.getByRole('region', { name: 'Reactions', exact: true });
+  const cards = reactions.locator('article[data-reaction-id]').filter({ has: page.getByRole('img', { name: /2-Bromobutane/i }) }).filter({ visible: true });
+  await expect(cards.first()).toBeVisible({ timeout: 90_000 });
+  const count = Math.min(2, await cards.count());
+  for (let i = 0; i < count; i += 1) {
+    await cards.nth(i).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await both(page, cards.nth(i), `c-condensed-bromobutane-${i + 1}`);
+  }
+});
