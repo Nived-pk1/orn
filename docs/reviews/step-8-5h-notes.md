@@ -2,6 +2,12 @@
 
 ## Resume point
 
+2026-11-29 (latest), PAUSED by the owner ("continue tomorrow"). Part C code done and committed (7449c8b); checks and the full Chromium run green; Study DEPLOYED (83f96c60); Studio NOT deployed; NOT pushed. Record: PROGRESS "Step 8.5h Part C". LEFT, in order:
+1. Speed check, then the live specs on Study in WebKit again, whole (`ORN_BASE_URL=<Study url>`, the 13 files of RELEASE.md, `--workers=1`). Chromium is done (45 passed, 11 skipped).
+2. If green: `npm run build:studio`, `npm run deploy:studio`, the Access check (302 for Studio, 200 for Study, no preview URL).
+3. PROGRESS (live and deploy lines), PROJECT_STATE (both versions, nextStep 8.6), plan row 8.5h DONE, flaky list add WebKit `size-rule-owner.spec:50`.
+4. Commit, `git push origin master`, then the report (plain text, lines under 100 characters).
+
 2026-11-29: PART C started (C0 to C3, then B4).
 
 2026-11-28 (latest): Part B (B1-B3) deployed (Study 8aa98702, Studio 79a22ee2) and pushed; see PROGRESS "Step 8.5h Part B close". NEXT: PART C in a fresh session. The paragraph and list below are history.

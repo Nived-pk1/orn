@@ -1,7 +1,7 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-11-28",
+  "lastUpdated": "2026-11-29",
   "currentPhase": 8,
   "currentPhaseStatus": "in_progress",
   "completedPhases": [
@@ -143,11 +143,10 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-11-28",
-    "commit": "ccb8a1e",
-    "version": "8aa98702-99e7-4996-bddb-dcf4d3bbc0f8",
-    "liveSpecs": "2026-11-28 (8.5h Part B): Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0 failed",
-    "workerVersion": "539d4cd3-dc8f-4877-9698-2724cf869fcb"
+    "deployedAt": "2026-11-29",
+    "commit": "7449c8b",
+    "version": "83f96c60-e6c4-43ff-846c-92f2d6d6b2b5",
+    "liveSpecs": "2026-11-29 (8.5h Part C): Chromium 45 passed, 11 skipped, 0 failed; WebKit NOT finished (paused at 33 passed, 0 failed)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
@@ -161,9 +160,9 @@
     "protectedCheckedAt": "2026-11-28",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
-  "nextStep": "8.5h Part C (owner pictures, fallback rule), fresh session; 8.6 after",
-  "nextStepTitle": "Step 8.5h Part B (B1 to B3) deployed 2026-11-28. Next: review, then Part C.",
-  "canonicalSchemaVersion": 2,
+  "nextStep": "8.5h Part C: finish the release (WebKit live specs, Studio deploy, Access check, push); 8.6 after",
+  "nextStepTitle": "Step 8.5h Part C paused during the release on 2026-11-29: Study deployed, Studio not, nothing pushed.",
+  "canonicalSchemaVersion": 3,
   "gates": {
     "A": {
       "phase": 1,
