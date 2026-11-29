@@ -3,12 +3,14 @@
  * Without a depiction port, or while the engine has not answered, the formula and name are shown instead (a species always has a
  * readable line). The picture is an `<img>` from a blob: URL made by the port; the SVG text is never put in the page.
  */
-import { lazy, Suspense, useMemo } from 'react';
+import { useMemo } from 'react';
 import { drawingPictureOf } from '@/core/editing/drawing-picture'; // deep, not the barrel (7.3c A1)
 import type { StructureRep } from '@/core/schema';
 import { createDepictionBinding, drawingFailed, useRetryingDepiction, useStructureMode } from '@/render/svg';
 import { useInspectorEnv } from './env';
 import styles from './inspector.module.css';
+// static on purpose (8.5h size limit): a second lazy boundary here moved the depiction binding into the entry chunk (+865 bytes)
+import { OwnerDrawing } from './view-pictures';
 
 export const INSPECTOR_STRUCTURE = { width: 256, height: 160 } as const;
 /** A structure inside a mechanism step: at most 120 x 80 px (review of step 5.6b). */
@@ -16,19 +18,15 @@ export const STEP_STRUCTURE = { width: 120, height: 80 } as const;
 
 type DepictionProps = { readonly structure: StructureRep | undefined; readonly name: string; readonly fallback?: string; readonly compact?: boolean };
 
-const OwnerDrawing = lazy(() => import('./view-pictures').then((module) => ({ default: module.OwnerDrawing })));
-
 /** A species with an owner picture as its drawing (8.5h B4): the picture first, the computer drawing folded under it. */
 export function Depiction(props: DepictionProps) {
   const { state } = useInspectorEnv();
   const picture = props.structure === undefined ? undefined : drawingPictureOf(state, props.structure);
   if (picture === undefined) return <ComputerDrawing {...props} />;
   return (
-    <Suspense fallback={null}>
-      <OwnerDrawing asset={picture}>
-        <ComputerDrawing {...props} />
-      </OwnerDrawing>
-    </Suspense>
+    <OwnerDrawing asset={picture}>
+      <ComputerDrawing {...props} />
+    </OwnerDrawing>
   );
 }
 
