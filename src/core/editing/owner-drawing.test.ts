@@ -22,6 +22,13 @@ function twoPictures(): CanonicalState {
 const speciesOf = (state: CanonicalState): Species => (state.records.species as Record<string, Species>)[SPECIES] as Species;
 const chosen = (state: CanonicalState): string | undefined => drawingPictureOf(state, speciesOf(state).structure as NonNullable<Species['structure']>)?.id;
 
+/** The envelope of one choice, dispatched; a missing envelope is the test's failure. */
+function use(store: ReturnType<typeof createCanonicalStore>, assetId: string, on: boolean) {
+  const envelope = ownerDrawingEnvelope(store.getState(), SPECIES, assetId, on, NOW);
+  if (envelope === undefined) throw new Error(`no envelope for ${assetId}`);
+  return store.dispatch(envelope);
+}
+
 describe('the schema field', () => {
   const first = Object.values(loadFixtureState('maximal-valid').records.asset)[0] as Asset;
   it('accepts asDrawing: true and refuses false', () => {
@@ -35,19 +42,19 @@ describe('use as the drawing', () => {
   it('on: this picture stands in; another picture of the species stops; off: the computer drawing is back', () => {
     const store = createCanonicalStore({ initial: twoPictures(), revision: 0, validateInitial: false });
     expect(chosen(store.getState())).toBeUndefined();
-    expect(store.dispatch(ownerDrawingEnvelope(store.getState(), SPECIES, 'ast_one', true, NOW)!).ok).toBe(true);
+    expect(use(store, 'ast_one', true).ok).toBe(true);
     expect(chosen(store.getState())).toBe('ast_one');
-    expect(store.dispatch(ownerDrawingEnvelope(store.getState(), SPECIES, 'ast_two', true, NOW)!).ok).toBe(true);
+    expect(use(store, 'ast_two', true).ok).toBe(true);
     expect(chosen(store.getState())).toBe('ast_two');
     expect(Object.values(store.getState().records.asset).flatMap((a) => (a as Asset).attachedTo).filter((one) => one.asDrawing === true)).toHaveLength(1);
-    expect(store.dispatch(ownerDrawingEnvelope(store.getState(), SPECIES, 'ast_two', false, NOW)!).ok).toBe(true);
+    expect(use(store, 'ast_two', false).ok).toBe(true);
     expect(chosen(store.getState())).toBeUndefined();
   });
   it('undo is exact', () => {
     const store = createCanonicalStore({ initial: twoPictures(), revision: 0, validateInitial: false });
-    store.dispatch(ownerDrawingEnvelope(store.getState(), SPECIES, 'ast_one', true, NOW)!);
+    use(store, 'ast_one', true);
     const before = JSON.stringify(store.getState().records.asset);
-    store.dispatch(ownerDrawingEnvelope(store.getState(), SPECIES, 'ast_two', true, NOW)!);
+    use(store, 'ast_two', true);
     store.undo();
     expect(JSON.stringify(store.getState().records.asset)).toBe(before);
   });
@@ -58,7 +65,7 @@ describe('use as the drawing', () => {
   });
   it('the same structure written elsewhere (a mechanism step, a draft) is not replaced', () => {
     const store = createCanonicalStore({ initial: twoPictures(), revision: 0, validateInitial: false });
-    store.dispatch(ownerDrawingEnvelope(store.getState(), SPECIES, 'ast_one', true, NOW)!);
+    use(store, 'ast_one', true);
     const structure = speciesOf(store.getState()).structure as NonNullable<Species['structure']>;
     expect(drawingPictureOf(store.getState(), { ...structure })).toBeUndefined();
   });
