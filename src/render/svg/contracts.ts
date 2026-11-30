@@ -16,7 +16,7 @@ export type DepictionStatus =
   | { readonly state: 'loading' }
   /** `width` and `height`: the size of the drawing when the answer said it (a fixed-scale drawing; equation step, part 5). */
   /** `allAtoms`: `Depiction.allAtoms` (step 8.5g B). `note` (8.5h B4): words the view shows under the picture and in its text alternative (whose picture it is). */
-  | { readonly state: 'ready'; readonly url: string; readonly width?: number; readonly height?: number; readonly allAtoms?: boolean; readonly note?: string }
+  | { readonly state: 'ready'; readonly url: string; readonly width?: number; readonly height?: number; readonly allAtoms?: boolean; readonly note?: string; readonly picture?: { readonly ratio: number; readonly maxHeight?: number } }
   | { readonly state: 'unavailable'; readonly reason: string };
 
 /** What the layers need of a depiction manager (`createDepictionManager`); a test passes a stub. */

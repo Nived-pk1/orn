@@ -13,6 +13,7 @@ import { MapToolbar, type MapToolbarProps } from "./map-toolbar";
 const base: MapToolbarProps = {
   listing: false,
   noScene: false,
+  onExport: () => undefined,
   onToggleList: () => undefined,
   onZoomIn: () => undefined,
   onZoomOut: () => undefined,

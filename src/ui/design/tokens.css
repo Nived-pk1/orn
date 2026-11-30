@@ -166,6 +166,7 @@
   }
 }
 
+[data-export-stage],
 :root {
   /* Type roles, space, radius, motion and control heights of the reference */
   --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;

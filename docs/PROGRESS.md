@@ -7307,3 +7307,9 @@ Notes: docs/reviews/step-8-5d-notes.md. UI_ARCHITECTURE section 16 has the rule.
 - **REVIEWER (2026-11-30): accepted** (Study 83f96c60, Studio fb2342df, dbe4559). Condensed cards readable (C=C, wedge and hash visible, zoomed); SN2 wedge clear; phone header fixed.
 - **Answers to REVIEW REQUIRED (Part C).** (1) Condensed factor 1.8, outside the listed range: accepted (the screenshots read well). **Rule from now on: a value outside a listed range is a STOP and a question, not a choice.** (2) Condensed aldol step 2, the long arrow crosses the "+" and touches the C-CH3 bond tip: 8.7 list. (3) Pictures too small (a Fischer projection about 47 x 95 px): fixed in 8.6 P0. (4) MgBr2 / ZnI2 labels overlap in every mode: 8.7 list ("species with several ions: draw the ions apart"). (5) A verified picture leaves the Review list: accepted. (6) Never roll Study back below schema 3: written in docs/RELEASE.md.
 - **Owner (2026-11-30): NO laptop restart is required before a step.** If `npm run check` at default workers fails only with load timeouts, one 2-worker run is the accepted fallback; record both results here.
+
+## Step 8.6 (2026-11-30): export pictures and print stylesheet. Part A PAUSED by the owner before its close
+
+- **State.** Section 0 committed (84440ab). Part A (P0 and A2) built and committed locally; NOT deployed, NOT pushed; Part B not started. Resume: docs/reviews/step-8-6-notes.md.
+- **Owner's answer on size (2026-11-30).** Part A grew past +200 (Study +612, Studio +498 after trimming from +930 / +833); asked in the session; the owner raised Part A's limit to **+650**.
+- **Checks.** `npm run check` (4 workers): 872 files passed, 1 skipped; 9,308 tests passed, 1 skipped. Three-engine round: 551 passed, 89 skipped, 2 failed (WebKit `keyboard-walk.spec:184`, `study-edition.spec:231`; cause not yet looked at).

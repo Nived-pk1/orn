@@ -10,13 +10,13 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useStore } from 'zustand';
-import type { LayerName, SceneHit } from '@/render/svg';
+import { SceneSvg, type LayerName, type SceneHit } from '@/render/svg';
 import { ViewportScene, type Insets, type Rect, type ViewportController, type Viewport } from '@/render/viewport';
 import type { Scene } from '@/render/scene';
 import { useLayoutMode } from '@/ui/hooks';
 import { useStudyChrome } from '@/ui/study-chrome';
 import { Banner, ContextMenu, Skeleton } from '@/ui/primitives';
-import { FIT_FLOOR } from '@/render/viewport';
+import { FIT_FLOOR, rawLod } from '@/render/viewport';
 import { buildChapterIndex } from '@/core/chapters/build-index';
 import { UNCLASSIFIED_HUB_ID } from '@/core/graph';
 import { viewportToReveal } from './reveal';
@@ -40,6 +40,7 @@ import { boxesRect } from './map-geometry';
 import { useZoomToSelection } from './use-zoom-selection';
 import { initialViewOf } from './initial-view';
 import { useMapView } from './use-map-view';
+import { ExportPicture } from './export/export-lazy';
 import styles from './navigator.module.css';
 import phoneMap from './phone-map.module.css';
 
@@ -117,6 +118,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
   // the reagent words on arrow chips come from their own chunk (use-map-chips.ts)
   const { facts, chips } = useMapChips(ports);
   const [svg, setSvg] = useState<SVGSVGElement | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [chain, setChain] = useState<readonly { readonly from: string; readonly to: string }[] | undefined>(undefined);
   // the zoom is state only while arrows with chips are drawn: a quiet map re-renders nothing on a zoom (step 8.4b, A)
   const zoomLive = useRef<number | undefined>(undefined);
@@ -272,6 +274,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
             ports.ui.overview.getState().setMode(listing ? 'map' : 'list');
             announce(listing ? 'Showing the map' : 'Showing the list of families and arrows');
           }}
+          onExport={() => setExporting(true)}
           onZoomIn={() => controller?.zoomIn()}
           onZoomOut={() => controller?.zoomOut()}
           onFit={() => controller?.fit()}
@@ -365,6 +368,9 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
         </Suspense>
       ) : null}
       </div>
+      {exporting && drawn !== null ? (
+        <ExportPicture kind="map" name={chapters.find((one) => one.id === map.chapterId) === undefined ? 'Map' : `Map, ${chapters.find((one) => one.id === map.chapterId)?.title}`} scene={drawn} marks={view?.marks} marksAt={(placedFor) => map.at(placedFor)?.marks} controller={controller} svg={svg} Drawing={SceneSvg} lodOf={rawLod} depictions={depictions} onClose={() => setExporting(false)} />
+      ) : null}
       <ContextMenu
         at={input.menu?.at ?? null}
         label={input.menu?.menu.label ?? 'Canvas'}

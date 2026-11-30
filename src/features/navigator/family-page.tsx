@@ -8,17 +8,19 @@
  * "Overview", and no "Selected: ..." line (the sheet says it); a group is a coloured bar on the left, not a nested panel; while the sheet is
  * open the page keeps bottom space of the sheet's height (`--sheet-space`), and a tapped card is brought above the peek.
  */
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useStructureMode } from '@/render/svg';
 import { useLayoutMode } from '@/ui/hooks';
 import { useScopeOnly } from '@/ui/state';
 import { HiddenLine } from '@/ui/study-page';
-import { Button, EmptyState, Skeleton, VirtualList, type VirtualListHandle } from '@/ui/primitives';
+import { Button, EmptyState, IconButton, Skeleton, VirtualList, type VirtualListHandle } from '@/ui/primitives';
 import { equationBindingOf } from './depictions';
 import { FamilyCardView } from './family-card';
 import { FamilyEnvContext, type FamilyEnv } from './family-env';
 import { FamilyHeader } from './family-header';
+import { familySummaryOf } from './family-summary';
+import { ExportPicture } from './export/export-lazy';
 import { StructuresControl, StructuresMenu } from '@/ui/structures';
 import { cardKey, estimateOf, examplesWords, familyItems, groupKey, indexOfKey, type FamilyItem } from './family-items';
 import { useNavigator } from './navigator-context';
@@ -44,6 +46,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
   const list = useRef<VirtualListHandle>(null);
   const page = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
   const layout = useLayoutMode();
   const phone = layout === 'phone';
   const cameFrom = useStore(ports.ui.overview, (s) => s.phoneTab);
@@ -187,6 +190,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
       <div className={styles.toolbar} role="toolbar" aria-label="Family page tools">
         <Button onClick={close}>{phone ? `< ${cameFrom === 'map' ? 'Map' : 'Families'}` : 'Overview'}</Button>
         {phone ? null : <p className={styles.selection}>{reactionName === undefined ? 'Nothing is selected.' : `Selected: reaction ${reactionName}.`}</p>}
+        {study === undefined || study === null ? null : <IconButton label="Export picture" icon="download" onClick={() => setExporting(true)} />}
         {ports.structures === undefined ? null : (
           <div className={styles.structures}>
             {phone ? (
@@ -213,6 +217,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
         ) : (
           <FamilyEnvContext.Provider value={env}>
             <VirtualList items={items} itemKey={keyOf} estimateSize={estimateOf} renderItem={renderItem} label={`Reactions of and preparation of ${study.name}`} ref={list} />
+            {exporting ? <ExportPicture kind="family" summary={familySummaryOf({ reactions: study.counts.total, makes: study.turnsInto.length, madeFrom: study.madeFrom.length })} name={study.name} items={items} examName={scope.examName} outsideOf={outsideOf} onClose={() => setExporting(false)} /> : null}
           </FamilyEnvContext.Provider>
         )}
       </div>

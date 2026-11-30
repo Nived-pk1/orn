@@ -64,12 +64,12 @@ function Drawing(props: { readonly structure: StructureRep; readonly name: strin
   const rowScale = useRowScaleValue();
   if (status.state === 'ready') {
     // one size rule (8.5d): the standard bond length; the box follows the drawing; narrower space: shrink to the floor, then the box scrolls
-    const fit = status.width === undefined || status.height === undefined ? undefined : sizeDrawing({ width: status.width, height: status.height }, context, { available: available ?? Number.POSITIVE_INFINITY, allAtoms: status.allAtoms });
+    const fit = status.width === undefined || status.height === undefined ? undefined : sizeDrawing({ width: status.width, height: status.height }, context, { available: available ?? Number.POSITIVE_INFINITY, allAtoms: status.allAtoms, picture: status.picture });
     const note = status.note ?? (status.allAtoms === false ? CROWDED_WORDS : undefined);
     // the whole row's scale (E2 a) applies to a drawing that is not in a scrolling box; `data-bond-px` is the bond length as drawn, after every scale (E2 c)
-    const row = fit === undefined || fit.mode === 'scroll' ? 1 : rowScale;
+    const row = fit === undefined || fit.mode === 'scroll' || status.picture !== undefined ? 1 : rowScale;
     const drawn = fit === undefined ? undefined : { width: Math.max(1, Math.round(fit.width * row)), height: Math.max(1, Math.round(fit.height * row)), bondPx: Math.round(fit.bondPx * row * (props.ports.scale ?? 1) * 100) / 100 };
-    const img = <img src={status.url} alt={note === undefined ? `Structure of ${props.name}` : `Structure of ${props.name}. ${note}`} {...(drawn === undefined ? {} : { width: drawn.width, height: drawn.height, 'data-bond-px': drawn.bondPx })} />;
+    const img = <img src={status.url} alt={note === undefined ? `Structure of ${props.name}` : `Structure of ${props.name}. ${note}`} {...(drawn === undefined ? {} : { width: drawn.width, height: drawn.height, 'data-bond-px': drawn.bondPx })} {...(status.picture === undefined ? {} : { 'data-picture': '' })} />;
     const surface = <DepictionSurface>{fit?.mode === 'scroll' ? <div className={styles.scrollBox} data-scrolls="" tabIndex={0} style={{ width: fit.boxWidth }}>{img}</div> : img}</DepictionSurface>;
     if (note === undefined) return surface;
     return (

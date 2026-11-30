@@ -33,6 +33,14 @@ export const SIZE_RULES: Readonly<Record<SizeContext, SizeRule>> = {
   mechanism: { standard: 44, minWidth: 48, minHeight: 40 },
 };
 
+/** An owner picture (step 8.6 P0): its width over its height, and the height it may not pass (a raster one: 2 x its natural height). */
+export interface PictureShape {
+  readonly ratio: number;
+  readonly maxHeight?: number;
+}
+/** The smallest height of an owner picture on the page, by context (step 8.6 P0); a mechanism shows no owner picture. */
+export const PICTURE_MIN_HEIGHT: Readonly<Record<SizeContext, number>> = { family: 160, equation: 180, hero: 240, mechanism: 0 };
+
 export interface Fit {
   readonly mode: 'standard' | 'grown' | 'shrunk' | 'scroll';
   /** The scale against the context's standard: 1 down to FLOOR. */
@@ -50,10 +58,11 @@ export interface Fit {
 export const CROWDED_WORDS = 'Too crowded with all atoms; shown condensed';
 
 /** `natural`: the size RDKit gave the drawing at the fixed scale. `available`: the width of its own space; `free`: more room its row can give; `allAtoms`: it is drawn with all atoms, whose standard is `FULL_BOND_FACTOR` times larger. */
-export function sizeDrawing(natural: { readonly width: number; readonly height: number }, context: SizeContext, space: { readonly available: number; readonly free?: number; readonly allAtoms?: boolean | undefined }): Fit {
+export function sizeDrawing(natural: { readonly width: number; readonly height: number }, context: SizeContext, space: { readonly available: number; readonly free?: number; readonly allAtoms?: boolean | undefined; readonly picture?: PictureShape | undefined }): Fit {
   const rule = SIZE_RULES[context];
   const bond = rule.standard * (space.allAtoms === true ? FULL_BOND_FACTOR : 1);
   const standard = bond / FIXED_SCALE_BOND_UNITS;
+  if (space.picture !== undefined) return sizePicture(Math.max(natural.height * standard, PICTURE_MIN_HEIGHT[context]), space.picture, bond, rule, space.available);
   const wide = natural.width * standard;
   const room = Math.max(0, space.available + Math.max(0, space.free ?? 0));
   const scale = wide <= room ? 1 : Math.max(FLOOR, room / wide);
@@ -62,6 +71,16 @@ export function sizeDrawing(natural: { readonly width: number; readonly height: 
   const height = Math.max(1, Math.round(natural.height * standard * scale));
   const boxWidth = mode === 'scroll' ? Math.round(room) : Math.max(rule.minWidth, width);
   return { mode, scale, width, height, bondPx: Math.round(bond * scale * 100) / 100, boxWidth, boxHeight: Math.max(rule.minHeight, height) };
+}
+
+/** `wanted`: the larger of the computer drawing's height and the minimum. Smaller only to fit the width there is; never a box that scrolls. */
+function sizePicture(wanted: number, picture: PictureShape, bond: number, rule: SizeRule, available: number): Fit {
+  const high = Math.min(wanted, picture.maxHeight ?? Number.POSITIVE_INFINITY);
+  const scale = Math.min(1, Math.max(0, available) / (high * picture.ratio));
+  const width = Math.max(1, Math.round(high * picture.ratio * scale));
+  const height = Math.max(1, Math.round(high * scale));
+  const boxWidth = scale < 1 ? width : Math.max(rule.minWidth, width);
+  return { mode: scale < 1 ? 'shrunk' : 'standard', scale, width, height, bondPx: bond, boxWidth, boxHeight: Math.max(rule.minHeight, height) };
 }
 
 /** A row of drawings (the hero, a family scheme): shrink to the floor first, then wrap. `total`: the row's width at the standard. */

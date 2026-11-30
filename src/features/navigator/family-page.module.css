@@ -342,3 +342,7 @@
     min-height: 44px;
   }
 }
+
+.cardMenu {
+  margin-left: auto;
+}

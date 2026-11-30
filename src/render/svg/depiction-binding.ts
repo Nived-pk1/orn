@@ -23,7 +23,7 @@ type Area = { readonly width: number; readonly height: number; readonly fixedSca
 /** What the binding needs from the depiction service (the navigator's and the inspector's ports have exactly this). */
 export interface DepictionPort {
   keyOf(structure: StructureRep, size: Area, mode?: StructureMode): string;
-  depict(structure: StructureRep, size: Area, mode?: StructureMode): Promise<{ readonly ok: true; readonly svg: string; readonly width?: number; readonly height?: number; readonly atoms?: readonly DepictedAtom[]; readonly bonds?: readonly DepictedBond[]; readonly glyphs?: readonly DepictedGlyph[]; readonly allAtoms?: boolean; readonly note?: string } | { readonly ok: false; readonly reason: string; readonly message: string }>;
+  depict(structure: StructureRep, size: Area, mode?: StructureMode): Promise<{ readonly ok: true; readonly svg: string; readonly width?: number; readonly height?: number; readonly atoms?: readonly DepictedAtom[]; readonly bonds?: readonly DepictedBond[]; readonly glyphs?: readonly DepictedGlyph[]; readonly allAtoms?: boolean; readonly note?: string; readonly picture?: { readonly ratio: number; readonly maxHeight?: number } } | { readonly ok: false; readonly reason: string; readonly message: string }>;
   cancel(key: string): void;
   /** How structures are drawn now (equation step, part 4). Absent: Skeletal. A key is made in THIS mode and its fetch draws in the same one. */
   mode?(): StructureMode;
@@ -76,7 +76,7 @@ export function createDepictionBinding(port: DepictionPort, timers: DepictionTim
     // A key that left the lookup is not in the drawing any more: not an answer about the structure, so not cached.
     if (known === undefined) return { ok: false, reason: DEPICTION_BUSY };
     const answer = await port.depict(known.structure, known.area, known.mode);
-    if (answer.ok) return { ok: true, svg: answer.svg, ...(answer.width === undefined || answer.height === undefined ? {} : { width: answer.width, height: answer.height }), ...(answer.allAtoms === undefined ? {} : { allAtoms: answer.allAtoms }), ...(answer.note === undefined ? {} : { note: answer.note }) };
+    if (answer.ok) return { ok: true, svg: answer.svg, ...(answer.width === undefined || answer.height === undefined ? {} : { width: answer.width, height: answer.height }), ...(answer.allAtoms === undefined ? {} : { allAtoms: answer.allAtoms }), ...(answer.note === undefined ? {} : { note: answer.note }), ...(answer.picture === undefined ? {} : { picture: answer.picture }) };
     return { ok: false, reason: BUSY_REASONS.has(answer.reason) ? DEPICTION_BUSY : answer.reason };
   };
   const manager = createDepictionManager({

@@ -24,7 +24,7 @@ export function Structure(props: { readonly substance: RecordRef; readonly capti
   // a structure that failed only because the engine was not ready yet still reads "Drawing the structure…" (it is asked again when ready)
   const unavailable = key !== undefined && drawingFailed(status);
   // the drawing's size at the fixed scale is the size RDKit gave it; the rule decides its scale and its box
-  const fit = url === undefined || status.state !== 'ready' || status.width === undefined || status.height === undefined ? undefined : sizeDrawing({ width: status.width, height: status.height }, 'family', { available: available ?? Number.POSITIVE_INFINITY, allAtoms: status.allAtoms });
+  const fit = url === undefined || status.state !== 'ready' || status.width === undefined || status.height === undefined ? undefined : sizeDrawing({ width: status.width, height: status.height }, 'family', { available: env.exporting === true ? Number.POSITIVE_INFINITY : (available ?? Number.POSITIVE_INFINITY), allAtoms: status.allAtoms, picture: status.picture });
   // the line under the picture: whose picture it is (8.5h B4), else that all atoms did not fit
   const note = url !== undefined && status.state === 'ready' ? status.note ?? (status.allAtoms === false ? CROWDED_WORDS : undefined) : undefined;
   const rule = SIZE_RULES.family;
@@ -67,7 +67,7 @@ export function Structure(props: { readonly substance: RecordRef; readonly capti
     </div>
   );
   return (
-    <figure ref={measure} className={scheme.substance} data-substance-id={props.substance.id} {...(props.writtenAs === undefined ? {} : { 'data-text-box': '' })}>
+    <figure ref={measure} className={scheme.substance} data-substance-id={props.substance.id} {...(key !== undefined && !unavailable && url === undefined ? { 'data-pending': '' } : {})} {...(props.writtenAs === undefined ? {} : { 'data-text-box': '' })}>
       {/* a drawing sits on the one paper wrapper (8.5f); outside the box, so a scrolling box fades into the paper. A text box does not. */}
       {url === undefined ? box : <DepictionSurface>{box}</DepictionSurface>}
       {note === undefined ? null : <span className={scheme.crowded}>{note}</span>}

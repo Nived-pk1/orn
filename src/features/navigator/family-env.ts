@@ -21,6 +21,8 @@ export interface FamilyEnv {
   readonly openStructure?: (ref: RecordRef) => void;
   /** Opens a named reaction's page (7.4 D): the badge on the card becomes a button. Absent: the badge is plain text. */
   readonly openNamed?: (namedReactionId: string) => void;
+  /** Laid out for a picture (step 8.6): every drawing at its standard size, nothing shrinks or scrolls. */
+  readonly exporting?: boolean;
   /** What the textbook equation needs (equation step, part 5): its drawings' binding, the chem facts and the Names setting. Absent: formulas and names only. */
   readonly equation?: {
     readonly binding: DepictionBinding | undefined;

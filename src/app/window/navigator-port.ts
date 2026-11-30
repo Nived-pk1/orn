@@ -30,6 +30,7 @@ export function createNavigatorPorts(
   // an owner picture stands in for the computer drawing (8.5h B4) only for a reading drawing (one with a bond standard)
   const pictureFor = (structure: StructureRep, size: { readonly bondPx?: number }) => (size.bondPx === undefined ? undefined : drawingPictureOf(services.store.getState(), structure));
   const held = new Map<string, Blob>();
+  const made = new Map<string, Blob>();
   return {
     store: services.store,
     indexes: { current: () => services.indexes.current() },
@@ -88,8 +89,17 @@ export function createNavigatorPorts(
       },
       // Object URLs are a browser API: made and revoked here, never in the feature. The SVG is sanitised text from the chem service.
       // (an owner picture's answer is a token: its stored bytes are held under it)
-      createUrl: (svg) => URL.createObjectURL(held.get(svg) ?? new Blob([svg], { type: 'image/svg+xml' })),
-      revokeUrl: (url) => URL.revokeObjectURL(url),
+      createUrl: (svg) => {
+        const blob = held.get(svg) ?? new Blob([svg], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        made.set(url, blob);
+        return url;
+      },
+      revokeUrl: (url) => {
+        made.delete(url);
+        URL.revokeObjectURL(url);
+      },
+      blobOf: (url) => made.get(url),
     },
     ...(structures === undefined ? {} : { structures }),
     ...(facts === undefined ? {} : { facts }),

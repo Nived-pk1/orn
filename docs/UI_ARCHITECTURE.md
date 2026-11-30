@@ -291,3 +291,33 @@ One pure module, `src/render/equation/size-rule.ts`, decides the size of every d
 - **Step 8.5h Part C (2026-11-29).** Condensed bonds are 1.8 times the context's standard (a bond between two labels shows at least 12 px at the family standard); a crowded Full drawing falls back only when Condensed is clean (ADR-038 addendum 4).
 - **Owner pictures (8.5h B4, ADR-050).** Studio: a species editor's Pictures section has “Use as the drawing” / “Use the computer drawing”. Every reading drawing then shows the picture with “Owner’s picture”; the inspector shows it first and folds “Computer drawing”.
 - **Studio phone header (8.5h C3).** With the edition marker the phone bar is a grid: the marker under the title, the exam chip shrinks and may take two lines; nothing overlaps from 360 px.
+
+## 17. Export pictures (step 8.6 Part A)
+
+**What a student gets.** "Export picture" in each reaction card's "..." menu, as an icon button in the family page's toolbar, and in the map
+toolbar's More menu (wide screens only; the phone map has no export). A small dialog: SVG or PNG (2 x); for the map "This view" or "Whole
+map". The file is `<name> - ORN.svg|png`.
+
+**What is in it.** Always the light paper look. Drawings at their standard size (no shrink, no scroll box), in the Structures mode chosen,
+owner pictures as shown. A card: title, status words when not verified ("Not yet reviewed", "Needs checking"), outside-exam words, the
+scheme of each group; folded examples are counted in words; no buttons, chips or full equation. A family page: name, summary, sections,
+groups, cards. At most 60 cards and 16,000 px; beyond that the dialog says so and offers the first part (the footer counts what is left
+out) or the whole page as SVG only (at most 500 cards). The map: boxes, arrows, chips and marks as drawn, with the arrow key under it; no
+selection or focus ring.
+
+**How.** `src/render/export` (lazy) turns an off-screen rendering of the SAME components, in a `data-theme="light"` island
+(`[data-export-stage]` repeats the token aliases), into one SVG built with `createElementNS` and XMLSerializer: boxes and borders, one
+`<text>` per line at its measured place, inline SVG with computed styles as presentation attributes, pictures as `data:` URLs (the Blob
+behind each object URL: `NavigatorDepictions.blobOf`). No script, no `style` or `class`, no outside reference, no CSP change. The tree is
+never attached to a document (a connected `<style>` would be an inline style of the page).
+
+**Fonts.** IBM Plex Sans latin 400 and 600 are inside the file as `@font-face` data. Letters that font does not hold (Greek, many arrows,
+Unicode subscripts, the mono font of map formulas) come from the viewer's device, as on screen (stack: system-ui and its fallbacks).
+
+**Browser differences handled.** `non-scaling-stroke` is written as scaled widths and dashes; markers say `overflow="visible"`; words of
+one line are one text (a browser's own word boxes could eat the spaces). PNG: the SVG on a 2 x canvas; a browser that cannot make it says
+so in the dialog.
+
+**Owner pictures (P0).** Shown height = the larger of the computer drawing's height and the context minimum (card 160, equation 180, hero
+240 px); width by the picture's proportions; smaller only to fit the width; a raster picture at most 2 x its natural size
+(`render/equation/size-rule.ts`). The inspector's own picture figure is unchanged.

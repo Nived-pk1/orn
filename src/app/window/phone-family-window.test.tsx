@@ -135,7 +135,7 @@ describe('the family page toolbar on a phone (equation step, part 6)', () => {
     const app = await openFamily('cls_alcohols');
     expect(within(toolbar()).queryByRole('radiogroup')).toBeNull();
     const button = within(toolbar()).getByRole('button', { name: 'Structures: Skeletal' });
-    expect(within(toolbar()).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['< Families', 'Structures: Skeletal']);
+    expect(within(toolbar()).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['< Families', 'Export picture', 'Structures: Skeletal']);
     button.focus();
     fireEvent.keyDown(button, { key: 'Enter' });
     const radios = within(screen.getByRole('menu')).getAllByRole('menuitemradio');

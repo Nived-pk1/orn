@@ -2,7 +2,8 @@
  * The export screen's port (step 5.9b), made from the app services. The feature imports none of this. Export reads only, so it works in
  * every tab mode (a follower, a read-only tab, a session-only tab); the one thing that stops it is another whole-state operation.
  */
-import { downloadBlob, type ExportPorts } from '@/features/data-exchange';
+import type { ExportPorts } from '@/features/data-exchange';
+import { downloadBlob } from '@/ui/download';
 import type { RecordRef } from '@/core/schema';
 import { createDescriber } from '@/core/graph/family/describe';
 import type { AppStatus } from '@/app/services';

@@ -1,0 +1,126 @@
+/* "Export picture" (step 8.6 A2): the dialog and the off-screen sheets a picture is laid out on. Colours are tokens; the stage is a light
+   island (data-theme="light", tokens.css). */
+.choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-14);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-14);
+}
+
+/* out of sight, but laid out: a picture is measured here */
+.offscreen {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  pointer-events: none;
+}
+
+.stage {
+  width: max-content;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* nothing in a picture is squeezed or scrolls: a drawing keeps its standard size and the picture grows with it */
+.stage figure,
+.stage figure * {
+  max-width: none;
+}
+
+.stage figcaption,
+.stage figcaption * {
+  max-width: 14rem;
+}
+
+.sheetCard {
+  width: max-content;
+  min-width: 30rem;
+  max-width: 57.5rem;
+}
+
+.sheetFamily {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 57.5rem;
+}
+
+.sheetPhone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 22.5rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-8);
+}
+
+.card p,
+.card h4,
+.card h5 {
+  margin: 0;
+}
+
+.small {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-12);
+}
+
+.footer {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.sheetMap {
+  width: max-content;
+}
+
+.mapHolder {
+  position: relative;
+}
+
+.mapKey {
+  width: max-content;
+  min-width: 20rem;
+}
+
+.familyGroup {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
+.familyName {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  margin: 0;
+  font-size: var(--text-24);
+}
+
+.familyFormula {
+  color: var(--color-ink-2);
+  font-size: var(--text-16);
+  font-weight: 400;
+}

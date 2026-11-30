@@ -24,7 +24,7 @@ export function useRowScale(available: number | undefined, enabled: boolean, wat
     }
     const measure = (): void => {
       const parts = [...node.children].map((child) => child.getBoundingClientRect().width);
-      const drawings = [...node.querySelectorAll('img')].reduce((sum, img) => sum + img.getBoundingClientRect().width, 0);
+      const drawings = [...node.querySelectorAll('img:not([data-picture])')].reduce((sum, img) => sum + img.getBoundingClientRect().width, 0);
       const gap = Number.parseFloat(getComputedStyle(node).columnGap) || 0;
       const total = naturalRowWidth({ parts, drawings, gap }, current.current);
       const next = total <= 0 ? 1 : rowScale(total, available).scale;

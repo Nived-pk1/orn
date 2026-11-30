@@ -40,6 +40,8 @@ export interface MapToolbarProps {
   readonly listing: boolean;
   readonly noScene: boolean;
   readonly onToggleList: () => void;
+  /** "Export picture" (step 8.6). */
+  readonly onExport: () => void;
   readonly onZoomIn: () => void;
   readonly onZoomOut: () => void;
   readonly onFit: () => void;
@@ -97,6 +99,7 @@ export function MapToolbar(props: MapToolbarProps) {
   const open = arrow === undefined ? { label: 'Open family', onSelect: props.onOpenFamily, reason: props.noScene ? NOTHING : props.openReason } : { label: 'Open reactions', onSelect: arrow.onOpen, reason: arrow.unavailable };
   const more: MenuItem[] = [
     { id: 'list', label: props.listing ? 'Show the map' : 'List', onSelect: props.onToggleList },
+    { id: 'export-picture', label: 'Export picture', onSelect: props.onExport, ...unavailable(props.listing ? 'the List view is not a picture' : props.noScene ? NOTHING : undefined) },
     ...(chainMoved ? [{ id: 'chain', label: 'From A to B', onSelect: props.onToggleChain, ...unavailable(props.noScene ? NOTHING : undefined) }] : []),
     ...(props.unanchored === undefined ? [] : [{ id: 'unanchored', label: `Unanchored reactions (${props.unanchored.count})`, onSelect: props.unanchored.onToggle, ...unavailable(props.unanchored.reason) }]),
   ];
