@@ -2,8 +2,25 @@
 
 ## Resume point
 
-2026-11-30, "continue": check green (872 files, 9,308 tests; the timing test passed alone first). Part A committed; releasing now.
-The owner asked: STOP after Part A and save; Part B runs in a new terminal.
+2026-11-30: Part A CLOSED, deployed (Study 027cf764, Studio d7e90ab7) and pushed. STOPPED here by the owner: Part B runs in a new
+terminal. The owner says "Run Part B of 8.6".
+
+To run Part B:
+- Read CLAUDE.md, docs/PROJECT_STATE.json, then `Claude outputs/ORN_SONNET_8.6_PROMPT.md` (STANDING RULES, Part B, PART B CLOSE, REPORT).
+- START: git status clean, stash empty, HEAD = origin = the "Part A released" commit (docs only, over 35402f1) or later; else STOP.
+- Fresh base sizes on that HEAD (build:smoke, scripts/initial-js-size.mjs, main CSS gzip, lazy chunks touched). Part B's initial JS
+  limit is +200 bytes per edition (the +650 was for Part A only).
+- Nothing of Part B is written. No print CSS exists.
+
+For the REPORT, which covers both parts (Part A's part is not yet given to the owner): this file (A1 facts, plan, RED, P0 numbers,
+sizes) and PROGRESS "Step 8.6 Part A" (checks, screenshot lines, disclosures, versions). Hashes: 84440ab (section 0), 0922640,
+35402f1, then the release record. Also to disclose: the first full check after the pause failed one timing test
+(search/palette/parse.test.ts), which passed alone and in the next full check.
+REVIEW REQUIRED so far: the 500-card ceiling for "Whole page (SVG only)"; the open WebKit Key popover fault (older than this step).
+
+Working notes: speed check = `node -e "let s=0;const t=Date.now();for(let i=0;i<3e8;i++)s+=i&7;console.log(Date.now()-t,s>0)"`
+(limit 1.3 s; 1.22 s at the last run). Always name Playwright specs and --project. `npm run check | tail` exits 0 from the pipe: print
+the check's own exit code. Some files are CRLF. screenshots/ is git-ignored.
 
 ## START (Part A)
 
