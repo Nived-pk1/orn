@@ -57,6 +57,12 @@ would keep serving the old build until it is deleted by hand.
 Try it locally first: `npm run build`, then `npx wrangler dev` (http://127.0.0.1:8787) serves `dist/` with the same `_headers`; for Studio
 `npx wrangler dev -c wrangler.studio.jsonc`.
 
+## Never roll Study back below data schema 3 (reviewer, 2026-11-30)
+
+Schema 3 is live on Study since step 8.5h. A visitor's stored data has been migrated; a build that knows only schema 2 or lower would open
+it read-only. Never `wrangler rollback` Study (or Studio) to a Worker version older than 8.5h Part C (Study 83f96c60): fix forward instead.
+This limits the rollback in "Deploy again" step 3.
+
 ## Access (Studio)
 
 Studio is protected by Cloudflare Access in front of the Worker; the app holds no secret and checks no identity. The user does every dashboard
