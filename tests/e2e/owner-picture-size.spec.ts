@@ -80,5 +80,8 @@ test.describe('phone: Pixel 7', () => {
     expect(Math.abs(size.width / size.height - 4.5)).toBeLessThan(0.15);
     expect(size.width).toBeGreaterThan(200); // as wide as the card allows
     await page.screenshot({ path: shot('card-pixel7') });
+    await page.getByRole('button', { name: 'Card menu' }).filter({ visible: true }).first().click();
+    await expect(page.getByRole('menuitem', { name: 'Export picture' })).toBeVisible();
+    await page.screenshot({ path: shot('card-menu-pixel7'), animations: 'disabled' });
   });
 });

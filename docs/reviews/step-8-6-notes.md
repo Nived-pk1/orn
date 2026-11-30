@@ -2,19 +2,8 @@
 
 ## Resume point
 
-2026-11-30, PAUSED by the owner ("pause and save progress"). WAIT for the owner to say continue. Part A code committed LOCALLY (pause
-point); NOT deployed, NOT pushed. `npm run check` green at default (4) workers: 872 files passed, 1 skipped; 9,308 tests passed, 1 skipped.
-Three-engine round (2 workers, 41.7 min): 551 passed, 89 skipped, 2 FAILED, both WebKit, cause NOT yet looked at:
-- `keyboard-walk.spec.ts:184` (List view on a large file): the "Key" dialog stayed open (expected 0, got 1). It is on the map toolbar,
-  which gained a More item: check against the START code before calling it flaky.
-- `study-edition.spec.ts:231`: page error "Cannot load .../worker-search-*.js due to access control checks" at kit.ts:80.
-LEFT, in order:
-1. Run both failures alone and on START (84440ab); fix or record.
-2. The round did not include the serial projects: run navigator.spec and layout-guard.spec (chromium-serial) as touched.
-3. Speed check; re-run export-picture + owner-picture-size, then OPEN and zoom each picture in screenshots/8.6 (they predate the size
-   trim: re-check the family header and the copied arrow key). Pixel 7 card menu has no screenshot yet.
-4. Fresh sizes (limit +650, owner's answer). PROGRESS "Step 8.6 Part A", PROJECT_STATE.
-5. Commit, deploy per RELEASE.md (Study, live specs, Studio, Access check), push. Then Part B.
+2026-11-30, "continue": check green (872 files, 9,308 tests; the timing test passed alone first). Part A committed; releasing now.
+The owner asked: STOP after Part A and save; Part B runs in a new terminal.
 
 ## START (Part A)
 
@@ -58,3 +47,24 @@ LEFT, in order:
 - Size today: `owner-picture.ts:23-29` `ownerDrawingSize` = computer drawing's height (1.5 to 8 bonds), width by ratio, at most 10 bonds;
   `owner-picture.ts:43` returns it as drawing units; `size-rule.ts:53` `sizeDrawing` then scales by the context standard.
 - Contexts: `family-structure.tsx:27` (card, 28 px bond), `term-view.tsx:67` (equation 34 / hero 40).
+
+## RED (Part A)
+
+- 17:09 vitest picture-size + owner-picture -> 11 failed, 2 passed.
+- 17:09:20-17:10:17 playwright owner-picture-size (chromium) -> 2 failed.
+- 17:19:35 vitest render/export + navigator/export -> 4 files failed (modules missing).
+
+## P0 numbers
+
+- Before: the 47 x 95 test SVG showed 21 x 42 px on the desktop card; the wide PNG on a Pixel 7 was 189 px wide.
+- After: at least 160 px tall on the card; nothing clipped (the picture covers its box's 1 px border only).
+
+## Size (Part A)
+
+- First build +930 Study / +833 Studio. Trimmed (one lazy chunk, no new shared-module splits): +612 / +498.
+- Asked; the owner raised Part A's limit to +650 bytes. Part B keeps +200.
+- Study breakdown at +612: card menu 277, P0 sizing 132, object URL -> Blob registry 75, the rest about 128.
+- Final (build:smoke, as the base): initial JS Study 341,098 (+633) / Studio 345,073 (+502). Main CSS 14,663 (+35).
+- Lazy: export-host 7,678 + CSS 559 (new); family-page 4,121 (+114; Studio 4,155, +116); navigator-canvas 41,114 (+109; Studio
+  40,774, +119); map-toolbar 2,791 (+40; Studio 2,654, +38); family-page.css 1,216 (0); reaction-card-host 797 (+2);
+  depictions-port 10,964 (-2); worker-chem 73,710 (0).

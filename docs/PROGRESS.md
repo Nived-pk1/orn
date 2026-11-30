@@ -7313,3 +7313,25 @@ Notes: docs/reviews/step-8-5d-notes.md. UI_ARCHITECTURE section 16 has the rule.
 - **State.** Section 0 committed (84440ab). Part A (P0 and A2) built and committed locally; NOT deployed, NOT pushed; Part B not started. Resume: docs/reviews/step-8-6-notes.md.
 - **Owner's answer on size (2026-11-30).** Part A grew past +200 (Study +612, Studio +498 after trimming from +930 / +833); asked in the session; the owner raised Part A's limit to **+650**.
 - **Checks.** `npm run check` (4 workers): 872 files passed, 1 skipped; 9,308 tests passed, 1 skipped. Three-engine round: 551 passed, 89 skipped, 2 failed (WebKit `keyboard-walk.spec:184`, `study-edition.spec:231`; cause not yet looked at).
+
+## Step 8.6 Part A (2026-11-30): owner pictures' minimum height and "Export picture"
+
+- **Built.** P0: an owner's picture is at least the larger of the computer drawing's height and the context minimum (card 160, equation 180, hero 240 px), made smaller only to fit the width; a raster picture never above 2 x its size. "Export picture" (SVG or PNG 2 x) on each reaction card (a new "Card menu"), the family page header and the map toolbar (This view or Whole map). Always light, standard sizes, current Structures mode, lazy chunk. No CSP change. UI_ARCHITECTURE section 17.
+- **Font.** IBM Plex Sans latin 400 and 600 are embedded as data: fonts; other glyphs (Greek, arrows, some subscripts) come from the reader's device, as on screen.
+- **RED, P0 numbers, sizes.** docs/reviews/step-8-6-notes.md.
+- **Sizes over START.** Initial JS Study +633 / Studio +502 (limit raised by the owner to +650, after a trim from +930 / +833); main CSS +35; export chunk 7,678 + 559 CSS.
+- **Checks.** `npm run check` (4 workers): 872 files passed, 1 skipped; 9,308 tests passed, 1 skipped. Three-engine round: 551 passed, 89 skipped, 2 failed (both WebKit, below). Serial specs navigator + layout-guard (Chromium): 17 passed. Export and picture-size specs after the size trim: 13 passed, 2 skipped.
+- **The two WebKit failures.** `keyboard-walk.spec:184` (the Key popover does not close on Esc after its "Show" button): failed 4 of 5 runs on the START code (84440ab) too, so it is older than this step; NOT fixed, open. `study-edition.spec:231` (a search worker file "cannot load due to access control checks"): passed 3 of 3 alone; seen once, under load.
+- **Screenshots** screenshots/8.6 (each opened):
+  - export-card.png, from dark mode: light card, title, "Not yet reviewed", ethene to ethanol with reagent and conditions; no buttons.
+  - card-svg-opened.png: the same card's SVG in a browser tab looks the same as the PNG.
+  - export-family.png: the whole Alcohols page as one tall picture: header, both sections, every group and card; one card says "1 example is not in this picture".
+  - export-map-view.png: the map as on screen with Alcohols selected: arrows, chips, counts, legend; some arrow heads sit under chips, as on screen; the selection ring is not drawn.
+  - export-map-whole.png: every family box, arrows, labels and legend.
+  - dialog-card-dark.png, dialog-map-dark.png: SVG or PNG (2 x), This view or Whole map, "The picture is light".
+  - dialog-oversize-dark.png: says 84 cards, at most 60 and 16,000 px; First part or Whole page (SVG only).
+  - p0-card-desktop.png: the tall owner picture is large and readable, marked "Owner's picture". p0-card-pixel7.png: the wide picture fills the card width, uncut.
+  - p0-card-menu-pixel7.png: the card menu on a phone shows "Export picture".
+- **Disclosed.** Cards had no menu before (new). The phone map has no export. The inspector's own picture figure is not changed by P0; mechanisms have no picture minimum. The old 8 and 10 bond caps on owner pictures are removed. "Whole page (SVG only)" stops at 500 cards (a bound of mine, for review). A failing PNG on a very large canvas on iOS was not tested. The size was trimmed before the owner was asked. downloadBlob moved to src/ui. Tests changed: the phone family toolbar list and the map toolbar's base props gained the new item.
+- **PAUSED again by the owner (2026-11-30); Part A is NOT closed.** The last `npm run check` on this tree failed on one timing assertion (`src/search/palette/parse.test.ts`, linear growth: 106.2 against 83.9; 9,307 passed, 1 failed). The counts under Checks are from the run on 0922640. Not committed, not deployed, not pushed. Resume: docs/reviews/step-8-6-notes.md.
+- **Continued (2026-11-30).** The timing test passed alone (18 of 18) and the whole check run again: 872 files passed, 1 skipped; 9,308 tests passed, 1 skipped. Committed; release next.
