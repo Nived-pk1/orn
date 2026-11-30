@@ -1,7 +1,7 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-11-29",
+  "lastUpdated": "2026-11-30",
   "currentPhase": 8,
   "currentPhaseStatus": "in_progress",
   "completedPhases": [
@@ -146,22 +146,22 @@
     "deployedAt": "2026-11-29",
     "commit": "7449c8b",
     "version": "83f96c60-e6c4-43ff-846c-92f2d6d6b2b5",
-    "liveSpecs": "2026-11-29 (8.5h Part C): Chromium 45 passed, 11 skipped, 0 failed; WebKit NOT finished (paused at 33 passed, 0 failed)"
+    "liveSpecs": "2026-11-29 (8.5h Part C): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker, run whole 2026-11-30) 44 passed, 12 skipped, 0 failed"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-11-28",
-    "version": "79a22ee2-eb79-4ef5-aeea-59a756ceff9d",
+    "deployedAt": "2026-11-30",
+    "version": "fb2342df-38dc-4408-abfa-a001c56c7c59",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "ccb8a1e",
-    "protectedCheckedAt": "2026-11-28",
+    "commit": "7449c8b",
+    "protectedCheckedAt": "2026-11-30",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
-  "nextStep": "8.5h Part C: finish the release (WebKit live specs, Studio deploy, Access check, push); 8.6 after",
-  "nextStepTitle": "Step 8.5h Part C paused during the release on 2026-11-29: Study deployed, Studio not, nothing pushed.",
+  "nextStep": "8.6: export pictures (SVG/PNG from a card, family page and map) and a print stylesheet",
+  "nextStepTitle": "Step 8.5h closed 2026-11-30: both editions deployed from 7449c8b and pushed; awaiting review.",
   "canonicalSchemaVersion": 3,
   "gates": {
     "A": {
@@ -294,6 +294,7 @@
     "exportEndToEnd": "step 5.9b, Chromium against the production build: P-02 in a real browser (the demo exported, imported into a fresh context through the import screen, exported again: SHA-256 equal), INV-19 (two exports of the same state identical), a package with a 1x1 PNG re-imports and exports again with its image byte for byte, Cancel gives no download, axe, zero policy violations; the three-engine smoke gains \"an export downloads a file\". Full run: 116 passed, 1 skipped (the 5.1d fixme), 0 failed (Chromium 102, Firefox 7, WebKit 7)"
   },
   "openItems": [
+    "-> step 8.7 flaky list (8.5h Part C): WebKit size-rule-owner.spec:50 (\"Element is not attached to the DOM\" once in a long round; 3 of 3 passed alone).",
     "-> next time the entry changes for another reason (step T review, TH-02): 7 ResizeObservers set state inside the callback (study-parts, family-page, map-toolbar, use-chain-reveal, phone-sheet, shell); use rAF like equation does.",
     "-> step 8.5 (reviewer 2026-11-22): look at WebKit app.spec.ts:74 (line 79, getByText(/Check unavailable/) not found in 60 s) and arrows.spec.ts:152 (line 166, [data-overlay=\"hover\"] count 0, expected 1), at most 30 minutes each; fix if found, otherwise keep them listed with what was learned. Known WebKit failures, also before step T.",
     "-> step T leftovers (flaky list, 7): WebKit app.spec.ts:74 and arrows.spec.ts:152 fail on WebKit runs, also before step T (cause not found); Firefox app-essentials-b:26 under load (layout worker 2000 ms); unproven causes: free-areas A3, study-edition:118, notices-band, exam-chip:21.",
@@ -301,10 +302,10 @@
     "-> Phase 9 (watch): Tests close to their timeouts under load: review-grouping phone 3.3 s of 5 s; first lazy-view test in four window files ~0.9 s of 1 s. 8.2a (reviewer, 2026-11-04): the three load-marginal tests are review-grouping, phone-precursors-window and reactions-window; run npm run check at default workers and only if those alone fail, ORN_TEST_WORKERS=2 npm run check (fully green), reporting both. 8.2a: default workers were green (693 files, 7,948 tests). 8.3b (reviewer, 2026-11-06): the Firefox `review-queue marquee` e2e timeout came back at 8.2b and 8.3; it belongs to this item (test-timeout margins), with the family page and toolbar now lazy chunks whose first import in a window test takes seconds (the close round removed the raised limits: those tests warm the lazy module in beforeAll).",
     "-> Phase 9 (performance hardening): 'navigator overview, every hub expanded' (dense) sits at the 16 ms budget (16.11 at 6.9).",
     "-> Phase 7 (reagent explorer): show a reagent profile's conditions BESIDE a reaction that uses the profile, never merged into the stage's arrow text (6.6a review V1). -> 7.3 (2026-10-24).",
-    "-> later (schema v3 candidate): pictures on a single mechanism step need a schema change (asset attachment to a step): a RecordRef cannot name a step; 6.5b builds mechanism pictures only (ADR-038 addendum).",
-    "-> later (schema v3 candidate): structured value + unit for numeric species properties (needs a unit decision per key); 6.6a edits a property as the schema types it (key, label, value text with the unit written in it, note, citations).",
-    "-> later (schema v3 candidate): exam kind (board / entrance) for the grouped scope selector. The exam record has no such field, so the selector stays a flat list by exam name, then version (Exams step part 3, reviewer decision 2026-10-21).",
-    "-> later (schema v3 candidate, owner 2026-11-23, FUTURE row 9.1): \"Does not apply to\": a general reaction may list the families it does NOT apply to (for example 3-degree alcohols); routes, Precursors and family pages enforce it instead of a note. Amendment procedure when built (version bump, migration step, frozen fixtures).",
+    "-> later (schema v4 candidate): pictures on a single mechanism step need a schema change (asset attachment to a step): a RecordRef cannot name a step; 6.5b builds mechanism pictures only (ADR-038 addendum).",
+    "-> later (schema v4 candidate): structured value + unit for numeric species properties (needs a unit decision per key); 6.6a edits a property as the schema types it (key, label, value text with the unit written in it, note, citations).",
+    "-> later (schema v4 candidate): exam kind (board / entrance) for the grouped scope selector. The exam record has no such field, so the selector stays a flat list by exam name, then version (Exams step part 3, reviewer decision 2026-10-21).",
+    "-> later (schema v4 candidate, owner 2026-11-23, FUTURE row 9.1): \"Does not apply to\": a general reaction may list the families it does NOT apply to (for example 3-degree alcohols); routes, Precursors and family pages enforce it instead of a note. Amendment procedure when built (version bump, migration step, frozen fixtures).",
     "-> 6.6 (presentation): making a class a map family (navigator anchor, arrangement cell). The 6.2b class editor only says, read-only, whether a class is one (ADR-040 addendum D2).",
     "NEW (6.2a review, 2026-10-19): membership SMARTS for the demo classes: a content decision for the content track, REVIEW REQUIRED. Demo chemistry is never edited to make a test or a screen work.",
     "NEW (phone mode A review, 2026-10-16, Phase 9): pre-built brotli for the RDKit wasm (1,703,694 B vs 2,318,206 B served, -614 kB) and index.js (327,005 B vs 397,007 B, -70 kB); first check whether Workers static assets serve pre-compressed files.",

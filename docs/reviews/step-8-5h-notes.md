@@ -2,6 +2,8 @@
 
 ## Resume point
 
+2026-11-30: DONE. The release below is finished (see PROGRESS "Step 8.5h Part C"). NEXT: 8.6. The list below is history.
+
 2026-11-29 (latest), PAUSED by the owner ("continue tomorrow"). Part C code done and committed (7449c8b); checks and the full Chromium run green; Study DEPLOYED (83f96c60); Studio NOT deployed; NOT pushed. Record: PROGRESS "Step 8.5h Part C". LEFT, in order:
 1. Speed check, then the live specs on Study in WebKit again, whole (`ORN_BASE_URL=<Study url>`, the 13 files of RELEASE.md, `--workers=1`). Chromium is done (45 passed, 11 skipped).
 2. If green: `npm run build:studio`, `npm run deploy:studio`, the Access check (302 for Studio, 200 for Study, no preview URL).
