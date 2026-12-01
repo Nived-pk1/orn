@@ -7404,6 +7404,15 @@ ab462d3 (e).
   (2) Firefox-serial `navigator.spec:279`: axe color-contrast on inspector panel elements (the panel still fading in). Each then passed
   3 of 3 alone. Phone coverage: the Pixel 7 tests inside the specs (Chromium); the config has no separate phone projects.
 - **Not deployed:** the run could not finish before the 13:00 deploy cut-off. Production is the 8.6 Part B release (f0f89aa).
+- **REVIEWER (2026-12-01 afternoon): 8.6 Part B accepted** (Study 268ecfba, Studio 01cd7f2a, f0f89aa). 8.7 items a, b, c, e accepted
+  as far as they go; d partly. **PHASE 8 VERDICT: NOT YET CLOSED**; it closes after 8.7b (clean full run, deploy, reviewer look).
+  Watchdog started 07:31 and logged nothing else (no stall); the 13:40 shutdown came before its next check. Tree clean at aa1bdbf,
+  `wip/8.7d3-2026-12-01` kept. The reviewer opened and zoomed every 8.7 picture and the print PDFs of the 11:41 run. Answers:
+  (1) d3: option A, see 8.7b item A. (2) The "screenshot QA list" is the plan's "visual QA pass against UI_ARCHITECTURE.md section 3"
+  (plan line under the Phase 8 table): 8.7b item F writes it. (3) The map check (boxes, arrows) is accepted as the snapshot test; 8.7b
+  adds the same for a card. (4) Deploy 8.7 after a clean full run: yes, in 8.7b.
+- **Flaky list, under investigation (8.7b item E), NOT accepted flakes:** Firefox-serial `navigator.spec:279` and WebKit
+  `study-edition.spec:233` (both in the 11:37 full run above).
 
 ## Amendments (2026-12-01, step 8.7, bound)
 
