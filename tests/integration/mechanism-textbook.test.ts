@@ -186,6 +186,29 @@ describe('arrows keep off their own molecules (A4)', () => {
     expect(Math.min(...lines.map((line) => toSegment(tip, line)))).toBeGreaterThanOrEqual(3);
   }, 60_000);
 
+  // step 8.7b B1: an arrowhead that ends on an atom keeps the gap (3 units; the head stroke and a bond stroke are 2 wide) with its WHOLE head
+  it('a head that ends on an atom (a formed bond ends on its atom too) keeps the gap from every bond line', async () => {
+    const close: string[] = [];
+    let checked = 0;
+    for (const { id, step } of drawnSteps) {
+      const { lines, arrows } = await obstacles(step);
+      const { loaded } = await composed(step);
+      const bonded = new Set(loaded.before.flatMap((p) => p.drawn.bonds.map((b) => [b.a, b.b].sort((x, y) => x - y).join())));
+      arrows.forEach((arrow, k) => {
+        const to = (step.electronMovements[k] as MovementInput).to;
+        const onAtom = to.kind === 'atom' || (to.kind === 'bond' && !bonded.has([...to.atoms].sort((x, y) => x - y).join()));
+        if (!onAtom) return;
+        checked += 1;
+        const tip = arrow.head.tip;
+        const head = arrow.head.wings.flatMap((w) => Array.from({ length: 11 }, (_, i) => ({ x: tip.x + ((w.x - tip.x) * i) / 10, y: tip.y + ((w.y - tip.y) * i) / 10 })));
+        const least = Math.min(...head.flatMap((p) => lines.map((line) => toSegment(p, line))));
+        if (least < 3) close.push(`${id} arrow ${k + 1}: ${least.toFixed(1)} units`);
+      });
+    }
+    expect(checked).toBeGreaterThanOrEqual(2);
+    expect(close).toEqual([]);
+  }, 60_000);
+
   it('there are the demo steps to check', () => {
     expect(drawnSteps.length).toBeGreaterThanOrEqual(7);
   });

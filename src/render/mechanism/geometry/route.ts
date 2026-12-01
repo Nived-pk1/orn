@@ -14,7 +14,7 @@ const SAMPLES = 128;
 const HEAD_IN_LABEL = 1000;
 /** The air the tip of a head keeps to a label: its stroke is 2 units wide, so less than this reads as touching. */
 const TIP_AIR = 1.8;
-/** A head that points at an atom should not rest on one of its bonds: the tip this near a stroke is not clean. */
+/** A head that points at an atom should not rest on one of its bonds: the tip or a stroke of the head this near a bond is not clean (8.7b). */
 const TIP_ON_BOND = 3;
 const ON_BOND_COST = 2;
 const NEAR_AN_EARLIER_ARROW = 3;
@@ -122,6 +122,12 @@ function awayFromDrawing(mid: Point, normal: Point, lines: readonly Line[]): num
   return sum > 0 ? -1 : 1;
 }
 
+/** Whether the tip or a stroke of a head comes within the gap of a bond line. */
+function headOnBond(tip: Point, wings: readonly Point[], lines: readonly Line[]): boolean {
+  const points = [tip, ...wings.flatMap((w) => [0.25, 0.5, 0.75, 1].map((k) => add(tip, sub(w, tip), k)))];
+  return points.some((p) => lines.some((l) => toLine(p, l) < TIP_ON_BOND));
+}
+
 export function routeArrow(input: RouteInput): Route | undefined {
   let best: (Route & { readonly cost: number }) | undefined;
   let tries = 0;
@@ -145,9 +151,10 @@ export function routeArrow(input: RouteInput): Route | undefined {
             const control = add(add(mid, normal, 2 * height * side), along, lean * span);
             const crossings = overrun(from.anchor, control, to.anchor, input.lines, input.glyphs, best?.cost);
             const angle = Math.atan2(to.anchor.y - control.y, to.anchor.x - control.x);
-            const headHit = input.glyphs.some((g) => inside(to.anchor, g, TIP_AIR)) || input.wings(to.anchor, angle, side).some((p) => input.glyphs.some((g) => inside(p, g, 0.3)));
+            const wings = input.wings(to.anchor, angle, side);
+            const headHit = input.glyphs.some((g) => inside(to.anchor, g, TIP_AIR)) || wings.some((p) => input.glyphs.some((g) => inside(p, g, 0.3)));
             const crowded = input.earlier.some((c) => length(sub(c, control)) < input.overlap);
-            const cost = crossings + (headHit ? HEAD_IN_LABEL : 0) + (crowded ? NEAR_AN_EARLIER_ARROW : 0) + (cutsSign(from.anchor, control, to.anchor, signs) ? SIGN_HIT : 0) + (to.atom === true && input.lines.some((l) => toLine(to.anchor, l) < TIP_ON_BOND) ? ON_BOND_COST : 0);
+            const cost = crossings + (headHit ? HEAD_IN_LABEL : 0) + (crowded ? NEAR_AN_EARLIER_ARROW : 0) + (cutsSign(from.anchor, control, to.anchor, signs) ? SIGN_HIT : 0) + (to.atom === true && headOnBond(to.anchor, wings, input.lines) ? ON_BOND_COST : 0);
             if (best === undefined || cost < best.cost) best = { from, to, control, side, crossings, cost };
             if (cost === 0) return best;
           }

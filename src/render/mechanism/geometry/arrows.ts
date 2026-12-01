@@ -227,14 +227,29 @@ function tailsOf(site: SiteInput, toward: Point, ctx: ArrowContext): readonly An
 /** How far past the atom's own box a head may be pulled back to clear a label wider than it (drawing units). */
 const PULL_BACK = 20;
 
+/** The middle of the widest angle between the bonds of an atom (a unit vector): where a head has most room (8.7b). Undefined without bonds. */
+function widestFree(id: number, ctx: ArrowContext): Point | undefined {
+  const angles = bondDirections(id, ctx).map((d) => Math.atan2(d.y, d.x)).sort((a, b) => a - b);
+  let best: { readonly gap: number; readonly middle: number } | undefined;
+  angles.forEach((from, i) => {
+    const gap = (angles[i + 1] ?? (angles[0] as number) + 2 * Math.PI) - from;
+    if (best === undefined || gap > best.gap) best = { gap, middle: from + gap / 2 };
+  });
+  return best === undefined ? undefined : { x: Math.cos(best.middle), y: Math.sin(best.middle) };
+}
+
 /** The places a routed head may go: an existing bond's middle; else just short of the target atom, on the side facing the tail. */
 function headsOf(site: SiteInput, tail: Point, ctx: ArrowContext): readonly Anchored[] {
   if (site.kind === 'bond') return [{ anchor: coarse(site, ctx), dots: [] }];
   const box = ctx.atoms.get(site.atom) as AtomBox;
   const facing = unit(sub(tail, box), { x: 1, y: 0 });
   const bonds = bondDirections(site.atom, ctx);
-  const open = NEAR_SIDE.flatMap((angle) => {
-    const dir = turn(facing, angle);
+  // onto an atom the head comes through the widest free angle when that is on the tail's side, and the nearer to it the better (8.7b)
+  const wide = site.kind === 'atom' ? widestFree(site.atom, ctx) : undefined;
+  const near = NEAR_SIDE.map((angle) => turn(facing, angle));
+  const off = (dir: Point): number => (wide === undefined ? 0 : Math.acos(Math.max(-1, Math.min(1, dir.x * wide.x + dir.y * wide.y))));
+  const directions = wide === undefined ? near : [...(wide.x * facing.x + wide.y * facing.y > 0.1 ? [wide] : []), ...near].sort((a, b) => off(a) - off(b));
+  const open = directions.flatMap((dir) => {
     // a lone pair or radical that is made keeps its dots, on this side; the head stops just short of them
     const made = site.kind === 'atom' ? { anchor: add(box, dir, radius(box, dir) + GAP), dots: [] } : pairAt(site, ctx, dir);
     const onBond = bonds.some((d) => length(d) > 0 && Math.acos(Math.max(-1, Math.min(1, d.x * dir.x + d.y * dir.y))) < BOND_CLEAR);
