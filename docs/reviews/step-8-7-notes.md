@@ -181,3 +181,13 @@ Crowding score (0 passes) on RDKit's own layout; "spread" is the existing fallba
 - Firefox `mechanism-drawing.spec:180` (34 s, in a 5-spec round; 5 of 5 alone).
 - Chromium `print.spec` family page (1 PDF page instead of 2 or more, once; 4 of 4 alone). Worth a look in item E: it may be a real
   "printed before drawn" case.
+
+## 8.7b Checks at the stop (after item C, 3f805de)
+
+- `npm run check` (default workers): 880 files passed, 1 skipped; 9,350 tests passed, 1 skipped; lint 0 errors, 4 warnings.
+- `build:smoke` passed for both editions.
+- Sizes from the `build:smoke` builds, against the START figures recorded for ab462d3 (START was not rebuilt in this session): initial JS
+  gzip Study 341,250 (+103), Studio 345,231 (+102), limit +200; main CSS 15,316 (+37, print rules); chem worker 74,398 (+105);
+  export-host 8,050 Study / 8,047 Studio (no START figure recorded: the fresh session measures it).
+- Browser specs run in three engines during the work: structures, export-picture, print, mechanism editor/drawing/pictures, arrows,
+  inspector-views, phone-pages. No full run.
