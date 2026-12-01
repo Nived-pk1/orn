@@ -28,6 +28,10 @@ export interface ChipText {
   readonly runs?: FormattedText;
   /** The whole words, wrapped (a picture of the map only); `text` then holds them whole. */
   readonly lines?: readonly FormattedText[];
+  /** A picture of the map (step 8.7b): the words had no free place, so the chip shows this number and they are listed under the picture. */
+  readonly note?: number;
+  /** The words under the picture, in the card's typography. */
+  readonly noteRuns?: FormattedText;
 }
 
 const countName = (n: number): string => `${n} ${n === 1 ? 'reaction' : 'reactions'}`;
@@ -142,6 +146,8 @@ export function resolveChips(
   obstacles: readonly { readonly x: number; readonly y: number; readonly width: number; readonly height: number }[] = [],
   zoom = 1,
   whole = false,
+  /** Filled for a picture: key to words that got neither a place nor a number (nothing is left out silently). */
+  unmarked?: Map<string, { readonly name: string; readonly noteRuns: FormattedText }>,
 ): Map<string, ChipText & { readonly at: Point }> {
   const ordered = [...wishes].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const texts = new Map<string, ChipText>();
@@ -151,14 +157,29 @@ export function resolveChips(
     return chip === undefined ? [] : [{ key: wish.key, route: wish.route ?? [wish.at, wish.at], width: widthOf(chip), start: wish.start ?? 0.5, ...(chip.lines === undefined ? {} : { height: chipHeightOf(chip.lines.length) }) }];
   });
   let places = placeChipsAtZoom(requests(), obstacles, zoom);
+  let notes = 0;
+  /** Takes the text if it gets a place and no other chip loses its own. */
+  const take = (key: string, chip: ChipText): boolean => {
+    texts.set(key, chip);
+    const trial = placeChipsAtZoom(requests(), obstacles, zoom);
+    if (!trial.has(key) || ![...places.keys()].every((other) => trial.has(other))) return false;
+    places = trial;
+    return true;
+  };
   for (const wish of ordered) {
     if (wish.words === undefined || wish.words === '') continue;
     const number = texts.get(wish.key);
-    texts.set(wish.key, stepped(wish, chipTextOf(1, wish.words, wish.parts, whole), true));
-    const trial = placeChipsAtZoom(requests(), obstacles, zoom);
     // the words are kept only where they get a place and no other chip loses its own
-    if (trial.has(wish.key) && [...places.keys()].every((key) => trial.has(key))) places = trial;
-    else if (number === undefined) texts.delete(wish.key);
+    if (take(wish.key, stepped(wish, chipTextOf(1, wish.words, wish.parts, whole), true))) continue;
+    // a picture says them under itself, by a number on the arrow
+    // in brackets: a bare number on a chip is a count of reactions
+    const noteRuns = wish.parts === undefined || wish.parts.length === 0 ? [{ text: wish.words }] : partsToRuns(wish.parts);
+    if (whole && take(wish.key, { text: `[${notes + 1}]`, name: wish.words, note: notes + 1, noteRuns })) {
+      notes += 1;
+      continue;
+    }
+    if (whole) unmarked?.set(wish.key, { name: wish.words, noteRuns });
+    if (number === undefined) texts.delete(wish.key);
     else texts.set(wish.key, number);
   }
   const out = new Map<string, ChipText & { readonly at: Point }>();

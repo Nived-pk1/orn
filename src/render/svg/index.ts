@@ -9,7 +9,7 @@ export { useStructureMode } from './use-structure-mode';
 export { DepictionSurface } from './depiction-surface';
 export { LAYER_NAMES } from './contracts';
 export type { DepictionSource, DepictionStatus, EdgeMark, LayerName, MapMarks, SceneHit, SceneSvgProps } from './contracts';
-export { STROKE_DASH, WEIGHT_WIDTH } from './geometry';
+export { ARROW_SIZE, STROKE_DASH, WEIGHT_WIDTH } from './geometry';
 export { hitAt, hitOf, hitRefiner } from './hit';
 export { nearerEdgeAt } from './pair-hit';
 export { CHIP_LINE_HEIGHT, chipHeightOf, chipFactor, headFactor, hitPx, MARK_LIMITS, pairGapPx, pairSeparationMap, strokePx } from './mark-scale';

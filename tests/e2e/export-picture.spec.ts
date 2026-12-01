@@ -173,7 +173,7 @@ test('a family page and the map (this view, whole map) from dark mode', async ({
   const words = (svg: string): string => [...svg.matchAll(/<(?:text|tspan)[^>]*>([^<]*)/g)].map((m) => m[1]).join(' ').replace(/\s+/g, ' ');
   expect(words(view), 'no cut label').not.toContain('…');
   expect(words(view).replace(/ /g, '')).toContain('Acidifiedpotassiumdichromate');
-  expect(words(view)).toContain('Focused on: Alcohols');
+  expect(words(view)).toContain('Arrows: links of Alcohols');
   const FADED = /fill-opacity="0.42"/;
   expect(view, 'the focus fade of the screen').toMatch(FADED);
 
@@ -185,7 +185,7 @@ test('a family page and the map (this view, whole map) from dark mode', async ({
   for (const name of ['Alcohols', 'Aldehydes', 'Alkenes']) expect(wholeSvg).toContain(name);
   expect(words(wholeSvg), 'no cut label').not.toContain('…');
   expect(wholeSvg, 'every family at full strength').not.toMatch(FADED);
-  expect(words(wholeSvg)).not.toContain('Focused on:');
+  expect(words(wholeSvg), 'the arrows are the selected family\x27s, and the picture says so').toContain('Arrows: links of Alcohols'); // 8.7b C2
 
   for (const scope of ['This view', 'Whole map'] as const) {
     await exportMap();

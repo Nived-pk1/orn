@@ -7414,6 +7414,18 @@ ab462d3 (e).
 - **Flaky list, under investigation (8.7b item E), NOT accepted flakes:** Firefox-serial `navigator.spec:279` and WebKit
   `study-edition.spec:233` (both in the 11:37 full run above).
 
+## Step 8.7b (2026-12-01): PART DONE (section 0, A, B1, B3, C); D to G and the close are open
+
+Notes: docs/reviews/step-8-7-notes.md ("8.7b"). Not deployed, not pushed past section 0; production is still f0f89aa.
+
+- **A.** In Skeletal a species with one or two carbons is drawn Condensed (not mechanism steps). Drawing scroll boxes take the keyboard
+  focus with a name.
+- **B1.** An arrowhead that ends on an atom keeps the gap from its bonds with the whole head. **B3.** Measured, at least 2.38 px: no change.
+- **B2. STOPPED, no code changed:** the crowding check passes NaOH and KOH although their labels touch, and KMnO4 Skeletal still fails it
+  after the fallback. Question 1 in the notes.
+- **C.** Map pictures: chips keep off arrowheads (words with no room go under the picture, "[1]"), one caption line says what the arrows
+  are. Map print: the right column was lost to a refit while printing; fixed; key and caption on the page.
+
 ## Amendments (2026-12-01, step 8.7, bound)
 
 - `MAX_CLASS_PROBES` 100 to 500 (`src/chem/checks/plan-species.ts`): item e. A per-species total; each worker request is still at most

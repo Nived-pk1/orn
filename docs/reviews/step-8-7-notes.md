@@ -100,8 +100,9 @@ one full e2e run from a quiet start, then deploy per RELEASE.md if the reviewer 
 
 ## Resume point (8.7b)
 
-In progress: A and B1 built; B2 STOPPED (question below); next B3, then C. If the session ends after C, D to G and the close go to a
-fresh session.
+STOPPED after item C, as the prompt allows. Done: section 0, A, B1, B3, C. B2 stopped (question below). A FRESH SESSION does D, E, F,
+G and the close (check, full e2e, screenshots in screenshots/8.7b, docs, deploy, push). Nothing after section 0 is pushed. Sizes against
+START and the screenshots are for that session too, unless listed under "Checks" below.
 
 ## 8.7b A. One or two carbons are drawn Condensed
 
@@ -140,3 +141,43 @@ Crowding score (0 passes) on RDKit's own layout; "spread" is the existing fallba
 - NaOH and KOH pass the check although their labels touch (it counts only real overlap), so making it the gate alone would stop
   spreading them and break `chem-ions` (labels keep 6 units of air).
 - A bond through an atom's OWN minus sign (NaOH Full) or through "Mn" is never counted: a label's own bonds are left out.
+
+## 8.7b B3. Lone-pair dots beside a minus
+
+- Measured on every demo step: the smallest gap between a dot and a minus sign is 3.22 px in Skeletal and 2.38 px in Condensed at the
+  mechanism standard (at least 2 asked). No source change. The new test was never red; it guards the gap.
+
+## 8.7b C. Map export and map print
+
+- C3 RED 17:03:53 print.spec "the map prints" -> 1 failed (Arenes, Diazonium salts, Phenols not on the paper). Cause: in print the hidden
+  controls changed the map's insets, the map was fitted again (scale 0.68 -> 0.79) inside the frozen view box. FIXED in
+  `viewport-scene.tsx`. Also: no focus ring on the printed map; its drawing is at most 150 mm high (was 165) for the foot.
+- C2 RED 17:05:28 map-caption.test (no module) and export-picture "a family page and the map" -> 1 failed.
+- C1 RED 17:10:38 chip-notes.test -> 4 failed.
+- Looking at the pictures found two faults in the first C1 build, both fixed: heads are drawn up to 1.6 x larger in map units when zoomed
+  out (the first room kept was too small), and bare footnote numbers read as reaction counts (now "[1]").
+- Tests changed because the behaviour changed: export-picture "Focused on: Alcohols" -> "Arrows: links of Alcohols" (now also expected on
+  "Whole map"); chip-words "a box leaves room for one line": the chip is now numbered, not dropped.
+- On the demo's "This view" the H2SO4 arrow to Alkenes has no free place even for a mark; it is listed under the picture.
+
+## 8.7b QUESTIONS
+
+1. B2: may the crowding check be tightened (air between labels; an atom's own charge sign and wide labels against its own bonds), or do
+   NaOH, KOH and KMnO4 stay as they are?
+2. C1: footnotes are written "[1]", not "1" as in the prompt, because chips already show bare reaction counts. Keep?
+3. A: a species with NO carbon stays skeletal (there is nothing to label), although the prompt says "at most 2 carbons". Keep?
+
+## 8.7b DECISIONS MADE ALONE and DISCLOSED
+
+- Mechanism drawings are told apart by `atomPositions`. A step species whose position table is refused in a step without arrows is asked
+  without positions and so follows the card rule (one or two carbons Condensed).
+- The caption replaces "Focused on:" (one line for export and print).
+- No contract change: the footnote fields ride on the chip object inside the navigator; `ARROW_SIZE` is now exported by render/svg.
+- `mechanism-editor.spec` Pixel 7: a test race, fixed in the test; the rows did stack.
+
+## 8.7b flaky, seen once and passing alone (not added to the accepted list)
+
+- Firefox `inspector-views.spec:43` (3.0 min timeout in a 3-engine round; passed alone).
+- Firefox `mechanism-drawing.spec:180` (34 s, in a 5-spec round; 5 of 5 alone).
+- Chromium `print.spec` family page (1 PDF page instead of 2 or more, once; 4 of 4 alone). Worth a look in item E: it may be a real
+  "printed before drawn" case.

@@ -3,8 +3,8 @@
  * by `resolveChips` so a chip that would overlap another keeps its number. Pure: edges and marks in, edges' marks out.
  */
 import type { ArrowTextPart } from '@/core/graph';
-import type { EdgeMark } from '@/render/svg';
-import type { SceneEdge } from '@/render/scene';
+import { ARROW_SIZE, headFactor, type EdgeMark } from '@/render/svg';
+import type { FormattedText, SceneEdge } from '@/render/scene';
 import { resolveChips, type ChipWish } from './chip-words';
 
 export interface PairFacts {
@@ -29,6 +29,39 @@ const wordsOf = (facts: Facts, from: string, to: string): { readonly words: stri
 /** Where along a line of a two-way pair its chip sits: near its own head, so the two chips of a pair are at opposite ends (step 8.4c, C). */
 const NEAR_HEAD = 0.78;
 
+/** The room each arrowhead takes at the end of its line (map units): a picture's chips keep off it (step 8.7b). */
+export const headRoom = (zoom: number): number => (ARROW_SIZE * headFactor(zoom)) / (zoom > 0 ? zoom : 1);
+const headsOf = (drawn: readonly Drawn[], size: number) =>
+  drawn.flatMap(({ edge }) => {
+    const end = edge.points[edge.points.length - 1];
+    const before = edge.points[edge.points.length - 2];
+    if (edge.arrowHead === 'none' || end === undefined || before === undefined) return [];
+    const run = Math.hypot(end.x - before.x, end.y - before.y) || 1;
+    const x = end.x - ((end.x - before.x) / run) * (size / 2);
+    const y = end.y - ((end.y - before.y) / run) * (size / 2);
+    return [{ x: x - size / 2, y: y - size / 2, width: size, height: size }];
+  });
+
+/** One line under a picture of the map: what it stands for, and the words. */
+export interface Footnote {
+  readonly lead: string;
+  readonly runs: FormattedText;
+}
+
+/** What a picture of the map lists under itself: the numbered words, in order, then any that could not even be marked (with their arrow). */
+export function footnotesOf(drawn: readonly { readonly edge: { readonly from: string; readonly to: string }; readonly mark: EdgeMark }[], nameOf: (id: string) => string): Footnote[] {
+  const numbered: (Footnote & { readonly at: number })[] = [];
+  const loose: Footnote[] = [];
+  for (const { edge, mark } of drawn) {
+    const chip: object | undefined = mark.chip;
+    if (chip === undefined || mark.chip === undefined) continue;
+    const runs = 'noteRuns' in chip ? (chip.noteRuns as FormattedText) : [{ text: mark.chip.name }];
+    if ('note' in chip && typeof chip.note === 'number') numbered.push({ at: chip.note, lead: `[${chip.note}]`, runs });
+    else if ('unmarked' in chip) loose.push({ lead: `Not marked on the arrow from ${nameOf(edge.from)} to ${nameOf(edge.to)}:`, runs });
+  }
+  return [...numbered.sort((a, b) => a.at - b.at).map(({ lead, runs }) => ({ lead, runs })), ...loose];
+}
+
 /**
  * The same arrows with the chip marks added: words or numbers, placed in SCREEN pixels at `zoom` (step 8.4b, A); a chip with no free place is marked
  * hidden (its words stay in the arrow's name). `chain`: every arrow is a numbered step (in the order given) and has a chip.
@@ -51,9 +84,12 @@ export function withChips(drawn: readonly Drawn[], facts: Facts, chain: boolean,
       ...(chain ? { step: at + 1 } : {}),
     });
   });
-  const chips = resolveChips(wishes, nodes, zoom, whole);
+  const unmarked = new Map<string, { readonly name: string; readonly noteRuns: FormattedText }>();
+  const chips = resolveChips(wishes, whole ? [...nodes, ...headsOf(drawn, headRoom(zoom))] : nodes, zoom, whole, unmarked);
   return drawn.map((d) => {
     const own = chips.get(d.edge.id);
+    const lost = unmarked.get(d.edge.id);
+    if (lost !== undefined) return { edge: d.edge, mark: { ...d.mark, chip: { text: '', ...lost, at: d.edge.labelAt, unmarked: true }, chipHidden: true } };
     const wanted = d.edge.bundleSize !== undefined || chain || own !== undefined || d.mark.chip !== undefined;
     return {
       edge: d.edge,

@@ -40,6 +40,7 @@ import { boxesRect } from './map-geometry';
 import { useZoomToSelection } from './use-zoom-selection';
 import { initialViewOf } from './initial-view';
 import { useMapView } from './use-map-view';
+import { captionOf, MapPrintFoot } from './map-caption';
 import { ExportPicture } from './export/export-lazy';
 import styles from './navigator.module.css';
 import phoneMap from './phone-map.module.css';
@@ -361,6 +362,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
             {...(initialViewport === undefined ? {} : { initialViewport })}
           />
         )}
+        {drawn === null || listing ? null : <MapPrintFoot keys={legendKeys} caption={captionOf(drawn, map.focusId)} />}
       </div>
       {map.chainOpen && scene !== null && !listing ? (
         <Suspense fallback={null}>
@@ -369,7 +371,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
       ) : null}
       </div>
       {exporting && drawn !== null ? (
-        <ExportPicture kind="map" name={chapters.find((one) => one.id === map.chapterId) === undefined ? 'Map' : `Map, ${chapters.find((one) => one.id === map.chapterId)?.title}`} scene={drawn} marksAt={(placedFor) => map.at(placedFor, true)?.marks} controller={controller} svg={svg} Drawing={SceneSvg} lodOf={rawLod} depictions={depictions} onClose={() => setExporting(false)} />
+        <ExportPicture kind="map" name={chapters.find((one) => one.id === map.chapterId) === undefined ? 'Map' : `Map, ${chapters.find((one) => one.id === map.chapterId)?.title}`} scene={drawn} marksAt={(placedFor) => map.at(placedFor, true)?.marks} controller={controller} svg={svg} Drawing={SceneSvg} lodOf={rawLod} depictions={depictions} caption={captionOf(drawn, map.focusId)} onClose={() => setExporting(false)} />
       ) : null}
       <ContextMenu
         at={input.menu?.at ?? null}

@@ -147,12 +147,16 @@ export function ViewportScene(props: ViewportSceneProps) {
       const box = svg.getBoundingClientRect();
       if (box.width > 0 && box.height > 0) controller.setSize({ width: box.width, height: box.height });
     };
+    // the paper is another size and the controls are gone: while printing nothing is fitted or sized again (8.7b C3)
+    const onPaper = (): boolean => window.matchMedia?.('print').matches === true;
     const sync = (): void => {
+      if (onPaper()) return;
       readSize();
       controller.setInsets(insetsRef.current);
       controller.setFitBox(fitBoxRef.current);
     };
     const fitNow = (): void => {
+      if (onPaper()) return;
       sync();
       controller.fit();
       markAutomatic();
@@ -163,7 +167,7 @@ export function ViewportScene(props: ViewportSceneProps) {
     let shown: { readonly width: number; readonly height: number } | undefined;
     const measure = (): void => {
       // the paper is another size: the view on screen is what prints, so nothing is measured or fitted again for it (step 8.6 B)
-      if (window.matchMedia?.('print').matches === true) return;
+      if (onPaper()) return;
       const box = svg.getBoundingClientRect();
       if (box.width > 0 && box.height > 0) shown = { width: Math.round(box.width), height: Math.round(box.height) };
       controller.setSize({ width: box.width, height: box.height });

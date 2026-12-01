@@ -333,9 +333,15 @@ so in the dialog.
 
 **Map pictures (8.7).** No label is cut: reagent words longer than a screen chip are wrapped onto lines of at most 16 characters
 (`EdgeMark.chip.lines`), placed under the screen's own no-overlap rule. "Whole map" draws every family at full strength (no focus fade,
-no outline); "This view" keeps the screen's focus and adds "Focused on: <family>" under the key. The key's "makes" sample takes the
+no outline); "This view" keeps the screen's focus. The key's "makes" sample takes the
 colour of the arrows drawn (one family's tone, else ink), on screen and in the picture. A PNG whose far corner is still empty was not
 painted (a canvas over the engine's limit): the dialog says so and no file is saved. The oversize words state the 500-card cap.
+
+**Map pictures (8.7b).** Under the key, for both parts, one line says what the arrows are (`map-caption.tsx`): "Arrows: links of
+<family>", "No family selected: boxes only", or "Boxes only: the links of <family> are not drawn"; none when the arrows come from a chapter,
+a path or one chosen arrow. A chip of a picture never covers an arrowhead (its drawn size at that zoom), a family box or another chip.
+Words with no free place on their arrow become a mark in brackets ("[1]"; a bare number is a count of reactions) and a line under the
+picture. When not even the mark fits, the line says "Not marked on the arrow from A to B: words".
 
 **Owner pictures (P0).** Shown height = the larger of the computer drawing's height and the context minimum (card 160, equation 180, hero
 240 px); width by the picture's proportions; smaller only to fit the width; a raster picture at most 2 x its natural size
@@ -358,7 +364,9 @@ chapter or mechanism page, and the map. The stylesheet is `src/ui/design/print.c
 
 **What the screen does not hold** (`src/render/print`: `watchPrint`, `usePrinting`). The family page's virtualised list is replaced by the
 whole list while printing (at most 500 cards, the rest counted on paper), mechanism steps not yet near the window are drawn, and the map
-keeps the screen's view as an SVG view box, so the paper shows exactly what was on screen. Ctrl+P (Cmd+P) waits until the drawings are there
+keeps the screen's view as an SVG view box, so the paper shows exactly what was on screen: while printing nothing is fitted or sized
+again (8.7b: the hidden controls had refitted the map and cut its right column). Under the map, on the same page: the arrow key and the
+same caption line as a picture of the map. Ctrl+P (Cmd+P) waits until the drawings are there
 (at most 15 s) before it opens the print dialog. The browser's own Print menu cannot be made to wait: a drawing not ready by then says
 "Drawing the structure…" or "Drawing step n…" in its place; print again.
 

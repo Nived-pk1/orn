@@ -9,6 +9,7 @@ import type { Scene } from '@/render/scene';
 import type { DepictionSource, MapMarks, SceneSvgProps } from '@/render/svg';
 import type { ViewportController } from '@/render/viewport';
 import { useNavigator } from '../navigator-context';
+import { footnotesOf } from '../map-chips';
 import { PictureDialog } from './picture-dialog';
 import { NOT_READY, savePicture, settled, sheetPicture, Stage, useSaving, type Picture } from './use-picture';
 import styles from './export.module.css';
@@ -39,6 +40,8 @@ export interface MapPictureProps {
   readonly Drawing: ComponentType<SceneSvgProps>;
   readonly lodOf: (scale: number) => SceneSvgProps['lod'];
   readonly depictions: DepictionSource | undefined;
+  /** What the arrows of the screen are (map-caption.ts): written under the picture, whichever part is asked for. */
+  readonly caption?: string | undefined;
   readonly onClose: () => void;
 }
 
@@ -60,6 +63,8 @@ async function mapSheet(sheet: Element, env: CopyEnv): Promise<Picture> {
 
 export default function MapPicture(props: MapPictureProps) {
   const { ports } = useNavigator();
+  const { caption } = props;
+  const nameOf = (id: string): string => props.scene.nodes.find((node) => node.id === id)?.label.map((run) => run.text).join('') ?? '';
   const stage = useRef<HTMLDivElement>(null);
   const drawing = useRef<SVGSVGElement>(null);
   const world = useRef<SVGGElement>(null);
@@ -73,7 +78,7 @@ export default function MapPicture(props: MapPictureProps) {
     [props.svg],
   );
   const { busy, error, run } = useSaving(props.onClose);
-  const [shot, setShot] = useState<{ readonly scale: number; readonly marks: MapMarks | undefined; readonly focus?: string | undefined } | undefined>(undefined);
+  const [shot, setShot] = useState<{ readonly scale: number; readonly marks: MapMarks | undefined } | undefined>(undefined);
 
   /** Lays the map out for the part asked for: its size, its transform and its zoom variable. */
   const layOut = (scope: string | undefined): boolean => {
@@ -82,12 +87,9 @@ export default function MapPicture(props: MapPictureProps) {
     const now = { viewport: props.controller.current(), width: area.width, height: area.height };
     const whole = scope === 'whole';
     const scale = whole ? 1 : now.viewport.scale;
-    // this view keeps the focus of the screen, and says in words what it is
+    // this view keeps the focus of the screen; the caption says what its arrows are
     const marks = whole ? unfocused(props.marksAt(1)) : props.marksAt(now.viewport.scale);
-    const picked = ports.ui.selection.getState().selected;
-    const focused = !whole && picked?.kind === 'node' && (marks?.faded.size ?? 0) > 0 && marks?.faded.has(picked.id) !== true;
-    const focus = focused ? props.scene.nodes.find((one) => one.id === picked.id)?.label.map((run) => run.text).join('') : undefined;
-    flushSync(() => setShot({ scale, marks, focus }));
+    flushSync(() => setShot({ scale, marks }));
     const svg = drawing.current;
     const group = world.current;
     const holder = svg?.parentElement;
@@ -110,7 +112,13 @@ export default function MapPicture(props: MapPictureProps) {
             </div>
             <div data-export-key="" className={styles.mapKey}>
               <div ref={keyHolder} />
-              {shot.focus === undefined ? null : <p className={styles.small}>{`Focused on: ${shot.focus}`}</p>}
+              {caption === undefined ? null : <p className={styles.small}>{caption}</p>}
+              {footnotesOf(props.scene.edges.flatMap((edge) => { const mark = shot.marks?.edges.get(edge.id); return mark === undefined ? [] : [{ edge, mark }]; }), nameOf).map((line, at) => (
+                <p key={at} className={styles.small}>
+                  {`${line.lead} `}
+                  {line.runs.map((run, k) => (run.script === 'sub' ? <sub key={k}>{run.text}</sub> : run.script === 'sup' ? <sup key={k}>{run.text}</sup> : run.text))}
+                </p>
+              ))}
             </div>
           </div>
         )}

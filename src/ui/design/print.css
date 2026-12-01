@@ -139,6 +139,12 @@
     display: block;
     width: 100% !important;
     height: auto !important;
-    max-height: 165mm !important;
+    max-height: 150mm !important; /* room under it for the key and the caption (8.7b) */
+    outline: none !important; /* no focus ring on paper */
+  }
+
+  /* the key that floats in the map is printed once, in the foot under the drawing */
+  #main-content [data-map-room] :not([data-map-print-foot]) > [data-arrow-key] {
+    display: none !important;
   }
 }

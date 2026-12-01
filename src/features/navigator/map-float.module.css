@@ -233,3 +233,18 @@
 [data-layout="desktop"][data-toast] .keyStrip {
   bottom: calc(var(--toast-height) + var(--space-16));
 }
+
+/* the printed map's foot (8.7b C3): the key and what the arrows are, under the drawing on the same page */
+.printFoot {
+  break-before: avoid;
+  color: var(--text);
+  font-size: var(--text-12);
+}
+
+.printFoot > ul {
+  position: static;
+}
+
+.printFoot > p {
+  margin: var(--space-4) 0 0;
+}

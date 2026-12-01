@@ -59,7 +59,9 @@ describe('a picture of the map never cuts words (step 8.7): they are wrapped', (
     expect(resolveChips([long], [], 1).get('a')?.text).toContain('…');
     // a box just above the line leaves room for one line of a chip but not for two
     const low = [{ x: 0, y: -40, width: 400, height: 28 }];
-    expect(resolveChips([{ ...long, base: 'none' }], low, 1, true).has('a')).toBe(false);
+    const numbered = resolveChips([{ ...long, base: 'none' }], low, 1, true).get('a');
+    expect(numbered?.lines).toBeUndefined();
+    expect(numbered).toMatchObject({ text: '[1]', note: 1 }); // 8.7b C1: the words go under the picture, never dropped
   });
 });
 

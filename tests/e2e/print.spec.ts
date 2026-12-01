@@ -5,7 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { expectClean, leaveChapters, watch } from './kit';
 import { openDemo } from './editor-kit';
@@ -227,6 +227,23 @@ test('a mechanism page prints every step with its drawing, and no step splits', 
   await expectClean(seen);
 });
 
+/** The ids of the boxes that lie wholly inside the map's drawing area, in the drawing's own units (the view box, when there is one). */
+const boxesInside = (map: Locator): Promise<string[]> =>
+  map.evaluate((element) => {
+    const svg = element as SVGSVGElement;
+    const toUnits = (svg.getScreenCTM() as DOMMatrix).inverse();
+    const area = svg.viewBox.baseVal !== null && svg.hasAttribute('viewBox') ? svg.viewBox.baseVal : { width: svg.getBoundingClientRect().width, height: svg.getBoundingClientRect().height };
+    return [...svg.querySelectorAll('[data-node-id]')]
+      .filter((node) => {
+        const box = node.getBoundingClientRect();
+        const from = new DOMPoint(box.left, box.top).matrixTransform(toUnits);
+        const to = new DOMPoint(box.right, box.bottom).matrixTransform(toUnits);
+        return from.x >= -1 && from.y >= -1 && to.x <= area.width + 1 && to.y <= area.height + 1;
+      })
+      .map((node) => node.getAttribute('data-node-id') ?? '')
+      .sort();
+  });
+
 test('the map prints the current view on one landscape page', async ({ page, browserName }) => {
   test.setTimeout(300_000);
   const seen = await watch(page);
@@ -235,6 +252,9 @@ test('the map prints the current view on one landscape page', async ({ page, bro
   await expect(map.locator('[data-node-id="cls_alcohols"]')).toBeVisible();
   const before = await map.evaluate((svg) => ({ viewBox: svg.getAttribute('viewBox'), width: svg.getBoundingClientRect().width }));
   expect(before.viewBox).toBeNull();
+  await page.waitForTimeout(2_000); // the first fit settles
+  const onScreen = await boxesInside(map);
+  expect(onScreen.length).toBeGreaterThan(10);
 
   await page.emulateMedia({ media: 'print' });
   await expect(map).toHaveAttribute('viewBox', /^0 0 \d+ \d+$/);
@@ -242,6 +262,10 @@ test('the map prints the current view on one landscape page', async ({ page, bro
   for (const one of await page.locator('[data-layout][data-breakpoint] > header, nav[aria-label="Modes"], [data-layout][data-breakpoint] > aside, [data-layout][data-breakpoint] > footer, [role="toolbar"]').all()) await expect(one).toBeHidden();
   const paper = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   for (const channel of (paper.match(/\d+/g) ?? []).slice(0, 3).map(Number)) expect(channel).toBeGreaterThan(230);
+  // step 8.7b C3: every box the screen shows is on the paper, and the page says what its arrows are
+  await page.waitForTimeout(1_000); // anything that would fit the map again has done so
+  expect(await boxesInside(map), 'boxes on the printed map').toEqual(onScreen);
+  await expect(page.getByText('No family selected: boxes only')).toBeVisible();
   if (browserName === 'chromium') {
     for (const format of ['A4', 'Letter'] as const) {
       const pages = await pdf(page, format === 'A4' ? 'map' : 'map-letter', format);
@@ -252,5 +276,13 @@ test('the map prints the current view on one landscape page', async ({ page, bro
   await page.emulateMedia({ media: 'screen' });
   await expect(map).not.toHaveAttribute('viewBox', /./);
   await expect(page.getByRole('toolbar', { name: 'Canvas tools' })).toBeVisible();
+  // with a family chosen, the paper has the key once and says whose arrows these are
+  await map.locator('[data-node-id="cls_alcohols"]').click();
+  await expect(page.getByRole('list', { name: 'What the arrows mean' })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByText('Arrows: links of Alcohols')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'What the arrows mean' })).toHaveCount(1);
+  if (browserName === 'chromium') expect((await pdf(page, 'map-selected')).length).toBe(1);
+  await page.emulateMedia({ media: 'screen' });
   await expectClean(seen);
 });
