@@ -274,6 +274,10 @@ describe('the phone scheme: the same terms stacked (equation step, part 6)', () 
       const box = image.closest('[data-scrolls]') as HTMLElement;
       expect(box).not.toBeNull();
       expect(box.style.width).toBe('150px');
+      // 8.7b: a box that scrolls takes the keyboard focus, with a name
+      expect(box.tabIndex).toBe(0);
+      expect(box.getAttribute('role')).toBe('group');
+      expect(box.getAttribute('aria-label')).toBe('Structure of Long, scrolls sideways');
       expect(Number(image.getAttribute('width'))).toBeGreaterThan(150);
     } finally {
       spy.mockRestore();

@@ -40,6 +40,33 @@ const step = (over: Partial<DrawableStep> = {}): DrawableStep => ({
 });
 const drawing = async () => screen.findByRole('img', { name: 'Drawing of step 2; the details are below.' });
 
+describe('the box of a drawing wider than its space (8.7b)', () => {
+  const sized = (client: number, scroll: number) => [vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(client), vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(scroll)];
+
+  it('takes the keyboard focus with a name when it scrolls', async () => {
+    const spies = sized(300, 700);
+    try {
+      render(<StepDrawing step={step()} port={tool(MAPS).port} orientation="row" />);
+      await drawing();
+      const box = await screen.findByRole('group', { name: 'Drawing of step 2, scrolls sideways' });
+      expect(box.tabIndex).toBe(0);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  it('is no tab stop when everything fits', async () => {
+    const spies = sized(300, 300);
+    try {
+      const { container } = render(<StepDrawing step={step()} port={tool(MAPS).port} orientation="row" />);
+      await drawing();
+      expect(container.querySelector('[data-drawing-scroll]')?.hasAttribute('tabindex')).toBe(false);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+});
+
 describe('a drawn step', () => {
   it('is a picture with the text alternative "Drawing of step n; the details are below."', async () => {
     const { port } = tool(MAPS);

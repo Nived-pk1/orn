@@ -183,8 +183,8 @@ async function phoneWalk(page: Page, device: string): Promise<void> {
   await description.fill('The *nucleophile* attacks from the side opposite the leaving group.');
   // stacked: the second species row starts below the first (one column)
   const rows = dialog.getByTestId('species-row');
-  const a = await rows.nth(0).boundingBox();
-  const b = await rows.nth(1).boundingBox();
+  // both boxes in ONE reading: the page may still be scrolling, and two readings then compare two scroll positions (8.7b)
+  const [a, b] = await rows.evaluateAll((all) => all.slice(0, 2).map((row) => row.getBoundingClientRect().toJSON() as { y: number; height: number }));
   expect((b?.y ?? 0) >= (a?.y ?? 0) + (a?.height ?? 0) - 2, 'phone species rows stack').toBe(true);
   expect(await axeProblems(page)).toEqual([]);
   await description.scrollIntoViewIfNeeded();

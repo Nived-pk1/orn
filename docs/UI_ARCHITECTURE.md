@@ -299,6 +299,12 @@ One pure module, `src/render/equation/size-rule.ts`, decides the size of every d
   left alone.
 - **A "+" is an obstacle.** A mechanism's curved arrows keep off the "+" between two species as they keep off a letter.
 
+**One or two carbons are never bare lines (step 8.7b).** In Skeletal, a fixed-scale drawing of a molecule with one or two carbons is drawn
+Condensed: reaction cards, equations, the inspector hero, exported pictures and print (CH2=CH2, ethyne, methanol, ethanol, CHI3). The rule is
+the number of carbon atoms, never a name or ID; a molecule with no carbon is left as it is (there is nothing to label). Mechanism steps
+(drawings asked with atom positions) and editor previews that are not fixed-scale keep their drawing. If RDKit cannot label the carbons the
+skeletal drawing stays.
+
 ## 17. Export pictures (step 8.6 Part A)
 
 **What a student gets.** "Export picture" in each reaction card's "..." menu, as an icon button in the family page's toolbar, and in the map

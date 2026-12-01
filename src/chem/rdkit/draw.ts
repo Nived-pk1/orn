@@ -11,7 +11,7 @@ import { blockGeometry, crowdingOf, crowdingScore } from './crowding';
 import { isTrap } from './errors';
 import { drawAllAtoms } from './full-mode';
 import { labelsTouch, SPREAD_PADDING, spreadFragments } from './fragments';
-import { condensedLabels, groupLabels } from './modes';
+import { condensedLabels, groupLabels, tooSmallForSkeletal } from './modes';
 import { withHandle } from './scope';
 import { indexesOfMaps, outputOrder, smilesAtoms } from './smiles-atoms';
 import type { RdkitMol, RdkitModule } from './types';
@@ -76,8 +76,12 @@ function drawOne(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms
     const helps = crowdingScore(crowdingOf(plain.svg, mol.get_molblock?.() ?? '', leastLine(details.bondPx / FULL_BOND_FACTOR))) === 0;
     return helps ? { ...plain, allAtoms: false } : { ok: true, svg: drawn.svg, allAtoms: true };
   }
-  if (details.mode === 'condensed') {
-    const atomLabels = condensedLabels(module, mol);
+  // one or two carbons say nothing as bare lines (8.7b): a textbook drawing (fixed scale) labels them in Skeletal too. A mechanism step (asked
+  // with atom positions) keeps its drawing; it stays skeletal if RDKit cannot label the carbons
+  const small = details.mode === 'skeletal' && details.fixedScale && !details.atomPositions && tooSmallForSkeletal(mol);
+  const promoted = small ? condensedLabels(module, mol) : undefined;
+  if (details.mode === 'condensed' || promoted !== undefined) {
+    const atomLabels = promoted ?? condensedLabels(module, mol);
     if (atomLabels === undefined) return { ok: false, error: 'the structure could not be drawn with its carbons labelled' };
     // longer bonds, the same labels (8.5h C2): the picture grows, the viewer's scale does not change
     // (a structure with no bond, a salt of bare ions, has nothing to lengthen and is not spread apart)

@@ -33,7 +33,7 @@ const draw = async (smiles: string, bondPx?: number) => {
 
 describe('labels are set apart from the bond length (step 8.5e E1)', () => {
   it.each([28, 34, 36, 40, 54])('at %i px per bond the glyphs are 13 px high as shown', async (px) => {
-    const svg = await draw('CC(=O)O', px);
+    const svg = await draw('CCC(=O)O', px); // three carbons: one or two are condensed, with longer bonds (8.7b)
     const shown = glyphHeight(svg) * (px / FIXED_SCALE_BOND_UNITS);
     expect(shown).toBeGreaterThan(LABEL_GLYPH_PX - 0.8);
     expect(shown).toBeLessThan(LABEL_GLYPH_PX + 0.8);

@@ -60,6 +60,16 @@ describe('Structure box at the family standard (8.5e)', () => {
   });
 });
 
+describe('a scrolling box that cannot open anything (8.7b)', () => {
+  it('still takes the keyboard focus, with a name', async () => {
+    setup(4000);
+    await screen.findByRole('img', { name: 'Structure of Wide' });
+    const box = screen.getByRole('group', { name: 'Structure of Wide, scrolls sideways' });
+    expect(box.hasAttribute('data-scrolls')).toBe(true);
+    expect(box.tabIndex).toBe(0);
+  });
+});
+
 const CROWDED = 'Too crowded with all atoms; shown condensed';
 
 describe('Full mode and the card (8.5g B)', () => {

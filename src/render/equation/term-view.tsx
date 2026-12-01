@@ -70,7 +70,7 @@ function Drawing(props: { readonly structure: StructureRep; readonly name: strin
     const row = fit === undefined || fit.mode === 'scroll' || status.picture !== undefined ? 1 : rowScale;
     const drawn = fit === undefined ? undefined : { width: Math.max(1, Math.round(fit.width * row)), height: Math.max(1, Math.round(fit.height * row)), bondPx: Math.round(fit.bondPx * row * (props.ports.scale ?? 1) * 100) / 100 };
     const img = <img src={status.url} alt={note === undefined ? `Structure of ${props.name}` : `Structure of ${props.name}. ${note}`} {...(drawn === undefined ? {} : { width: drawn.width, height: drawn.height, 'data-bond-px': drawn.bondPx })} {...(status.picture === undefined ? {} : { 'data-picture': '' })} />;
-    const surface = <DepictionSurface>{fit?.mode === 'scroll' ? <div className={styles.scrollBox} data-scrolls="" tabIndex={0} style={{ width: fit.boxWidth }}>{img}</div> : img}</DepictionSurface>;
+    const surface = <DepictionSurface>{fit?.mode === 'scroll' ? <div className={styles.scrollBox} data-scrolls="" tabIndex={0} role="group" aria-label={`Structure of ${props.name}, scrolls sideways`} style={{ width: fit.boxWidth }}>{img}</div> : img}</DepictionSurface>;
     if (note === undefined) return surface;
     return (
       <div className={styles.crowdedColumn}>

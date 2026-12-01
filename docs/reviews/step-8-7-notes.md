@@ -95,3 +95,48 @@ per edition; aim +0). Main CSS 15,279.
 
 master is green on `npm run check`; not deployed. Open: the d3 question; the touch of the aldol head on the C-CH3 bond for the reviewer;
 one full e2e run from a quiet start, then deploy per RELEASE.md if the reviewer agrees; Phase 8 review (phase-8-close.md).
+
+# 8.7b (2026-12-01, afternoon)
+
+## Resume point (8.7b)
+
+In progress: A and B1 built; B2 STOPPED (question below); next B3, then C. If the session ends after C, D to G and the close go to a
+fresh session.
+
+## 8.7b A. One or two carbons are drawn Condensed
+
+- RED 15:59:13 `npx vitest run tests/integration/chem-rdkit.test.ts` -> 1 failed (C=C skeletal was not the condensed drawing).
+- Only the d3 lines of 483f939 were taken (`tooSmallForSkeletal`, `draw.ts`); the ungated ion spreading was left out.
+- Mechanism steps are told apart by `atomPositions` (only step drawings ask for positions): no contract change.
+- Subjects changed because the product changed (same assertions): `chem-modes` "modes differ" CCBr -> CCCBr; `label-size`
+  ethanoic acid -> propanoic acid; `structures.spec` ethanol on the PCC card -> 2-methylpropan-2-ol on the CH3MgBr + propanone card
+  ("CH3 and CH2 labels" -> "CH3 labels": the molecule has no CH2).
+- Scroll boxes: RED 16:00:09 (equation-scheme, family-structure-size, step-drawing) -> 3 failed. All three drawing boxes now take the
+  keyboard focus with the name "..., scrolls sideways" (the step drawing only while it does scroll).
+- Pixel 7 species rows: reproduced with the three wip files in place (mechanism-editor.spec:200, 3 failed of 6). The rows DO stack
+  (same positions in all 6 runs); the test read the two boxes one after the other while the page was still scrolling. FIXED in the test:
+  one reading. 6 of 6 after, with the wip files still in place. No product change.
+
+## 8.7b B1. Arrowheads that end on an atom
+
+- RED 16:32:44 `npx vitest run tests/integration/mechanism-textbook.test.ts` -> 1 failed (condensed aldol step 2, arrow 2: 1.1 units).
+- The head now comes through the widest free angle of the atom when that angle is on the tail's side, and the router counts the whole
+  head (not only the tip) against the 3-unit gap. 126 mechanism tests pass.
+
+## 8.7b B2. Salts: STOPPED, no code changed
+
+Crowding score (0 passes) on RDKit's own layout; "spread" is the existing fallback.
+
+| Salt | Skeletal | Condensed | Full |
+|---|---|---|---|
+| NaOH | 0 | 0 | 0 |
+| KOH | 0 | 0 | 0 |
+| KMnO4 | 1 (short bond); spread still 1 | 0 | 0 |
+| K2Cr2O7 | 0 (spread would be 1) | 0 | 0 |
+| NaBH4 | 1 (labels); spread 0 | 1; spread 0 | 0 |
+| LiAlH4 | 0 | 0 | 0 |
+
+- KMnO4 Skeletal fails and the existing fallback does not fix it: the item says STOP and ask.
+- NaOH and KOH pass the check although their labels touch (it counts only real overlap), so making it the gate alone would stop
+  spreading them and break `chem-ions` (labels keep 6 units of air).
+- A bond through an atom's OWN minus sign (NaOH Full) or through "Mn" is never counted: a label's own bonds are left out.

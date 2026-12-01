@@ -45,7 +45,7 @@ export function Structure(props: { readonly substance: RecordRef; readonly capti
         };
   const boxStyle = fit === undefined ? { minWidth: rule.minWidth, minHeight: rule.minHeight } : { width: fit.boxWidth, minHeight: fit.boxHeight };
   const box = (
-    <div className={scheme.structure} style={boxStyle} {...(fit?.mode === 'scroll' ? { 'data-scrolls': '', tabIndex: 0 } : {})} {...opening}>
+    <div className={scheme.structure} style={boxStyle} {...(fit?.mode === 'scroll' ? { 'data-scrolls': '', tabIndex: 0, role: 'group', 'aria-label': `Structure of ${name}, scrolls sideways` } : {})} {...opening}>
       {url !== undefined ? (
         <img src={url} alt={note === undefined ? `Structure of ${name}` : `Structure of ${name}. ${note}`} {...(fit === undefined ? {} : { width: fit.width, height: fit.height, 'data-bond-px': fit.bondPx })} />
       ) : (

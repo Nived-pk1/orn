@@ -1,34 +1,34 @@
 /**
  * The "Structures" setting (equation step, part 4), PRODUCTION build, three engines: a Skeletal | Condensed | Full control in the family
- * page header; switching to Condensed changes the PCC card's ethanol drawing (it gains the CH3 / CH2 labels) and the choice comes back on
+ * page header; switching to Condensed changes the drawing of 2-methylpropan-2-ol on a card (it gains the CH3 labels;
+ * four carbons, so Skeletal draws it as lines: one or two carbons are condensed already, 8.7b) and the choice comes back on
  * reload; the palette has the same commands; no security-policy violation; axe finds nothing serious.
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { axeProblems, expectClean, loadDemo, openApp, watch, exampleCard, leaveChapters } from './kit';
+import { axeProblems, expectClean, loadDemo, openApp, watch, leaveChapters } from './kit';
 
 async function openAlcohols(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.locator('svg [data-node-id="cls_alcohols"]').dblclick();
-  await showPccCard(page);
+  await showCard(page);
 }
 
-async function showPccCard(page: Page): Promise<void> {
+async function showCard(page: Page): Promise<void> {
   await expect(page.getByRole('region', { name: /^Family page: Alcohols/ })).toBeVisible();
-  // the PCC card is in the group "Aldehydes" (Turns into): the "Turns into" partner button (the last of the two) brings the reader to it
-  await page.getByRole('button', { name: /^Aldehydes\s*\d+\s*reactions?$/ }).last().click();
-  await exampleCard(page, /ethanal \(PCC\)/); // the PCC reaction is folded under the general oxidation (7.3a C1): its disclosure is opened
-  await expect(pccCard(page)).toBeVisible();
+  // the card is in the group "Ketones" (Made from): that partner button brings the reader to it
+  await page.getByRole('button', { name: /^Ketones\s*\d+\s*reactions?$/ }).first().click();
+  await expect(theCard(page)).toBeVisible();
 }
 
-const pccCard = (page: Page) => page.locator('details[data-examples]').getByRole('article').filter({ has: page.getByRole('heading', { level: 5, name: /ethanal \(PCC\)/ }) });
+const theCard = (page: Page) => page.getByRole('article').filter({ has: page.getByRole('heading', { level: 4, name: /\+ propanone/ }) }).last();
 
 /**
- * What the ethanol picture of the PCC card looks like: the picture is an `<img>` with a blob URL (the page policy lets no script fetch it), so
+ * What the alcohol picture of that card looks like: the picture is an `<img>` with a blob URL (the page policy lets no script fetch it), so
  * it is drawn on a canvas and the dark pixels are counted and hashed: "count:hash". The same drawing gives the same text.
  */
-async function ethanolDrawing(page: Page): Promise<string> {
-  const image = pccCard(page).getByRole('img', { name: 'Structure of Ethanol' }).first();
+async function alcoholDrawing(page: Page): Promise<string> {
+  const image = theCard(page).getByRole('img', { name: 'Structure of 2-Methylpropan-2-ol' }).first();
   await expect(image).toBeVisible();
   return image.evaluate(async (el) => {
     const img = el as HTMLImageElement;
@@ -58,7 +58,7 @@ async function ethanolDrawing(page: Page): Promise<string> {
 
 const darkOf = (drawing: string): number => Number(drawing.split(':')[0]);
 
-test('Condensed changes the PCC card\'s ethanol drawing, the choice survives a reload, and nothing breaks the policy', async ({ page }) => {
+test('Condensed changes a card\'s alcohol drawing, the choice survives a reload, and nothing breaks the policy', async ({ page }) => {
   test.setTimeout(240_000);
   const seen = await watch(page);
   await openApp(page);
@@ -67,14 +67,14 @@ test('Condensed changes the PCC card\'s ethanol drawing, the choice survives a r
 
   const group = page.getByRole('radiogroup', { name: 'Structures' });
   await expect(group.getByRole('radio', { name: 'Skeletal' })).toBeChecked();
-  const skeletal = await ethanolDrawing(page);
+  const skeletal = await alcoholDrawing(page);
 
   await group.getByRole('radio', { name: 'Condensed' }).check({ force: true });
   await expect(group.getByRole('radio', { name: 'Condensed' })).toBeChecked();
   await expect(page.getByRole('status').filter({ hasText: 'Structures: Condensed' })).toHaveCount(1);
-  await expect.poll(async () => ethanolDrawing(page), { timeout: 30_000 }).not.toBe(skeletal);
-  const condensed = await ethanolDrawing(page);
-  expect(darkOf(condensed), 'the CH3 and CH2 labels are drawn').toBeGreaterThan(darkOf(skeletal));
+  await expect.poll(async () => alcoholDrawing(page), { timeout: 30_000 }).not.toBe(skeletal);
+  const condensed = await alcoholDrawing(page);
+  expect(darkOf(condensed), 'the CH3 labels are drawn').toBeGreaterThan(darkOf(skeletal));
 
   expect(await axeProblems(page), 'axe').toEqual([]);
 
@@ -82,13 +82,13 @@ test('Condensed changes the PCC card\'s ethanol drawing, the choice survives a r
   await page.waitForTimeout(1_000);
   await page.reload(); // the family page is restored (it is saved with the rest of the navigator's state)
   await leaveChapters(page); // Study starts on Chapters again after a reload (7.3b D5)
-  await showPccCard(page);
+  await showCard(page);
   await expect(page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Condensed' })).toBeChecked();
-  await expect.poll(async () => ethanolDrawing(page), { timeout: 30_000 }).toBe(condensed);
+  await expect.poll(async () => alcoholDrawing(page), { timeout: 30_000 }).toBe(condensed);
 
   // back to Skeletal: the first drawing again (a switch never shows a drawing of the other mode)
   await page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Skeletal' }).check({ force: true });
-  await expect.poll(async () => ethanolDrawing(page), { timeout: 30_000 }).toBe(skeletal);
+  await expect.poll(async () => alcoholDrawing(page), { timeout: 30_000 }).toBe(skeletal);
   await expectClean(seen);
 });
 
@@ -98,13 +98,13 @@ test('the palette has "Structures: Full", and Full draws the hydrogens', async (
   await openApp(page);
   await loadDemo(page);
   await openAlcohols(page);
-  const skeletal = await ethanolDrawing(page);
+  const skeletal = await alcoholDrawing(page);
   await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog', { name: 'Search' });
   await expect(palette).toBeVisible();
   await palette.getByRole('combobox').fill('> structures full');
   await palette.getByRole('option', { name: /Structures: Full/ }).click();
   await expect(page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Full' })).toBeChecked();
-  await expect.poll(async () => darkOf(await ethanolDrawing(page)), { timeout: 30_000 }).toBeGreaterThan(darkOf(skeletal));
+  await expect.poll(async () => darkOf(await alcoholDrawing(page)), { timeout: 30_000 }).toBeGreaterThan(darkOf(skeletal));
   await expectClean(seen);
 });

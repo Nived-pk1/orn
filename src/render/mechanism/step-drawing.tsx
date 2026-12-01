@@ -7,7 +7,7 @@
 import { FIXED_SCALE_BOND_UNITS } from '@/chem/contracts';
 import { FLOOR, SIZE_RULES } from '@/render/equation';
 import { useStructureMode } from '@/render/svg';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { composeStep, PLUS_FONT_UNITS, type CurvedArrow, type Placed, type Point } from './geometry';
 import type { DrawableStep, StepDrawingPort } from './contracts';
 import { FULL_AS_CONDENSED_WORDS, NO_DRAWING_WORDS, NO_MOVEMENTS_WORDS } from './step-model';
@@ -93,6 +93,27 @@ function Arrow(props: { readonly arrow: CurvedArrow }): ReactNode {
   );
 }
 
+/** The drawing's own box: it takes the keyboard focus, with a name, only while it scrolls sideways (8.7b). */
+function DrawingBox(props: { readonly step: number; readonly children: ReactNode }): ReactNode {
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    if (box === null) return undefined;
+    const read = (): void => setScrolls(box.scrollWidth > box.clientWidth);
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(read);
+    observer.observe(box);
+    if (box.firstElementChild !== null) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, [box]);
+  return (
+    <div ref={setBox} className={styles.scroll} data-drawing-scroll="" {...(scrolls ? { tabIndex: 0, role: 'group', 'aria-label': `Drawing of step ${props.step}, scrolls sideways` } : {})}>
+      {props.children}
+    </div>
+  );
+}
+
 export function StepDrawing(props: StepDrawingProps): ReactNode {
   const { step, port, orientation, onStatus } = props;
   const [attempt, setAttempt] = useState(0);
@@ -136,7 +157,7 @@ export function StepDrawing(props: StepDrawingProps): ReactNode {
   const widest = Math.round(natural * standard);
   return (
     <figure className={styles.drawing} data-step-drawing="" data-orientation={orientation}>
-      <div className={styles.scroll} data-drawing-scroll="">
+      <DrawingBox step={step.number}>
         <svg
           className={styles.svg}
           role="img"
@@ -158,7 +179,7 @@ export function StepDrawing(props: StepDrawingProps): ReactNode {
             <Arrow key={i} arrow={arrow} />
           ))}
         </svg>
-      </div>
+      </DrawingBox>
       {state.noMovements ? <p className={styles.quiet}>{NO_MOVEMENTS_WORDS}</p> : null}
       {mode === 'full' ? <p className={styles.quiet}>{FULL_AS_CONDENSED_WORDS}</p> : null}
     </figure>

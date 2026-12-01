@@ -228,3 +228,36 @@ describe('limits and hostile input (SECURITY §3)', () => {
     expect((await fresh.depict(smiles('CCO'), DRAW)).ok).toBe(true);
   }, 60_000);
 });
+
+describe('step 8.7b A: in Skeletal, a species with one or two carbons is drawn Condensed (a bare line means nothing)', () => {
+  const FIXED = { width: 120, height: 80, showAtomMaps: false, fixedScale: true, bondPx: 28 } as const;
+  const svgIn = async (value: string, mode: 'skeletal' | 'condensed'): Promise<string> => {
+    const out = await toolkit.depict(smiles(value), { ...FIXED, mode });
+    if (!out.ok) throw new Error(`${value}: ${out.error}`);
+    return out.depiction.svg;
+  };
+
+  it('ethene, ethyne, methanol, ethanol, ethanal, methane and iodoform: the Skeletal drawing IS the Condensed one', async () => {
+    for (const value of ['C=C', 'C#C', 'CO', 'CCO', 'CC=O', 'C', 'C1CO1', 'IC(I)I']) expect(await svgIn(value, 'skeletal'), value).toBe(await svgIn(value, 'condensed'));
+  });
+
+  it('by carbon count, never by name: three carbons or more stay skeletal, and so does a molecule with no carbon', async () => {
+    for (const value of ['CC=C', 'CCCO']) expect(await svgIn(value, 'skeletal'), value).not.toBe(await svgIn(value, 'condensed'));
+    const plain = await toolkit.depict(smiles('OS(=O)(=O)O'), { ...FIXED, mode: 'skeletal' });
+    const longer = await toolkit.depict(smiles('OS(=O)(=O)O'), { ...FIXED, mode: 'condensed' });
+    expect(plain.ok && longer.ok && plain.depiction.width < longer.depiction.width, 'sulfuric acid keeps its own bond length').toBe(true);
+  });
+
+  it('a mechanism drawing (asked with atom positions) keeps its present drawing', async () => {
+    const asked = { ...FIXED, mode: 'skeletal', bondPx: 44, atomPositions: true } as const;
+    const step = await toolkit.depict(smiles('[CH3:1][CH:2]=[O:3]'), asked);
+    const labelled = await toolkit.depict(smiles('[CH3:1][CH:2]=[O:3]'), { ...asked, mode: 'condensed' });
+    expect(step.ok && labelled.ok && step.depiction.svg !== labelled.depiction.svg).toBe(true);
+  });
+
+  it('a drawing that is not at the fixed scale (an editor preview) stays skeletal', async () => {
+    const a = await toolkit.depict(smiles('CCO'), { width: 120, height: 80, showAtomMaps: false, mode: 'skeletal' });
+    const b = await toolkit.depict(smiles('CCO'), { width: 120, height: 80, showAtomMaps: false, mode: 'condensed' });
+    expect(a.ok && b.ok && a.depiction.svg !== b.depiction.svg).toBe(true);
+  });
+});
