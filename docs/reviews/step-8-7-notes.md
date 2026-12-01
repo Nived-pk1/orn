@@ -2,7 +2,7 @@
 
 ## Resume point
 
-2026-12-01 10:00: items a and b written, check running; then commit both, then c, d, e, close.
+2026-12-01 11:25: a, b, c committed and pushed; d (without d3) and e under check; then commit, full 3-engine run, close packet.
 
 ## Start
 
@@ -11,8 +11,8 @@ per edition; aim +0). Main CSS 15,279.
 
 ## DECISIONS MADE ALONE
 
-- Small-molecule rule applies to fixed-scale (textbook) drawings and to 1 or 2 carbons: no carbon means nothing to label; editor previews
-  are not student screens, and the plain drawing of every demo species stays equal to RDKit's own (an existing test).
+- d3 (one or two carbons drawn Condensed) parked on a branch instead of changing five browser specs and the drawings' layout
+  under the deploy deadline.
 - CHEM-007 cap raised to 500 total (asked by the item: no family left unchecked), batches unchanged.
 - Map export chips: where whole words have no free place they show the number, as on screen (no overlap rule kept).
 - The legend sample takes the arrows' tone (ink when mixed) on screen too, not only in the picture.
@@ -20,6 +20,15 @@ per edition; aim +0). Main CSS 15,279.
 - Items a and b were checked by one `npm run check` run and committed separately.
 
 ## QUESTIONS FOR THE REVIEWER
+
+1. d3, "in Skeletal, at most two carbons is drawn Condensed" is NOT shipped. It is built and its chem tests pass on branch
+   `wip/8.7d3-2026-12-01` (483f939), but the full Chromium run on it had 5 failures (525 passed, 41 skipped):
+   (a) structures.spec:61 and :95 (a live spec) use ethanol, which then looks Condensed in Skeletal already; they need another molecule;
+   (b) inspector-views.spec:43 and phone-pages.spec:61: axe "scrollable-region-focusable": the wider mechanism drawings scroll and the
+       scroll box takes no keyboard focus (a real defect that the change exposes);
+   (c) mechanism-editor.spec:200 (Pixel 7): the species rows no longer stack.
+   Options: A. apply the rule to cards, equations and the inspector hero only, mechanisms stay as they are; B. apply it everywhere and
+   fix (b) and (c) first. Recommendation: A (arrows on bonds are readable in a mechanism; the complaint was a bare "=" on a card).
 
 ## DISCLOSED
 
@@ -61,12 +70,12 @@ per edition; aim +0). Main CSS 15,279.
 
 - "+": RED 10:43:47 textbook test (Condensed aldol step 2, arrow 2 over the "+", 11 samples). The before side's "+" are router obstacles.
 - Ions: RED 10:48:50 chem-ions.test (labels touching in all three modes; ZnI2 left the picture). `chem/rdkit/fragments.ts`.
-- Small molecules: RED 10:45:03 chem-rdkit "step 8.7" (ethene skeletal was not the condensed drawing).
-- Tests CHANGED because the behaviour they stated changed (not weakened): chem-positions fixtures of two-carbon molecules now expect the
-  carbon labels (positions still checked against the drawing); its atom-order molecule got a third carbon; chem-modes "modes differ" uses
-  CCCBr instead of CCBr.
+- Small molecules (d3): NOT on master. See QUESTIONS 1.
 
 ## e. CHEM-007
 
 - The cap per species is now 500 (was 100); requests to the worker stay in batches of at most MAX_CHECK_BATCH (64), so "bounded" is: at
   most 500 probes per species, 8 requests; more is still reported as not compared. RED 10:52:56 plan-species.test.
+- A first full check on d and e failed 1 test (11:22): condensed-bonds, [K+].[O-][Mn](=O)(=O)=O at 11.7 px (floor 12): the first version
+  moved every disconnected species. Now the parts are moved only when two labels of RDKit's own drawing touch; what read well is unchanged.
+- The Phase 8 DoD "export equals the scene": export-picture.spec now holds the map picture against the screen (every box, as many arrows).
