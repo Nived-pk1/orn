@@ -8,8 +8,9 @@
  * "Overview", and no "Selected: ..." line (the sheet says it); a group is a coloured bar on the left, not a nested panel; while the sheet is
  * open the page keeps bottom space of the sheet's height (`--sheet-space`), and a tapped card is brought above the peek.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
+import { usePrinting } from '@/render/print';
 import { useStructureMode } from '@/render/svg';
 import { useLayoutMode } from '@/ui/hooks';
 import { useScopeOnly } from '@/ui/state';
@@ -24,6 +25,7 @@ import { ExportPicture } from './export/export-lazy';
 import { StructuresControl, StructuresMenu } from '@/ui/structures';
 import { cardKey, estimateOf, examplesWords, familyItems, groupKey, indexOfKey, type FamilyItem } from './family-items';
 import { useNavigator } from './navigator-context';
+import { PrintList } from './print-list';
 import { createScenePorts } from './scene-ports';
 import { useScope } from './use-scope';
 import type { ScopeChip } from './scope-chip';
@@ -47,6 +49,16 @@ export function FamilyPage(props: { readonly hubId: string }) {
   const page = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
+  // Printing (8.6 B) swaps the virtualised list for the whole one; the reader's place comes back with the screen list.
+  const place = useRef(0);
+  const keepPlace = useCallback((): void => {
+    place.current = body.current?.querySelector('[data-virtual-list]')?.scrollTop ?? 0;
+  }, []);
+  const printing = usePrinting(keepPlace);
+  useLayoutEffect(() => {
+    const scroller = body.current?.querySelector('[data-virtual-list]');
+    if (!printing && scroller) scroller.scrollTop = place.current;
+  }, [printing]);
   const layout = useLayoutMode();
   const phone = layout === 'phone';
   const cameFrom = useStore(ports.ui.overview, (s) => s.phoneTab);
@@ -105,7 +117,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
     const scroller = element.querySelector('[data-virtual-list]');
     if (scroller !== null) observer.observe(scroller);
     return () => observer.disconnect();
-  }, [phone, revealCard, env]);
+  }, [phone, revealCard, env, printing]);
 
   const goTo = useCallback(
     (key: string): void => {
@@ -216,7 +228,11 @@ export function FamilyPage(props: { readonly hubId: string }) {
           </div>
         ) : (
           <FamilyEnvContext.Provider value={env}>
-            <VirtualList items={items} itemKey={keyOf} estimateSize={estimateOf} renderItem={renderItem} label={`Reactions of and preparation of ${study.name}`} ref={list} />
+            {printing ? (
+              <PrintList items={items} renderItem={renderItem} label={`Reactions of and preparation of ${study.name}`} />
+            ) : (
+              <VirtualList items={items} itemKey={keyOf} estimateSize={estimateOf} renderItem={renderItem} label={`Reactions of and preparation of ${study.name}`} ref={list} />
+            )}
             {exporting ? <ExportPicture kind="family" summary={familySummaryOf({ reactions: study.counts.total, makes: study.turnsInto.length, madeFrom: study.madeFrom.length })} name={study.name} items={items} examName={scope.examName} outsideOf={outsideOf} onClose={() => setExporting(false)} /> : null}
           </FamilyEnvContext.Provider>
         )}

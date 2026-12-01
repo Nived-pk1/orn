@@ -1,0 +1,144 @@
+/*
+ * Print (step 8.6 B; UI_ARCHITECTURE "Print"). What prints is the page being read, on paper: the frame and the controls go, the colours are
+ * the light ones (tokens.css keeps dark to screens), nothing scrolls, and cards, mechanism steps and equations do not split. The rules
+ * reach into the views by element, role and data attribute only (module class names are not stable). What is open prints open, what is
+ * folded prints folded. Pages that show only part of themselves on screen are told by src/render/print.
+ */
+/* the paper's size and margins are the browser's and the user's (A4 or US Letter); only the map asks for landscape */
+@page orn-map {
+  size: landscape;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  [data-layout][data-breakpoint] {
+    display: block !important;
+    width: auto;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: var(--surface) !important;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  /* a colour still on its way from the dark theme would print half way */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* the frame: everything of the shell but the page itself, and everything laid over it (dialogs, menus, toasts, tooltips) */
+  body > :not(#root),
+  [data-layout][data-breakpoint] > :not(:has(#main-content)),
+  [data-layout][data-breakpoint] > :has(> #main-content) > :not(#main-content) {
+    display: none !important;
+  }
+
+  [data-layout][data-breakpoint] > :has(> #main-content),
+  #main-content {
+    display: block !important;
+  }
+
+  /* nothing scrolls on paper: the containers grow */
+  #main-content,
+  #main-content :is(div, section, aside, ul, ol, details) {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #main-content {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* controls: toolbars, buttons that act, menu openers, fields. A button that is a name or a link stays, as text. */
+  #main-content :is([role="toolbar"], [role="radiogroup"], [data-kind], [data-print-hide], [aria-haspopup], input, select, textarea),
+  #main-content label:has(> :is(input, select, textarea)) {
+    display: none !important;
+  }
+
+  #main-content :is(button, [role="button"], a) {
+    min-height: 0 !important;
+    border-color: transparent !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+    text-decoration: none;
+  }
+
+  /* what must stay in one piece, and a heading with what follows it */
+  #main-content :is(article, figure, tr, [data-step], [data-step-drawing]) {
+    break-inside: avoid;
+  }
+
+  #main-content :is(h1, h2, h3, h4),
+  #main-content :is(h2, h3, h4) + :is(p, div):not(:has(article, [data-step], ul, ol)),
+  #main-content div:has(> :is(h2, h3, h4):first-child):not(:has(article, [data-step], ul, ol)),
+  #main-content [data-print-list] > li:has(h2, h3):not(:has(article)) {
+    break-after: avoid;
+  }
+
+  /* a browser breaks flex and grid boxes where it likes: a mechanism's pathway and its steps are plain blocks on paper */
+  #main-content :is(section[data-variant-id], section[data-variant-id] > ol) {
+    display: block !important;
+  }
+
+  #main-content section[data-variant-id] :is(h3, h3 + div, ol > li) {
+    margin-bottom: var(--space-8);
+  }
+
+  #main-content [data-print-list] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* a panel beside the page (From A to B) prints under it */
+  #main-content [data-right-pane] {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* a drawing that scrolled sideways is shown whole, as wide as the paper at most */
+  #main-content [data-scrolls],
+  #main-content [data-drawing-scroll] {
+    width: auto !important;
+    max-width: 100% !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+
+  #main-content img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  #main-content [data-drawing-scroll] > svg {
+    min-width: 0 !important;
+  }
+
+  /* the map: the screen's view (viewport-scene gives it a view box while printing), whole, on one landscape page */
+  #main-content :has(> svg[data-scene-width][viewBox]) {
+    page: orn-map;
+    break-inside: avoid;
+  }
+
+  #main-content svg[data-scene-width][viewBox] {
+    position: static !important;
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 165mm !important;
+  }
+}

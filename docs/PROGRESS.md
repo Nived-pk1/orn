@@ -7338,3 +7338,31 @@ Notes: docs/reviews/step-8-5d-notes.md. UI_ARCHITECTURE section 16 has the rule.
 - **Part A released (2026-11-30), from 35402f1.** `build:smoke` passed for both editions; `npm audit --omit=dev`: 0 vulnerabilities. Study 027cf764-8aef-405d-9c38-4026b6e8eee1: headers checked (page, chem worker, a lazy chunk); live specs (13 files by name) Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed. Studio d7e90ab7-a1ad-45c8-805d-2a4432ba4f41. Access check: Studio 302 to cloudflareaccess.com, no preview URL listed; Study 200. Pushed.
 - **Part A is CLOSED, awaiting review.** The release build measures Study 341,109 bytes (+644 of +650: 6 bytes spare) and Studio 345,075 (+504); earlier builds of the same source measured 341,098 and 345,073. Part B was not started: the owner asked to stop here and run it in a new terminal.
 - **REVIEWER (2026-12-01): accepted** (Study 027cf764, Studio d7e90ab7, 86da950). Part A initial-JS limit was raised to +650 by the reviewer (Study +644, Studio +504). The reviewer opened export-card.png/.svg (light from dark, no script, no external reference), export-map-whole.png and p0-card-desktop.png (picture 160 px tall, on paper, 'Owner's picture'). Rulings: (1) 'Whole page (SVG only)' stops at 500 cards: accepted; the dialog must state the cap in words. (2) WebKit map Key popover ignores Esc: 8.7. (3) Very large PNG in WebKit/iOS: 8.7; a failure shows the dialog message, never a blank or broken file. (4) Trimming before asking was disclosed: fine. (5) Always quote the release build's size. (6) NEW, from the screenshots, 8.7: the map export cuts arrow labels ('Acidified pota...', 'CH3MgBr, Dieth...') and 'Whole map' keeps the focus fade of the current selection; (7) NEW, 8.7: in Skeletal, ethene is a bare '=' (meaningless to a student).
+
+## Step 8.6 Part B (2026-12-01): print stylesheet
+
+Notes: docs/reviews/step-8-6-notes.md. UI_ARCHITECTURE section 18.
+
+- **What prints.** Family page, Reactions, Precursors (with From A to B), named-reaction, reagent, chapter and mechanism pages, and the map:
+  the frame and controls hidden, light paper from any theme, nothing scrolls, cards, steps and figures unsplit, the map on one landscape page
+  (`src/ui/design/print.css`; dark tokens now apply to screens only). The family page's virtualised list prints whole (at most 500 cards, the
+  rest counted), mechanism steps not yet drawn are drawn, the map keeps the screen's view; Ctrl+P waits for the drawings (`src/render/print`).
+- **RED:** 07:35 playwright print.spec (chromium) 4 failed; vitest render/print and print-list failed with the modules missing.
+- **Checks.** Final run on the committed tree: exit 0, 874 files passed, 1 skipped; 9,315 tests passed, 1 skipped. Earlier: `npm run check` (4 workers): the first run failed 1 test (css-scale: `mm` margins in `@page`, removed; 9,314 passed). The next
+  run: 874 files passed, 1 skipped; 9,315 tests passed, 1 skipped (its exit code was lost: my wrapper timed out while vitest ran on).
+  3-engine round of the print spec and 9 touched specs: 102 passed, 2 skipped, 1 failed (WebKit `mechanism-drawing.spec:30`, an axe contrast
+  reading on two buttons; 3 of 3 passed alone: added to the flaky list). One full Chromium run: 530 passed, 41 skipped, 0 failed. After it
+  only `print.css` and `print.spec` changed (a pathway heading was stranded): print and mechanism specs x 3 engines 31 passed, 2 skipped.
+- **Flaky list.** ADDED: WebKit `mechanism-drawing.spec:30` (axe `color-contrast`, once; probably the view fade).
+- **Sizes (release builds) vs the Part B start (44b46db).** Initial JS gzip Study 341,099 (+9), Studio 345,087 (+3), limit +200. Main CSS
+  15,279 (+616). Lazy: `printing` 651 (new), family-page 4,403 (+280; Studio 4,433, +282), navigator-canvas 41,268 (+156; Studio 40,934,
+  +168), worker-chem 73,710 (0). `npm audit --omit=dev`: 0 vulnerabilities.
+- **Screenshots** `screenshots/8.6/print-*` (PDF pages from Chromium, opened): family p1/p2 (whole cards, headings with their cards, black on
+  white from a dark screen), family-letter (the same on Letter), mechanism p1/p2 (every step drawn with its arrows, "No drawing" steps say
+  why, the second pathway starts with its heading on page 2), reactions p1/p2 (whole cards), map and map-letter (one landscape page, the
+  view as on screen). Named-reaction, reagent, chapter and From A to B PDFs were also looked at.
+- **DISCLOSED.** "No card split" is tested as `break-inside: avoid` and every block shorter than a page, then page breaks were looked at.
+  Filter fields do not print (the count line says "n of m"). In From A to B the two chosen families are in fields, so they do not print by
+  themselves; the chains name their families. A browser without named pages (older Safari) prints the map portrait. The browser's Print menu
+  (not Ctrl+P) cannot wait for drawings: those not ready say so. The reference PDFs are Chromium only: Firefox and WebKit are tested with
+  print media emulated.

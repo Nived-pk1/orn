@@ -44,7 +44,7 @@ function Group(props: { readonly heading: string; readonly rows: readonly (DiffR
       {props.rows.length > shown.length ? (
         <div className={styles.more}>
           <p className={styles.muted} role="status">{`Showing ${shown.length} of ${props.rows.length} topics`}</p>
-          <button type="button" onClick={() => setLimit((n) => n + ROWS_PAGE)}>{`Show ${ROWS_PAGE} more`}</button>
+          <button type="button" data-print-hide="" onClick={() => setLimit((n) => n + ROWS_PAGE)}>{`Show ${ROWS_PAGE} more`}</button>
         </div>
       ) : null}
     </div>

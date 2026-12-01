@@ -8,7 +8,7 @@ export function HiddenLine(props: { readonly count: number; readonly noun: reado
   return (
     <p className={styles.hiddenLine} data-hidden-line="">
       {words.text} ·{' '}
-      <button type="button" className={styles.linkButton} onClick={props.onShow}>
+      <button type="button" data-print-hide="" className={styles.linkButton} onClick={props.onShow}>
         {words.action}
       </button>
     </p>

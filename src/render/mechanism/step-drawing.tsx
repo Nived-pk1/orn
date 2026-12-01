@@ -106,7 +106,7 @@ export function StepDrawing(props: StepDrawingProps): ReactNode {
 
   if (state.status === 'idle' || state.status === 'loading') {
     return (
-      <p className={styles.words} ref={ref}>
+      <p className={styles.words} ref={ref} data-pending="">
         {`Drawing step ${step.number}…`}
       </p>
     );

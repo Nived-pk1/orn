@@ -65,6 +65,8 @@
   --color-tone-slate-ink: #3d4650;
 }
 
+/* Dark is for screens only: paper always gets the light tokens above (step 8.6 B), so printing copies no colour. */
+@media screen {
 [data-theme="dark"] {
   --canvas:#0E1014; --surface:#16191F; --sunken:#111318; --raised:#1D2129;
   --hover:rgba(255,255,255,.05); --press:rgba(255,255,255,.09); --selected:rgba(124,147,245,.16);
@@ -113,8 +115,10 @@
   --color-tone-slate-border: #4b5560;
   --color-tone-slate-ink: #b9c1cb;
 }
+}
 
 /* 8.4f D2: with no stored choice the device decides, by CSS alone (no script). These are the SAME tokens as [data-theme="dark"] above; a test keeps the two equal. */
+@media screen {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
       --canvas:#0E1014; --surface:#16191F; --sunken:#111318; --raised:#1D2129;
@@ -164,6 +168,7 @@
       --color-tone-slate-border: #4b5560;
       --color-tone-slate-ink: #b9c1cb;
   }
+}
 }
 
 [data-export-stage],
@@ -290,4 +295,4 @@
 /* 8.4f D7: native controls (a select, scroll bars) follow the theme; with no stored choice both are offered and the device picks. */
 html { color-scheme: light dark; }
 html[data-theme="light"] { color-scheme: light; }
-html[data-theme="dark"] { color-scheme: dark; }
+@media screen { html[data-theme="dark"] { color-scheme: dark; } }

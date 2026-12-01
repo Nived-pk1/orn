@@ -139,7 +139,7 @@ export function Results(props: {
       {rows.length > shown.length ? (
         <div className={styles.more}>
           <p className={styles.muted}>{`Showing ${shown.length} of ${rows.length}`}</p>
-          <button type="button" onClick={props.onMore}>{`Show ${PAGE_SIZE} more`}</button>
+          <button type="button" data-print-hide="" onClick={props.onMore}>{`Show ${PAGE_SIZE} more`}</button>
         </div>
       ) : null}
     </div>

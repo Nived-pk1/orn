@@ -128,7 +128,7 @@ export function ReactionsView(props: { readonly ports: ExplorerPorts }) {
         <SegmentedControl label="Show as" options={[{ value: 'cards', label: 'Cards' }, { value: 'compact', label: 'Compact' }]} value={view} onChange={(next) => ports.ui.explorer.getState().setView(next)} />
         <StructuresChoice />
         {phone && !none ? <button type="button" className={styles.filtersButton} data-filters-button="" aria-haspopup="dialog" onClick={() => setSheet(true)}>{`Filters (${chosenCount})`}</button> : null}
-        {filtered ? <button type="button" onClick={clear}>Clear all filters</button> : null}
+        {filtered ? <button type="button" data-print-hide="" onClick={clear}>Clear all filters</button> : null}
       </header>
       {pruned ? <p className={styles.notice} role="status">{PRUNED_WORDS}</p> : null}
       {only ? <HiddenLine count={result.hiddenByScope} noun={['reaction', 'reactions']} examName={examName} onShow={() => ports.ui.exam.getState().setMode('everything')} /> : null}
@@ -172,7 +172,7 @@ export function ReactionsView(props: { readonly ports: ExplorerPorts }) {
       ) : result.rows.length === 0 ? (
         <div className={styles.empty}>
           <p>No reaction matches these filters.</p>
-          <button type="button" onClick={clear}>Clear all filters</button>
+          <button type="button" data-print-hide="" onClick={clear}>Clear all filters</button>
         </div>
       ) : (
         <Results

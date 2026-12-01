@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { LodLevel, Scene } from '@/render/scene';
+import { watchPrint } from '@/render/print';
 import { SceneSvg } from '@/render/svg';
 import type { DepictionSource, LayerName, MapMarks, SceneHit, SceneSvgProps } from '@/render/svg';
 import { VIEWPORT_SETTLE_MS, type Insets, type Rect, type Viewport } from './contracts';
@@ -159,8 +160,12 @@ export function ViewportScene(props: ViewportSceneProps) {
     sync();
     refit.current = fitNow;
     refitIfAuto.current = () => (autoView !== undefined && sameView(controller.current(), autoView) ? fitNow() : sync());
+    let shown: { readonly width: number; readonly height: number } | undefined;
     const measure = (): void => {
+      // the paper is another size: the view on screen is what prints, so nothing is measured or fitted again for it (step 8.6 B)
+      if (window.matchMedia?.('print').matches === true) return;
       const box = svg.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0) shown = { width: Math.round(box.width), height: Math.round(box.height) };
       controller.setSize({ width: box.width, height: box.height });
       if (box.width <= 0 || box.height <= 0) return;
       if (!fitted) {
@@ -185,6 +190,16 @@ export function ViewportScene(props: ViewportSceneProps) {
       measureFrame = window.requestAnimationFrame(measure);
     });
     observer?.observe(svg);
+    // While printing, the drawing keeps the screen's view box, so the paper shows it whole, scaled to the page (print.css).
+    const offPrint = watchPrint(
+      () => {
+        if (shown === undefined) return;
+        svg.setAttribute('viewBox', `0 0 ${shown.width} ${shown.height}`);
+        svg.setAttribute('width', String(shown.width));
+        svg.setAttribute('height', String(shown.height));
+      },
+      () => ['viewBox', 'width', 'height'].forEach((name) => svg.removeAttribute(name)),
+    );
     // the Fit command of the toolbar fits the WHOLE map (not the focus set) and counts as an automatic view again (step 8.4b, E2)
     onController?.({ ...controller, fit: fitNow });
     // The viewport is reported once it has been still; the store's first frames (fit, restore) count as moves like any other.
@@ -216,6 +231,7 @@ export function ViewportScene(props: ViewportSceneProps) {
       still = window.setTimeout(settle, VIEWPORT_SETTLE_MS);
     });
     return () => {
+      offPrint();
       off?.();
       offZoom?.();
       if (zoomStill !== undefined) window.clearTimeout(zoomStill);

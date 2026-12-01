@@ -136,7 +136,7 @@ export function ChapterPage(props: {
   return (
     <>
       <header className={styles.header}>
-        <button type="button" onClick={() => set.back()}>
+        <button type="button" data-print-hide="" onClick={() => set.back()}>
           All chapters
         </button>
         <h2 ref={heading} tabIndex={-1} className={styles.title}>

@@ -4,6 +4,7 @@
  * again after a short wait; the answer of a load that was replaced is dropped.
  */
 import { useEffect, useRef, useState } from 'react';
+import { usePrinting } from '../print';
 import type { DrawableStep, StepDrawingPort } from './contracts';
 import { loadStep, type DrawnPart, type LoadedStep } from './step-model';
 
@@ -17,10 +18,11 @@ export interface Shown extends DrawnPart {
   readonly url?: string;
 }
 
-/** True once the element is within `margin` pixels of the screen; always true without IntersectionObserver (tests, old engines). */
+/** True once the element is within `margin` pixels of the screen, or the page is being printed (8.6 B); always true without IntersectionObserver (tests, old engines). */
 export function useNearScreen(enabled: boolean, margin = 400): { readonly ref: (node: Element | null) => void; readonly near: boolean } {
   const [near, setNear] = useState(!enabled || typeof IntersectionObserver === 'undefined');
   const observer = useRef<IntersectionObserver | undefined>(undefined);
+  const printing = usePrinting();
   const ref = (node: Element | null): void => {
     observer.current?.disconnect();
     if (node === null || near || typeof IntersectionObserver === 'undefined') return;
@@ -28,7 +30,9 @@ export function useNearScreen(enabled: boolean, margin = 400): { readonly ref: (
     observer.current.observe(node);
   };
   useEffect(() => () => observer.current?.disconnect(), []);
-  return { ref, near };
+  // what was drawn for paper stays drawn
+  if (printing && !near) setNear(true);
+  return { ref, near: near || printing };
 }
 
 /** The key of what a drawing depends on: a step that did not change is not loaded again. */

@@ -4,3 +4,4 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import './tokens.css';
 import './base.css';
+import './print.css';

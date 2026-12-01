@@ -51,7 +51,7 @@ export function ListShell(props: ListShellProps) {
         <h2 className={styles.title}>{props.title}</h2>
         <p className={styles.muted}>{countLine}</p>
         {chosen === 0 ? null : (
-          <button type="button" onClick={props.onClear}>
+          <button type="button" data-print-hide="" onClick={props.onClear}>
             Clear all filters
           </button>
         )}
@@ -78,7 +78,7 @@ export function ListShell(props: ListShellProps) {
           {props.count > limit ? (
             <div className={styles.more}>
               <p className={styles.muted} role="status">{`Showing ${limit} of ${plural(props.count, one, many)}`}</p>
-              <button type="button" onClick={() => setLimit((n) => n + LIST_PAGE_SIZE)}>{`Show ${LIST_PAGE_SIZE} more`}</button>
+              <button type="button" data-print-hide="" onClick={() => setLimit((n) => n + LIST_PAGE_SIZE)}>{`Show ${LIST_PAGE_SIZE} more`}</button>
             </div>
           ) : null}
           {props.unwritten === undefined || props.unwritten.length === 0 ? null : (

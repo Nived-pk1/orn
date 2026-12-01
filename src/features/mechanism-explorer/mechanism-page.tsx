@@ -38,7 +38,7 @@ export function MechanismPage(props: { readonly ports: MechanismPorts; readonly 
       </div>
       <div className={styles.bar}>
         {ports.edit === undefined ? null : (
-          <button type="button" onClick={() => ports.edit?.(id)}>
+          <button type="button" data-print-hide="" onClick={() => ports.edit?.(id)}>
             Edit
           </button>
         )}

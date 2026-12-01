@@ -51,7 +51,7 @@ export function ChaptersView(props: { readonly ports: ChaptersPorts }) {
             <h2 className={styles.title}>Chapters</h2>
             <p className={styles.muted}>{line}</p>
             {ports.openSyllabus === undefined ? null : (
-              <button type="button" className={styles.quietLink} onClick={() => ports.openSyllabus?.()}>
+              <button type="button" data-print-hide="" className={styles.quietLink} onClick={() => ports.openSyllabus?.()}>
                 Syllabus
               </button>
             )}

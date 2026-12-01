@@ -75,7 +75,7 @@ export function PageHeader(props: { readonly backLabel: string; readonly onBack:
   return (
     <>
       <header className={styles.header}>
-        <button type="button" onClick={props.onBack}>
+        <button type="button" data-print-hide="" onClick={props.onBack}>
           {props.backLabel}
         </button>
         <h2 ref={heading} tabIndex={-1} className={styles.title}>

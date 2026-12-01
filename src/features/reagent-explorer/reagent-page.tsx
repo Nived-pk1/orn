@@ -41,7 +41,7 @@ export function ReagentPage(props: { readonly ports: ReagentsPorts; readonly sta
   return (
     <>
       <header className={styles.header}>
-        <button type="button" onClick={() => set.back()}>
+        <button type="button" data-print-hide="" onClick={() => set.back()}>
           All reagents
         </button>
         <h2 ref={heading} tabIndex={-1} className={styles.title}>
@@ -97,11 +97,11 @@ export function ReagentPage(props: { readonly ports: ReagentsPorts; readonly sta
         {reagent.description === undefined ? null : <div>{ports.renderRichText(reagent.description)}</div>}
       </div>
       <div className={styles.bar}>
-        <button type="button" onClick={() => ports.showInReactions(reagentId)}>
+        <button type="button" data-print-hide="" onClick={() => ports.showInReactions(reagentId)}>
           Show these reactions in Reactions
         </button>
         {ports.edit === undefined ? null : (
-          <button type="button" onClick={() => ports.edit?.(reagentId)}>
+          <button type="button" data-print-hide="" onClick={() => ports.edit?.(reagentId)}>
             Edit
           </button>
         )}

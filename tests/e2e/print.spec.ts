@@ -1,0 +1,256 @@
+/**
+ * Step 8.6 B, STUDIO production build, all three engines, print media emulated (the app in DARK mode): the app's frame and controls are
+ * hidden, the paper is light, nothing is wider than an A4 page, cards and mechanism steps may not split, a virtualised family page and a
+ * lazily drawn mechanism print whole, the map prints on one landscape page. Screen layout comes back afterwards.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import { expectClean, leaveChapters, watch } from './kit';
+import { openDemo } from './editor-kit';
+
+test.use({ colorScheme: 'dark', actionTimeout: 60_000 });
+
+const SHOTS = resolve(process.cwd(), 'screenshots/8.6');
+/** A4 portrait, 12 mm margins (wider than a browser's default), in CSS px. US Letter is wider, so what fits A4 fits it. */
+const PAGE_WIDTH = 703;
+
+const rail = (page: Page) => page.getByRole('navigation', { name: 'Modes' });
+
+/** Print media, the document as narrow as the paper (the window keeps its size, so the app keeps its desktop layout, as when really printing). */
+async function toPaper(page: Page): Promise<void> {
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate((width) => {
+    document.documentElement.style.width = `${width}px`;
+  }, PAGE_WIDTH);
+}
+
+async function toScreen(page: Page, media: 'screen' | null = 'screen'): Promise<void> {
+  await page.evaluate(() => {
+    document.documentElement.style.width = '';
+  });
+  await page.emulateMedia({ media });
+}
+
+const waitForDrawings = async (page: Page): Promise<void> => {
+  await expect(page.locator('main [data-pending]')).toHaveCount(0, { timeout: 90_000 });
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('main img')].every((img) => img.complete && img.naturalWidth > 0)), { timeout: 90_000 }).toBe(true);
+};
+
+/** What every printed page must be: no frame, no controls, light paper, nothing past the paper's right edge, nothing cut in a scroll box. */
+async function checkPaper(page: Page, what: string): Promise<void> {
+  const frame = ['[data-layout][data-breakpoint] > header', 'nav[aria-label="Modes"]', 'aside[aria-label="Inspector"]', '[data-layout][data-breakpoint] > footer', '[role="toolbar"]', '[aria-label="Notices"]'];
+  for (const selector of frame) for (const one of await page.locator(selector).all()) await expect(one, `${what}: ${selector}`).toBeHidden();
+  await expect(page.locator('main input:visible, main select:visible'), `${what}: no fields`).toHaveCount(0);
+  const look = () => page.evaluate((width) => {
+    const paper = getComputedStyle(document.body).backgroundColor;
+    const ink = getComputedStyle(document.body).color;
+    const wide: string[] = [];
+    const clipped: string[] = [];
+    for (const element of document.querySelectorAll<HTMLElement>('main *')) {
+      const box = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      if (box.width === 0 || box.height === 0 || style.visibility === 'hidden') continue;
+      // the children of an svg are in its own coordinates; the svg itself is measured
+      if (element.closest('svg') !== null && element.tagName.toLowerCase() !== 'svg') continue;
+      const name = `${element.tagName.toLowerCase()}.${element.getAttribute('class') ?? ''} "${(element.textContent ?? '').slice(0, 30)}" ${Math.round(box.right)}`;
+      if (box.right > width + 1 && box.width > 2) wide.push(name);
+      const scrolls = ['auto', 'scroll'].includes(style.overflowX) || ['auto', 'scroll'].includes(style.overflowY);
+      if (scrolls && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)) clipped.push(name);
+    }
+    return { paper, ink, wide: wide.slice(0, 8), clipped: clipped.slice(0, 8) };
+  }, PAGE_WIDTH);
+  // the schemes lay themselves out again for the narrower page: wait for that, then judge
+  await expect.poll(async () => (await look()).wide, { message: `${what}: wider than the paper`, timeout: 15_000 }).toEqual([]);
+  const seen = await look();
+  const channels = (colour: string): number[] => (colour.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+  for (const channel of channels(seen.paper)) expect(channel, `${what}: paper ${seen.paper}`).toBeGreaterThan(230);
+  for (const channel of channels(seen.ink)) expect(channel, `${what}: ink ${seen.ink}`).toBeLessThan(60);
+  expect(seen.clipped, `${what}: cut by a scroll box`).toEqual([]);
+}
+
+/** The blocks that must not split say so, and each is shorter than a page (A4: 273 mm of print height), so the rule can be honoured. */
+async function checkNoSplit(page: Page, selector: string): Promise<number> {
+  const blocks = await page.locator(selector).evaluateAll((all) => all.map((element) => ({ rule: getComputedStyle(element).breakInside, height: element.getBoundingClientRect().height })));
+  for (const block of blocks) {
+    expect(block.rule, selector).toBe('avoid');
+    expect(block.height, selector).toBeLessThan(1000);
+  }
+  return blocks.length;
+}
+
+/** Chromium only: the real PDF, taken from the screen as Ctrl+P would, kept for the review; answers each page's size in points. */
+async function pdf(page: Page, name: string, format: 'A4' | 'Letter' = 'A4'): Promise<{ width: number; height: number }[]> {
+  // no emulated media at all: an emulated "screen" would be printed as the screen
+  await toScreen(page, null);
+  const bytes = await page.pdf({ format, preferCSSPageSize: true, printBackground: true, margin: { top: '1cm', right: '1cm', bottom: '1cm', left: '1cm' } });
+  mkdirSync(SHOTS, { recursive: true });
+  writeFileSync(resolve(SHOTS, `print-${name}.pdf`), bytes);
+  return [...bytes.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map((m) => ({ width: Number(m[1]), height: Number(m[2]) }));
+}
+
+async function openFamily(page: Page, id: string, name: string): Promise<void> {
+  await expect(async () => {
+    await page.locator(`svg [data-node-id="${id}"]`).dblclick();
+    await expect(page.getByRole('region', { name: `Family page: ${name}` })).toBeVisible({ timeout: 4_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
+test('a family page prints whole: every card, drawn, light, unsplit, on the paper', async ({ page, browserName }) => {
+  test.setTimeout(420_000);
+  const seen = await watch(page);
+  await openDemo(page);
+  await openFamily(page, 'cls_alcohols', 'Alcohols');
+  const family = page.getByRole('region', { name: 'Family page: Alcohols' });
+  await expect(family.locator('article').first()).toBeVisible({ timeout: 60_000 });
+  const mounted = await family.locator('article').count();
+  const total = Number(await family.locator('li[aria-setsize]').first().getAttribute('aria-setsize'));
+
+  await toPaper(page);
+  await expect(family.locator('[data-print-list]')).toBeAttached();
+  await expect.poll(() => family.locator('[data-print-list] > *').count()).toBe(total);
+  expect(await family.locator('article').count()).toBeGreaterThan(mounted);
+  await waitForDrawings(page);
+  await checkPaper(page, 'family');
+  expect(await checkNoSplit(page, 'main article')).toBeGreaterThan(mounted);
+  const heading = await family.locator('h2').first().evaluate((h2) => getComputedStyle(h2.parentElement as Element).breakAfter);
+  expect(heading).toBe('avoid');
+  if (browserName === 'chromium') {
+    expect((await pdf(page, 'family')).length).toBeGreaterThanOrEqual(2);
+    expect((await pdf(page, 'family-letter', 'Letter')).length).toBeGreaterThanOrEqual(2);
+  }
+  await toScreen(page);
+  await expect(family.locator('[data-print-list]')).toHaveCount(0);
+  await expect(family.locator('[data-virtual-list]')).toBeVisible();
+  await expect(page.getByRole('toolbar', { name: 'Family page tools' })).toBeVisible();
+
+  // Ctrl+P first draws what is not drawn yet, then opens the print dialog (stubbed here: it notes what the page held)
+  await page.evaluate(() => {
+    const seen = window as unknown as { __printed: string[] };
+    seen.__printed = [];
+    window.print = () => {
+      seen.__printed.push(`${document.querySelectorAll('[data-print-list] > li').length} ${document.querySelectorAll('main [data-pending]').length}`);
+      window.dispatchEvent(new Event('afterprint'));
+    };
+  });
+  await page.keyboard.press('Control+p');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: string[] }).__printed), { timeout: 60_000 }).toEqual([`${total} 0`]);
+  await expect(family.locator('[data-print-list]')).toHaveCount(0);
+  await expectClean(seen);
+});
+
+test('the other views print without the frame, from dark mode', async ({ page, browserName }) => {
+  test.setTimeout(480_000);
+  const seen = await watch(page);
+  await openDemo(page);
+  const views: [string, RegExp, string][] = [
+    ['Reactions', /^Reactions/, 'Reactions'],
+    ['Chapters', /^Chapters/, 'Chapters'],
+    ['Named reactions', /^Named/, 'Named reactions'],
+    ['Reagents', /^Reagents/, 'Reagents'],
+    ['Precursors', /^Precursors/, 'Precursors'],
+  ];
+  for (const [label, button, region] of views) {
+    await rail(page).getByRole('button', { name: button }).click();
+    await expect(page.getByRole('region', { name: region, exact: true })).toBeVisible({ timeout: 90_000 });
+    if (label === 'Reactions') await expect(page.locator('main article img').first()).toBeVisible({ timeout: 90_000 });
+    await toPaper(page);
+    if (label === 'Reactions') {
+      await waitForDrawings(page);
+      expect(await checkNoSplit(page, 'main article')).toBeGreaterThan(0);
+    }
+    await checkPaper(page, label);
+    if (browserName === 'chromium') await pdf(page, label.toLowerCase().replace(/ /g, '-'));
+    await toScreen(page);
+  }
+
+  // one page of each kind: a chapter, a named reaction, a reagent
+  const details: [RegExp, string, string][] = [
+    [/^Chapters/, '[data-chapter-id]', 'chapter-page'],
+    [/^Named/, '[data-named-id]', 'named-page'],
+    [/^Reagents/, '[data-reagent-id]', 'reagent-page'],
+  ];
+  for (const [button, row, name] of details) {
+    await rail(page).getByRole('button', { name: button }).click();
+    const back = page.locator('main').getByRole('button', { name: /^All (chapters|named reactions|reagents)$/ });
+    if (!(await back.isVisible())) await page.locator(`main ${row}`).getByRole('button').first().click();
+    await expect(back).toBeVisible({ timeout: 60_000 });
+    await toPaper(page);
+    await waitForDrawings(page);
+    await checkPaper(page, name);
+    await expect(back).toBeHidden();
+    await expect(page.locator('main').getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
+    if (browserName === 'chromium') await pdf(page, name);
+    await toScreen(page);
+  }
+
+  // From A to B: the panel beside the map prints too
+  await rail(page).getByRole('button', { name: 'Map' }).click();
+  await page.getByRole('toolbar', { name: 'Canvas tools' }).getByRole('button', { name: 'From A to B' }).click();
+  const chain = page.getByRole('complementary', { name: 'From A to B' });
+  await expect(chain).toBeVisible({ timeout: 60_000 });
+  await toPaper(page);
+  await expect(chain.getByRole('heading', { name: 'From A to B' })).toBeVisible();
+  await expect(chain.locator('select:visible, [data-kind]:visible')).toHaveCount(0);
+  if (browserName === 'chromium') await pdf(page, 'from-a-to-b');
+  await toScreen(page);
+  await expectClean(seen);
+});
+
+test('a mechanism page prints every step with its drawing, and no step splits', async ({ page, browserName }) => {
+  test.setTimeout(420_000);
+  const seen = await watch(page);
+  await openDemo(page);
+  await leaveChapters(page);
+  await rail(page).getByRole('button', { name: /^Mechanisms/ }).click();
+  const view = page.getByRole('region', { name: 'Mechanisms', exact: true });
+  await view.locator('[data-mechanism-id]').filter({ hasText: 'Aldol addition of ethanal' }).getByRole('button', { name: 'Aldol addition of ethanal' }).click();
+  const steps = view.locator('[data-step]');
+  await expect(steps.first()).toBeVisible({ timeout: 60_000 });
+  const count = await steps.count();
+
+  // on screen the steps far below are not drawn yet
+  expect(await view.locator('[data-step] [data-pending]').count()).toBeGreaterThan(0);
+  await toPaper(page);
+  await waitForDrawings(page);
+  const said = await view.locator('[data-step]').evaluateAll((all) => all.map((step) => step.querySelector('[data-step-drawing]') !== null || (step.textContent ?? '').includes('No drawing')));
+  expect(said, 'each step is drawn or says why not').toEqual(Array.from({ length: count }, () => true));
+  await checkPaper(page, 'mechanism');
+  expect(await checkNoSplit(page, 'main [data-step]')).toBe(count);
+  // a pathway's heading, and the note under it, stay with its first step
+  const kept = await view.locator('[data-variant-id] h3 + div').evaluateAll((all) => all.map((note) => getComputedStyle(note).breakAfter));
+  expect(kept.length).toBeGreaterThan(0);
+  expect(new Set(kept)).toEqual(new Set(['avoid']));
+  if (browserName === 'chromium') expect((await pdf(page, 'mechanism')).length).toBeGreaterThanOrEqual(2);
+  await toScreen(page);
+  await expectClean(seen);
+});
+
+test('the map prints the current view on one landscape page', async ({ page, browserName }) => {
+  test.setTimeout(300_000);
+  const seen = await watch(page);
+  await openDemo(page);
+  const map = page.getByRole('group', { name: /^Navigator: \d+ hubs?, \d+ arrows?$/ });
+  await expect(map.locator('[data-node-id="cls_alcohols"]')).toBeVisible();
+  const before = await map.evaluate((svg) => ({ viewBox: svg.getAttribute('viewBox'), width: svg.getBoundingClientRect().width }));
+  expect(before.viewBox).toBeNull();
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(map).toHaveAttribute('viewBox', /^0 0 \d+ \d+$/);
+  await expect(page.getByRole('toolbar', { name: 'Canvas tools' })).toBeHidden();
+  for (const one of await page.locator('[data-layout][data-breakpoint] > header, nav[aria-label="Modes"], [data-layout][data-breakpoint] > aside, [data-layout][data-breakpoint] > footer, [role="toolbar"]').all()) await expect(one).toBeHidden();
+  const paper = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  for (const channel of (paper.match(/\d+/g) ?? []).slice(0, 3).map(Number)) expect(channel).toBeGreaterThan(230);
+  if (browserName === 'chromium') {
+    for (const format of ['A4', 'Letter'] as const) {
+      const pages = await pdf(page, format === 'A4' ? 'map' : 'map-letter', format);
+      expect(pages.length, `${format}: one page`).toBe(1);
+      expect(pages[0]?.width ?? 0, `${format}: landscape`).toBeGreaterThan(pages[0]?.height ?? 0);
+    }
+  }
+  await page.emulateMedia({ media: 'screen' });
+  await expect(map).not.toHaveAttribute('viewBox', /./);
+  await expect(page.getByRole('toolbar', { name: 'Canvas tools' })).toBeVisible();
+  await expectClean(seen);
+});

@@ -123,7 +123,7 @@ export function SyllabusView(props: { readonly ports: SyllabusPorts }) {
           {unitRows.length > shownUnits.length ? (
             <div className={styles.more}>
               <p className={styles.muted} role="status">{`Showing ${shownUnits.length} of ${unitRows.length} units`}</p>
-              <button type="button" onClick={() => setUnitLimit((n) => n + UNITS_PAGE)}>{`Show ${UNITS_PAGE} more units`}</button>
+              <button type="button" data-print-hide="" onClick={() => setUnitLimit((n) => n + UNITS_PAGE)}>{`Show ${UNITS_PAGE} more units`}</button>
             </div>
           ) : null}
         </>

@@ -57,7 +57,7 @@ export function ReagentListView(props: { readonly ports: ReagentsPorts; readonly
         <h2 className={styles.title}>Reagents</h2>
         <p className={styles.muted}>{countLine(list.rows.length, list.total)}</p>
         {chosen === 0 ? null : (
-          <button type="button" onClick={() => set.clearFilters()}>
+          <button type="button" data-print-hide="" onClick={() => set.clearFilters()}>
             Clear all filters
           </button>
         )}

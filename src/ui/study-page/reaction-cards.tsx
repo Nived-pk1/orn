@@ -75,7 +75,7 @@ export function ReactionCards(props: ReactionCardsProps) {
       {kept.length > shown.length ? (
         <div className={styles.more}>
           <p className={styles.muted} role="status">{`Showing ${shown.length} of ${plural(kept.length, 'reaction', 'reactions')}`}</p>
-          <button type="button" onClick={() => setLimit((n) => n + CARDS_PAGE_SIZE)}>{`Show ${CARDS_PAGE_SIZE} more`}</button>
+          <button type="button" data-print-hide="" onClick={() => setLimit((n) => n + CARDS_PAGE_SIZE)}>{`Show ${CARDS_PAGE_SIZE} more`}</button>
         </div>
       ) : null}
     </div>

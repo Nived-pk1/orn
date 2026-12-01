@@ -55,7 +55,7 @@ export function UnitSection(props: {
       {rows.length > shown.length ? (
         <div className={styles.more}>
           <p className={styles.muted} role="status">{`Showing ${shown.length} of ${rows.length} topics`}</p>
-          <button type="button" onClick={() => setLimit((n) => n + ROWS_PAGE)}>{`Show ${ROWS_PAGE} more`}</button>
+          <button type="button" data-print-hide="" onClick={() => setLimit((n) => n + ROWS_PAGE)}>{`Show ${ROWS_PAGE} more`}</button>
         </div>
       ) : null}
       {props.showExcluded && unit.excluded.length > 0 ? <p className={styles.excluded}>{`Not in this syllabus: ${unit.excluded.map((e) => e.name).join(', ')}`}</p> : null}

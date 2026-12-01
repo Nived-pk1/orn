@@ -37,12 +37,12 @@ export function NamedPage(props: { readonly ports: NamedPorts; readonly state: C
       </div>
       <div className={styles.bar}>
         {hasCards ? (
-          <button type="button" onClick={() => ports.showInReactions(id)}>
+          <button type="button" data-print-hide="" onClick={() => ports.showInReactions(id)}>
             Show these reactions in Reactions
           </button>
         ) : null}
         {ports.edit === undefined ? null : (
-          <button type="button" onClick={() => ports.edit?.(id)}>
+          <button type="button" data-print-hide="" onClick={() => ports.edit?.(id)}>
             Edit
           </button>
         )}

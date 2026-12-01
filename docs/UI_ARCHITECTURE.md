@@ -321,3 +321,29 @@ so in the dialog.
 **Owner pictures (P0).** Shown height = the larger of the computer drawing's height and the context minimum (card 160, equation 180, hero
 240 px); width by the picture's proportions; smaller only to fit the width; a raster picture at most 2 x its natural size
 (`render/equation/size-rule.ts`). The inspector's own picture figure is unchanged.
+
+## 18. Print (step 8.6 Part B)
+
+**What prints.** The page being read: a family page, Reactions, Precursors (with From A to B beside the map), a named reaction, reagent,
+chapter or mechanism page, and the map. The stylesheet is `src/ui/design/print.css` (`@media print`, element, role and data selectors only).
+
+- **Hidden:** the frame (top bar, view list, notices, inspector, status bar, phone tabs and sheet, dialogs, toasts), toolbars, the
+  Structures control, fields, and buttons that act (`data-kind` of the Button primitive, `data-print-hide`, menu openers). A button that is a
+  name or a link prints as black text.
+- **Light paper** whatever the theme: the dark token blocks apply to screens only, so print takes the light tokens (no colour is copied).
+- **Open prints open, folded prints folded** ("Show full equation", "Step details", "Examples (n)" print as their one line).
+- **Nothing splits:** cards, mechanism steps, figures; a heading stays with what follows.
+- **Nothing scrolls:** a drawing that scrolled sideways prints whole, as wide as the paper at most.
+- **Paper:** the user's own size and margins (A4 and US Letter both fit); the map on one landscape page (named page `orn-map`; a browser
+  without named pages, older Safari, prints it on a portrait page, still whole).
+
+**What the screen does not hold** (`src/render/print`: `watchPrint`, `usePrinting`). The family page's virtualised list is replaced by the
+whole list while printing (at most 500 cards, the rest counted on paper), mechanism steps not yet near the window are drawn, and the map
+keeps the screen's view as an SVG view box, so the paper shows exactly what was on screen. Ctrl+P (Cmd+P) waits until the drawings are there
+(at most 15 s) before it opens the print dialog. The browser's own Print menu cannot be made to wait: a drawing not ready by then says
+"Drawing the structure…" or "Drawing step n…" in its place; print again.
+
+**Owner how-to: export and print.** To keep a picture, use "Export picture" (a card's "..." menu, the family page's toolbar, the map's More
+menu) and choose SVG or PNG. To print, open the page, set it as you want it on paper (open the equations, steps or examples you want, choose
+Skeletal, Condensed or Full, move the map), then press Ctrl+P (Cmd+P on a Mac). Fields and filters are not printed; the count line says how
+much of the list is shown. For the map choose the part you want on screen first; it prints on one landscape page.

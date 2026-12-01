@@ -85,3 +85,42 @@ the check's own exit code. Some files are CRLF. screenshots/ is git-ignored.
 - Lazy: export-host 7,678 + CSS 559 (new); family-page 4,121 (+114; Studio 4,155, +116); navigator-canvas 41,114 (+109; Studio
   40,774, +119); map-toolbar 2,791 (+40; Studio 2,654, +38); family-page.css 1,216 (0); reaction-card-host 797 (+2);
   depictions-port 10,964 (-2); worker-chem 73,710 (0).
+
+# Part B (2026-12-01, autonomous run)
+
+## Start and base
+
+HEAD 44b46db = origin after pushing the review record, clean, stash empty. Base (build:smoke on 44b46db): initial JS gzip Study 341,090 /
+Studio 345,084 (limit +200). Main CSS 14,663. family-page 4,123 (Studio 4,151), navigator-canvas 41,112 (40,766), worker-chem 73,710.
+
+## Facts
+
+- The family page is virtualised (`family-page.tsx`): printed as it was, only the cards near the window would be on paper.
+- Mechanism steps are drawn when near the window (`render/mechanism/use-step-drawing.ts`, IntersectionObserver).
+- The map's view is a transform on the world `<g>` of an SVG with no view box (`render/viewport/viewport-scene.tsx`).
+- Dark tokens: two blocks and `color-scheme` in `ui/design/tokens.css`. Views scroll inside their own containers; the shell is a grid at 100%.
+- Drawings are made by the worker: nothing not yet drawn can be drawn inside the browser's `beforeprint` event.
+
+## RED
+
+- 07:35:37-07:39:23 playwright print.spec (chromium) -> 4 failed.
+- 07:42:15 vitest render/print -> 1 file failed (module missing); 07:42:56 vitest print-list -> no tests (module missing).
+
+## DECISIONS MADE ALONE
+
+- Page margins left to the browser (no `mm` in `@page`): the CSS scale guard rejects them and no exception was added for it.
+- The printed family list is bounded at 500 cards (the ceiling the reviewer accepted for "Whole page (SVG only)"), the rest counted on paper.
+- Ctrl+P waits for drawings (at most 15 s) before opening the dialog; the browser's Print menu cannot be made to wait and says "Drawing…".
+- Dark is wrapped in `@media screen` instead of repeating the light tokens for print.
+- Filter fields are hidden with the other controls; the printed count line ("n of m") says that a list is a part.
+- A converter for looking at the PDFs was written in the scratchpad (Windows' own PDF renderer); nothing added to the repo.
+- "No card split" is tested as `break-inside: avoid` plus each block shorter than a page; page breaks were then checked by eye in the PDFs.
+
+## Part B numbers and checks
+
+See docs/PROGRESS.md "Step 8.6 Part B". A `rm -f` of scratchpad preview images was refused by the harness safety check; nothing was removed
+by it and the step did not need it.
+
+## Resume point (Part B)
+
+2026-12-01: Part B code, tests, docs written; commit, deploy and push are next (then 8.7).
