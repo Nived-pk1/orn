@@ -3,7 +3,7 @@
  * tolerance, and bounded work on any input (never throws, output within the limits, linear in the capped input).
  */
 import fc from 'fast-check';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MAX_QUERY_CHARS, MAX_QUERY_WORDS } from '../contracts';
 import { PALETTE_INPUT_CAP, PALETTE_PREFIXES, parsePalette } from './parse';
 
@@ -100,15 +100,24 @@ describe('properties', () => {
   });
 
   it('work grows linearly with the input up to the cap, and stops growing after it', () => {
-    const time = (n: number): number => {
+    // Counted, not timed (8.7: a wall-clock ratio broke under load): the number of splits the parser asks for, and the longest string it
+    // hands to a split or a pattern. (Pattern runs are not counted: a replaced `exec` makes `split` itself call it at every position.)
+    const work = (n: number): { readonly calls: number; readonly longest: number } => {
       const input = 'a '.repeat(n);
-      const began = performance.now();
-      for (let i = 0; i < 200; i += 1) parsePalette(input);
-      return performance.now() - began;
+      const split = vi.spyOn(String.prototype, 'split');
+      const exec = vi.spyOn(RegExp.prototype, 'exec');
+      parsePalette(input);
+      const given = [...split.mock.contexts.map(String), ...exec.mock.calls.map(([text]) => String(text))];
+      const calls = split.mock.calls.length;
+      split.mockRestore();
+      exec.mockRestore();
+      return { calls, longest: Math.max(0, ...given.map((text) => text.length)) };
     };
-    time(100); // warm up
-    const [small, large, huge] = [time(100), time(PALETTE_INPUT_CAP), time(PALETTE_INPUT_CAP * 40)];
-    expect(huge).toBeLessThan(Math.max(large * 4, 50)); // 40x the input costs about what the cap costs
-    expect(large).toBeLessThan(Math.max(small * 60, 50));
+    const [small, large, huge] = [work(100), work(PALETTE_INPUT_CAP), work(PALETTE_INPUT_CAP * 40)];
+    expect(small.calls).toBeGreaterThan(0);
+    expect(large.calls).toBe(small.calls); // not once per character or per word
+    expect(huge.calls).toBe(small.calls);
+    expect(large.longest).toBeLessThanOrEqual(PALETTE_INPUT_CAP);
+    expect(huge.longest).toBe(large.longest); // 40 times the input is cut to the cap before any work
   });
 });
