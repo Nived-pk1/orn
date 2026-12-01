@@ -23,6 +23,26 @@ const modes = (page: Page) => page.getByRole('navigation', { name: 'Modes' });
 const view = (page: Page) => page.getByRole('region', { name: 'Precursors', exact: true });
 const found = (page: Page) => view(page).getByRole('region', { name: 'Routes found' });
 
+/** The saved choices of the Precursors view, as text (empty before the first write). */
+const savedPrecursors = (page: Page): Promise<string> =>
+  page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const open = indexedDB.open('orn');
+        open.onerror = () => resolve('');
+        open.onsuccess = () => {
+          const db = open.result;
+          const row = db.transaction('uiState', 'readonly').objectStore('uiState').get('navigator');
+          row.onsuccess = () => {
+            db.close();
+            const at = JSON.stringify(row.result ?? null);
+            resolve(at.slice(Math.max(0, at.indexOf('"precursors":{'))));
+          };
+          row.onerror = () => resolve('');
+        };
+      }),
+  );
+
 async function openPrecursors(page: Page): Promise<void> {
   await modes(page).getByRole('button', { name: 'Precursors' }).click();
   await expect(page.getByRole('heading', { name: 'Make a compound' })).toBeVisible();
@@ -180,7 +200,8 @@ test.describe('Studio, desktop', () => {
     await search(page).click();
     await expect(found(page).getByText(/^\d+ routes? found$/)).toBeVisible();
     await expectSaved(page);
-    await page.waitForTimeout(1000);
+    // the view's choices are written to IndexedDB after a short wait of their own: wait for the row, a reload is not a flush
+    await expect.poll(() => savedPrecursors(page), { timeout: 30_000 }).toMatch(/"maxSteps":3.*"searched":true/);
     await page.reload();
     // the address brings the reload back to the same view (step 8.4g, G1): Precursors is open again without a click
     await expect(view(page).getByText('Making: Phenol')).toBeVisible({ timeout: 60_000 });

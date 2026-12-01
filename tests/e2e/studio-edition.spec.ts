@@ -5,19 +5,32 @@
  * is NEVER shown (the owner's working copy is never replaced by a prompt). Screenshot: studio-header-1280x800.png (git-ignored).
  */
 import { resolve } from 'node:path';
-import { devices } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { expectClean, loadDemo, openApp, watch } from './kit';
 import { pane, shotsDir, showRecord } from './editor-kit';
 
 const { defaultBrowserType: _pixel, ...PIXEL } = devices['Pixel 7'];
 
+/** The boot title ("ORN Studio") is replaced by the view's title as soon as the window renders, so every title the page had is kept. */
+const keepTitles = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __titles: string[] }).__titles = seen;
+    new MutationObserver(() => {
+      if (document.title !== '' && seen[seen.length - 1] !== document.title) seen.push(document.title);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+};
+const expectBootTitle = (page: Page): Promise<void> => expect.poll(() => page.evaluate(() => (window as unknown as { __titles: string[] }).__titles)).toContain('ORN Studio');
+
 test('desktop: title "ORN Studio", the Studio marker, the editors there, no update notice', async ({ page }) => {
   test.setTimeout(240_000);
   const seen = await watch(page);
   await page.setViewportSize({ width: 1280, height: 800 });
+  await keepTitles(page);
   await page.goto('/');
-  await expect(page).toHaveTitle('ORN Studio');
+  await expectBootTitle(page);
   await openApp(page);
   await loadDemo(page);
   const header = page.locator('header');
@@ -37,8 +50,9 @@ test.describe('phone: Pixel 7 (Chromium)', () => {
   test('the header carries the Studio marker and More has the Workbench', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'the Pixel 7 profile is Chromium');
     test.setTimeout(240_000);
+    await keepTitles(page);
     await page.goto('/');
-    await expect(page).toHaveTitle('ORN Studio');
+    await expectBootTitle(page);
     await expect(page.getByText('Starting up', { exact: true })).toHaveCount(0);
     await expect(page.locator('header').locator('[data-edition-marker]')).toHaveText('Studio');
     await page.getByRole('button', { name: 'More', exact: true }).click();

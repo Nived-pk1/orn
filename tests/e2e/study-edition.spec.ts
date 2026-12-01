@@ -14,6 +14,7 @@
  * Screenshots: study-desktop-1280x800.png, study-phone-pixel7.png, study-update-notice-1280x800.png (git-ignored).
  */
 import { chaptersFirstThenNavigator } from "./chapters-kit";
+import { viewSettled } from "./settled-kit";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -60,7 +61,8 @@ function editorChunkNames(): string[] {
 /** A student has no Dataset page (step 8.3): the size of the data is the number of boxes on the Map. */
 const recordTotal = async (page: Page): Promise<number> => {
   await page.getByRole('navigation', { name: 'Modes' }).getByRole('button', { name: 'Map' }).click();
-  await page.waitForTimeout(500);
+  await expect(page.locator('svg [data-node-id]').first()).toBeVisible({ timeout: 60_000 });
+  await viewSettled(page);
   return page.locator('svg [data-node-id]').count();
 };
 
@@ -272,8 +274,8 @@ test.describe('desktop', () => {
       await (await noticeScope(page, NOTICE)).getByRole('button', { name: 'Load it' }).click();
       await expect(page.getByText(/^Imported \d+ records from dataset\.orn\.json\./)).toBeVisible({ timeout: 60_000 });
       await expect(page.getByText(NOTICE)).toHaveCount(0);
-      const replaced = await recordTotal(page);
-      expect(replaced).not.toBe(own);
+      // the map may still show the data from before for a moment: asked again until it shows other data
+      await expect.poll(() => recordTotal(page), { timeout: 60_000 }).not.toBe(own);
       await page.getByRole('button', { name: 'Undo import' }).first().click(); // the notice of the replacing load (the Dataset page is not a student's)
       await expect(page.getByText('Import undone: the data from before it is back.')).toBeVisible({ timeout: 60_000 });
       await expect.poll(() => recordTotal(page)).toBe(own);

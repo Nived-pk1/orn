@@ -84,12 +84,19 @@ export async function reveal(page: Page, card: Locator): Promise<void> {
   }
 }
 
+/** The card on screen: found and scrolled to, again when the virtual list replaced the row between the two. */
+export async function show(page: Page, card: Locator): Promise<void> {
+  await expect(async () => {
+    await reveal(page, card);
+    await card.scrollIntoViewIfNeeded({ timeout: 5_000 });
+  }).toPass({ timeout: 60_000 });
+}
+
 export async function walkFamily(page: Page, tag: string, tap: boolean, allAtoms = false): Promise<string[]> {
   const found: string[] = [];
   for (const item of AWKWARD) {
     const card = cardOf(page, item);
-    await reveal(page, card);
-    await card.scrollIntoViewIfNeeded();
+    await show(page, card);
     await expect(card.getByText('Drawing the structure…')).toHaveCount(0, { timeout: 60_000 });
     for (const p of await problemsIn(card, allAtoms)) found.push(`${tag} family ${item.label}: ${p}`);
     const summary = card.getByText('Show full equation');

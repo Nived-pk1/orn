@@ -9,6 +9,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { chooseFile, expectPreview, leaveChapters, openApp } from './kit';
 import { palette, shotsDir } from './editor-kit';
+import { show } from './size-rule-kit';
 
 const PACKAGE = process.env.ORN_ARROW_DATA ?? resolve(process.cwd(), '../fable-work/inputs/ORN-real-data-2026-11-24.orn.json');
 const CARDS = [
@@ -65,13 +66,7 @@ test("the owner's two cards on the real package: nothing clipped, Show all atoms
     if (mode === 'Full') await setStructures(page, mode); // Skeletal is the setting a new window has
     for (const one of CARDS) {
       const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: one.title }) }).last();
-      for (let i = 0; i < 80 && (await card.count()) === 0; i += 1) {
-        await page.evaluate((dy) => {
-          for (const el of document.querySelectorAll<HTMLElement>('*')) if (el.scrollHeight > el.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop += dy;
-        }, i < 40 ? 400 : -400);
-        await page.waitForTimeout(100);
-      }
-      await card.scrollIntoViewIfNeeded();
+      await show(page, card);
       await expect(card.getByText('Drawing the structure…')).toHaveCount(0, { timeout: 60_000 });
       found.push(...(await problems(card, mode === 'Full' ? 1.4 : 1)).map((p) => `${mode} ${one.slug}: ${p}`));
       if (one.slug === 'dieckmann' && mode === 'Skeletal') {

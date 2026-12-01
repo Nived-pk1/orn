@@ -10,6 +10,7 @@ import { expect, test } from './fixtures';
 import { axeProblems, expectClean, leaveChapters, watch } from './kit';
 import { openDemo, pane, showRecord } from './editor-kit';
 import { changedDemo, importOwn } from './own-data-kit';
+import { paintSettled } from './settled-kit';
 
 test.use({ actionTimeout: 60_000 });
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Modes' });
@@ -55,6 +56,7 @@ test('a step with mapped structures is drawn with its curved arrows; one without
   await expect(labelled.getByRole('img', { name: /Drawing of step/ })).toHaveCount(0);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await paintSettled(page); // axe reads colours: not while the view is still fading in (WebKit, once)
   expect(await axeProblems(page)).toEqual([]);
   await expectClean(seen);
 });
