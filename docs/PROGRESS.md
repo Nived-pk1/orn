@@ -7437,6 +7437,14 @@ Notes: docs/reviews/step-8-7-notes.md ("8.7b"). Not deployed, not pushed past se
 - **C.** Map pictures: chips keep off arrowheads (words with no room go under the picture, "[1]"), one caption line says what the arrows
   are. Map print: the right column was lost to a refit while printing; fixed; key and caption on the page.
 
+## Step 8.7b resume (2026-12-01 evening): PAUSED by the owner before the close
+
+Notes: docs/reviews/step-8-7-notes.md ("8.7b resume point"). Done: A2 (a species with no carbon is drawn Condensed in Skeletal), D (sweep
+items), E (both full-run failures by cause; printing waits for unfinished drawings and says so), F (QA list, card snapshot), G (listed
+classes probed first; full check 2.43 s at 100, 2.96 s at 500 with 124 patterns; the real data file holds none). B2 STOPPED by its guard
+(2 unexpected species change). `npm run check` green on a89b154 (9,365 passed, 1 skipped). Open: full e2e, screenshots, sizes, docs, deploy,
+push. Not deployed; production is f0f89aa.
+
 ## Amendments (2026-12-01, step 8.7, bound)
 
 - `MAX_CLASS_PROBES` 100 to 500 (`src/chem/checks/plan-species.ts`): item e. A per-species total; each worker request is still at most

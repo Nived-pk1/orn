@@ -260,3 +260,24 @@ Start: HEAD a193b30, clean, stash empty; five commits pushed; reviewer answers r
 - `docs/reviews/screenshot-qa-list.md`: 14 checks.
 - `export-picture.spec` "holds every text run of the card": title, status words, names, conditions, "major", 2 drawings. It passed the
   first time it ran (a guard, no red line).
+
+## 8.7b resume point (PAUSED by the owner, 2026-12-01 evening). READ THIS FIRST
+
+Done and committed: section 0, A, A2 (no carbon is Condensed), B1, B3, C, D, E, F, G. `npm run check` green on a89b154: 884 files
+passed, 1 skipped; 9,365 tests passed, 1 skipped; lint 0 errors, 4 warnings. B2 stays stopped (its guard; branch
+`wip/8.7b-b2-2026-12-01`, local only; list in `step-8-7b-b2-guard.txt`).
+
+NOT done, in this order (the CLOSE):
+1. ONE full 3-engine e2e run (`npm run e2e`, about 80 min, quiet laptop). One was started and STOPPED about 2 minutes in: it counts
+   for nothing (its "Target crashed" and 0 ms failures are the stop).
+2. Screenshots in `screenshots/8.7b/`: copy `Claude outputs/8.7b-resume/zz-shots.spec.ts` to `tests/e2e/`, run in Chromium (never
+   run yet: expect to adjust selectors), delete it after. It covers small molecules on cards light and dark, aldol steps 1 and 2 in
+   Skeletal and Condensed, the salts in three modes in the inspector. Map export view and whole and the map print page come from
+   export-picture.spec and print.spec (they write to screenshots/8.6/); the Pixel 7 editor from mechanism-editor.spec. OPEN and ZOOM
+   each, one line each, then walk `screenshot-qa-list.md` in these notes.
+3. Sizes (build:smoke) against ab462d3: initial JS Study 341,147 / Studio 345,129 (+200 limit; at a193b30 it was +103 / +102); main CSS
+   15,279; chem worker 74,293; export-host START a193b30 Study 8,050 / Studio 8,047. NOT measured since a193b30.
+4. Docs: PROGRESS, plan row 8.7 (B2 open: say so), PROJECT_STATE, `phase-8-close.md` (DoD table: QA list line, card snapshot).
+5. Deploy per RELEASE.md (Study, live specs Chromium + WebKit with exact paths, WebKit one worker, Studio, Access check), push. A full
+   run with failures outside the flaky list means NO deploy without the reviewer. Do NOT tag, do NOT mark Phase 8 passed.
+6. Report as the prompt says, plus the guard 1 list of B2.
