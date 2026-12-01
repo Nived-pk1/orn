@@ -123,4 +123,4 @@ by it and the step did not need it.
 
 ## Resume point (Part B)
 
-2026-12-01: Part B code, tests, docs written; commit, deploy and push are next (then 8.7).
+2026-12-01 09:40: Part B CLOSED, deployed (Study 268ecfba, Studio 01cd7f2a) and pushed. Next: 8.7 (docs/reviews/step-8-7-notes.md).

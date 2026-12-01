@@ -7366,3 +7366,9 @@ Notes: docs/reviews/step-8-6-notes.md. UI_ARCHITECTURE section 18.
   themselves; the chains name their families. A browser without named pages (older Safari) prints the map portrait. The browser's Print menu
   (not Ctrl+P) cannot wait for drawings: those not ready say so. The reference PDFs are Chromium only: Firefox and WebKit are tested with
   print media emulated.
+- **Part B released (2026-12-01), from f0f89aa.** `build:smoke` passed for both editions (release build: initial JS Study 341,105, +15; Studio
+  345,090, +6). Study 268ecfba-f63c-4c20-9c7e-cd9bd78aa6d0: headers checked (page, chem worker, a lazy chunk). Live specs (13 files by name):
+  Chromium first run 42 passed, 3 failed (`chapters.spec:40` and `:129`, `csp.spec:64`: timeouts against the live site with 3 workers; 6 of 6
+  with one worker), whole set again 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed. Studio
+  01cd7f2a-a5ec-4f1a-b603-8e10febe41b6. Access check: Studio 302 to cloudflareaccess.com, no preview URL listed; Study 200. Pushed.
+- **Part B is CLOSED, awaiting review.**
