@@ -7413,6 +7413,17 @@ ab462d3 (e).
   adds the same for a card. (4) Deploy 8.7 after a clean full run: yes, in 8.7b.
 - **Flaky list, under investigation (8.7b item E), NOT accepted flakes:** Firefox-serial `navigator.spec:279` and WebKit
   `study-edition.spec:233` (both in the 11:37 full run above).
+- **REVIEWER (2026-12-01 evening), answers to the 8.7b part report.** The reviewer checked the 8.7b notes and the pictures changed
+  during the session: items A, B1, B3 and C accepted as reported. (1) B2: tighten the crowding check, YES, with a guard: (a) two labels
+  with less than `LABEL_AIR` between them count as touching; (b) a bond line through the atom's own charge glyph, or through the letters
+  of a label of two or more letters ("Mn"), counts; the crowding check is then the ONLY gate for spreading parts (`labelsTouch`
+  removed); `chem-ions` passes unchanged. Guard: list every species of the demo and of the owner's real data whose drawing or mode would
+  change, in all three modes; a change is expected only for species with several parts or with a metal or charge label; any other change:
+  STOP that item and send the list. (2) C1 "[1]" footnotes: keep. (3) A species with NO carbon: NOT kept: "at most 2 carbons" includes
+  0, drawn Condensed in Skeletal; mechanism steps unchanged; run the B2 table again; a failure left after 1 and 3: STOP and ask.
+  Item E also: find whether print can start before the drawings are in (Chromium family page printed 1 page once); if it can, printing
+  waits for the visible drawings (bounded, with a "Some drawings are still loading" note). Sizes: +200 initial JS stays counted from the
+  ab462d3 figures (Study 341,147, Studio 345,129).
 
 ## Step 8.7b (2026-12-01): PART DONE (section 0, A, B1, B3, C); D to G and the close are open
 
