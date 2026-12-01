@@ -7,7 +7,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createRdkitToolkit, loadRdkit, type StructureToolkit } from '@/chem';
-import type { StructureMode } from '@/chem/contracts';
+import { FIXED_SCALE_BOND_UNITS, type StructureMode } from '@/chem/contracts';
 import type { StructureRep } from '@/core/schema';
 import { SIZE_RULES } from '@/render/equation';
 import type { DrawableStep, StepDrawingPort } from '@/render/mechanism/contracts';
@@ -206,6 +206,31 @@ describe('arrows keep off their own molecules (A4)', () => {
       });
     }
     expect(checked).toBeGreaterThanOrEqual(2);
+    expect(close).toEqual([]);
+  }, 60_000);
+
+  // step 8.7b B3: a lone pair beside a minus sign keeps 2 px of air at the mechanism standard (a dot is 1.9 units in radius)
+  it('lone-pair dots keep at least 2 px from a minus sign', async () => {
+    const least = (2 * FIXED_SCALE_BOND_UNITS) / SIZE_RULES.mechanism.standard;
+    const close: string[] = [];
+    let checked = 0;
+    let smallest = Infinity;
+    for (const { id, step } of drawnSteps) {
+      const { glyphs, arrows } = await obstacles(step);
+      const minus = glyphs.filter((g) => g.y1 - g.y0 <= 3);
+      arrows.forEach((arrow, k) => {
+        for (const dot of arrow.dots) {
+          for (const g of minus) {
+            const gap = Math.hypot(Math.max(g.x0 - dot.x, 0, dot.x - g.x1), Math.max(g.y0 - dot.y, 0, dot.y - g.y1)) - 1.9;
+            if (gap < 12) checked += 1;
+            smallest = Math.min(smallest, gap);
+            if (gap < least) close.push(`${id} arrow ${k + 1}: ${gap.toFixed(1)} units`);
+          }
+        }
+      });
+    }
+    console.log(`${mode} smallest gap, lone-pair dot to minus sign: ${smallest.toFixed(2)} units, ${((smallest * SIZE_RULES.mechanism.standard) / FIXED_SCALE_BOND_UNITS).toFixed(2)} px`);
+    expect(checked, 'some dots do sit beside a minus').toBeGreaterThan(0);
     expect(close).toEqual([]);
   }, 60_000);
 
