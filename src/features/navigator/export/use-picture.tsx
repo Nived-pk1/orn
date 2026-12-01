@@ -81,8 +81,8 @@ export async function savePicture(request: SaveRequest): Promise<string | undefi
     if (blob === undefined) return NO_PNG;
     downloadBlob(blob, pictureFileName(request.name, request.format));
     return undefined;
-  } catch {
-    request.ports.log('export', 'a picture could not be made');
+  } catch (error) {
+    request.ports.log('export', `a picture could not be made: ${error instanceof Error ? error.message : String(error)}`);
     return NO_FILE;
   }
 }

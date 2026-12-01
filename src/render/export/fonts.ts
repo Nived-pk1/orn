@@ -8,7 +8,18 @@ import semibold from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-no
 import type { EmbeddedFont } from './document';
 import { dataUrlOf } from './svg-clone';
 
-export async function appFonts(): Promise<EmbeddedFont[] | undefined> {
+let kept: Promise<EmbeddedFont[] | undefined> | undefined;
+
+/** The two fonts, fetched until they have arrived once and kept after that. */
+export function appFonts(): Promise<EmbeddedFont[] | undefined> {
+  kept ??= load().then((fonts) => {
+    if (fonts === undefined) kept = undefined;
+    return fonts;
+  });
+  return kept;
+}
+
+async function load(): Promise<EmbeddedFont[] | undefined> {
   try {
     return await Promise.all(
       ([[400, regular], [600, semibold]] as const).map(async ([weight, url]) => {

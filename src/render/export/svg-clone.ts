@@ -53,7 +53,15 @@ function scaledStroke(source: Element, copy: Element): void {
   }
 }
 
-export async function cloneSvg(source: Element, env: CopyEnv): Promise<SVGElement | undefined> {
+/** The most levels either walk over the page goes down (the app's sheets are a few dozen at most): past it the part is reported missing. */
+export const MAX_DEPTH = 64;
+export const TOO_DEEP = 'a part nested too deep';
+
+export async function cloneSvg(source: Element, env: CopyEnv, depth = 0): Promise<SVGElement | undefined> {
+  if (depth > MAX_DEPTH) {
+    env.missing(TOO_DEEP);
+    return undefined;
+  }
   const name = source.localName;
   if (source.namespaceURI !== SVG_NS || !ELEMENTS.has(name)) return undefined;
   const style = getComputedStyle(source);
@@ -85,7 +93,7 @@ export async function cloneSvg(source: Element, env: CopyEnv): Promise<SVGElemen
   for (const child of source.childNodes) {
     if (child.nodeType === Node.TEXT_NODE) copy.appendChild(document.createTextNode(child.textContent ?? ''));
     else if (child instanceof Element) {
-      const made = await cloneSvg(child, env);
+      const made = await cloneSvg(child, env, depth + 1);
       if (made !== undefined) copy.appendChild(made);
     }
   }

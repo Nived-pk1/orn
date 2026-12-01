@@ -4,7 +4,7 @@
  * `data-export="skip"` and text kept only for screen readers are not drawn.
  */
 import { svgElement } from './document';
-import { cloneSvg, embedded, type CopyEnv } from './svg-clone';
+import { cloneSvg, embedded, MAX_DEPTH, TOO_DEEP, type CopyEnv } from './svg-clone';
 
 export interface Origin {
   readonly left: number;
@@ -120,7 +120,11 @@ async function imageShape(image: HTMLImageElement, style: CSSStyleDeclaration, a
 }
 
 /** The shapes of `element` and everything in it, in paint order, in the coordinates of `at`. */
-export async function domShapes(element: Element, at: Origin, env: CopyEnv): Promise<SVGElement[]> {
+export async function domShapes(element: Element, at: Origin, env: CopyEnv, depth = 0): Promise<SVGElement[]> {
+  if (depth > MAX_DEPTH) {
+    env.missing(TOO_DEEP);
+    return [];
+  }
   if (element.matches('[data-export="skip"]')) return [];
   const style = getComputedStyle(element);
   if (style.display === 'none') return [];
@@ -145,7 +149,7 @@ export async function domShapes(element: Element, at: Origin, env: CopyEnv): Pro
   for (const child of element.childNodes) {
     if (child instanceof Text) {
       if (shown) out.push(...textShapes(child, style, at));
-    } else if (child instanceof Element) out.push(...(await domShapes(child, at, env)));
+    } else if (child instanceof Element) out.push(...(await domShapes(child, at, env, depth + 1)));
   }
   if (style.opacity === '' || Number(style.opacity) >= 1) return out;
   const group = svgElement('g', { opacity: style.opacity });

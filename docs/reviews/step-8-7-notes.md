@@ -221,3 +221,10 @@ Start: HEAD a193b30, clean, stash empty; five commits pushed; reviewer answers r
 | LiAlH4 | 0 / 0 | 0 / 0 |
 
 - With the tightened rule (b), KMnO4 and K2Cr2O7 still fail after the existing fallback: a second reason B2 stays stopped.
+
+## 8.7b D. Code sweep items
+
+- RED 18:11:30 `npx vitest run src/render/export src/features/navigator/export` -> 7 failed.
+- Both walks stop at 64 levels and report "a part nested too deep" (the file is then not saved); export code that cannot load says so
+  in its dialog with Retry; the failure log carries the cause; fonts are kept once fetched; a map with arrows and no key is reported.
+- The other sweep lines are on the Phase 9 list in PROJECT_STATE.

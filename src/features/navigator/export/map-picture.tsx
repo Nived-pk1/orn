@@ -45,8 +45,14 @@ export interface MapPictureProps {
   readonly onClose: () => void;
 }
 
+/** The arrow key is copied from the screen: a picture with arrows and no key says that something is missing (8.7b D). */
+export function keyCheck(sheet: Element, missing: (what: string) => void): void {
+  if (sheet.querySelector('[data-edge-id]') !== null && sheet.querySelector('[data-export-key] [data-arrow-key]') === null) missing('the arrow key');
+}
+
 async function mapSheet(sheet: Element, env: CopyEnv): Promise<Picture> {
   const drawing = sheet.querySelector('svg[data-lod]') as SVGSVGElement;
+  keyCheck(sheet, env.missing);
   const map = await cloneSvg(drawing, env);
   const box = drawing.getBoundingClientRect();
   const under = await sheetPicture(sheet.querySelector('[data-export-key]') as Element, env);
