@@ -33,7 +33,7 @@ const NEAR_HEAD = 0.78;
  * The same arrows with the chip marks added: words or numbers, placed in SCREEN pixels at `zoom` (step 8.4b, A); a chip with no free place is marked
  * hidden (its words stay in the arrow's name). `chain`: every arrow is a numbered step (in the order given) and has a chip.
  */
-export function withChips(drawn: readonly Drawn[], facts: Facts, chain: boolean, nodes: readonly { readonly x: number; readonly y: number; readonly width: number; readonly height: number }[] = [], zoom = 1): Drawn[] {
+export function withChips(drawn: readonly Drawn[], facts: Facts, chain: boolean, nodes: readonly { readonly x: number; readonly y: number; readonly width: number; readonly height: number }[] = [], zoom = 1, whole = false): Drawn[] {
   if (facts === undefined && !chain) return [...drawn];
   const wishes: ChipWish[] = [];
   drawn.forEach((d, at) => {
@@ -51,7 +51,7 @@ export function withChips(drawn: readonly Drawn[], facts: Facts, chain: boolean,
       ...(chain ? { step: at + 1 } : {}),
     });
   });
-  const chips = resolveChips(wishes, nodes, zoom);
+  const chips = resolveChips(wishes, nodes, zoom, whole);
   return drawn.map((d) => {
     const own = chips.get(d.edge.id);
     const wanted = d.edge.bundleSize !== undefined || chain || own !== undefined || d.mark.chip !== undefined;

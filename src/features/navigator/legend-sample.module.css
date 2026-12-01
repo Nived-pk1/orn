@@ -1,0 +1,33 @@
+/* The legend's "makes" line takes the colour of the arrows that are drawn (step 8.7): one family's tone, else ink. */
+.makes {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+[data-tone='blue'] > .makes {
+  stroke: var(--color-tone-blue-ink);
+}
+
+[data-tone='green'] > .makes {
+  stroke: var(--color-tone-green-ink);
+}
+
+[data-tone='amber'] > .makes {
+  stroke: var(--color-tone-amber-ink);
+}
+
+[data-tone='violet'] > .makes {
+  stroke: var(--color-tone-violet-ink);
+}
+
+[data-tone='teal'] > .makes {
+  stroke: var(--color-tone-teal-ink);
+}
+
+[data-tone='rose'] > .makes {
+  stroke: var(--color-tone-rose-ink);
+}
+
+[data-tone='slate'] > .makes {
+  stroke: var(--color-tone-slate-ink);
+}

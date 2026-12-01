@@ -44,6 +44,8 @@ export interface LegendKey {
   readonly within: boolean;
   /** The Scene has an Unclassified box: whether it is shown and how many reactions lead to it. Undefined: none. */
   readonly unclassified: { readonly shown: boolean; readonly reactions: number } | undefined;
+  /** The family tone of the "makes" arrows drawn, when they all have one (step 8.7); absent: the sample is ink. */
+  readonly tone?: AnchorTone;
 }
 
 export const NO_KEY: LegendKey = { lines: false, chip: false, pair: false, within: false, unclassified: undefined };
@@ -51,11 +53,14 @@ export const NO_KEY: LegendKey = { lines: false, chip: false, pair: false, withi
 export function keyOf(view: MapView | null): LegendKey {
   if (view === null) return NO_KEY;
   const marks = [...view.marks.edges.values()];
+  const tones = new Set(marks.filter((mark) => mark.role === 'makes').map((mark) => mark.tone));
+  const [tone] = tones.size === 1 ? tones : [];
   return {
     // step 8.2b (B3): the rows about arrows show only while an arrow is drawn
     lines: view.scene.edges.length > 0,
     chip: view.scene.edges.length > 0,
     pair: marks.some((mark) => mark.paired === true),
+    ...(tone === undefined ? {} : { tone: tone as AnchorTone }),
     within: view.marks.captions.size > 0,
     unclassified: view.unclassified.present ? { shown: view.unclassified.shown, reactions: view.unclassified.reactions } : undefined,
   };

@@ -369,7 +369,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
       ) : null}
       </div>
       {exporting && drawn !== null ? (
-        <ExportPicture kind="map" name={chapters.find((one) => one.id === map.chapterId) === undefined ? 'Map' : `Map, ${chapters.find((one) => one.id === map.chapterId)?.title}`} scene={drawn} marks={view?.marks} marksAt={(placedFor) => map.at(placedFor)?.marks} controller={controller} svg={svg} Drawing={SceneSvg} lodOf={rawLod} depictions={depictions} onClose={() => setExporting(false)} />
+        <ExportPicture kind="map" name={chapters.find((one) => one.id === map.chapterId) === undefined ? 'Map' : `Map, ${chapters.find((one) => one.id === map.chapterId)?.title}`} scene={drawn} marksAt={(placedFor) => map.at(placedFor, true)?.marks} controller={controller} svg={svg} Drawing={SceneSvg} lodOf={rawLod} depictions={depictions} onClose={() => setExporting(false)} />
       ) : null}
       <ContextMenu
         at={input.menu?.at ?? null}

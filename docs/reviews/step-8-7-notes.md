@@ -38,3 +38,13 @@ per edition; aim +0). Main CSS 15,279.
 - Items a and b: e2e fixes ran in 3 engines (studio-edition, study-edition, precursor-explorer, mechanism-drawing, size-rule,
   size-rule-owner): 71 passed, 10 skipped. No red run of the old races today (they were proven by probes on 2026-11-28 to 11-30).
 - lazy-tour passed alone today (3 of 3, fast machine): no red line for it.
+
+## c. Export and map
+
+- WebKit Key popover Esc: the listener was attached in a passive effect, after the popover showed. Now in the commit (`useLayoutEffect`).
+  RED 10:11:58 key-popover.test (called 0 times). arrows.spec WebKit 15 of 15 (x3) after.
+- Very large PNG: a canvas the engine cannot paint answers nothing; the dialog's NO_PNG words follow. RED 10:26:23 png.test 3 failed.
+- Map export: whole words wrapped; whole map unfocused; "Focused on:" line. RED 10:13:17 chip-words 4 failed, export-picture e2e
+  "no cut label". Under the screen's no-overlap rule a chip with no room still shows its number, as on screen.
+- Legend: the "makes" sample was fixed blue while arrows take the focused family's tone (screen and export). RED 10:23:48 legend 2.
+- 500-card cap now in the dialog's words (reviewer ruling 1). RED 10:28:11 bounds.test.

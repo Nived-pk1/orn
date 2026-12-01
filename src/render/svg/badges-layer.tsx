@@ -14,6 +14,7 @@ import badgeStyles from './badges.module.css';
 import styles from './scene-svg.module.css';
 import { Runs } from './text';
 import { useCommitProbe } from './use-commit-probe';
+import { CHIP_LINE_HEIGHT, chipHeightOf } from './mark-scale';
 
 const SHAPE_CLASS: Readonly<Partial<Record<SceneBadge['kind'], string>>> = { review: badgeStyles.badgeShapeReview, warning: badgeStyles.badgeShapeWarning, error: badgeStyles.badgeShapeError };
 
@@ -72,6 +73,8 @@ interface ChipProps {
   readonly at: Point;
   readonly text: string;
   readonly runs?: FormattedText | undefined;
+  /** The whole words on several lines (a picture of the map, step 8.7). */
+  readonly lines?: readonly FormattedText[] | undefined;
   /** The attribute that names the chip's edge for tests and measuring (`data-count-of` or `data-count-extra-of`). */
   readonly attr: 'data-count-of';
   readonly edgeId: string;
@@ -83,7 +86,9 @@ interface ChipProps {
 /** A chip is drawn at its screen size (CSS counter-scales the inner group about the chip's centre); `at` is its centre in map units. */
 function Chip(props: ChipProps) {
   const { at, text, runs, name, button } = props;
-  const width = widthOfText(text);
+  const lines = props.lines;
+  const width = lines === undefined ? widthOfText(text) : Math.max(...lines.map((line) => widthOfText(line.map((run) => run.text).join(''))));
+  const height = chipHeightOf(lines?.length ?? 1);
   const marks = { [props.attr]: props.edgeId } as Record<string, string>;
   const pick = (event: { readonly key: string; preventDefault: () => void; stopPropagation: () => void }): void => {
     if (button === undefined || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -93,13 +98,21 @@ function Chip(props: ChipProps) {
   };
   const extra = button === undefined ? { role: 'img', 'aria-label': name, 'aria-hidden': true as const } : { role: 'button', tabIndex: 0, 'aria-label': name, 'data-chip-button': 'true', 'data-hit-edge': button.hitId, onKeyDown: pick };
   return (
-    <g transform={`translate(${at.x} ${at.y})`} {...marks} data-chip-width={width} data-chip-height={CHIP_HEIGHT} {...extra}>
+    <g transform={`translate(${at.x} ${at.y})`} {...marks} data-chip-width={width} data-chip-height={height} {...extra}>
       <g className={styles.chipScale}>
         <title>{name}</title>
-        <rect className={styles.chipPill} x={-width / 2} y={-CHIP_HEIGHT / 2} width={width} height={CHIP_HEIGHT} rx={CHIP_HEIGHT / 2} />
-        <text className={styles.count} x={0} y={4.2}>
-          {runs === undefined ? text : <Runs runs={runs} size={CHIP_FONT} />}
-        </text>
+        <rect className={styles.chipPill} x={-width / 2} y={-height / 2} width={width} height={height} rx={CHIP_HEIGHT / 2} />
+        {lines === undefined ? (
+          <text className={styles.count} x={0} y={4.2}>
+            {runs === undefined ? text : <Runs runs={runs} size={CHIP_FONT} />}
+          </text>
+        ) : (
+          lines.map((line, at) => (
+            <text key={at} className={styles.count} x={0} y={4.2 + (at - (lines.length - 1) / 2) * CHIP_LINE_HEIGHT}>
+              <Runs runs={line} size={CHIP_FONT} />
+            </text>
+          ))
+        )}
       </g>
     </g>
   );
@@ -130,6 +143,7 @@ export const BadgesLayer = /* @__PURE__ */ memo(function BadgesLayer(props: { re
                 at={centreOf(edge, chip?.at)}
                 text={text}
                 runs={chip?.runs}
+                lines={chip?.lines}
                 name={paired ? edge.ariaLabel : plain}
                 {...(paired ? { button: { hitId: edge.id, onChip } } : {})}
               />,

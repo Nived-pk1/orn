@@ -23,6 +23,8 @@ export interface ChipRequest {
   readonly route: readonly Point[];
   /** Screen width in px. */
   readonly width: number;
+  /** Screen height in px; a chip of one line when absent. */
+  readonly height?: number;
   /** Where on the line the chip would like to be (0 to 1). */
   readonly start: number;
 }
@@ -69,7 +71,7 @@ export function placeChipsAtZoom(requests: readonly ChipRequest[], boxes: readon
   for (const request of requests) {
     const f = chipFactor(k); // the chip grows with the map within limits
     const halfW = (request.width * f) / 2 / k;
-    const halfH = (CHIP_SCREEN_HEIGHT * f) / 2 / k;
+    const halfH = ((request.height ?? CHIP_SCREEN_HEIGHT) * f) / 2 / k;
     const gap = CHIP_GAP_PX / 2 / k; // each of two chips keeps half the gap
     for (const slide of SLIDES) {
       const fraction = Math.min(1 - EDGE_FRACTION, Math.max(EDGE_FRACTION, request.start + slide));

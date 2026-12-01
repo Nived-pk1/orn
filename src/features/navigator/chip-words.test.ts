@@ -1,7 +1,7 @@
 /** The words on an arrow's chip (step 8.2b, D): one reaction shows its reagent words, more show the number; a chip that would overlap keeps the number. Pure. */
 import { describe, expect, it } from 'vitest';
 import type { ArrowTextPart } from '@/core/graph';
-import { chipTextOf, clipRuns, clipWords, resolveChips, type ChipWish } from './chip-words';
+import { CHIP_LINE_MAX, chipTextOf, clipRuns, clipWords, resolveChips, wrapRuns, type ChipWish } from './chip-words';
 
 const formula = (text: string): ArrowTextPart => ({ text, kind: 'formula' });
 const name = (text: string): ArrowTextPart => ({ text, kind: 'name' });
@@ -23,6 +23,43 @@ describe('chipTextOf', () => {
   it('one reaction without words, or several reactions: the number', () => {
     expect(chipTextOf(1, undefined)).toEqual({ text: '1', name: '1 reaction' });
     expect(chipTextOf(3, 'PCC')).toEqual({ text: '3', name: '3 reactions' });
+  });
+});
+
+describe('a picture of the map never cuts words (step 8.7): they are wrapped', () => {
+  const lines = (runs: ReturnType<typeof wrapRuns>): string[] => runs.map(written);
+
+  it('breaks at spaces into lines no longer than the limit, keeping every word and its typography', () => {
+    const runs = [{ text: 'CH' }, { text: '3', position: 'sub' as const }, { text: 'MgBr, Diethyl ether, then dilute acid' }];
+    const out = wrapRuns(runs);
+    expect(out.length).toBeGreaterThan(1);
+    for (const line of lines(out)) expect([...line].length).toBeLessThanOrEqual(CHIP_LINE_MAX);
+    expect(lines(out).join(' ')).toBe('CH3MgBr, Diethyl ether, then dilute acid');
+    expect(out[0]?.[1]).toEqual({ text: '3', position: 'sub' });
+  });
+
+  it('a single word longer than a line is broken, never cut', () => {
+    const out = wrapRuns([{ text: 'a'.repeat(CHIP_LINE_MAX * 2 + 3) }]);
+    expect(lines(out).join('')).toBe('a'.repeat(CHIP_LINE_MAX * 2 + 3));
+    expect(out).toHaveLength(3);
+  });
+
+  it('the chip of a picture holds the whole words as lines', () => {
+    const chip = chipTextOf(1, 'Acidified potassium dichromate', undefined, true);
+    expect(chip.text).toBe('Acidified potassium dichromate');
+    expect(chip.lines?.map(written).join(' ')).toBe('Acidified potassium dichromate');
+    expect(chipTextOf(1, 'PCC', undefined, true)).toEqual({ text: 'PCC', name: 'PCC' });
+    expect(chipTextOf(3, 'PCC', undefined, true)).toEqual({ text: '3', name: '3 reactions' });
+  });
+
+  it('is placed as a taller chip and keeps the no-overlap rule', () => {
+    const route = [{ x: 0, y: 0 }, { x: 400, y: 0 }];
+    const long: ChipWish = { key: 'a', at: { x: 200, y: 0 }, route, count: 1, words: 'Acidified potassium dichromate' };
+    expect(resolveChips([long], [], 1, true).get('a')?.lines?.length).toBeGreaterThan(1);
+    expect(resolveChips([long], [], 1).get('a')?.text).toContain('…');
+    // a box just above the line leaves room for one line of a chip but not for two
+    const low = [{ x: 0, y: -40, width: 400, height: 28 }];
+    expect(resolveChips([{ ...long, base: 'none' }], low, 1, true).has('a')).toBe(false);
   });
 });
 

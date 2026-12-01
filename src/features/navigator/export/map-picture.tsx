@@ -16,6 +16,12 @@ import styles from './export.module.css';
 /** Room around the whole map: strokes and arrow heads reach past the boxes. */
 const PAD = 24;
 const NONE: ReadonlySet<string> = new Set();
+/** The whole map is every family at full strength: no focus fade, no outlined neighbours (step 8.7). */
+const unfocused = (marks: MapMarks | undefined): MapMarks | undefined => {
+  if (marks === undefined) return undefined;
+  const { outlined: _outlined, ...rest } = marks;
+  return { ...rest, faded: NONE };
+};
 const SCOPES = [
   { value: 'view', label: 'This view' },
   { value: 'whole', label: 'Whole map' },
@@ -24,8 +30,7 @@ const SCOPES = [
 export interface MapPictureProps {
   readonly name: string;
   readonly scene: Scene;
-  /** The marks as on screen, and the marks with the chips placed for another zoom. */
-  readonly marks: MapMarks | undefined;
+  /** The marks of the map with the chips placed for a zoom and their words whole (step 8.7). */
   readonly marksAt: (zoom: number) => MapMarks | undefined;
   /** The controller and the drawing on screen: what "This view" shows. */
   readonly controller: ViewportController | null;
@@ -68,7 +73,7 @@ export default function MapPicture(props: MapPictureProps) {
     [props.svg],
   );
   const { busy, error, run } = useSaving(props.onClose);
-  const [shot, setShot] = useState<{ readonly scale: number; readonly marks: MapMarks | undefined } | undefined>(undefined);
+  const [shot, setShot] = useState<{ readonly scale: number; readonly marks: MapMarks | undefined; readonly focus?: string | undefined } | undefined>(undefined);
 
   /** Lays the map out for the part asked for: its size, its transform and its zoom variable. */
   const layOut = (scope: string | undefined): boolean => {
@@ -77,7 +82,12 @@ export default function MapPicture(props: MapPictureProps) {
     const now = { viewport: props.controller.current(), width: area.width, height: area.height };
     const whole = scope === 'whole';
     const scale = whole ? 1 : now.viewport.scale;
-    flushSync(() => setShot({ scale, marks: whole ? props.marksAt(1) : props.marks }));
+    // this view keeps the focus of the screen, and says in words what it is
+    const marks = whole ? unfocused(props.marksAt(1)) : props.marksAt(now.viewport.scale);
+    const picked = ports.ui.selection.getState().selected;
+    const focused = !whole && picked?.kind === 'node' && (marks?.faded.size ?? 0) > 0 && marks?.faded.has(picked.id) !== true;
+    const focus = focused ? props.scene.nodes.find((one) => one.id === picked.id)?.label.map((run) => run.text).join('') : undefined;
+    flushSync(() => setShot({ scale, marks, focus }));
     const svg = drawing.current;
     const group = world.current;
     const holder = svg?.parentElement;
@@ -98,7 +108,10 @@ export default function MapPicture(props: MapPictureProps) {
             <div className={styles.mapHolder}>
               <Drawing scene={props.scene} lod={lodOf(shot.scale)} selectedIds={NONE} ariaLabel="Map" svgRef={drawing} worldRef={world} {...(shot.marks === undefined ? {} : { marks: shot.marks })} {...(props.depictions === undefined ? {} : { depictions: props.depictions })} />
             </div>
-            <div ref={keyHolder} data-export-key="" className={styles.mapKey} />
+            <div data-export-key="" className={styles.mapKey}>
+              <div ref={keyHolder} />
+              {shot.focus === undefined ? null : <p className={styles.small}>{`Focused on: ${shot.focus}`}</p>}
+            </div>
           </div>
         )}
       </Stage>

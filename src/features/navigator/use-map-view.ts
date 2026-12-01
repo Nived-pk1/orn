@@ -35,7 +35,7 @@ export interface MapViewArgs {
 export interface MapViewState {
   readonly view: MapView | null;
   /** The view with its chips placed for another zoom (step 8.6). */
-  readonly at: (zoom: number | undefined) => MapView | null;
+  readonly at: (zoom: number | undefined, wholeWords?: boolean) => MapView | null;
   readonly chapterId: string | null;
   /** The "From A to B" panel is open. */
   readonly chainOpen: boolean;
@@ -89,7 +89,7 @@ export function useMapView(args: MapViewArgs): MapViewState {
   const selectedEdgeId = selected !== null && selected.kind === 'edge' ? selected.id : undefined;
   // the view with its chips placed for a given zoom (step 8.6: a picture of the whole map is at zoom 1)
   const at = useCallback(
-    (placedFor: number | undefined) => (scene === null ? null : mapView(scene, { focusId, locked: focusId !== null && focusId === locked, chapter: chapterId !== null && !unknown && !chainOpen, showUnclassified, selectedEdgeId, facts, chips, zoom: placedFor, chain: chainOpen ? chain : undefined })),
+    (placedFor: number | undefined, wholeWords?: boolean) => (scene === null ? null : mapView(scene, { wholeWords, focusId, locked: focusId !== null && focusId === locked, chapter: chapterId !== null && !unknown && !chainOpen, showUnclassified, selectedEdgeId, facts, chips, zoom: placedFor, chain: chainOpen ? chain : undefined })),
     [scene, focusId, locked, chapterId, unknown, showUnclassified, selectedEdgeId, facts, chips, chain, chainOpen],
   );
   const view = useMemo(() => at(zoom), [at, zoom]);

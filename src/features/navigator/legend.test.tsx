@@ -62,6 +62,22 @@ describe('keyOf: what the map needs explained, only when it draws it (step 5.5d 
     expect(key.chip).toBe(true);
     expect(key.pair).toBe(true);
   });
+  it('the "makes" sample takes the colour of the arrows drawn: their one family tone, ink when they differ (8.7)', () => {
+    const scene = demoNavigatorScene(false);
+    const drawn = (focusId: string) => mapView(scene, { ...quiet, focusId });
+    const focused = scene.nodes.find((n) => n.tone === 'green' && drawn(n.id).marks.edges.size > 0 && [...drawn(n.id).marks.edges.values()].some((m) => m.role === 'makes')) as { id: string };
+    expect(keyOf(drawn(focused.id)).tone).toBe('green');
+    // two arrows whose source families have different tones
+    const toneOf = new Map(scene.nodes.map((n) => [n.id, n.tone]));
+    const from = (tone: string) => scene.edges.find((e) => e.from !== e.to && toneOf.get(e.from) === tone && toneOf.get(e.to) !== undefined) as (typeof scene.edges)[number];
+    const mixed = mapView({ ...scene, edges: [from('green'), from('blue')] }, { ...quiet, chapter: true });
+    expect(new Set([...mixed.marks.edges.values()].map((m) => m.tone)).size).toBeGreaterThan(1);
+    expect(keyOf(mixed).tone).toBeUndefined();
+  });
+  it('the sample says its tone to the stylesheet', () => {
+    const { container } = render(<NavigatorLegend items={[]} keys={{ lines: true, chip: false, pair: false, within: false, unclassified: undefined, tone: 'green' }} />);
+    expect(container.querySelector('[data-sample="makes"]')?.getAttribute('data-tone')).toBe('green');
+  });
   it('nothing drawn, nothing explained', () => {
     expect(keyOf(null)).toEqual(NO_KEY);
     expect(keyOf(mapView(sceneOf([]), quiet))).toEqual(NO_KEY);

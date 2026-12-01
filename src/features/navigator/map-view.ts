@@ -43,6 +43,8 @@ export interface MapViewOptions {
   readonly chips?: typeof withChips | undefined;
   /** The map's zoom (screen px per map unit): chips are placed in screen pixels at it (step 8.4b, A). Default 1. */
   readonly zoom?: number | undefined;
+  /** A picture of the map (step 8.7): the words on the chips are wrapped, never cut. */
+  readonly wholeWords?: boolean | undefined;
 }
 
 export type { PairFacts } from './map-chips';
@@ -136,7 +138,7 @@ export function mapView(scene: Scene, options: MapViewOptions): MapView {
   const own = locked && chain === undefined && isBusy(drawn.length) ? drawn.filter((d) => (d.edge.from === focus || d.edge.to === focus) && nodes.get(farEnd(d))?.box === 'hub') : [];
   const families = new Set(own.map(farEnd));
   const drawable = busy > 0 ? drawn.filter((d) => d.edge.id === options.selectedEdgeId) : drawn;
-  const shown = options.chips === undefined ? drawable : options.chips(drawable, options.facts, chain !== undefined, visibleNodes, options.zoom);
+  const shown = options.chips === undefined ? drawable : options.chips(drawable, options.facts, chain !== undefined, visibleNodes, options.zoom, options.wholeWords);
 
   const ends = new Set<string>();
   for (const d of drawn) {

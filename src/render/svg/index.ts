@@ -12,5 +12,5 @@ export type { DepictionSource, DepictionStatus, EdgeMark, LayerName, MapMarks, S
 export { STROKE_DASH, WEIGHT_WIDTH } from './geometry';
 export { hitAt, hitOf, hitRefiner } from './hit';
 export { nearerEdgeAt } from './pair-hit';
-export { chipFactor, headFactor, hitPx, MARK_LIMITS, pairGapPx, pairSeparationMap, strokePx } from './mark-scale';
+export { CHIP_LINE_HEIGHT, chipHeightOf, chipFactor, headFactor, hitPx, MARK_LIMITS, pairGapPx, pairSeparationMap, strokePx } from './mark-scale';
 export { plainText } from './text';

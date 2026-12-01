@@ -38,7 +38,7 @@ export function ArrowKey(props: { readonly keys: LegendKey }) {
       {!keys.lines ? null : (
         <>
           <li data-key="makes">
-            <LineSample dashed={false} />
+            <LineSample dashed={false} tone={keys.tone} />
             makes
           </li>
           <li data-key="madeFrom">
@@ -55,7 +55,7 @@ export function ArrowKey(props: { readonly keys: LegendKey }) {
       )}
       {!keys.pair ? null : (
         <li data-key="pair">
-          <LineSample dashed={false} both />
+          <LineSample dashed={false} both tone={keys.tone} />
           both ways
         </li>
       )}

@@ -5,6 +5,7 @@
  * (aria-hidden): the words carry the meaning.
  */
 import { NO_KEY, type LegendItem, type LegendKey } from './legend';
+import sample from './legend-sample.module.css';
 import styles from './navigator.module.css';
 
 export function ChipSample() {
@@ -18,20 +19,20 @@ export function ChipSample() {
   );
 }
 
-export function LineSample(props: { readonly dashed: boolean; readonly both?: boolean }) {
+export function LineSample(props: { readonly dashed: boolean; readonly both?: boolean; readonly tone?: string | undefined }) {
   return (
-    <svg className={styles.sample} width="36" height="16" viewBox="0 0 36 16" aria-hidden="true" data-sample={props.dashed ? 'madeFrom' : props.both === true ? 'pair' : 'makes'}>
+    <svg className={styles.sample} width="36" height="16" viewBox="0 0 36 16" aria-hidden="true" data-sample={props.dashed ? 'madeFrom' : props.both === true ? 'pair' : 'makes'} {...(props.tone === undefined ? {} : { 'data-tone': props.tone })}>
       {props.both === true ? (
         <>
           {/* two lines, one each way (step 8.4c, C): the upper runs right and is solid, the lower runs left and is dashed */}
-          <line x1="2" y1="4.5" x2="29" y2="4.5" className={styles.sampleMakes} />
+          <line x1="2" y1="4.5" x2="29" y2="4.5" className={sample.makes} />
           <path d="M34 4.5 L27 1.5 L27 7.5 Z" className={styles.sampleHead} />
           <line x1="7" y1="11.5" x2="34" y2="11.5" className={styles.sampleLine} strokeDasharray="6 4" />
           <path d="M2 11.5 L9 8.5 L9 14.5 Z" className={styles.sampleHead} />
         </>
       ) : (
         <>
-          <line x1="2" y1="8" x2="29" y2="8" className={props.dashed ? styles.sampleLine : styles.sampleMakes} {...(props.dashed ? { strokeDasharray: '6 4' } : {})} />
+          <line x1="2" y1="8" x2="29" y2="8" className={props.dashed ? styles.sampleLine : sample.makes} {...(props.dashed ? { strokeDasharray: '6 4' } : {})} />
           <path d="M34 8 L27 4.5 L27 11.5 Z" className={styles.sampleHead} />
         </>
       )}
@@ -100,7 +101,7 @@ export function NavigatorLegend(props: {
           {!keys.lines ? null : (
             <>
               <li className={styles.legendItem} data-key="makes">
-                <LineSample dashed={false} />
+                <LineSample dashed={false} tone={keys.tone} />
                 solid line in the family's colour: what the family makes
               </li>
               <li className={styles.legendItem} data-key="madeFrom">
@@ -117,7 +118,7 @@ export function NavigatorLegend(props: {
           )}
           {!keys.pair ? null : (
             <li className={styles.legendItem} data-key="pair">
-              <LineSample dashed={false} both />
+              <LineSample dashed={false} both tone={keys.tone} />
               two parallel lines, one for each direction: reactions both ways, a number near each head
             </li>
           )}

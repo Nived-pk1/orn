@@ -4,6 +4,8 @@
  * The stylesheet states the same clamps in CSS (`cssClamp`), since the zoom is the CSS variable `--map-k` there; a test keeps the two alike.
  * Pure; no DOM.
  */
+import { CHIP_HEIGHT } from '@/render/scene';
+
 export interface Limit {
   /** Size in map units (px at zoom 1). */
   readonly base: number;
@@ -62,3 +64,7 @@ export function cssClamp(limit: Limit): string {
   const num = (n: number): string => `${Number(n.toFixed(4))}${u}`;
   return `clamp(${num(limit.min)}, ${limit.base === 1 && u === '' ? 'var(--map-k, 1)' : `calc(var(--map-k, 1) * ${num(limit.base)})`}, ${num(limit.max)})`;
 }
+
+/** A chip whose words are wrapped (a picture of the map, step 8.7) grows by one line height per further line. */
+export const CHIP_LINE_HEIGHT = 14;
+export const chipHeightOf = (lines: number): number => CHIP_HEIGHT + (Math.max(1, lines) - 1) * CHIP_LINE_HEIGHT;

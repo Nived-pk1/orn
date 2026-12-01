@@ -318,6 +318,12 @@ Unicode subscripts, the mono font of map formulas) come from the viewer's device
 one line are one text (a browser's own word boxes could eat the spaces). PNG: the SVG on a 2 x canvas; a browser that cannot make it says
 so in the dialog.
 
+**Map pictures (8.7).** No label is cut: reagent words longer than a screen chip are wrapped onto lines of at most 16 characters
+(`EdgeMark.chip.lines`), placed under the screen's own no-overlap rule. "Whole map" draws every family at full strength (no focus fade,
+no outline); "This view" keeps the screen's focus and adds "Focused on: <family>" under the key. The key's "makes" sample takes the
+colour of the arrows drawn (one family's tone, else ink), on screen and in the picture. A PNG whose far corner is still empty was not
+painted (a canvas over the engine's limit): the dialog says so and no file is saved. The oversize words state the 500-card cap.
+
 **Owner pictures (P0).** Shown height = the larger of the computer drawing's height and the context minimum (card 160, equation 180, hero
 240 px); width by the picture's proportions; smaller only to fit the width; a raster picture at most 2 x its natural size
 (`render/equation/size-rule.ts`). The inspector's own picture figure is unchanged.

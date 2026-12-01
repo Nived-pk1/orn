@@ -3,7 +3,7 @@
  * count and Show / Hide, and the marks of the drawn arrows) in a panel under the toolbar's Key button. Esc, a click outside or the Key button
  * closes it and the focus goes back to the button. The words are the legend's own (`NavigatorLegend`).
  */
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { LegendItem, LegendKey } from './legend';
 import { NavigatorLegend } from './navigator-legend';
 import styles from './map-room.module.css';
@@ -20,7 +20,8 @@ export interface KeyPopoverProps {
 export function KeyPopover(props: KeyPopoverProps) {
   const box = useRef<HTMLDivElement>(null);
   const { onClose } = props;
-  useEffect(() => {
+  // in the commit itself: an Esc pressed as soon as the popover shows must close it (a later effect lost it in WebKit, 8.7)
+  useLayoutEffect(() => {
     const keyButton = (): HTMLElement | null => box.current?.parentElement?.querySelector<HTMLElement>('[data-key-button]') ?? null;
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;

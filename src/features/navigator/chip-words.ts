@@ -8,8 +8,11 @@ import type { ArrowTextPart } from '@/core/graph';
 import type { Point } from '@/layout/contracts';
 import { placeChipsAtZoom, type ChipRequest } from './chip-place';
 import { chipTextWidth, chipWidth, partsToRuns, type FormattedText, type TextRun } from '@/render/scene';
+import { chipHeightOf } from '@/render/svg';
 
 export const CHIP_WORDS_MAX = 14;
+/** In a picture of the map nothing is cut (step 8.7): the words are wrapped into lines of at most this many characters. */
+export const CHIP_LINE_MAX = 16;
 
 export const clipWords = (words: string): string => {
   const letters = [...words];
@@ -23,6 +26,8 @@ export interface ChipText {
   readonly name: string;
   /** The words in the reaction card's typography (formulas with subscripts), cut like `text`; only for words. */
   readonly runs?: FormattedText;
+  /** The whole words, wrapped (a picture of the map only); `text` then holds them whole. */
+  readonly lines?: readonly FormattedText[];
 }
 
 const countName = (n: number): string => `${n} ${n === 1 ? 'reaction' : 'reactions'}`;
@@ -43,8 +48,54 @@ export function clipRuns(runs: FormattedText): FormattedText {
   return out;
 }
 
-export function chipTextOf(reactions: number, words: string | undefined, parts?: readonly ArrowTextPart[]): ChipText {
+/** The runs in lines of at most `max` visible characters, broken at spaces (a longer word is broken where the line ends). Nothing is left out. */
+export function wrapRuns(runs: FormattedText, max = CHIP_LINE_MAX): FormattedText[] {
+  // the words: pieces with no space in them, each piece keeping its run's typography
+  const words: TextRun[][] = [[]];
+  for (const run of runs) {
+    run.text.split(' ').forEach((piece, at) => {
+      if (at > 0) words.push([]);
+      if (piece !== '') words[words.length - 1]?.push({ ...run, text: piece });
+    });
+  }
+  const lines: TextRun[][] = [];
+  let line: TextRun[] = [];
+  let used = 0;
+  const close = (): void => {
+    if (line.length > 0) lines.push(line);
+    line = [];
+    used = 0;
+  };
+  for (const word of words.filter((one) => one.length > 0)) {
+    const length = word.reduce((sum, run) => sum + [...run.text].length, 0);
+    if (used > 0 && used + 1 + length > max) close();
+    if (used > 0) {
+      line.push({ text: ' ' });
+      used += 1;
+    }
+    for (const run of word) {
+      let letters = [...run.text];
+      while (used + letters.length > max) {
+        const room = max - used;
+        if (room > 0) line.push({ ...run, text: letters.slice(0, room).join('') });
+        letters = letters.slice(room);
+        close();
+      }
+      if (letters.length > 0) line.push({ ...run, text: letters.join('') });
+      used += letters.length;
+    }
+  }
+  close();
+  return lines;
+}
+
+/** `whole`: for a picture of the map, long words are wrapped, not cut. */
+export function chipTextOf(reactions: number, words: string | undefined, parts?: readonly ArrowTextPart[], whole = false): ChipText {
   if (reactions === 1 && words !== undefined && words !== '') {
+    if (whole && [...words].length > CHIP_WORDS_MAX) {
+      const runs = parts === undefined || parts.length === 0 ? [{ text: words }] : partsToRuns(parts);
+      return { text: words, name: words, lines: wrapRuns(runs) };
+    }
     const text = clipWords(words);
     return parts === undefined || parts.length === 0 ? { text, name: words } : { text, name: words, runs: clipRuns(partsToRuns(parts)) };
   }
@@ -77,28 +128,33 @@ const stepped = (wish: ChipWish, chip: ChipText, words: boolean): ChipText => {
     text: words ? prefix + chip.text : String(wish.step),
     name: `step ${wish.step}: ${chip.name}`,
     ...(words && chip.runs !== undefined ? { runs: [{ text: prefix }, ...chip.runs] } : {}),
+    ...(words && chip.lines !== undefined ? { lines: chip.lines.map((line, at) => (at === 0 ? [{ text: prefix }, ...line] : line)) } : {}),
   };
 };
-const widthOf = (chip: ChipText): number => (/^[0-9]+$/.test(chip.text) ? chipWidth(Number(chip.text)) : chipTextWidth(chip.text));
+const widthOf = (chip: ChipText): number => {
+  if (chip.lines !== undefined) return Math.max(...chip.lines.map((line) => chipTextWidth(line.map((run) => run.text).join(''))));
+  return /^[0-9]+$/.test(chip.text) ? chipWidth(Number(chip.text)) : chipTextWidth(chip.text);
+};
 
 /** A chip's place is chosen in screen pixels (chip-place.ts), at the zoom given; a chip with no free place is not in the answer (step 8.4b, A). */
 export function resolveChips(
   wishes: readonly ChipWish[],
   obstacles: readonly { readonly x: number; readonly y: number; readonly width: number; readonly height: number }[] = [],
   zoom = 1,
+  whole = false,
 ): Map<string, ChipText & { readonly at: Point }> {
   const ordered = [...wishes].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const texts = new Map<string, ChipText>();
   for (const wish of ordered) if (wish.base !== 'none') texts.set(wish.key, stepped(wish, chipTextOf(wish.count, undefined), false));
   const requests = (): ChipRequest[] => ordered.flatMap((wish) => {
     const chip = texts.get(wish.key);
-    return chip === undefined ? [] : [{ key: wish.key, route: wish.route ?? [wish.at, wish.at], width: widthOf(chip), start: wish.start ?? 0.5 }];
+    return chip === undefined ? [] : [{ key: wish.key, route: wish.route ?? [wish.at, wish.at], width: widthOf(chip), start: wish.start ?? 0.5, ...(chip.lines === undefined ? {} : { height: chipHeightOf(chip.lines.length) }) }];
   });
   let places = placeChipsAtZoom(requests(), obstacles, zoom);
   for (const wish of ordered) {
     if (wish.words === undefined || wish.words === '') continue;
     const number = texts.get(wish.key);
-    texts.set(wish.key, stepped(wish, chipTextOf(1, wish.words, wish.parts), true));
+    texts.set(wish.key, stepped(wish, chipTextOf(1, wish.words, wish.parts, whole), true));
     const trial = placeChipsAtZoom(requests(), obstacles, zoom);
     // the words are kept only where they get a place and no other chip loses its own
     if (trial.has(wish.key) && [...places.keys()].every((key) => trial.has(key))) places = trial;

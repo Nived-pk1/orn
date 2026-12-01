@@ -160,6 +160,13 @@ test('a family page and the map (this view, whole map) from dark mode', async ({
   expect(view).toContain('marker-end="url(#');
   expect(view).not.toContain('non-scaling-stroke'); // engines draw it differently inside a picture
   expect(view).toMatch(/<marker [^>]*overflow="visible"/); // arrow heads are not cut
+  // step 8.7: no label is cut (long words wrap onto lines), this view keeps the focus and names it
+  const words = (svg: string): string => [...svg.matchAll(/<(?:text|tspan)[^>]*>([^<]*)/g)].map((m) => m[1]).join(' ').replace(/\s+/g, ' ');
+  expect(words(view), 'no cut label').not.toContain('…');
+  expect(words(view).replace(/ /g, '')).toContain('Acidifiedpotassiumdichromate');
+  expect(words(view)).toContain('Focused on: Alcohols');
+  const FADED = /fill-opacity="0.42"/;
+  expect(view, 'the focus fade of the screen').toMatch(FADED);
 
   await exportMap();
   await dialogOf(page).getByRole('radio', { name: 'Whole map' }).check();
@@ -167,6 +174,9 @@ test('a family page and the map (this view, whole map) from dark mode', async ({
   const wholeSvg = checkSvg(whole);
   expect(whole.name).toBe('Map - ORN.svg');
   for (const name of ['Alcohols', 'Aldehydes', 'Alkenes']) expect(wholeSvg).toContain(name);
+  expect(words(wholeSvg), 'no cut label').not.toContain('…');
+  expect(wholeSvg, 'every family at full strength').not.toMatch(FADED);
+  expect(words(wholeSvg)).not.toContain('Focused on:');
 
   for (const scope of ['This view', 'Whole map'] as const) {
     await exportMap();

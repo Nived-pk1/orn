@@ -7372,3 +7372,9 @@ Notes: docs/reviews/step-8-6-notes.md. UI_ARCHITECTURE section 18.
   with one worker), whole set again 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed. Studio
   01cd7f2a-a5ec-4f1a-b603-8e10febe41b6. Access check: Studio 302 to cloudflareaccess.com, no preview URL listed; Study 200. Pushed.
 - **Part B is CLOSED, awaiting review.**
+
+## Amendments (2026-12-01, step 8.7)
+
+- `src/render/svg/contracts.ts`: `EdgeMark.chip` gains an optional `lines` (wrapped words). Problem: a picture of the map cut reagent words at
+  14 characters (reviewer, 8.6 Part A, finding 6). Smallest change: an optional field read only by the badge layer; the screen never sets it.
+  No schema, invariant or ADR change.

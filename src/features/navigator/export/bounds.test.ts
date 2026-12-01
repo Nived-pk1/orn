@@ -19,7 +19,8 @@ describe('the bound of a family picture', () => {
     expect(firstPart(bottoms(40, 500), 40)).toEqual({ cards: 31, left: 9 });
   });
   it('says so in words, in the dialog and in the footer', () => {
-    expect(oversizeWords(75)).toBe('This page has 75 reaction cards. One picture holds at most 60 cards and 16,000 px.');
+    expect(oversizeWords(75)).toBe('This page has 75 reaction cards. One picture holds at most 60 cards and 16,000 px. "Whole page (SVG only)" holds at most 500 cards.');
+    expect(oversizeWords(501)).toContain('"Whole page (SVG only)" holds at most 500 cards, so it is not offered here.');
     expect(footerWords(15)).toBe('15 more reaction cards are not in this picture.');
     expect(footerWords(1)).toBe('1 more reaction card is not in this picture.');
   });

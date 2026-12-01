@@ -49,7 +49,7 @@ export interface EdgeMark {
   /** Step 8.4c, C: the arrow has a partner running the other way between the same two boxes (the two lines are drawn apart, each its own hit area). */
   readonly paired?: true;
   /** Step 8.2b: the chip of the arrow when it shows words or a step number instead of the count (a lone arrow gets a chip too). `name` is its accessible name and tooltip. */
-  readonly chip?: { readonly text: string; readonly name: string; readonly runs?: FormattedText; /** Where it sits (step 8.4b: placed in screen pixels); absent: the Scene's own place. */ readonly at?: Point };
+  readonly chip?: { readonly text: string; readonly name: string; readonly runs?: FormattedText; /** Step 8.7 (a picture of the map): the whole words, wrapped; drawn instead of `runs`. */ readonly lines?: readonly FormattedText[]; /** Where it sits (step 8.4b: placed in screen pixels); absent: the Scene's own place. */ readonly at?: Point };
   /** Step 8.4b: no free place for the chip at this zoom, so it is not drawn (its words stay in the arrow's name). */
   readonly chipHidden?: boolean;
 }

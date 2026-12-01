@@ -15,5 +15,5 @@ export function firstPart(bottoms: readonly number[], total: number): { readonly
   return { cards, left: total - cards };
 }
 
-export const oversizeWords = (total: number): string => `This page has ${total} reaction cards. One picture holds at most ${MAX_PICTURE_CARDS} cards and ${MAX_PICTURE_HEIGHT.toLocaleString('en-US')} px.`;
+export const oversizeWords = (total: number): string => `This page has ${total} reaction cards. One picture holds at most ${MAX_PICTURE_CARDS} cards and ${MAX_PICTURE_HEIGHT.toLocaleString('en-US')} px. "Whole page (SVG only)" holds at most ${MAX_WHOLE_CARDS} cards${total > MAX_WHOLE_CARDS ? ', so it is not offered here' : ''}.`;
 export const footerWords = (left: number): string => `${left} more reaction ${left === 1 ? 'card is' : 'cards are'} not in this picture.`;
