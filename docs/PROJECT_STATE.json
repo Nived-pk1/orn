@@ -160,8 +160,8 @@
     "protectedCheckedAt": "2026-12-01",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
-  "nextStep": "8.7: Phase 8 close (plan row 8.7; docs/reviews/step-8-7-notes.md)",
-  "nextStepTitle": "Step 8.6 closed 2026-12-01 (Part A reviewed and accepted; Part B print stylesheet awaiting review).",
+  "nextStep": "8.7 open: d3 (reviewer question), full 3-engine e2e to the end, deploy; then Phase 8 review (docs/reviews/phase-8-close.md)",
+  "nextStepTitle": "Step 8.7 worked 2026-12-01: a to e committed except d3; not deployed; awaiting review.",
   "canonicalSchemaVersion": 3,
   "gates": {
     "A": {

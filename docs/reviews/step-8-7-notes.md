@@ -2,7 +2,7 @@
 
 ## Resume point
 
-2026-12-01 11:25: a, b, c committed and pushed; d (without d3) and e under check; then commit, full 3-engine run, close packet.
+See "Resume point (final)" at the end of this file.
 
 ## Start
 
@@ -79,3 +79,19 @@ per edition; aim +0). Main CSS 15,279.
 - A first full check on d and e failed 1 test (11:22): condensed-bonds, [K+].[O-][Mn](=O)(=O)=O at 11.7 px (floor 12): the first version
   moved every disconnected species. Now the parts are moved only when two labels of RDKit's own drawing touch; what read well is unchanged.
 - The Phase 8 DoD "export equals the scene": export-picture.spec now holds the map picture against the screen (every box, as many arrows).
+
+## The close
+
+- Full e2e on ab462d3 (11:37 to 12:57): parallel projects 1,372 passed, 244 skipped, 1 failed (1.2 h); serial projects 76 passed, 19 skipped, 1
+  failed; ended 12:57. Failures: (1) WebKit `study-edition.spec:233`: unhandled "Importing a module script failed" around a reload;
+  (2) Firefox-serial `navigator.spec:279`: axe color-contrast on inspector panel elements (the panel still fading in). Each then passed
+  3 of 3 alone. Phone coverage: the Pixel 7 tests inside the specs (Chromium); the config has no separate phone projects.
+- ADDED to the flaky list: both of the above.
+- Screenshots (screenshots/8.7, opened): c-map-view (words whole and wrapped, key green like the arrows, "Focused on: Alcohols");
+  c-map-whole (all families at full strength); d-aldol-step-2-condensed (long arrow above the "+", head on the attacked carbon beside
+  the C-CH3 bond); d-salts (ions side by side; KMnO4 as RDKit draws it); screen-focus-alcohols (the screen before: cut labels, blue key).
+
+## Resume point (final, 2026-12-01 13:00)
+
+master is green on `npm run check`; not deployed. Open: the d3 question; the touch of the aldol head on the C-CH3 bond for the reviewer;
+one full e2e run from a quiet start, then deploy per RELEASE.md if the reviewer agrees; Phase 8 review (phase-8-close.md).

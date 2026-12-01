@@ -7378,3 +7378,34 @@ Notes: docs/reviews/step-8-6-notes.md. UI_ARCHITECTURE section 18.
 - `src/render/svg/contracts.ts`: `EdgeMark.chip` gains an optional `lines` (wrapped words). Problem: a picture of the map cut reagent words at
   14 characters (reviewer, 8.6 Part A, finding 6). Smallest change: an optional field read only by the badge layer; the screen never sets it.
   No schema, invariant or ADR change.
+
+## Step 8.7 (2026-12-01): Phase 8 close work (NOT complete: d3 open, not deployed)
+
+Notes: docs/reviews/step-8-7-notes.md. Packet: docs/reviews/phase-8-close.md. Commits 6aefb02 (a), 2639e7d (b), bcd0a2b (c), 2194aef (d),
+ab462d3 (e).
+
+- **a. Flaky list.** Five test races fixed by cause (waits on state); the rest kept with one reason each (table in the notes). WebKit
+  `arrows.spec:183` was not flaky: the Key popover lost an early Esc.
+- **b.** lazy-tour loads its chunk first and waits for the tour; the parser's linearity is counted, not timed; the exam-name scan parses
+  only files that can hold the name (1.7 s to 0.6 s).
+- **c.** Key popover Esc; a PNG the engine could not paint is reported; map pictures wrap long words, "Whole map" has no focus fade,
+  "This view" names the focus; the key's "makes" line takes the arrows' colour; the dialog states the 500-card cap.
+- **d.** Curved arrows keep off the "+"; unbonded ions whose labels touched are drawn apart. **d3 (one or two carbons drawn Condensed in
+  Skeletal) is NOT here:** branch `wip/8.7d3-2026-12-01`, five Chromium specs failed with it (QUESTIONS 1 in the notes).
+- **e.** CHEM-007 tries up to 500 class patterns per species (was 100), in the same worker batches.
+- **Checks.** `npm run check` (4 workers): after a and b, 874 files / 9,315 tests; after c, 876 / 9,325 (one earlier run stopped on the
+  400-line limit, fixed); d and e, first run 1 failed (condensed-bonds, my change, fixed), then 878 files passed, 1 skipped; 9,330 tests
+  passed, 1 skipped. `build:smoke` passed; `npm audit --omit=dev`: 0 vulnerabilities.
+- **Flaky list.** The table in the notes, section a.
+- **Sizes (release builds)** vs the 8.7 start: initial JS Study 341,147 (+42), Studio 345,129 (+39), limit +200; main CSS 15,279 (0);
+  chem worker 74,293 (+583).
+- **Full e2e** (`npm run e2e`, started 11:37 on ab462d3): parallel projects 1,372 passed, 244 skipped, 1 failed (1.2 h); serial projects 76 passed, 19 skipped, 1
+  failed; ended 12:57. Failures: (1) WebKit `study-edition.spec:233`: unhandled "Importing a module script failed" around a reload;
+  (2) Firefox-serial `navigator.spec:279`: axe color-contrast on inspector panel elements (the panel still fading in). Each then passed
+  3 of 3 alone. Phone coverage: the Pixel 7 tests inside the specs (Chromium); the config has no separate phone projects.
+- **Not deployed:** the run could not finish before the 13:00 deploy cut-off. Production is the 8.6 Part B release (f0f89aa).
+
+## Amendments (2026-12-01, step 8.7, bound)
+
+- `MAX_CLASS_PROBES` 100 to 500 (`src/chem/checks/plan-species.ts`): item e. A per-species total; each worker request is still at most
+  `MAX_CHECK_BATCH`.
