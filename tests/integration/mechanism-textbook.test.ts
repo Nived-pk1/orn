@@ -11,7 +11,7 @@ import type { StructureMode } from '@/chem/contracts';
 import type { StructureRep } from '@/core/schema';
 import { SIZE_RULES } from '@/render/equation';
 import type { DrawableStep, StepDrawingPort } from '@/render/mechanism/contracts';
-import { composeStep, type CurvedArrow, type MovementInput } from '@/render/mechanism/geometry';
+import { composeStep, PLUS_FONT_UNITS, type CurvedArrow, type MovementInput } from '@/render/mechanism/geometry';
 import { loadStep, type LoadedStep } from '@/render/mechanism/step-model';
 import demo from '../../data/seed/demo.orn.json';
 
@@ -80,7 +80,7 @@ interface Box {
   readonly y1: number;
 }
 /** The bond strokes and the label glyph boxes of every species of the before side, in the frame of the composed picture. */
-async function obstacles(step: DrawableStep): Promise<{ lines: Segment[]; glyphs: Box[]; labels: Box[]; arrows: readonly CurvedArrow[]; atoms: ReadonlyMap<number, Point> }> {
+async function obstacles(step: DrawableStep): Promise<{ lines: Segment[]; glyphs: Box[]; labels: Box[]; pluses: Box[]; arrows: readonly CurvedArrow[]; atoms: ReadonlyMap<number, Point> }> {
   const { loaded, out, atoms } = await composed(step);
   const lines: Segment[] = [];
   const glyphs: Box[] = [];
@@ -103,7 +103,10 @@ async function obstacles(step: DrawableStep): Promise<{ lines: Segment[]; glyphs
     }
     labels.push(...own.values());
   });
-  return { lines, glyphs, labels, arrows: out.arrows, atoms };
+  // the "+" between two species (8.7): a cross about 0.6 of its font wide and high
+  const reach = 0.3 * PLUS_FONT_UNITS;
+  const pluses = out.pluses.slice(0, Math.max(0, loaded.before.length - 1)).map((p) => ({ x0: p.x - reach, x1: p.x + reach, y0: p.y - reach, y1: p.y + reach }));
+  return { lines, glyphs, labels, pluses, arrows: out.arrows, atoms };
 }
 
 function sample(path: string): Point[] {
@@ -189,7 +192,7 @@ describe('arrows keep off their own molecules (A4)', () => {
 
   for (const { id, step } of drawnSteps) {
     it(`${id}: no arrow path crosses a bond or a label outside its end zones, and no arrowhead is inside or beyond a label`, async () => {
-      const { lines, glyphs, labels, arrows, atoms } = await obstacles(step);
+      const { lines, glyphs, labels, pluses, arrows, atoms } = await obstacles(step);
       const problems: string[] = [];
       arrows.forEach((arrow, k) => {
         const middle = sample(arrow.path).filter((p) => dist(p, arrow.start) > ZONE && dist(p, arrow.end) > ZONE);
@@ -197,6 +200,9 @@ describe('arrows keep off their own molecules (A4)', () => {
         const onLabel = middle.filter((p) => glyphs.some((g) => inside(p, g, 0.5))).length;
         if (onBond > 0) problems.push(`arrow ${k + 1} runs over a bond (${onBond} of 201 samples)`);
         if (onLabel > 0) problems.push(`arrow ${k + 1} runs over a label (${onLabel} samples)`);
+        // its stroke is 2 units wide: less than 1.5 from the "+" reads as crossing it
+        const onPlus = sample(arrow.path).filter((p) => pluses.some((g) => inside(p, g, 1.5))).length;
+        if (onPlus > 0) problems.push(`arrow ${k + 1} crosses a "+" (${onPlus} samples)`);
         if (labels.some((g) => inside(arrow.head.tip, g, 1.5)) || arrow.head.wings.some((p) => labels.some((g) => inside(p, g, 0)))) problems.push(`arrow ${k + 1}: the head is in a label or touches it`);
         // the stroke itself (half its width is 1 unit) stays off every glyph, a charge sign too, once it has left its own lone pair
         const touching = sample(arrow.path).filter((p) => dist(p, arrow.start) > 4 && dist(p, arrow.end) > 4 && glyphs.some((g) => inside(p, g, 1))).length;

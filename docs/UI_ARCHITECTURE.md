@@ -292,6 +292,13 @@ One pure module, `src/render/equation/size-rule.ts`, decides the size of every d
 - **Owner pictures (8.5h B4, ADR-050).** Studio: a species editor's Pictures section has “Use as the drawing” / “Use the computer drawing”. Every reading drawing then shows the picture with “Owner’s picture”; the inspector shows it first and folds “Computer drawing”.
 - **Studio phone header (8.5h C3).** With the edition marker the phone bar is a grid: the marker under the title, the exam chip shrinks and may take two lines; nothing overlaps from 360 px.
 
+**Two drawing rules added in step 8.7** (all in the chem and mechanism lazy code; by structure only, never by name or ID):
+
+- **Unbonded parts stand apart.** A species of several parts with no bond between them (MgBr2 or ZnI2 as ions) is laid side by side in the
+  written order, so no label lies on another; with all atoms the hydrogens are placed first. A structure with generic group labels (R') is
+  left alone.
+- **A "+" is an obstacle.** A mechanism's curved arrows keep off the "+" between two species as they keep off a letter.
+
 ## 17. Export pictures (step 8.6 Part A)
 
 **What a student gets.** "Export picture" in each reaction card's "..." menu, as an icon button in the family page's toolbar, and in the map

@@ -152,9 +152,18 @@ test('a family page and the map (this view, whole map) from dark mode', async ({
   };
   await page.locator('svg [data-node-id="cls_alcohols"]').click();
   await page.waitForTimeout(600);
+  // what is on screen now, to hold the picture against (Phase 8 Definition of Done: the export equals the scene)
+  const screen = await page.getByRole('group', { name: /^Navigator:/ }).evaluate((svg) => ({
+    boxes: [...svg.querySelectorAll('[data-label-of]')].map((label) => (label.querySelector('text')?.textContent ?? '').trim()),
+    arrows: svg.querySelectorAll('path[marker-end]').length,
+  }));
+  expect(screen.boxes.length).toBeGreaterThan(5);
+  expect(screen.arrows).toBeGreaterThan(3);
   await exportMap();
   await page.screenshot({ path: resolve(SHOTS, 'dialog-map-dark.png') });
   const view = checkSvg(await download(page, 'map-view.svg'));
+  for (const box of screen.boxes) expect(view.replace(/<[^>]*>/g, ''), `the box "${box}"`).toContain(box);
+  expect(view.match(/ marker-end="url\(#/g)?.length, 'as many arrows as on screen').toBe(screen.arrows);
   expect(view).toContain('Alcohols');
   expect(view).toContain('makes');
   expect(view).toContain('marker-end="url(#');

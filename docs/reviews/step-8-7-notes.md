@@ -11,6 +11,14 @@ per edition; aim +0). Main CSS 15,279.
 
 ## DECISIONS MADE ALONE
 
+- Small-molecule rule applies to fixed-scale (textbook) drawings and to 1 or 2 carbons: no carbon means nothing to label; editor previews
+  are not student screens, and the plain drawing of every demo species stays equal to RDKit's own (an existing test).
+- CHEM-007 cap raised to 500 total (asked by the item: no family left unchecked), batches unchanged.
+- Map export chips: where whole words have no free place they show the number, as on screen (no overlap rule kept).
+- The legend sample takes the arrows' tone (ink when mixed) on screen too, not only in the picture.
+- Item c also added the 500-card cap words (reviewer ruling 1 of 8.6 Part A).
+- Items a and b were checked by one `npm run check` run and committed separately.
+
 ## QUESTIONS FOR THE REVIEWER
 
 ## DISCLOSED
@@ -48,3 +56,17 @@ per edition; aim +0). Main CSS 15,279.
   "no cut label". Under the screen's no-overlap rule a chip with no room still shows its number, as on screen.
 - Legend: the "makes" sample was fixed blue while arrows take the focused family's tone (screen and export). RED 10:23:48 legend 2.
 - 500-card cap now in the dialog's words (reviewer ruling 1). RED 10:28:11 bounds.test.
+
+## d. Drawings
+
+- "+": RED 10:43:47 textbook test (Condensed aldol step 2, arrow 2 over the "+", 11 samples). The before side's "+" are router obstacles.
+- Ions: RED 10:48:50 chem-ions.test (labels touching in all three modes; ZnI2 left the picture). `chem/rdkit/fragments.ts`.
+- Small molecules: RED 10:45:03 chem-rdkit "step 8.7" (ethene skeletal was not the condensed drawing).
+- Tests CHANGED because the behaviour they stated changed (not weakened): chem-positions fixtures of two-carbon molecules now expect the
+  carbon labels (positions still checked against the drawing); its atom-order molecule got a third carbon; chem-modes "modes differ" uses
+  CCCBr instead of CCBr.
+
+## e. CHEM-007
+
+- The cap per species is now 500 (was 100); requests to the worker stay in batches of at most MAX_CHECK_BATCH (64), so "bounded" is: at
+  most 500 probes per species, 8 requests; more is still reported as not compared. RED 10:52:56 plan-species.test.

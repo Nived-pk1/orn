@@ -6,6 +6,7 @@
  * same picture: neither layout is random.
  */
 import { blockGeometry, crowdingOf, crowdingScore } from './crowding';
+import { labelsTouch, SPREAD_PADDING, spreadFragments } from './fragments';
 import { withExplicitHydrogens } from './modes';
 import { withHandle } from './scope';
 import type { RdkitMol, RdkitModule } from './types';
@@ -63,6 +64,15 @@ function coordGen(module: RdkitModule, withH: RdkitMol, options: string, least: 
 export function drawAllAtoms(module: RdkitModule, mol: RdkitMol, options: string, least = 0): Drawn | undefined {
   const made = withExplicitHydrogens(module, mol, (withH) => {
     const own = drawn(withH, options, least);
+    // unbonded parts (ions) whose labels touch are drawn apart, hydrogens and all (8.7); CoordGen would put them where it likes
+    const spread = least > 0 && labelsTouch(own.svg) ? spreadFragments(withH.get_molblock?.() ?? '') : undefined;
+    if (spread !== undefined) {
+      const apart = withHandle(
+        () => module.get_mol(spread, KEEP_HYDROGENS),
+        (copy) => drawn(copy, JSON.stringify({ ...(JSON.parse(options) as object), padding: SPREAD_PADDING }), least),
+      );
+      if (apart.opened) return apart.value;
+    }
     if (own.score === 0 || withH.get_molblock === undefined) return own;
     const other = coordGen(module, withH, options, least);
     return other !== undefined && other.score < own.score ? other : own;

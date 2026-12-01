@@ -10,6 +10,7 @@ import type { DrawDetails } from '../depiction-options';
 import { blockGeometry, crowdingOf, crowdingScore } from './crowding';
 import { isTrap } from './errors';
 import { drawAllAtoms } from './full-mode';
+import { labelsTouch, SPREAD_PADDING, spreadFragments } from './fragments';
 import { condensedLabels, groupLabels } from './modes';
 import { withHandle } from './scope';
 import { indexesOfMaps, outputOrder, smilesAtoms } from './smiles-atoms';
@@ -38,11 +39,29 @@ export type DrawResult = { readonly ok: true; readonly svg: string; readonly all
  * Full draws a copy that has its hydrogens). `modes.ts` explains the two.
  */
 export function svgOf(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms: readonly number[]): DrawResult {
+  const own = drawOne(module, mol, details, atoms);
+  // unbonded parts (ions) whose labels touch are drawn apart (8.7); a structure with generic group labels is left alone (a molblock
+  // would lose them). With all atoms the parts are spread after the hydrogens are added: full-mode.ts.
+  if (!own.ok || !details.fixedScale || details.mode === 'full') return own;
+  const spread = spreadFragments(mol.get_molblock?.() ?? '');
+  if (spread !== undefined && labelsTouch(own.svg) && Object.keys(groupLabels(mol)).length === 0) {
+    const drawn = withHandle(
+      () => module.get_mol(spread, '{"removeHs":false}'),
+      (apart) => drawOne(module, apart, details, atoms, SPREAD_PADDING),
+    );
+    if (drawn.opened) return drawn.value;
+  }
+  return own;
+}
+
+
+function drawOne(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms: readonly number[], padding?: number): DrawResult {
   // a fixed scale: the canvas fits the molecule (-1 x -1) and `scalingFactor` gives every drawing the same bond length
   // `bondPx`: labels set apart from the bond length: the font is fixed in SVG units so that, shown at `bondPx` per bond, a capital letter is LABEL_GLYPH_PX high (glyph = 0.73 of the font; RDKit reads `fixedFontSize` as a whole number, a fraction is ignored)
   const font = details.bondPx > 0 ? { fixedFontSize: fontFor(details.bondPx) } : {};
   const size = details.fixedScale ? { width: -1, height: -1, scalingFactor: FIXED_SCALE_FACTOR, clearBackground: false, ...font } : { width: details.width, height: details.height };
-  const base = atoms.length === 0 ? size : { ...size, atoms };
+  const sized = atoms.length === 0 ? size : { ...size, atoms };
+  const base = padding === undefined ? sized : { ...sized, padding };
   if (details.mode === 'full') {
     const atomLabels = groupLabels(mol);
     const options = Object.keys(atomLabels).length === 0 ? base : { ...base, atomLabels };

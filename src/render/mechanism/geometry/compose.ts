@@ -6,6 +6,8 @@
  * an atom no species of the before side has, or one that two of them have (a map number is unique per STRUCTURE, not per side), is
  * `missing_atoms`: nothing is drawn partially.
  */
+import { FIXED_SCALE_BOND_UNITS, LABEL_GLYPH_PX } from '@/chem/contracts';
+import { SIZE_RULES } from '@/render/equation';
 import { layoutArrows, type AtomBox, type CurvedArrow, type GlyphBox, type Line, type MovementInput, type Point } from './arrows';
 
 export interface DrawnSpecies {
@@ -56,6 +58,10 @@ export type Composition =
   | { readonly ok: false; readonly reason: 'missing_atoms'; readonly missing: readonly number[] };
 
 export const SPECIES_GAP = 52;
+/** The "+" in drawing units: the font that shows at the size of the structures' atom labels (a capital is 0.73 of the font). */
+export const PLUS_FONT_UNITS = Math.round(((LABEL_GLYPH_PX / 0.73) * FIXED_SCALE_BOND_UNITS) / SIZE_RULES.mechanism.standard);
+/** Half the width and height of the "+" cross: an arrow keeps off it as off a letter (step 8.7). */
+const PLUS_REACH = 0.3 * PLUS_FONT_UNITS;
 export const ARROW_LENGTH = 64;
 const ARROW_MARGIN = 22;
 const BRACKET_PAD = 12;
@@ -129,6 +135,8 @@ export function composeStep(input: StepComposeInput): Composition {
     for (const l of s.lines ?? []) lines.push({ x1: l.x1 + at.x, y1: l.y1 + at.y, x2: l.x2 + at.x, y2: l.y2 + at.y });
   });
   for (const [map, count] of holders) if (count > 1) atoms.delete(map);
+  // the "+" signs of the before side were laid first
+  for (const p of pluses.slice(0, Math.max(0, before.length - 1))) glyphs.push({ x0: p.x - PLUS_REACH, x1: p.x + PLUS_REACH, y0: p.y - PLUS_REACH, y1: p.y + PLUS_REACH });
   const drawn = layoutArrows(input.movements, { atoms, bonds, ...(glyphs.length === 0 ? {} : { glyphs }), ...(lines.length === 0 ? {} : { lines }) });
   if (!drawn.ok) return { ok: false, reason: 'missing_atoms', missing: drawn.missing };
 
