@@ -139,6 +139,38 @@ test('a reaction card from dark mode: SVG and PNG, light, drawings inside, PNG a
   await expectClean(seen);
 });
 
+// step 8.7b F: the card snapshot, as the map's: what the screen's card says, the picture says, with as many drawings
+test('the exported card holds every text run of the card on screen, and as many drawings', async ({ page }) => {
+  test.setTimeout(300_000);
+  const seen = await watch(page);
+  await openDemo(page);
+  const card = await openCard(page);
+  await expect.poll(() => card.locator('img').evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  // title, names, conditions, selectivity words and status words: every run of words but the card's controls (menus, chips, the folded
+  // equation) and what is for screen readers only
+  const screen = await card.evaluate((root) => {
+    const runs: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const element = node.parentElement as HTMLElement;
+      const words = (node.textContent ?? '').trim();
+      const control = element.closest('button, summary, details, [role="menu"], [data-export="skip"], [data-print-hide]');
+      const box = element.getBoundingClientRect();
+      if (words === '' || (control !== null && element.closest('h2, h3, h4, h5') === null) || box.width <= 1 || box.height <= 1 || getComputedStyle(element).visibility === 'hidden') continue;
+      runs.push(words);
+    }
+    return { runs, drawings: root.querySelectorAll('img').length };
+  });
+  expect(screen.runs.length).toBeGreaterThan(4);
+  await exportFromCard(page, card);
+  const svg = checkSvg(await download(page));
+  const said = [...svg.matchAll(/<(?:text|tspan)[^>]*>([^<]*)/g)].map((m) => m[1]).join('').replace(/s+/g, '').replace(/&amp;/g, '&');
+  const lost = screen.runs.filter((run) => !said.toLowerCase().includes(run.replace(/s+/g, '').toLowerCase()));
+  expect(lost, `on screen but not in the picture (it says: ${said})`).toEqual([]);
+  expect(svg.match(/<image /g)?.length, 'as many drawings').toBe(screen.drawings);
+  await expectClean(seen);
+});
+
 test('a family page and the map (this view, whole map) from dark mode', async ({ page }) => {
   test.setTimeout(300_000);
   const seen = await watch(page);

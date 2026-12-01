@@ -24,3 +24,14 @@ describe('CHEM-007 probes (step 8.7: no family of the real data is left unchecke
     expect(plan.notCompared).toEqual([{ ruleId: 'CHEM-007', reason: `only the first 500 of 503 class SMARTS were tried` }]);
   });
 });
+
+describe('the classes a species LISTS are probed first (step 8.7b G): a "suggest review" is never lost to the bound', () => {
+  it('a listed class that sorts after the bound is still tried, first', () => {
+    const last = `cls_${String(MAX_CLASS_PROBES + 2).padStart(4, '0')}`;
+    const state = stateOf(MAX_CLASS_PROBES + 3);
+    const plan = membershipPlan(state, { ...species, classIds: [last, 'cls_0007'] } as unknown as Species);
+    expect(plan.classIds.slice(0, 2)).toEqual(['cls_0007', last]);
+    expect(plan.classIds).toHaveLength(MAX_CLASS_PROBES);
+    expect(new Set(plan.classIds).size).toBe(MAX_CLASS_PROBES);
+  });
+});

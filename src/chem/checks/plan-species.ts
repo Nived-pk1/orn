@@ -56,7 +56,9 @@ export interface MembershipPlan {
 export function membershipPlan(state: CanonicalState, species: Species): MembershipPlan {
   const classes = species.structure === undefined ? [] : smartsClasses(state);
   if (classes.length === 0 || species.structure === undefined) return { probes: [], classIds: [], notCompared: [] };
-  const used = classes.slice(0, MAX_CLASS_PROBES);
+  // the classes the species lists come first: a "suggest review" finding is never lost to the bound (8.7b)
+  const listed = new Set<string>(species.classIds);
+  const used = [...classes.filter((cls) => listed.has(cls.id)), ...classes.filter((cls) => !listed.has(cls.id))].slice(0, MAX_CLASS_PROBES);
   const notCompared =
     classes.length > used.length
       ? [{ ruleId: 'CHEM-007', reason: `only the first ${MAX_CLASS_PROBES} of ${classes.length} class SMARTS were tried` }]

@@ -244,3 +244,19 @@ Start: HEAD a193b30, clean, stash empty; five commits pushed; reviewer answers r
   the box. FIXED: both are marked; a page taken with drawings pending carries "Some drawings are still loading". RED 18:31:30 -> 6 failed.
   The single one-page family PDF was NOT reproduced and its cause is not proven (the test switches print emulation off just before
   `page.pdf`, so a late media event could bring the screen list back).
+
+## 8.7b G. CHEM-007
+
+- RED 18:51:10 plan-species.test -> 1 failed (a listed class past the bound was not probed). Listed classes are probed first now.
+- Timing (speed check 0.11 s; the worker's own check code run in Node by a scratch script, not through the Studio UI; 622 species with a
+  structure; batches of 32):
+  - The owner file `ORN-real-data-2026-11-24` AS IT IS holds NO class pattern: 0 probes at either cap, 0.07 s.
+  - With the 124 patterns of `FAMILY-PATTERNS.orn.json` laid over its families: cap 100 = 2.43 s (62,200 probes), cap 500 = 2.96 s
+    (77,128 probes). Three rounds each, within 0.01 s.
+- There is no budget for this check (bench entry `budgetMs: null`), so none is passed. It runs in the chem worker.
+
+## 8.7b F. QA list and card snapshot
+
+- `docs/reviews/screenshot-qa-list.md`: 14 checks.
+- `export-picture.spec` "holds every text run of the card": title, status words, names, conditions, "major", 2 drawings. It passed the
+  first time it ran (a guard, no red line).
