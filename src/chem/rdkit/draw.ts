@@ -10,7 +10,8 @@ import type { DrawDetails } from '../depiction-options';
 import { blockGeometry, crowdingOf, crowdingScore } from './crowding';
 import { isTrap } from './errors';
 import { drawAllAtoms } from './full-mode';
-import { condensedLabels, groupLabels } from './modes';
+import { SPREAD_PADDING, spreadFragments } from './fragments';
+import { condensedLabels, groupLabels, tooSmallForSkeletal } from './modes';
 import { withHandle } from './scope';
 import { indexesOfMaps, outputOrder, smilesAtoms } from './smiles-atoms';
 import type { RdkitMol, RdkitModule } from './types';
@@ -38,11 +39,27 @@ export type DrawResult = { readonly ok: true; readonly svg: string; readonly all
  * Full draws a copy that has its hydrogens). `modes.ts` explains the two.
  */
 export function svgOf(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms: readonly number[]): DrawResult {
+  // unbonded parts (ions) are drawn apart (8.7); a structure with generic group labels is left alone (a molblock would lose them)
+  // (with all atoms the parts are spread after the hydrogens are added: full-mode.ts)
+  const spread = details.fixedScale && details.mode !== 'full' && Object.keys(groupLabels(mol)).length === 0 ? spreadFragments(mol.get_molblock?.() ?? '') : undefined;
+  if (spread !== undefined) {
+    const drawn = withHandle(
+      () => module.get_mol(spread, '{"removeHs":false}'),
+      (apart) => drawOne(module, apart, details, atoms, SPREAD_PADDING),
+    );
+    if (drawn.opened) return drawn.value;
+  }
+  return drawOne(module, mol, details, atoms);
+}
+
+
+function drawOne(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms: readonly number[], padding?: number): DrawResult {
   // a fixed scale: the canvas fits the molecule (-1 x -1) and `scalingFactor` gives every drawing the same bond length
   // `bondPx`: labels set apart from the bond length: the font is fixed in SVG units so that, shown at `bondPx` per bond, a capital letter is LABEL_GLYPH_PX high (glyph = 0.73 of the font; RDKit reads `fixedFontSize` as a whole number, a fraction is ignored)
   const font = details.bondPx > 0 ? { fixedFontSize: fontFor(details.bondPx) } : {};
   const size = details.fixedScale ? { width: -1, height: -1, scalingFactor: FIXED_SCALE_FACTOR, clearBackground: false, ...font } : { width: details.width, height: details.height };
-  const base = atoms.length === 0 ? size : { ...size, atoms };
+  const sized = atoms.length === 0 ? size : { ...size, atoms };
+  const base = padding === undefined ? sized : { ...sized, padding };
   if (details.mode === 'full') {
     const atomLabels = groupLabels(mol);
     const options = Object.keys(atomLabels).length === 0 ? base : { ...base, atomLabels };
@@ -57,8 +74,11 @@ export function svgOf(module: RdkitModule, mol: RdkitMol, details: DrawDetails, 
     const helps = crowdingScore(crowdingOf(plain.svg, mol.get_molblock?.() ?? '', leastLine(details.bondPx / FULL_BOND_FACTOR))) === 0;
     return helps ? { ...plain, allAtoms: false } : { ok: true, svg: drawn.svg, allAtoms: true };
   }
-  if (details.mode === 'condensed') {
-    const atomLabels = condensedLabels(module, mol);
+  // one or two carbons say nothing as bare lines (8.7): in a textbook drawing (fixed scale) such a molecule is labelled in Skeletal too
+  // (it stays skeletal if RDKit cannot label it)
+  const promoted = details.mode === 'skeletal' && details.fixedScale && tooSmallForSkeletal(mol) ? condensedLabels(module, mol) : undefined;
+  if (details.mode === 'condensed' || promoted !== undefined) {
+    const atomLabels = promoted ?? condensedLabels(module, mol);
     if (atomLabels === undefined) return { ok: false, error: 'the structure could not be drawn with its carbons labelled' };
     // longer bonds, the same labels (8.5h C2): the picture grows, the viewer's scale does not change
     // (a structure with no bond, a salt of bare ions, has nothing to lengthen and is not spread apart)

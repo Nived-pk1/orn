@@ -8,8 +8,10 @@ import type { CanonicalState, ChemicalClass, RecordRef, Species } from '@/core/s
 import type { SmartsOutcome } from '../contracts';
 import type { CheckDraft, MatchProbe, NotCompared, SpeciesCheckRequest } from './contracts';
 
-/** The most class SMARTS one species is probed against (a bound; more is reported as not compared). */
-export const MAX_CLASS_PROBES = 100;
+/** The most class SMARTS one species is probed against (a bound; more is reported as not compared). The probes go to the worker in
+ * batches (species-job.ts, at most MAX_CHECK_BATCH each), so this bounds the whole per species, not one request. 100 left 24 families of
+ * the real data unchecked (step 8.7). */
+export const MAX_CLASS_PROBES = 500;
 const MAX_ANCESTOR_WALK = 2_000;
 
 export function speciesRequest(species: Species): SpeciesCheckRequest | undefined {

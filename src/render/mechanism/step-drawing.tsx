@@ -4,11 +4,11 @@
  * URLs from the port): no markup from outside is inserted. The picture is `role="img"` with a text alternative that points at the step's
  * details; when a step cannot be drawn it says why in words. All geometry is `src/render/mechanism/geometry` (pure).
  */
-import { FIXED_SCALE_BOND_UNITS, LABEL_GLYPH_PX } from '@/chem/contracts';
+import { FIXED_SCALE_BOND_UNITS } from '@/chem/contracts';
 import { FLOOR, SIZE_RULES } from '@/render/equation';
 import { useStructureMode } from '@/render/svg';
 import { useEffect, useState, type ReactNode } from 'react';
-import { composeStep, type CurvedArrow, type Placed, type Point } from './geometry';
+import { composeStep, PLUS_FONT_UNITS, type CurvedArrow, type Placed, type Point } from './geometry';
 import type { DrawableStep, StepDrawingPort } from './contracts';
 import { FULL_AS_CONDENSED_WORDS, NO_DRAWING_WORDS, NO_MOVEMENTS_WORDS } from './step-model';
 import { useNearScreen, useStepDrawing, type Shown } from './use-step-drawing';
@@ -27,9 +27,9 @@ export interface StepDrawingProps {
   readonly onStatus?: (status: DrawingStatus) => void;
 }
 
+export { PLUS_FONT_UNITS };
+
 const HEAD = 7;
-/** The "+" in drawing units: the font that shows at the size of the structures' atom labels (a capital is 0.73 of the font). */
-export const PLUS_FONT_UNITS = Math.round(((LABEL_GLYPH_PX / 0.73) * FIXED_SCALE_BOND_UNITS) / SIZE_RULES.mechanism.standard);
 
 /** One reaction arrow: a line with a head, or the two half arrows of an equilibrium; `from` to `to`. */
 function ReactionArrow(props: { readonly from: Point; readonly to: Point; readonly equilibrium: boolean }): ReactNode {

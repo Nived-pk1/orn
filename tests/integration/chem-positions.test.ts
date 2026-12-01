@@ -56,13 +56,14 @@ async function depictOk(value: string) {
 }
 
 describe('positions by map number, against the drawing', () => {
+  // step 8.7: with one or two carbons the drawing labels them (a textbook drawing), so they are labelled atoms here too
   const FIXTURES: readonly { name: string; value: string; labelled: readonly number[]; bonds: readonly (readonly [number, number])[] }[] = [
-    { name: 'neutral', value: '[CH3:1][CH2:2][OH:3]', labelled: [3], bonds: [[1, 2], [2, 3]] },
-    { name: 'charged', value: '[CH3:1][C:2](=[O:3])[O-:4]', labelled: [3, 4], bonds: [[1, 2], [2, 3], [2, 4]] },
+    { name: 'neutral', value: '[CH3:1][CH2:2][OH:3]', labelled: [1, 2, 3], bonds: [[1, 2], [2, 3]] },
+    { name: 'charged', value: '[CH3:1][C:2](=[O:3])[O-:4]', labelled: [1, 2, 3, 4], bonds: [[1, 2], [2, 3], [2, 4]] },
     { name: 'a ring', value: '[cH:1]1[cH:2][cH:3][cH:4][cH:5][cH:6]1', labelled: [], bonds: [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [1, 6]] },
-    { name: 'a wedge and a charged amine', value: '[CH3:1][C@@H:2]([Br:3])[NH3+:4]', labelled: [3, 4], bonds: [[1, 2], [2, 3], [2, 4]] },
+    { name: 'a wedge and a charged amine', value: '[CH3:1][C@@H:2]([Br:3])[NH3+:4]', labelled: [1, 2, 3, 4], bonds: [[1, 2], [2, 3], [2, 4]] },
     { name: 'a lone ion', value: '[Br-:1]', labelled: [1], bonds: [] },
-    { name: 'an explicit mapped hydrogen', value: '[H:1][O:2][CH3:3]', labelled: [1, 2], bonds: [[1, 2], [2, 3]] },
+    { name: 'an explicit mapped hydrogen', value: '[H:1][O:2][CH3:3]', labelled: [1, 2, 3], bonds: [[1, 2], [2, 3]] },
   ];
 
   for (const fixture of FIXTURES) {
@@ -105,7 +106,7 @@ describe('positions by map number, against the drawing', () => {
   }
 
   it('the drawn atom order is the order of the indexes: a heteroatom label is found at the map of THAT atom, not a neighbour', async () => {
-    const d = await depictOk('[Cl:2][CH2:5][CH2:4][OH:7]');
+    const d = await depictOk('[Cl:2][CH2:5][CH2:4][CH2:6][OH:7]'); // three carbons: they stay unlabelled
     const centres = [...labelsOf(pathsOf(d.svg)).values()].map((l) => {
       const b = box(l);
       return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 };
@@ -118,6 +119,7 @@ describe('positions by map number, against the drawing', () => {
     expect(distance(7)).toBeLessThan(20);
     expect(distance(5)).toBeGreaterThan(20);
     expect(distance(4)).toBeGreaterThan(20);
+    expect(distance(6)).toBeGreaterThan(20);
   });
 
   it('a map that is written twice is refused (never guessed); a structure with no maps has an empty table', async () => {

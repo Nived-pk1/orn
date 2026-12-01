@@ -31,6 +31,21 @@ function ringAtomsOf(module: RdkitModule, mol: RdkitMol): ReadonlySet<number> | 
   return new Set(parsed.flatMap((match) => (isRecord(match) && Array.isArray(match.atoms) ? match.atoms.filter((a): a is number => typeof a === 'number') : [])));
 }
 
+/**
+ * Step 8.7: with one or two carbons a skeletal drawing says nothing a student can read (ethene is a bare "=", ethyne a bare "≡"), so such a
+ * molecule is drawn Condensed in Skeletal too. By the number of carbons only. No carbon: nothing to label, so the drawing is left as it is.
+ */
+export function tooSmallForSkeletal(mol: RdkitMol): boolean {
+  const text = mol.get_json();
+  if (text === '') return false; // RDKit said nothing: the drawing stays as asked
+  const root: unknown = JSON.parse(text);
+  const molecule = isRecord(root) && Array.isArray(root.molecules) ? (root.molecules[0] as unknown) : undefined;
+  const defaults = isRecord(root) && isRecord(root.defaults) && isRecord(root.defaults.atom) ? root.defaults.atom : undefined;
+  if (!isRecord(molecule) || !Array.isArray(molecule.atoms) || defaults === undefined) return false;
+  const carbons = molecule.atoms.filter((atom: unknown) => isRecord(atom) && (finite(atom.z) ?? finite(defaults.z)) === 6).length;
+  return carbons === 1 || carbons === 2;
+}
+
 /** `atomLabels` for the condensed mode: atom index -> "CH3", "CH2", "CH" or "C". `undefined`: RDKit could not give what is needed. */
 export function condensedLabels(module: RdkitModule, mol: RdkitMol): Readonly<Record<number, string>> | undefined {
   const root: unknown = JSON.parse(mol.get_json());

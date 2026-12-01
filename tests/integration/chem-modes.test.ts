@@ -109,7 +109,7 @@ describe('the fixed scale (equation step, part 5): one bond length for every dra
   });
 
   it('works with the structures modes too: Condensed and Full at the same scale, rings unchanged', async () => {
-    const [skeletal, condensed, full] = await Promise.all([fixed('CCBr', 'skeletal'), fixed('CCBr', 'condensed'), fixed('CCBr', 'full')]);
+    const [skeletal, condensed, full] = await Promise.all([fixed('CCCBr', 'skeletal'), fixed('CCCBr', 'condensed'), fixed('CCCBr', 'full')]); // three carbons: one or two are condensed in Skeletal too (8.7)
     for (const drawing of [skeletal, condensed, full]) expect(drawing.width).toBeGreaterThan(0);
     expect(condensed.svg).not.toBe(skeletal.svg);
     expect(full.svg).not.toBe(skeletal.svg);
