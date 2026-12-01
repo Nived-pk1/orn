@@ -47,4 +47,15 @@ describe('the inspector\'s structure and the Structures setting', () => {
     expect(asked.length).toBeGreaterThan(before);
     expect(asked.slice(before).every((key) => key.endsWith('#condensed'))).toBe(true);
   });
+
+  it('a drawing still on its way is marked pending, so printing waits for it (8.7b E)', async () => {
+    const depictions = { keyOf: (s: { value: string }) => s.value, depict: () => new Promise(() => undefined), cancel: () => undefined, createUrl: () => 'blob:drawn', revokeUrl: () => undefined } as never;
+    const rig = inspectorRig(demoState(), { depictions });
+    const view = render(<Inspector ports={rig.ports} host={rig.host} />);
+    act(() => rig.inspector.getState().open({ kind: 'species', id: 'spc_ethanol' } as RecordRef));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(view.container.querySelector('[data-pending]')?.textContent).toContain('Drawing the structure.');
+  });
 });

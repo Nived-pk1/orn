@@ -83,6 +83,13 @@ describe('the scheme', () => {
     expect(scheme.querySelector('[data-equation-below]')?.textContent).toBe('quinoline');
   });
 
+  it('a drawing still on its way is marked pending, so printing waits for it (8.7b E)', async () => {
+    show(equation([term('Long', { structure: smiles('CC=CCCCCCCC') })], [term('Other')]));
+    expect(document.querySelector('[data-pending]')).not.toBeNull();
+    await settle();
+    expect(document.querySelector('[data-pending]')).toBeNull();
+  });
+
   it('"+" count: three terms on a side give two; no "+" for a single term', async () => {
     show(equation([WATER, WATER, term('Salt')], [term('Acid')]));
     await settle();

@@ -53,7 +53,7 @@ const NameOnly = (props: { readonly name: string }) => (
   </span>
 );
 
-const Loading = () => <span className={styles.loading}>Drawing the structure…</span>;
+const Loading = () => <span className={styles.loading} data-pending="">Drawing the structure…</span>;
 
 function Drawing(props: { readonly structure: StructureRep; readonly name: string; readonly fallback: FormulaRepresentation | { readonly kind: 'name' }; readonly ports: TermPorts }) {
   const { binding, timers } = props.ports;

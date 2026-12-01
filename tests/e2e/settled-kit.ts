@@ -64,3 +64,12 @@ export async function paintSettled(page: Page, frames = 3): Promise<void> {
   );
   if (!ok) throw new Error(`the page kept animating for ${MAX_FRAMES} frames`);
 }
+
+/**
+ * A reload while a lazy chunk or the chem worker is still being fetched cuts that fetch off, and WebKit reports the cut import as an unhandled
+ * rejection of the page that is going away (8.7b E): the reload waits until nothing is being fetched.
+ */
+export async function reloadSettled(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle');
+  await page.reload();
+}

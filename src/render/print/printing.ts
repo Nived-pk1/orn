@@ -2,8 +2,8 @@
  * Printing (step 8.6 B). A page that shows only part of itself on screen (a virtualised list, a drawing made when it comes near, a map
  * sized to its window) is told when it is about to be printed, by the print events or the print media, at once: the browser takes the
  * page right after. A drawing cannot be made inside that event, so Ctrl+P (Cmd+P) first tells the page, waits until nothing in `main`
- * is pending (at most 15 s), and only then opens the print dialog. The browser's own Print menu cannot be made to wait: what is not
- * drawn by then says so in its box.
+ * is pending (at most 15 s), and only then opens the print dialog. The browser's own Print menu cannot be made to wait. Whenever the page
+ * is taken with drawings still on their way, it carries one line that says so (8.7b), besides the words in each box.
  */
 import { useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -29,6 +29,31 @@ function set(next: boolean): void {
 
 const pending = (): boolean => document.querySelector('main [data-pending]') !== null || [...document.querySelectorAll<HTMLImageElement>('main img')].some((img) => !img.complete);
 
+export const LOADING_NOTE = 'Some drawings are still loading';
+let note: HTMLElement | undefined;
+let noting: number | undefined;
+
+function unsay(): void {
+  window.clearTimeout(noting);
+  noting = undefined;
+  note?.remove();
+  note = undefined;
+}
+
+/** Puts the line at the top of the page while drawings are pending, and takes it away when they have arrived (looked at again, bounded). */
+function say(looks = 0): void {
+  window.clearTimeout(noting);
+  const main = document.querySelector('main');
+  if (main === null || !pending()) return unsay();
+  if (note === undefined) {
+    note = document.createElement('p');
+    note.setAttribute('data-print-note', '');
+    note.textContent = LOADING_NOTE;
+  }
+  main.prepend(note);
+  if (looks < MAX_LOOKS) noting = window.setTimeout(say, LOOK_MS, looks + 1);
+}
+
 /** Two calm looks in a row, or the bound, then the dialog. */
 function printWhenDrawn(looks: number, calm: number): void {
   const still = pending() ? 0 : calm + 1;
@@ -39,10 +64,17 @@ function printWhenDrawn(looks: number, calm: number): void {
 }
 
 function listen(): () => void {
-  const before = (): void => set(true);
-  const after = (): void => set(false);
+  // `beforeprint` is the last moment before the page is taken, from the menu and from window.print() alike
+  const before = (): void => {
+    set(true);
+    say();
+  };
+  const after = (): void => {
+    unsay();
+    set(false);
+  };
   const media = window.matchMedia?.('print');
-  const change = (event: { readonly matches: boolean }): void => set(event.matches);
+  const change = (event: { readonly matches: boolean }): void => (event.matches ? before() : after());
   const key = (event: KeyboardEvent): void => {
     if (event.key.toLowerCase() !== 'p' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -61,6 +93,7 @@ function listen(): () => void {
     media?.removeEventListener('change', change);
     window.clearTimeout(timer);
     timer = undefined;
+    unsay();
     printing = false;
   };
 }

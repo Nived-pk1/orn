@@ -88,6 +88,60 @@ describe('printing (step 8.6 B)', () => {
     stop();
   });
 
+  // step 8.7b E: a printout taken before the drawings are in says so on the paper
+  const NOTE = 'Some drawings are still loading';
+  const waitingMain = (): HTMLElement => {
+    const main = document.body.appendChild(document.createElement('main'));
+    main.appendChild(document.createElement('p')).setAttribute('data-pending', '');
+    return main;
+  };
+
+  it('the browser\x27s own Print cannot wait: with drawings pending the page says so, and the line goes afterwards', () => {
+    fakePrintMedia();
+    const main = waitingMain();
+    const stop = watchPrint(() => undefined, () => undefined);
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(main.textContent).toContain(NOTE);
+    window.dispatchEvent(new Event('afterprint'));
+    expect(main.textContent).not.toContain(NOTE);
+    stop();
+  });
+
+  it('Ctrl+P that gives up after the wait prints the line; one that waited long enough does not', () => {
+    fakePrintMedia();
+    const printed: string[] = [];
+    vi.stubGlobal('print', () => {
+      window.dispatchEvent(new Event('beforeprint'));
+      printed.push(document.querySelector('main')?.textContent ?? '');
+      window.dispatchEvent(new Event('afterprint'));
+    });
+    const main = waitingMain();
+    const stop = watchPrint(() => undefined, () => undefined);
+    press({ key: 'p', ctrlKey: true });
+    vi.advanceTimersByTime(5_000);
+    expect(main.textContent, 'nothing is said while it still waits').not.toContain(NOTE);
+    vi.advanceTimersByTime(12_000);
+    expect(printed.at(-1)).toContain(NOTE);
+    main.querySelector('[data-pending]')?.remove();
+    press({ key: 'p', ctrlKey: true });
+    vi.advanceTimersByTime(1_000);
+    expect(printed).toHaveLength(2);
+    expect(printed.at(-1)).not.toContain(NOTE);
+    stop();
+  });
+
+  it('the line goes as soon as the drawings arrive while the page is still laid out for paper', () => {
+    const media = fakePrintMedia();
+    const main = waitingMain();
+    const stop = watchPrint(() => undefined, () => undefined);
+    media.set(true);
+    expect(main.textContent).toContain(NOTE);
+    main.querySelector('[data-pending]')?.remove();
+    vi.advanceTimersByTime(500);
+    expect(main.textContent).not.toContain(NOTE);
+    stop();
+  });
+
   it('leaves other keys alone, and Ctrl+P too when no page asked to be told', () => {
     fakePrintMedia();
     expect(press({ key: 'p', ctrlKey: true }).defaultPrevented).toBe(false);

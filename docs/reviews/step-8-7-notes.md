@@ -228,3 +228,19 @@ Start: HEAD a193b30, clean, stash empty; five commits pushed; reviewer answers r
 - Both walks stop at 64 levels and report "a part nested too deep" (the file is then not saved); export code that cannot load says so
   in its dialog with Retry; the failure log carries the cause; fonts are kept once fetched; a map with arrows and no key is reported.
 - The other sweep lines are on the Phase 9 list in PROJECT_STATE.
+
+## 8.7b E. The two full-run failures, and the one-page printout
+
+- Firefox-serial `navigator.spec:279`: axe waited only for animations already running; the panel arriving after that was still fading.
+  The test now waits for the panel's heading, then until nothing animates. 8 of 8 on `firefox-serial`.
+- WebKit `study-edition.spec:233`: REPRODUCED (three workers, repeat 15; passes with one worker). `page.reload()` cuts off lazy chunks and
+  the chem worker still being fetched; WebKit reports the cut import (Vite's preload helper) as an unhandled rejection of the page that is
+  going away. **Can a real student hit it?** Not this one with anything to see: the page is being left. The related case IS real: an open
+  tab after a deploy asks for chunk names that are gone. A lazy view then shows its failure words, but several fire-and-forget loads
+  (full map, zoom to selection, chain reveal, map chips, owner picture) would just do nothing. Phase 9 item ("new version" notice). The
+  test now waits until nothing is being fetched before each reload: 15 of 15 with three workers.
+- Print: YES, printing can start before the drawings are in. (1) The browser's own Print menu cannot be made to wait. (2) Equation and
+  inspector drawings on their way were not marked pending, so Ctrl+P did not wait for them either. Neither said anything on paper beyond
+  the box. FIXED: both are marked; a page taken with drawings pending carries "Some drawings are still loading". RED 18:31:30 -> 6 failed.
+  The single one-page family PDF was NOT reproduced and its cause is not proven (the test switches print emulation off just before
+  `page.pdf`, so a late media event could bring the screen list back).

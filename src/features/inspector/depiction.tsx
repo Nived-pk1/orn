@@ -41,7 +41,7 @@ function ComputerDrawing(props: DepictionProps) {
   if (status.state === 'ready') return <img className={compact ? styles.stepStructure : styles.structure} src={status.url} alt={`Structure of ${props.name}`} />;
   const why = drawingFailed(status) ? 'The structure could not be drawn.' : binding === undefined ? 'No structure is drawn here.' : 'Drawing the structure.';
   return (
-    <p className={styles.muted} role="status">
+    <p className={styles.muted} role="status" {...(binding === undefined || drawingFailed(status) ? {} : { 'data-pending': '' })}>
       {why} {props.fallback ?? ''}
     </p>
   );

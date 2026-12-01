@@ -16,6 +16,7 @@ import { generateTier } from '@/test-support/generator';
 import { withNavigatorAnchors } from '@/test-support/perf-kit';
 import { demoState } from '@/test-support/app-boot-kit';
 import { axeProblems, chooseFile, expectClean, generatedFileWithAnchors, loadDemo, openApp, watch } from './kit';
+import { paintSettled } from './settled-kit';
 
 const NAVIGATOR = /^Navigator: \d+ hubs?, \d+ arrows?$/;
 const drawing = (page: Page) => page.getByRole('group', { name: NAVIGATOR });
@@ -110,6 +111,9 @@ test.describe('the demo navigator', () => {
     await openNavigator(page);
     expect(await axeProblems(page)).toEqual([]);
     await zoomInTo(page, 2);
+    // axe reads colours: not while the panel is still arriving or fading in (Firefox, once; as mechanism-drawing, 8.7b E)
+    await expect(page.getByRole('complementary', { name: 'Inspector' }).getByRole('heading', { name: 'Aldehydes' }).first()).toBeVisible();
+    await paintSettled(page);
     expect(await axeProblems(page)).toEqual([]);
     await expectClean(seen);
   });

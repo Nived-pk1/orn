@@ -14,7 +14,7 @@
  * Screenshots: study-desktop-1280x800.png, study-phone-pixel7.png, study-update-notice-1280x800.png (git-ignored).
  */
 import { chaptersFirstThenNavigator } from "./chapters-kit";
-import { viewSettled } from "./settled-kit";
+import { reloadSettled, viewSettled } from "./settled-kit";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -244,13 +244,13 @@ test.describe('desktop', () => {
       await expect(page.getByText(/persistent storage|Export a backup|Layout note|Findings: E/)).toHaveCount(0);
       await expect(page.getByRole('navigation', { name: 'Modes' }).getByRole('button', { name: 'Map' })).toBeVisible();
       await expect(page.getByText(NOTICE)).toHaveCount(0);
-      await page.reload();
+      await reloadSettled(page);
       await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
       await expect(page.getByText('Starting up', { exact: true })).toHaveCount(0);
       await expect(page.getByRole('navigation', { name: 'Modes' })).toBeVisible();
       await expect(page.getByText(NOTICE)).toHaveCount(0); // the sha256 was remembered
       await rememberSha(page, 'c'.repeat(64));
-      await page.reload();
+      await reloadSettled(page);
       await expect(page.getByText(NOTICE)).toBeVisible({ timeout: 30_000 }); // another version was loaded before: asked
       await expectClean(seen);
     });
