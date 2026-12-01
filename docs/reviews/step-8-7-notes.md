@@ -191,3 +191,17 @@ Crowding score (0 passes) on RDKit's own layout; "spread" is the existing fallba
   export-host 8,050 Study / 8,047 Studio (no START figure recorded: the fresh session measures it).
 - Browser specs run in three engines during the work: structures, export-picture, print, mechanism editor/drawing/pictures, arrows,
   inspector-views, phone-pages. No full run.
+
+## 8.7b resume (2026-12-01 evening, prompt ORN_SONNET_8.7b_RESUME.md)
+
+Start: HEAD a193b30, clean, stash empty; five commits pushed; reviewer answers recorded and pushed. +200 initial JS counted from ab462d3
+(Study 341,147, Studio 345,129). Export-host START (a193b30, build:smoke): Study 8,050, Studio 8,047.
+
+### B2 after the reviewer's answer 1: STOPPED by its own guard
+
+- RED 17:50:21 crowding.test -> 3 failed. With the change, 451 chemistry tests passed, `chem-ions` unchanged.
+- Guard (687 species with a structure, demo + real data; bond 28, 34, 40; three modes; drawn through the app's chem adapter by a
+  scratch script, not through File > Import): 19 species change, 2 of them NOT expected:
+  real `spc_3-hydroxy-2-methylbutanal`, `spc_3-hydroxy-2-methylpentanal`, Full at 28 px. Cause: rule (a): two labels 4.4 units apart
+  (under 6), so Full counts as crowded and takes the other layout.
+- Not on master. Kept on the local branch `wip/8.7b-b2-2026-12-01`. List: `docs/reviews/step-8-7b-b2-guard.txt`.

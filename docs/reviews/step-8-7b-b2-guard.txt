@@ -1,0 +1,21 @@
+demo spc_pcc | O=[Cr](=O)(Cl)[O-].c1cc[nH+]cc1 | several parts+metal+charge | skeletal@28, skeletal@34, skeletal@40, condensed@28
+demo spc_potassium-dichromate | [K+].[K+].[O-][Cr](=O)(=O)O[Cr](=O)(=O)[O-] | several parts+metal+charge | skeletal@28, skeletal@34, skeletal@40, condensed@28, full@28, full@34 (now shown condensed)
+demo spc_potassium-permanganate | [K+].[O-][Mn](=O)(=O)=O | several parts+metal+charge | skeletal@34, skeletal@40, condensed@28, condensed@34, condensed@40, full@28, full@34, full@40
+real spc_1-chloro-2-nitrobenzene | [O-][N+](=O)c1ccccc1Cl | charge | full@34, full@40
+real spc_1-chloro-4-nitrobenzene | [O-][N+](=O)c1ccc(Cl)cc1 | charge | full@34, full@40
+real spc_2-nitro-2-nitrosopropane | CC(C)(N=O)[N+](=O)[O-] | charge | full@28
+real spc_3-hydroxy-2-methylbutanal | CC(O)C(C)C=O | NOT EXPECTED | full@28
+real spc_3-hydroxy-2-methylpentanal | CCC(O)C(C)C=O | NOT EXPECTED | full@28
+real spc_3-nitroaniline | Nc1cccc(c1)[N+](=O)[O-] | charge | full@34, full@40
+real spc_3-nitrobenzaldehyde | O=Cc1cccc([N+](=O)[O-])c1 | charge | full@34, full@40
+real spc_3-nitrobenzoic-acid | OC(=O)c1cccc([N+](=O)[O-])c1 | charge | full@34, full@40
+real spc_chromium-trioxide | O=[Cr](=O)=O | metal | full@28, full@34, full@40
+real spc_nitroethane | CC[N+](=O)[O-] | charge | full@34, full@40
+real spc_pcc | O=[Cr](=O)(Cl)[O-].c1cc[nH+]cc1 | several parts+metal+charge | skeletal@28, skeletal@34, skeletal@40, condensed@28
+real spc_picric-acid | O=[N+]([O-])c1cc([N+](=O)[O-])c(O)c([N+](=O)[O-])c1 | charge | full@34, full@40
+real spc_potassium-dichromate | [K+].[K+].[O-][Cr](=O)(=O)O[Cr](=O)(=O)[O-] | several parts+metal+charge | skeletal@28, skeletal@34, skeletal@40, condensed@28, full@28, full@34 (now shown condensed)
+real spc_potassium-permanganate | [K+].[O-][Mn](=O)(=O)=O | several parts+metal+charge | skeletal@34, skeletal@40, condensed@28, condensed@34, condensed@40, full@28, full@34, full@40
+real spc_sodium-azide | [Na+].[N-]=[N+]=[N-] | several parts+metal+charge | condensed@28
+real spc_zinc-oxide | [Zn]=O | metal | full@28
+
+19 species changed, 2 not expected, of 687
