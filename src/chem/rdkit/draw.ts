@@ -76,7 +76,7 @@ function drawOne(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms
     const helps = crowdingScore(crowdingOf(plain.svg, mol.get_molblock?.() ?? '', leastLine(details.bondPx / FULL_BOND_FACTOR))) === 0;
     return helps ? { ...plain, allAtoms: false } : { ok: true, svg: drawn.svg, allAtoms: true };
   }
-  // one or two carbons say nothing as bare lines (8.7b): a textbook drawing (fixed scale) labels them in Skeletal too. A mechanism step (asked
+  // at most two carbons say little as bare lines (8.7b): a textbook drawing (fixed scale) is Condensed in Skeletal too. A mechanism step (asked
   // with atom positions) keeps its drawing; it stays skeletal if RDKit cannot label the carbons
   const small = details.mode === 'skeletal' && details.fixedScale && !details.atomPositions && tooSmallForSkeletal(mol);
   const promoted = small ? condensedLabels(module, mol) : undefined;

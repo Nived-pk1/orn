@@ -205,3 +205,19 @@ Start: HEAD a193b30, clean, stash empty; five commits pushed; reviewer answers r
   real `spc_3-hydroxy-2-methylbutanal`, `spc_3-hydroxy-2-methylpentanal`, Full at 28 px. Cause: rule (a): two labels 4.4 units apart
   (under 6), so Full counts as crowded and takes the other layout.
 - Not on master. Kept on the local branch `wip/8.7b-b2-2026-12-01`. List: `docs/reviews/step-8-7b-b2-guard.txt`.
+
+## 8.7b resume: answer 3 (no carbon is Condensed too)
+
+- RED 17:51:45 chem-rdkit -> 1 failed (water and the others drew skeletal). After: `src` and `tests/integration` 8,901 passed, 1 skipped.
+- B2 table again. The app now draws these salts Condensed in Skeletal, so the Skeletal column IS the Condensed one.
+
+| Salt | current check (master): Skeletal=Condensed / Full | tightened check (branch): Skeletal=Condensed / Full |
+|---|---|---|
+| NaOH | 0 / 0 | 1, spread 0 / 0 |
+| KOH | 0 / 0 | 1, spread 0 / 0 |
+| KMnO4 | 0 / 0 | 3, spread 1 (bond) / 1 |
+| K2Cr2O7 | 0 / 0 | 2, spread 1 (bond) / 1 |
+| NaBH4 | 1, spread 0 / 0 | 1, spread 0 / 0 |
+| LiAlH4 | 0 / 0 | 0 / 0 |
+
+- With the tightened rule (b), KMnO4 and K2Cr2O7 still fail after the existing fallback: a second reason B2 stays stopped.

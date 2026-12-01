@@ -229,7 +229,7 @@ describe('limits and hostile input (SECURITY §3)', () => {
   }, 60_000);
 });
 
-describe('step 8.7b A: in Skeletal, a species with one or two carbons is drawn Condensed (a bare line means nothing)', () => {
+describe('step 8.7b A: in Skeletal, a species with at most two carbons is drawn Condensed (a bare line means nothing)', () => {
   const FIXED = { width: 120, height: 80, showAtomMaps: false, fixedScale: true, bondPx: 28 } as const;
   const svgIn = async (value: string, mode: 'skeletal' | 'condensed'): Promise<string> => {
     const out = await toolkit.depict(smiles(value), { ...FIXED, mode });
@@ -241,11 +241,12 @@ describe('step 8.7b A: in Skeletal, a species with one or two carbons is drawn C
     for (const value of ['C=C', 'C#C', 'CO', 'CCO', 'CC=O', 'C', 'C1CO1', 'IC(I)I']) expect(await svgIn(value, 'skeletal'), value).toBe(await svgIn(value, 'condensed'));
   });
 
-  it('by carbon count, never by name: three carbons or more stay skeletal, and so does a molecule with no carbon', async () => {
+  it('a species with NO carbon too ("at most 2" includes 0): water, HBr, sulfuric acid, potassium permanganate', async () => {
+    for (const value of ['O', 'Br', 'OS(=O)(=O)O', '[K+].[O-][Mn](=O)(=O)=O']) expect(await svgIn(value, 'skeletal'), value).toBe(await svgIn(value, 'condensed'));
+  });
+
+  it('by carbon count, never by name: three carbons or more stay skeletal', async () => {
     for (const value of ['CC=C', 'CCCO']) expect(await svgIn(value, 'skeletal'), value).not.toBe(await svgIn(value, 'condensed'));
-    const plain = await toolkit.depict(smiles('OS(=O)(=O)O'), { ...FIXED, mode: 'skeletal' });
-    const longer = await toolkit.depict(smiles('OS(=O)(=O)O'), { ...FIXED, mode: 'condensed' });
-    expect(plain.ok && longer.ok && plain.depiction.width < longer.depiction.width, 'sulfuric acid keeps its own bond length').toBe(true);
   });
 
   it('a mechanism drawing (asked with atom positions) keeps its present drawing', async () => {
