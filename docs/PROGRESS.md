@@ -7449,3 +7449,11 @@ push. Not deployed; production is f0f89aa.
 
 - `MAX_CLASS_PROBES` 100 to 500 (`src/chem/checks/plan-species.ts`): item e. A per-species total; each worker request is still at most
   `MAX_CHECK_BATCH`.
+
+## Step 8.7b close (2026-12-02): run and pictures done; NOT deployed, waiting for the reviewer
+
+Notes: docs/reviews/step-8-7-notes.md ("8.7b close"). Full e2e on b1bbb03: 1,448 passed, 5 failed (navigator axe x 3 serial projects:
+item E's wait was in the wrong test, fixed after the run, 24 of 24; Firefox arrangement:136, 1 of 5 alone; Firefox
+mechanism-drawing:180, 5 of 5 alone). Initial JS over the limit: Study +331, Studio +304 (limit +200). Screenshots found: ethene's bond
+runs into a subscript; the printed map with a selection cuts reagent words. `npm run check`: 9,365 passed, 1 skipped; build:smoke passed;
+audit 0. Not deployed (production f0f89aa), not pushed. Plan row 8.7 is not DONE; B2 stays stopped.

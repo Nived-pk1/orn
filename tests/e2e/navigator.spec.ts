@@ -111,9 +111,6 @@ test.describe('the demo navigator', () => {
     await openNavigator(page);
     expect(await axeProblems(page)).toEqual([]);
     await zoomInTo(page, 2);
-    // axe reads colours: not while the panel is still arriving or fading in (Firefox, once; as mechanism-drawing, 8.7b E)
-    await expect(page.getByRole('complementary', { name: 'Inspector' }).getByRole('heading', { name: 'Aldehydes' }).first()).toBeVisible();
-    await paintSettled(page);
     expect(await axeProblems(page)).toEqual([]);
     await expectClean(seen);
   });
@@ -285,6 +282,9 @@ test.describe('selection and opening a family', () => {
     await openNavigator(page);
     await hubGroup(page, 'cls_aldehydes').click();
     await zoomInTo(page, 2);
+    // axe reads colours: not while the panel is still arriving or fading in (Firefox, once; as mechanism-drawing, 8.7b E)
+    await expect(page.getByRole('complementary', { name: 'Inspector' }).getByRole('heading', { name: 'Aldehydes' }).first()).toBeVisible();
+    await paintSettled(page);
     expect(await axeProblems(page)).toEqual([]);
     await expectClean(seen);
   });

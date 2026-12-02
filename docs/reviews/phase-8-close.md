@@ -11,6 +11,19 @@ and nothing is tagged.
 - Export pictures (SVG, PNG) from a card, a family page and the map; a print stylesheet (8.6).
 - 8.7: the flaky list, export and map fixes, drawing fixes, CHEM-007's cap.
 
+## 8.7b (2026-12-02): the current state
+
+The tables below are the 8.7 state (ab462d3); this section replaces their figures. Detail: step-8-7-notes.md, "8.7b close".
+
+| Line | Evidence now | State |
+|---|---|---|
+| Every view passes the screenshot QA list | docs/reviews/screenshot-qa-list.md, walked by eye | NOT MET: checks 1, 4, 7 fail; 2 not measured |
+| Card picture holds the card (snapshot) | export-picture.spec "holds every text run of the card" | in the full run, passed |
+| Full e2e, three engines | 1,448 passed, 5 failed | NOT CLEAN |
+| Size limit +200 initial JS | Study +331, Studio +304 | NOT MET |
+
+Phase 8 is not closed and not deployed.
+
 ## Definition of Done (IMPLEMENTATION_PLAN section 3, line by line)
 
 | Line | Evidence | State |

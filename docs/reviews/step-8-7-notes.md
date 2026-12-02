@@ -281,3 +281,57 @@ NOT done, in this order (the CLOSE):
 5. Deploy per RELEASE.md (Study, live specs Chromium + WebKit with exact paths, WebKit one worker, Studio, Access check), push. A full
    run with failures outside the flaky list means NO deploy without the reviewer. Do NOT tag, do NOT mark Phase 8 passed.
 6. Report as the prompt says, plus the guard 1 list of B2.
+
+## 8.7b close (2026-12-02): run, pictures, sizes done; NOT deployed, NOT pushed. READ THIS FIRST
+
+Tree before: b1bbb03, clean. Speed check 0.12 s.
+
+### Full e2e (`npm run e2e`, 15:49 to 17:10, b1bbb03): NOT clean
+Parallel projects: 1,374 passed, 244 skipped, 2 failed (1.2 h). Serial: 74 passed, 19 skipped, 3 failed.
+
+1. `navigator.spec` "axe: nothing serious on the navigator screen", all three serial projects. CAUSE: item E put its wait in the wrong
+   test. The 1 Dec failure was "axe: nothing serious with a hub selected" (then line 279); the wait went into this one, where nothing is
+   selected, so the inspector heading never appears. Item E's "8 of 8" did not show what it claimed. FIXED (test only): the wait moved to
+   the hub-selected test. Both tests, three serial projects, repeat 4: 24 passed.
+2. Firefox `arrangement.spec:136`: alone, 1 of 5 failed the same way. The page was still the map with "Aldehydes -> Alcohols" selected:
+   the double click on the Alcohols box landed on an arrow (as in 8.5d). Moving map is a guess, not proven. Not on the flaky list. No change.
+3. Firefox `mechanism-drawing.spec:180` (the editor dialog did not open in 30 s): 5 of 5 alone. Seen once in 8.7b before. Not on the list.
+
+By RELEASE.md: no deploy until the reviewer approves.
+
+### Sizes (build:smoke): LIMIT PASSED
+| | START | now | change |
+|---|---|---|---|
+| initial JS Study (ab462d3) | 341,147 | 341,478 | **+331** (limit +200) |
+| initial JS Studio (ab462d3) | 345,129 | 345,433 | **+304** (limit +200) |
+| main CSS (ab462d3) | 15,279 | 15,316 | +37 |
+| chem worker (ab462d3) | 74,293 | 74,394 | +101 |
+| export-host Study (a193b30) | 8,050 | 8,219 | +169 |
+| export-host Studio (a193b30) | 8,047 | 8,218 | +171 |
+
+At a193b30 initial JS was +103 / +102, so the rest came after it (not measured per commit). No change made: ask first.
+
+### Checks
+`npm run check` (4 workers): 884 files passed, 1 skipped; 9,365 tests passed, 1 skipped; lint 0 errors, 4 warnings. `build:smoke` passed;
+`npm audit --omit=dev`: 0 vulnerabilities. (A first run stopped on lint errors in a helper script under `Claude outputs`; renamed.)
+
+### Screenshots (opened; `screenshots/8.7b/`, map and print from the full run in `screenshots/8.6/`)
+- a-ethene-ethanol light/dark: ethene and ethanol Condensed; ethene's LOWER bond line runs into the left "2" (zoomed, light).
+- a-iodoform light/dark: three separate I labels; paper behind drawings in dark.
+- b-aldol step 1 and 2, Skeletal and Condensed: arrowheads end clear (retaken without the import toast).
+- s-salts, three modes: NaOH/KOH ions apart; KMnO4 bonds crowd "Mn"; B- and Al- Full bonds run at the minus (B2, open).
+- export-map-view: chips off arrowheads, "[1]" to "[3]" and the unmarked H2SO4 listed. export-map-whole: all boxes full, caption.
+- print-map.pdf: all boxes, "No family selected: boxes only".
+- print-map-selected.pdf: words CUT ("Acidified pota…", "CH3MgBr, Dieth…"); a blue frame round the map (looks like the focus ring);
+  "aq. KOH" sits against Alcohols over the arrowhead.
+- phone-mechanism-editor-pixel7: fields fit; the species rows are not in the picture.
+- Not captured: a card or inspector of iodoform on the print PDF was not re-judged.
+
+### QA list walk (by eye)
+1 FAIL (print map, family selected). 2 NOT MEASURED (printed map's small text looks well under 11 px). 3 pass. 4 FAIL (ethene card;
+B2 salts). 5 pass. 6 pass. 7 FAIL (print map, family selected). 8 pass. 9, 10, 11, 12, 13: not judged from pictures (specs in the full
+run). 14 pass for captions; the "still loading" line was not pictured.
+
+### Open, in order
+Reviewer: (a) deploy approval or not; (b) the size limit; (c) ethene subscript; (d) printed map with a selection; (e) arrangement:136 and
+mechanism-drawing:180; (f) B2. Then deploy per RELEASE.md and push.
