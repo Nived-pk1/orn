@@ -15,6 +15,7 @@ import { ViewportScene, type Insets, type Rect, type ViewportController, type Vi
 import type { Scene } from '@/render/scene';
 import { useLayoutMode } from '@/ui/hooks';
 import { useStudyChrome } from '@/ui/study-chrome';
+import { usePrinting } from '@/render/print';
 import { Banner, ContextMenu, Skeleton } from '@/ui/primitives';
 import { FIT_FLOOR, rawLod } from '@/render/viewport';
 import { buildChapterIndex } from '@/core/chapters/build-index';
@@ -117,7 +118,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
   const chapters = useMemo(() => (scene === null ? [] : buildChapterIndex(ports.store.getState()).chapters.map((chapter) => ({ id: chapter.id, title: chapter.title }))), [scene, ports]);
   const chapterIds = useMemo(() => chapters.map((chapter) => chapter.id), [chapters]);
   // the reagent words on arrow chips come from their own chunk (use-map-chips.ts)
-  const { facts, chips } = useMapChips(ports);
+  const { facts, chips, footnotes } = useMapChips(ports);
   const [svg, setSvg] = useState<SVGSVGElement | null>(null);
   const [exporting, setExporting] = useState(false);
   const [chain, setChain] = useState<readonly { readonly from: string; readonly to: string }[] | undefined>(undefined);
@@ -155,7 +156,8 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
     },
     [ports, svg],
   );
-  const { view } = map;
+  // on paper the chips are the picture's (8.7c A): whole words or "[n]", off boxes and arrowheads
+  const view = usePrinting() ? map.at(controllerRef.current?.current().scale, true) : map.view;
   chipsShown.current = view !== null && view.marks.edges.size > 0;
   useEffect(() => {
     if (chipsShown.current && zoomLive.current !== undefined) setZoom(zoomLive.current);
@@ -362,7 +364,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
             {...(initialViewport === undefined ? {} : { initialViewport })}
           />
         )}
-        {drawn === null || listing ? null : <MapPrintFoot keys={legendKeys} caption={captionOf(drawn, map.focusId)} />}
+        {drawn === null || listing ? null : <MapPrintFoot keys={legendKeys} caption={captionOf(drawn, map.focusId)} notes={view === null ? [] : footnotes?.(drawn, view.marks)} />}
       </div>
       {map.chainOpen && scene !== null && !listing ? (
         <Suspense fallback={null}>

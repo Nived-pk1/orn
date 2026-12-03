@@ -9,6 +9,7 @@ import type { Scene } from '@/render/scene';
 import type { DepictionSource, MapMarks, SceneSvgProps } from '@/render/svg';
 import type { ViewportController } from '@/render/viewport';
 import { useNavigator } from '../navigator-context';
+import { Footnotes } from '../map-caption';
 import { footnotesOf } from '../map-chips';
 import { PictureDialog } from './picture-dialog';
 import { NOT_READY, savePicture, settled, sheetPicture, Stage, useSaving, type Picture } from './use-picture';
@@ -70,7 +71,6 @@ async function mapSheet(sheet: Element, env: CopyEnv): Promise<Picture> {
 export default function MapPicture(props: MapPictureProps) {
   const { ports } = useNavigator();
   const { caption } = props;
-  const nameOf = (id: string): string => props.scene.nodes.find((node) => node.id === id)?.label.map((run) => run.text).join('') ?? '';
   const stage = useRef<HTMLDivElement>(null);
   const drawing = useRef<SVGSVGElement>(null);
   const world = useRef<SVGGElement>(null);
@@ -119,12 +119,7 @@ export default function MapPicture(props: MapPictureProps) {
             <div data-export-key="" className={styles.mapKey}>
               <div ref={keyHolder} />
               {caption === undefined ? null : <p className={styles.small}>{caption}</p>}
-              {footnotesOf(props.scene.edges.flatMap((edge) => { const mark = shot.marks?.edges.get(edge.id); return mark === undefined ? [] : [{ edge, mark }]; }), nameOf).map((line, at) => (
-                <p key={at} className={styles.small}>
-                  {`${line.lead} `}
-                  {line.runs.map((run, k) => (run.script === 'sub' ? <sub key={k}>{run.text}</sub> : run.script === 'sup' ? <sup key={k}>{run.text}</sup> : run.text))}
-                </p>
-              ))}
+              <Footnotes lines={footnotesOf(props.scene, shot.marks)} className={styles.small} />
             </div>
           </div>
         )}

@@ -3,7 +3,8 @@
  * arrow become a number on the arrow and a numbered line under the picture.
  */
 import { describe, expect, it } from 'vitest';
-import type { SceneEdge } from '@/render/scene';
+import type { Scene, SceneEdge } from '@/render/scene';
+import type { MapMarks } from '@/render/svg';
 import { footnotesOf, headRoom, withChips, type Drawn } from './map-chips';
 
 const edge = (id: string, from: string, to: string, x0: number, y0: number, x1: number, y1: number): Drawn => ({
@@ -13,7 +14,7 @@ const edge = (id: string, from: string, to: string, x0: number, y0: number, x1: 
 const WORDS = 'Acidified potassium dichromate';
 /** The box the arrow leaves. */
 const FROM_BOX = { x: -100, y: -50, width: 100, height: 100 };
-const lines = (drawn: readonly Drawn[]): string[] => footnotesOf(drawn, (id) => id.toUpperCase()).map((one) => `${one.lead} ${one.runs.map((run) => run.text).join('')}`);
+const lines = (drawn: readonly Drawn[]): string[] => footnotesOf({ nodes: ['a', 'b'].map((id) => ({ id, label: [{ text: id.toUpperCase() }] })) as unknown as Scene['nodes'], edges: drawn.map((one) => one.edge) }, { edges: new Map(drawn.map((one) => [one.edge.id, one.mark])) } as unknown as MapMarks).map((one) => `${one.lead} ${one.runs.map((run) => run.text).join('')}`);
 const facts = () => ({ reactions: 1, words: WORDS });
 
 describe('chips of a picture of the map', () => {

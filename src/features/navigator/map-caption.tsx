@@ -4,6 +4,7 @@
  */
 import { usePrinting } from '@/render/print';
 import type { Scene } from '@/render/scene';
+import type { Footnote } from './map-chips';
 import { ArrowKey } from './arrow-key';
 import type { LegendKey } from './legend';
 import styles from './map-float.module.css';
@@ -15,12 +16,23 @@ export function captionOf(drawn: Scene, focusId: string | null): string | undefi
   return drawn.edges.length === 0 ? 'No family selected: boxes only' : undefined;
 }
 
-export function MapPrintFoot(props: { readonly keys: LegendKey; readonly caption: string | undefined }) {
+/** The words that had no place on their arrow, under a picture or a printout of the map. */
+export function Footnotes(props: { readonly lines: readonly Footnote[] | undefined; readonly className?: string | undefined }) {
+  return props.lines?.map((line, at) => (
+    <p key={at} className={props.className}>
+      {`${line.lead} `}
+      {line.runs.map((run, k) => (run.script === 'sub' ? <sub key={k}>{run.text}</sub> : run.script === 'sup' ? <sup key={k}>{run.text}</sup> : run.text))}
+    </p>
+  ));
+}
+
+export function MapPrintFoot(props: { readonly keys: LegendKey; readonly caption: string | undefined; readonly notes?: readonly Footnote[] | undefined }) {
   if (!usePrinting()) return null;
   return (
     <div className={styles.printFoot} data-map-print-foot="">
       <ArrowKey keys={props.keys} />
       {props.caption === undefined ? null : <p>{props.caption}</p>}
+      <Footnotes lines={props.notes} />
     </div>
   );
 }

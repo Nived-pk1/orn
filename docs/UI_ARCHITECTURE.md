@@ -362,6 +362,10 @@ chapter or mechanism page, and the map. The stylesheet is `src/ui/design/print.c
 - **Paper:** the user's own size and margins (A4 and US Letter both fit); the map on one landscape page (named page `orn-map`; a browser
   without named pages, older Safari, prints it on a portrait page, still whole).
 
+**The map's words on paper** (step 8.7c). While printing, the map draws the chips of the picture export: whole words, wrapped; "[n]" where
+there is no room, with the words listed under the key; no chip on an arrowhead, a box or another chip. No focus ring is printed (the
+selected family's outline is, it says whose arrows these are).
+
 **What the screen does not hold** (`src/render/print`: `watchPrint`, `usePrinting`). The family page's virtualised list is replaced by the
 whole list while printing (at most 500 cards, the rest counted on paper), mechanism steps not yet near the window are drawn, and the map
 keeps the screen's view as an SVG view box, so the paper shows exactly what was on screen: while printing nothing is fitted or sized

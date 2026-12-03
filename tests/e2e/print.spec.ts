@@ -286,3 +286,77 @@ test('the map prints the current view on one landscape page', async ({ page, bro
   await page.emulateMedia({ media: 'screen' });
   await expectClean(seen);
 });
+
+/** What lies on top of what on the printed map: chips against boxes, arrowheads (the drawn triangles) and each other. */
+const chipFaults = (map: Locator): Promise<string[]> =>
+  map.evaluate((element) => {
+    type P = readonly [number, number];
+    const corners = (r: DOMRect): P[] => [[r.left + 0.5, r.top + 0.5], [r.right - 0.5, r.top + 0.5], [r.right - 0.5, r.bottom - 0.5], [r.left + 0.5, r.bottom - 0.5]];
+    /** Two convex shapes overlap when no side of either separates them. */
+    const overlap = (a: P[], b: P[]): boolean =>
+      [a, b].every((shape) =>
+        shape.every((from, i) => {
+          const to = shape[(i + 1) % shape.length] as P;
+          const along = (p: P): number => p[0] * (from[1] - to[1]) + p[1] * (to[0] - from[0]);
+          const [x, y] = [a.map(along), b.map(along)];
+          return Math.max(...x) > Math.min(...y) && Math.max(...y) > Math.min(...x);
+        }),
+      );
+    const svg = element as SVGSVGElement;
+    const k = Number(svg.style.getPropertyValue('--map-k'));
+    const length = (10 * Math.min(1.6, Math.max(1, k))) / k; // the marker's size in map units (scene-svg.module.css)
+    const chips = [...svg.querySelectorAll('[data-count-of]')].map((chip) => ({ name: chip.textContent ?? '', shape: corners((chip.querySelector('rect') as Element).getBoundingClientRect()) }));
+    const boxes = [...svg.querySelectorAll('[data-node-id]')].map((node) => ({ name: `box ${node.getAttribute('data-node-id')}`, shape: corners((node.querySelector('rect') as Element).getBoundingClientRect()) }));
+    const heads = [...svg.querySelectorAll('[data-edge-id] > path')]
+      .filter((path) => path.hasAttribute('marker-end'))
+      .map((one) => {
+        const path = one as SVGPathElement;
+        const total = path.getTotalLength();
+        const [tip, before] = [path.getPointAtLength(total), path.getPointAtLength(total - 1)];
+        const run = Math.hypot(tip.x - before.x, tip.y - before.y) || 1;
+        const [dx, dy] = [(tip.x - before.x) / run, (tip.y - before.y) / run];
+        const [bx, by] = [tip.x - dx * length, tip.y - dy * length];
+        const matrix = path.getScreenCTM() as DOMMatrix;
+        const shape = [[tip.x, tip.y], [bx - (dy * length) / 2, by + (dx * length) / 2], [bx + (dy * length) / 2, by - (dx * length) / 2]].map(([x, y]) => {
+          const at = new DOMPoint(x, y).matrixTransform(matrix);
+          return [at.x, at.y] as P;
+        });
+        return { name: `head of ${path.parentElement?.getAttribute('data-edge-id')}`, shape };
+      });
+    return chips.flatMap((chip, at) => [...boxes, ...heads, ...chips.slice(at + 1)].filter((other) => overlap(chip.shape, other.shape)).map((other) => `"${chip.name}" over ${other.name}`));
+  });
+
+test('the printed map with a family chosen: whole words, chips off boxes and arrowheads, no focus ring', async ({ page, browserName }) => {
+  test.setTimeout(300_000);
+  const seen = await watch(page);
+  await openDemo(page);
+  const map = page.getByRole('group', { name: /^Navigator: \d+ hubs?, \d+ arrows?$/ });
+  await map.locator('[data-node-id="cls_alcohols"]').click();
+  await expect(map.locator('[data-count-of]').first()).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(2_000); // the chips are placed once the zoom is still
+  await map.focus();
+  await expect(map).toBeFocused();
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(map).toHaveAttribute('viewBox', /^0 0 \d+ \d+$/);
+  await expect.soft(map, 'no focus ring: shadow').toHaveCSS('box-shadow', 'none');
+  await expect.soft(map, 'no focus ring: outline').toHaveCSS('outline-style', 'none');
+
+  // the words are whole: on the arrow, or under the map by the arrow's number; never cut
+  const chips = await map.locator('[data-count-of]').evaluateAll((all) => all.map((chip) => [...chip.querySelectorAll('text')].map((line) => line.textContent ?? '').join(' ')));
+  for (const text of chips) expect.soft(text, 'a cut chip').not.toMatch(/…|\.\.\./);
+  const foot = page.locator('[data-map-print-foot]');
+  const said = `${chips.join('|')}|${(await foot.textContent()) ?? ''}`.replace(/\s/g, '');
+  for (const words of ['Acidified potassium dichromate', 'CH3MgBr, Diethyl ether', 'H2O, H3O+', 'I2, NaOH', 'H2SO4', 'aq. KOH']) expect.soft(said, words).toContain(words.replace(/\s/g, ''));
+  const numbers = chips.filter((text) => /^\[\d+\]$/.test(text));
+  for (const number of numbers) await expect(foot, `${number} is listed under the map`).toContainText(number);
+
+  expect.soft(await chipFaults(map), 'chips over boxes, arrowheads or chips').toEqual([]);
+  if (browserName === 'chromium') expect((await pdf(page, 'map-selected')).length, 'one page').toBe(1);
+
+  // back on screen the chips are the screen's again
+  await page.emulateMedia({ media: 'screen' });
+  await expect(foot).toHaveCount(0);
+  await expect(map.locator('[data-count-of]').filter({ hasText: '…' }).first()).toBeVisible();
+  await expectClean(seen);
+});

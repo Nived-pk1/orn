@@ -335,3 +335,16 @@ run). 14 pass for captions; the "still loading" line was not pictured.
 ### Open, in order
 Reviewer: (a) deploy approval or not; (b) the size limit; (c) ethene subscript; (d) printed map with a selection; (e) arrangement:136 and
 mechanism-drawing:180; (f) B2. Then deploy per RELEASE.md and push.
+
+# 8.7c (2026-12-03, prompt ORN_SONNET_8.7c_PROMPT.md)
+
+Start: b7568fa, clean, stash empty. Section 0: pushed; reviewer's record (84e4281); b7568fa deployed (4d28a50).
+
+## 8.7c A. Printed map with a family selected
+
+- RED 17:35:18 `playwright test print.spec.ts --project=chromium -g "family chosen"` -> 1 failed (box-shadow: the focus ring).
+- RED 17:37:56 same, soft assertions -> 1 failed: ring; "CH3MgBr, Dieth…" and "Acidified pota…"; aq. KOH only "1"; six chips over heads.
+- FIX: while printing the canvas draws `map.at(scale, true)` (the picture export's chips); footnotes in the print foot; `footnotesOf`
+  takes the scene and marks; print.css drops the ring's box-shadow. GREEN 17:40:39 print.spec (map tests) 2 passed; map-selected 1 page.
+- The earlier test "the map prints" never focused the map, so the ring (a box-shadow, not an outline) was not covered.
+

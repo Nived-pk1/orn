@@ -3,8 +3,8 @@
  * by `resolveChips` so a chip that would overlap another keeps its number. Pure: edges and marks in, edges' marks out.
  */
 import type { ArrowTextPart } from '@/core/graph';
-import { ARROW_SIZE, headFactor, type EdgeMark } from '@/render/svg';
-import type { FormattedText, SceneEdge } from '@/render/scene';
+import { ARROW_SIZE, headFactor, type EdgeMark, type MapMarks } from '@/render/svg';
+import type { FormattedText, Scene, SceneEdge } from '@/render/scene';
 import { resolveChips, type ChipWish } from './chip-words';
 
 export interface PairFacts {
@@ -49,12 +49,14 @@ export interface Footnote {
 }
 
 /** What a picture of the map lists under itself: the numbered words, in order, then any that could not even be marked (with their arrow). */
-export function footnotesOf(drawn: readonly { readonly edge: { readonly from: string; readonly to: string }; readonly mark: EdgeMark }[], nameOf: (id: string) => string): Footnote[] {
+export function footnotesOf(scene: Pick<Scene, 'nodes' | 'edges'>, marks: MapMarks | undefined): Footnote[] {
+  const nameOf = (id: string): string => scene.nodes.find((node) => node.id === id)?.label.map((run) => run.text).join('') ?? '';
   const numbered: (Footnote & { readonly at: number })[] = [];
   const loose: Footnote[] = [];
-  for (const { edge, mark } of drawn) {
-    const chip: object | undefined = mark.chip;
-    if (chip === undefined || mark.chip === undefined) continue;
+  for (const edge of scene.edges) {
+    const mark = marks?.edges.get(edge.id);
+    const chip: object | undefined = mark?.chip;
+    if (chip === undefined || mark?.chip === undefined) continue;
     const runs = 'noteRuns' in chip ? (chip.noteRuns as FormattedText) : [{ text: mark.chip.name }];
     if ('note' in chip && typeof chip.note === 'number') numbered.push({ at: chip.note, lead: `[${chip.note}]`, runs });
     else if ('unmarked' in chip) loose.push({ lead: `Not marked on the arrow from ${nameOf(edge.from)} to ${nameOf(edge.to)}:`, runs });
