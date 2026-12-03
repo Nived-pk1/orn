@@ -7431,6 +7431,9 @@ ab462d3 (e).
   tightening the crowding check changes ordinary molecules. The salts stay as drawn; "inorganic reagents as a written formula" is an
   owner question, on the Phase 9 list. Branch `wip/8.7b-b2-2026-12-01` kept, not merged. (d) Phase 8 closes after 8.7c and the
   reviewer's look.
+- **8.7b deployed (2026-12-03, commit b7568fa, built from a checkout of it).** Study b35b05fc-6fa0-4028-9cf7-073022305fc1 (before:
+  268ecfba); live specs Chromium 45 passed, 11 skipped; WebKit one worker 44 passed. Studio dd931bef-4669-4df0-943f-890d16b04e48
+  (before: 01cd7f2a). Access check: Studio 302 to cloudflareaccess.com, Study 200. build:smoke passed; audit 0 vulnerabilities.
 
 ## Step 8.7b (2026-12-01): PART DONE (section 0, A, B1, B3, C); D to G and the close are open
 
