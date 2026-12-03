@@ -365,7 +365,8 @@ chapter or mechanism page, and the map. The stylesheet is `src/ui/design/print.c
   without named pages, older Safari, prints it on a portrait page, still whole).
 
 **The map's words on paper** (step 8.7c). While printing, the map draws the chips of the picture export: whole words, wrapped; "[n]" where
-there is no room, with the words listed under the key; no chip on an arrowhead, a box or another chip. No focus ring is printed (the
+there is no room, with the words listed under the key; no chip on an arrowhead, a box or another chip. A count with no free place is
+listed too ("Not marked on the arrow from A to B: 2 reactions"), in print and in the picture export. No focus ring is printed (the
 selected family's outline is, it says whose arrows these are).
 
 **What the screen does not hold** (`src/render/print`: `watchPrint`, `usePrinting`). The family page's virtualised list is replaced by the

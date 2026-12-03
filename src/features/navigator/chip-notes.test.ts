@@ -40,6 +40,12 @@ describe('chips of a picture of the map', () => {
     expect(lines(out)).toEqual([`Not marked on the arrow from A to B: ${WORDS}`]);
   });
 
+  it('a count of reactions with no free place is listed too: nothing is left out silently', () => {
+    const out = withChips([{ edge: { ...edge('e1', 'a', 'b', 0, 0, 14, 0).edge, bundleSize: 2 }, mark: { role: 'makes' } }], () => ({ reactions: 2 }), false, [FROM_BOX], 1, true);
+    expect(out[0]?.mark.chipHidden).toBe(true);
+    expect(lines(out)).toEqual(['Not marked on the arrow from A to B: 2 reactions']);
+  });
+
   it('the room kept for a head is the size it is drawn at: 10 px on screen, so more map units when zoomed out', () => {
     expect(headRoom(1)).toBe(10);
     expect(headRoom(0.5)).toBe(20);

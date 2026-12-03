@@ -182,6 +182,10 @@ export function resolveChips(
     if (number === undefined) texts.delete(wish.key);
     else texts.set(wish.key, number);
   }
+  // a count with no free place is said under the picture too (8.7c): paper has no tooltip
+  if (whole)
+    for (const wish of ordered)
+      if (wish.base !== 'none' && !places.has(wish.key) && !unmarked?.has(wish.key)) unmarked?.set(wish.key, { name: countName(wish.count), noteRuns: [{ text: countName(wish.count) }] });
   const out = new Map<string, ChipText & { readonly at: Point }>();
   for (const [key, at] of places) {
     const chip = texts.get(key);

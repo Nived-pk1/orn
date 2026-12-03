@@ -241,10 +241,12 @@
   font-size: var(--text-12);
 }
 
+/* the key on its own row; the caption and the footnotes side by side under it, so a full list stays on the page (8.7c) */
 .printFoot > ul {
   position: static;
 }
 
 .printFoot > p {
-  margin: var(--space-4) 0 0;
+  display: inline-block;
+  margin: var(--space-4) var(--space-16) 0 0;
 }

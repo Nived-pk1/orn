@@ -9,8 +9,7 @@ import type { Scene } from '@/render/scene';
 import type { DepictionSource, MapMarks, SceneSvgProps } from '@/render/svg';
 import type { ViewportController } from '@/render/viewport';
 import { useNavigator } from '../navigator-context';
-import { Footnotes } from '../map-caption';
-import { footnotesOf } from '../map-chips';
+import { footnoteLines } from '../map-chips';
 import { PictureDialog } from './picture-dialog';
 import { NOT_READY, savePicture, settled, sheetPicture, Stage, useSaving, type Picture } from './use-picture';
 import styles from './export.module.css';
@@ -119,7 +118,7 @@ export default function MapPicture(props: MapPictureProps) {
             <div data-export-key="" className={styles.mapKey}>
               <div ref={keyHolder} />
               {caption === undefined ? null : <p className={styles.small}>{caption}</p>}
-              <Footnotes lines={footnotesOf(props.scene, shot.marks)} className={styles.small} />
+              {footnoteLines(props.scene, shot.marks, styles.small)}
             </div>
           </div>
         )}

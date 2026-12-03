@@ -11,7 +11,7 @@ export function useMapChips(ports: NavigatorPorts): {
   readonly facts: ReturnType<CreatePairFacts> | undefined;
   readonly chips: WithChips | undefined;
   /** What a picture or a printout lists under the map. */
-  readonly footnotes: typeof MapChips.footnotesOf | undefined;
+  readonly footnotes: typeof MapChips.footnoteLines | undefined;
 } {
   const [factsMaker, setFactsMaker] = useState<CreatePairFacts | null>(null);
   const [module, setModule] = useState<typeof MapChips | undefined>(undefined);
@@ -32,5 +32,5 @@ export function useMapChips(ports: NavigatorPorts): {
     () => (factsMaker === null ? undefined : factsMaker(ports)),
     [factsMaker, ports],
   );
-  return { facts, chips: module?.withChips, footnotes: module?.footnotesOf };
+  return { facts, chips: module?.withChips, footnotes: module?.footnoteLines };
 }

@@ -7467,3 +7467,18 @@ item E's wait was in the wrong test, fixed after the run, 24 of 24; Firefox arra
 mechanism-drawing:180, 5 of 5 alone). Initial JS over the limit: Study +331, Studio +304 (limit +200). Screenshots found: ethene's bond
 runs into a subscript; the printed map with a selection cuts reagent words. `npm run check`: 9,365 passed, 1 skipped; build:smoke passed;
 audit 0. Not deployed (production f0f89aa), not pushed. Plan row 8.7 is not DONE; B2 stays stopped.
+
+## Step 8.7c (2026-12-03): the last Phase 8 fixes; waits for the reviewer's look
+
+Notes: docs/reviews/step-8-7-notes.md ("8.7c"). Phase 8 is NOT marked passed and nothing is tagged.
+
+- **A. Printed map with a family selected.** While printing, the map draws the picture export's chips (whole words or "[n]", listed under
+  the key; none on an arrowhead, box or chip); no focus ring. A count of reactions with no room is listed too, in print AND in the
+  picture export (both dropped it silently; found in the 8.7c pictures).
+- **B. Ethene.** A bond line ends at least 3 SVG units from a condensed label's subscript. Only ethene, propene and but-1-ene drawings
+  changed of 1,199 fingerprinted.
+- **C. Firefox arrangement:136.** A test fault: the map fits again when the lazy toolbar arrives (boxes move 38 px) and the test double
+  clicked during that. On a still map, 225 box middles hit their box, 0 missed. The test now waits.
+- **Checks.** `npm run check` green; print, structures, arrangement, export-picture in three engines and mechanism-drawing:180 five
+  times each (15 of 15); three Firefox load timeouts of the layout worker on the way (notes). `build:smoke` passed.
+

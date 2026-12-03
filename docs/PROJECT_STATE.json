@@ -1,7 +1,7 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-02",
+  "lastUpdated": "2026-12-03",
   "currentPhase": 8,
   "currentPhaseStatus": "in_progress",
   "completedPhases": [
@@ -160,8 +160,8 @@
     "protectedCheckedAt": "2026-12-03",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
-  "nextStep": "8.7b: waiting for the reviewer (deploy approval, size limit +331/+304, ethene bond, printed map, 2 Firefox failures, B2). docs/reviews/step-8-7-notes.md, 8.7b close",
-  "nextStepTitle": "Step 8.7b close 2026-12-02: full e2e, screenshots, sizes done; not deployed, not pushed.",
+  "nextStep": "The reviewer's Phase 8 verdict (look after 8.7c). Not tagged, not marked passed. docs/reviews/phase-8-close.md",
+  "nextStepTitle": "Step 8.7c 2026-12-03: printed map, ethene bond, arrangement spec; deployed.",
   "canonicalSchemaVersion": 3,
   "gates": {
     "A": {
@@ -294,6 +294,10 @@
     "exportEndToEnd": "step 5.9b, Chromium against the production build: P-02 in a real browser (the demo exported, imported into a fresh context through the import screen, exported again: SHA-256 equal), INV-19 (two exports of the same state identical), a package with a 1x1 PNG re-imports and exports again with its image byte for byte, Cancel gives no download, axe, zero policy violations; the three-engine smoke gains \"an export downloads a file\". Full run: 116 passed, 1 skipped (the 5.1d fixme), 0 failed (Chromium 102, Firefox 7, WebKit 7)"
   },
   "openItems": [
+    "-> Phase 9, owner question (8.7b B2, reviewer 2026-12-02): inorganic reagents as a written formula (salts stay as drawn; branch wip/8.7b-b2-2026-12-01 kept, not merged).",
+    "-> Phase 9 (8.7c C): the map fits twice at start (again when the lazy toolbar arrives; boxes move 38 px at 1280 x 800), so an early click can miss.",
+    "-> Phase 9 (8.7c): printed map text is small (box titles about 6 to 10 px; screenshot QA check 2): the screen view is printed as it is.",
+    "-> Phase 9 (watch, 8.7c): Firefox under parallel e2e load: the layout worker and its fallback miss 2,000 ms and the map says it could not be drawn (3 times on 2026-12-03; seen at step T).",
     "-> Phase 9 (product, 8.7b E): a \"new version\" notice. An open tab after a deploy asks for chunk names that are gone; lazy views say they failed, but fire-and-forget loads (full map, zoom to selection, chain reveal, map chips, owner picture) do nothing. Handle vite:preloadError and offer a reload.",
     "-> Phase 9, from docs/reviews/phase-8-code-sweep.md (8.7b D; the rest of that list is fixed): dom-to-svg honours only text-transform: uppercase; printing.ts opens the dialog after 15 s with no words of its own (see 8.7b E); split arrows.ts and viewport-scene.tsx (orient.ts is at the edge); colocated tests for dom-to-svg and svg-clone word shapes, the export sheets, route.ts and vector.ts, use-step-drawing URL revoking, fragments.ts bad blocks, ui/structures/control.tsx.",
     "-> step 8.7 flaky list (8.5h Part C): WebKit size-rule-owner.spec:50 (\"Element is not attached to the DOM\" once in a long round; 3 of 3 passed alone).",

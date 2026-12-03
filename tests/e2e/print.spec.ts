@@ -336,6 +336,7 @@ test('the printed map with a family chosen: whole words, chips off boxes and arr
   await page.waitForTimeout(2_000); // the chips are placed once the zoom is still
   await map.focus();
   await expect(map).toBeFocused();
+  const onScreen = await map.locator('[data-count-of]').count();
 
   await page.emulateMedia({ media: 'print' });
   await expect(map).toHaveAttribute('viewBox', /^0 0 \d+ \d+$/);
@@ -352,7 +353,9 @@ test('the printed map with a family chosen: whole words, chips off boxes and arr
   for (const number of numbers) await expect(foot, `${number} is listed under the map`).toContainText(number);
 
   expect.soft(await chipFaults(map), 'chips over boxes, arrowheads or chips').toEqual([]);
-  if (browserName === 'chromium') expect((await pdf(page, 'map-selected')).length, 'one page').toBe(1);
+  const unmarked = ((await foot.textContent()) ?? '').split('Not marked on the arrow').length - 1;
+  expect.soft(chips.length + unmarked, 'every chip of the screen is on an arrow or listed').toBeGreaterThanOrEqual(onScreen);
+  if (browserName === 'chromium') expect((await pdf(page, 'map-selected-inspector')).length, 'one page').toBe(1);
 
   // back on screen the chips are the screen's again
   await page.emulateMedia({ media: 'screen' });

@@ -2,6 +2,7 @@
  * The chips of the drawn arrows (step 8.2b, D and C2): the words of an arrow that carries one reaction, or the step numbers of a chain, decided
  * by `resolveChips` so a chip that would overlap another keeps its number. Pure: edges and marks in, edges' marks out.
  */
+import { createElement, type ReactNode } from 'react';
 import type { ArrowTextPart } from '@/core/graph';
 import { ARROW_SIZE, headFactor, type EdgeMark, type MapMarks } from '@/render/svg';
 import type { FormattedText, Scene, SceneEdge } from '@/render/scene';
@@ -47,6 +48,10 @@ export interface Footnote {
   readonly lead: string;
   readonly runs: FormattedText;
 }
+
+/** The lines as they are written under the map, in a picture and on paper. */
+export const footnoteLines = (scene: Pick<Scene, 'nodes' | 'edges'>, marks: MapMarks | undefined, className?: string): ReactNode =>
+  footnotesOf(scene, marks).map((line, at) => createElement('p', { key: at, className }, `${line.lead} `, ...line.runs.map((run, k) => (run.script === 'sub' || run.script === 'sup' ? createElement(run.script, { key: k }, run.text) : run.text))));
 
 /** What a picture of the map lists under itself: the numbered words, in order, then any that could not even be marked (with their arrow). */
 export function footnotesOf(scene: Pick<Scene, 'nodes' | 'edges'>, marks: MapMarks | undefined): Footnote[] {

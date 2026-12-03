@@ -11,7 +11,22 @@ and nothing is tagged.
 - Export pictures (SVG, PNG) from a card, a family page and the map; a print stylesheet (8.6).
 - 8.7: the flaky list, export and map fixes, drawing fixes, CHEM-007's cap.
 
-## 8.7b (2026-12-02): the current state
+## 8.7c (2026-12-03): the current state
+
+This section replaces the figures and states below it. Detail: step-8-7-notes.md, "8.7c".
+
+| Line | Evidence now | State |
+|---|---|---|
+| Every view passes the screenshot QA list | walked over screenshots/8.7c | checks 1, 4, 7 now pass; check 2 NOT MET on the printed map |
+| Card picture holds the card (snapshot) | export-picture.spec, three engines | passed |
+| Full e2e, three engines | 8.7b run: 1,448 passed, 5 failed (accepted by the reviewer); no new full run (not asked) | affected specs passed |
+| Size | initial JS against b7568fa: see notes | +0 Study by the same-stamp build |
+| Deploy | 8.7b and 8.7c deployed 2026-12-03 | done |
+| B2 (salts) | dropped by the reviewer; Phase 9 owner question | dropped |
+
+Phase 8 is NOT marked passed: it waits for the reviewer's look.
+
+## 8.7b (2026-12-02): the earlier state
 
 The tables below are the 8.7 state (ab462d3); this section replaces their figures. Detail: step-8-7-notes.md, "8.7b close".
 
@@ -22,7 +37,7 @@ The tables below are the 8.7 state (ab462d3); this section replaces their figure
 | Full e2e, three engines | 1,448 passed, 5 failed | NOT CLEAN |
 | Size limit +200 initial JS | Study +331, Studio +304 | NOT MET |
 
-Phase 8 is not closed and not deployed.
+At 8.7b: not closed and not deployed.
 
 ## Definition of Done (IMPLEMENTATION_PLAN section 3, line by line)
 

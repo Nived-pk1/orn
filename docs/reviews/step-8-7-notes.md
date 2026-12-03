@@ -370,3 +370,50 @@ Start: b7568fa, clean, stash empty. Section 0: pushed; reviewer's record (84e428
   `viewSettled`. After: 18:15 39 of 40 (the one: the app did not load in 90 s, before the test reached the map); 18:18 40 of 40.
 - DISCLOSED: a person could meet the same jump in the first moment after the map appears (longer on a slow connection, since the toolbar
   is its own chunk). Not changed here.
+
+## 8.7c A, second part: a count with no room was dropped silently
+
+- Found in the 8.7c print picture (inspector open): one "2" chip of the Aldehydes pair was gone, not listed. The picture export too.
+- RED 18:56:30 chip-notes.test -> 1 failed; print.spec "family chosen" -> "Expected >= 10, Received 9".
+- FIX: `resolveChips` (whole) lists it: "Not marked on the arrow from A to B: 2 reactions". Footnotes sit side by side under the key
+  (one per row pushed the print to 2 pages). print.spec three engines 15 passed; export-picture three engines 12 passed.
+- Also: `footnoteLines` moved to `map-chips.ts` (an import of `map-caption` from the export chunk made a new chunk, +12 bytes initial).
+
+## 8.7c close: affected specs
+
+- 18:33 print, structures, arrangement, export-picture, three engines: 54 passed. mechanism-drawing:180 x 5 per engine: 15 passed.
+- Later reruns after code changes: Firefox export-picture:174 failed once (load), then 12 of 12; Firefox arrangement:45 failed once
+  (load), then the spec 7 of 7 with one worker. Cause of both: "layout did not answer within 2000 ms" and neither did the fallback (a
+  known load behaviour, step T); the app says the navigator could not be drawn. Nothing in 8.7c touches layout.
+
+## 8.7c screenshots (opened; `screenshots/8.7c/`)
+
+- print-map-selected.png (A4, inspector closed): whole words, "[1] aq. KOH" listed, no blue frame, nothing on a head or box.
+- print-map-selected-inspector.png (A4, inspector open): "[1]" to "[3]", two "Not marked" lines, one page; box text is small.
+- export-map-view.png: the same words and the "2 reactions" line.
+- ethene-card-light.png / -dark.png: both bond lines end clear of the "2" and are equal; paper behind the drawings in dark.
+
+## 8.7c QA list walk (by eye, these pictures)
+
+1 pass. 2 FAIL (printed map box text about 6 to 10 px; unchanged since 8.6). 3 pass. 4 pass. 5 pass. 6 pass. 7 pass. 8 pass.
+9 not judged (Studio pictures; the live study-edition spec covers it). 10, 11, 13 not judged from pictures. 12 faded families are very
+light on paper (the focus fade). 14 pass.
+
+## 8.7c RESUME POINT (2026-12-03, saved at the owner's request). READ THIS FIRST
+
+Done: section 0 (8.7b deployed: Study b35b05fc, Studio dd931bef, from b7568fa); A (20152bc); B (24d2274); C (831e6ec); the A second
+part, docs (PROGRESS, plan row 8.7 DONE, PROJECT_STATE, phase-8-close.md) and these notes (the commit holding this text).
+Left, in order:
+1. `npm run build:smoke`; sizes against b7568fa (b7568fa: Study 341,462, Studio 345,436 initial JS gzip; 8.7b close: main CSS 15,316,
+   chem worker 74,394, export-host 8,219 / 8,218); `npm audit --omit=dev`. With one fixed commit stamp, before the last chip-words
+   change: Study 341,467 = b7568fa's; Studio 345,424 against 345,422 (+2, no initial module changed).
+   Modules grown a193b30 -> b7568fa, initial (source bytes before minify): export-lazy.tsx +1,209, plan-species.ts +134,
+   term-view.tsx +20 (initial gzip +229 Study, +206 Studio). Lazy: printing.ts +668, map-picture.tsx +220, svg-clone.ts +164,
+   fonts.ts +146, dom-to-svg.ts +95, depiction.tsx +78, use-picture.tsx +67.
+2. Add the sizes to these notes and PROGRESS, commit, push.
+3. Deploy per docs/RELEASE.md (Study, live specs Chromium + WebKit with exact paths, WebKit one worker, Studio, Access check), record
+   both versions, push. Do NOT tag, do NOT mark Phase 8 passed.
+4. The report as the prompt says (`Claude outputs/ORN_SONNET_8.7c_PROMPT.md`).
+
+Saved with this commit: `npm run check` green (885 files passed, 1 skipped; 9,371 tests passed, 1 skipped; 0 lint errors, 4 warnings).
+The live spec list for the deploy is in `Claude outputs/8.7c-resume/live-specs.txt`. Commits since 4d28a50 are not pushed.
