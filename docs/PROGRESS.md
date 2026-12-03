@@ -7424,6 +7424,13 @@ ab462d3 (e).
   Item E also: find whether print can start before the drawings are in (Chromium family page printed 1 page once); if it can, printing
   waits for the visible drawings (bounded, with a "Some drawings are still loading" note). Sizes: +200 initial JS stays counted from the
   ab462d3 figures (Study 341,147, Studio 345,129).
+- **REVIEWER (2026-12-02): 8.7b accepted except B2.** The reviewer opened the 8.7b pictures and print-map-selected.pdf. (a) Deploy 8.7b
+  now: the full-run failures are a test fault already fixed (navigator axe, 24 of 24) and two Firefox specs that pass alone;
+  arrangement:136 goes to 8.7c. (b) Size: +331 / +304 accepted for 8.7b as a **REVIEWER DECISION**, not a new limit; the bytes are
+  fixes (export Retry, print waiting). 8.7c is held to +0 over b7568fa, and lists which modules grew since a193b30. (c) B2 dropped:
+  tightening the crowding check changes ordinary molecules. The salts stay as drawn; "inorganic reagents as a written formula" is an
+  owner question, on the Phase 9 list. Branch `wip/8.7b-b2-2026-12-01` kept, not merged. (d) Phase 8 closes after 8.7c and the
+  reviewer's look.
 
 ## Step 8.7b (2026-12-01): PART DONE (section 0, A, B1, B3, C); D to G and the close are open
 
