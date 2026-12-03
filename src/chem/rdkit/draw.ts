@@ -7,6 +7,7 @@
  */
 import { CONDENSED_BOND_FACTOR, FIXED_SCALE_BOND_UNITS, FIXED_SCALE_FACTOR, FULL_BOND_FACTOR, LABEL_GLYPH_PX, MIN_BOND_LINE_PX } from '../contracts';
 import type { DrawDetails } from '../depiction-options';
+import { clearOfSubscripts } from './clear-subscripts';
 import { blockGeometry, crowdingOf, crowdingScore } from './crowding';
 import { isTrap } from './errors';
 import { drawAllAtoms } from './full-mode';
@@ -86,7 +87,7 @@ function drawOne(module: RdkitModule, mol: RdkitMol, details: DrawDetails, atoms
     // longer bonds, the same labels (8.5h C2): the picture grows, the viewer's scale does not change
     // (a structure with no bond, a salt of bare ions, has nothing to lengthen and is not spread apart)
     const longer = details.bondPx > 0 && (blockGeometry(mol.get_molblock?.() ?? '')?.bond ?? 0) > 0 ? { scalingFactor: FIXED_SCALE_FACTOR * CONDENSED_BOND_FACTOR, padding: DRAWING_PADDING / CONDENSED_BOND_FACTOR } : {};
-    return { ok: true, svg: mol.get_svg_with_highlights(JSON.stringify({ ...base, ...longer, atomLabels })) };
+    return { ok: true, svg: clearOfSubscripts(mol.get_svg_with_highlights(JSON.stringify({ ...base, ...longer, atomLabels })), atomLabels) };
   }
   return { ok: true, svg: mol.get_svg_with_highlights(JSON.stringify(base)) };
 }

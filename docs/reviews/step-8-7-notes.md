@@ -348,3 +348,12 @@ Start: b7568fa, clean, stash empty. Section 0: pushed; reviewer's record (84e428
   takes the scene and marks; print.css drops the ring's box-shadow. GREEN 17:40:39 print.spec (map tests) 2 passed; map-selected 1 page.
 - The earlier test "the map prints" never focused the map, so the ring (a box-shadow, not an outline) was not covered.
 
+## 8.7c B. Ethene's bond and the subscript
+
+- Measured first: RDKit leaves 3.2 units everywhere but at the offset line of a C=C at a terminal "CH2" (ethene -2.1 to 0.8, propene
+  1.8, but-1-ene 0.4). "Standard gap" taken as 3 units (the curved arrows' GAP), euclidean from each glyph box.
+- RED 17:55:14 `vitest run subscript-bonds.test.ts` -> 4 failed, 1 passed (the equal-lines guard).
+- FIX: `chem/rdkit/clear-subscripts.ts`, called for a condensed drawing only, atoms whose label has a subscript only. GREEN 17:55:46.
+- 1,199 drawings fingerprinted before and after (demo and awkward set, 3 modes, 4 standards, with positions at 44): only ethene,
+  propene and but-1-ene changed (Condensed; ethene also as drawn in Skeletal). All are condensed labels with subscripts: no STOP.
+

@@ -304,6 +304,8 @@ included) is drawn Condensed: reaction cards, equations, the inspector hero, exp
 the number of carbon atoms, never a name or ID. Mechanism steps
 (drawings asked with atom positions) and editor previews that are not fixed-scale keep their drawing. If RDKit cannot label the carbons the
 skeletal drawing stays.
+A bond line ends clear of a condensed label and its subscript (step 8.7c): at least 3 SVG units from every glyph; only a line that came
+closer is shortened, with the other line of the same double bond (`chem/rdkit/clear-subscripts.ts`).
 
 ## 17. Export pictures (step 8.6 Part A)
 
