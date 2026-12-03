@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { closeKey, openKey } from './map-toolbar-kit';
+import { viewSettled } from './settled-kit';
 import { axeProblems, chooseFile, expectClean, generatedFileWithAnchors, loadDemo, openApp, showDataset, watch } from './kit';
 import { blockedCeiling, DEMO_BLOCKED_MAX, eachFocus, eachFocusByKeyboard, joined, showUnclassified } from './map-focus-kit';
 import { chipsOffMiddle, linesThroughBoxes, problemsOf, type Measured } from './readability';
@@ -136,6 +137,9 @@ test.describe('the family page takes the tone of its family', () => {
   test('Alcohols: a green header with its group written, the strip buttons in the same tone; axe', async ({ page }) => {
     const seen = await watch(page);
     await openDemo(page);
+    // the map fits once more when the lazy toolbar arrives and moves the boxes: a double click begun before that ends on an arrow (8.7c C)
+    await expect(page.getByRole('toolbar', { name: 'Canvas tools' })).toBeVisible();
+    await viewSettled(page);
     await page.locator('[data-node-id="cls_alcohols"]').dblclick();
     await expect(page.getByRole('heading', { level: 1, name: /Alcohols/ })).toBeVisible();
     const header = page.getByRole('heading', { level: 1 }).locator('xpath=ancestor::div[@data-tone][1]');

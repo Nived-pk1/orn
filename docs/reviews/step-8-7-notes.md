@@ -357,3 +357,16 @@ Start: b7568fa, clean, stash empty. Section 0: pushed; reviewer's record (84e428
 - 1,199 drawings fingerprinted before and after (demo and awkward set, 3 modes, 4 standards, with positions at 44): only ethene,
   propene and but-1-ene changed (Condensed; ethene also as drawn in Skeletal). All are condensed labels with subscripts: no STOP.
 
+
+## 8.7c C. Firefox arrangement.spec:136
+
+- CAUSE: the TEST clicked while the map still moved. The map is fitted once without the lazy toolbar and again when it arrives: the boxes
+  move up 38 px (box y 345 to 307, 1280 x 800). A double click begun before that: the first click hits Alcohols at y 365, the second,
+  at the same point, hits the arrow Aldehydes to Alcohols below the moved box.
+- EVIDENCE (Firefox): 20 instrumented runs, 5 failed, each with exactly those two pointerdown targets and box positions. 12 loads with NO
+  click: 2 caught the same jump about 20 ms after the toolbar appeared, so no click causes it.
+- NOT a hit-testing fault: on a still map, with each of the 15 families selected, the middle of 225 boxes hit its own box, 0 missed.
+- RED 18:11:35 `arrangement.spec:136 --project=firefox --repeat-each=20` -> 2 failed, 18 passed. FIX (test only): toolbar visible, then
+  `viewSettled`. After: 18:15 39 of 40 (the one: the app did not load in 90 s, before the test reached the map); 18:18 40 of 40.
+- DISCLOSED: a person could meet the same jump in the first moment after the map appears (longer on a slow connection, since the toolbar
+  is its own chunk). Not changed here.
