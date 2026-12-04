@@ -7509,3 +7509,13 @@ Next: a separate session tags phase-8 at the verdict commit.
 - **Plan rows 9.1 and 9.2 are renamed F.1 and F.2** (owner features "Does not apply to" and "What can this compound do?", both
   FUTURE): row numbers only, no change in meaning. Cited in IMPLEMENTATION_PLAN (rows and 8.5c), PROGRESS (step 8.5c, C4) and
   PROJECT_STATE (one open item). The Phase 9 steps are numbered 9.1, 9.2, ... from here on.
+
+## Step 9.0 (2026-12-04): Phase 9 plan (docs only); waits for the reviewer
+
+- Amendment commit 68d0851: plan rows 9.1 and 9.2 renamed F.1 and F.2.
+- The plan: docs/reviews/phase-9-plan.md (Definition of Done made testable; 40 open items sorted: 12 build, 15 measure first,
+  10 stale, 3 move; steps 9.1-9.11; written formula; accuracy track; size baseline; 11 questions). Nothing built, nothing
+  deployed; PROJECT_STATE openItems are unchanged until the reviewer accepts the sorting.
+- Size baseline at 5742f60 (build:smoke passed), gzip: initial JS Study 341,458 / Studio 345,438; main CSS 15,316.
+- **REVIEW REQUIRED** (plan section 0): on the real data Study offers family steps that cannot happen (a broader-class move: a
+  reaction making "Nitriles" counted as making "Cyanohydrins"), and never shows a reaction's `limitations` text.
