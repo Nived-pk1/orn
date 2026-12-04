@@ -143,21 +143,21 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-03",
-    "commit": "b7568fa",
-    "version": "b35b05fc-6fa0-4028-9cf7-073022305fc1",
-    "liveSpecs": "2026-12-03 (8.7b): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 0 failed"
+    "deployedAt": "2026-12-04",
+    "commit": "bbbb060",
+    "version": "e671de22-7cb6-4670-9f3c-44bb7c637706",
+    "liveSpecs": "2026-12-04 (8.7c): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-03",
-    "version": "dd931bef-4669-4df0-943f-890d16b04e48",
+    "deployedAt": "2026-12-04",
+    "version": "9054027e-b9bc-4136-84ac-ed4cfcb2d031",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "b7568fa",
-    "protectedCheckedAt": "2026-12-03",
+    "commit": "bbbb060",
+    "protectedCheckedAt": "2026-12-04",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
   "nextStep": "The reviewer's Phase 8 verdict (look after 8.7c). Not tagged, not marked passed. docs/reviews/phase-8-close.md",

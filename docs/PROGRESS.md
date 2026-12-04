@@ -7484,3 +7484,7 @@ Notes: docs/reviews/step-8-7-notes.md ("8.7c"). Phase 8 is NOT marked passed and
 
 - **Sizes (2026-12-04, against b7568fa, same commit stamp).** Initial JS gzip: Study -5 bytes, Studio -10; main CSS unchanged;
   chem worker (lazy) +870. `npm audit --omit=dev`: 0.
+- **Deployed 2026-12-04** from bbbb060 (the code of 96cd546): Study e671de22-7cb6-4670-9f3c-44bb7c637706, Studio
+  9054027e-b9bc-4136-84ac-ed4cfcb2d031. Live specs: Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0
+  failed. Access check: Studio 302 to the Cloudflare Access sign-in, Study 200. Seconds after the Study upload one request still got
+  the old page and a 404 for its main JS file; the next requests got the new page and files (see the Phase 9 "new version" notice).

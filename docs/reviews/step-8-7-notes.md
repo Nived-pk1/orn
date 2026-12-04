@@ -433,3 +433,8 @@ The live spec list for the deploy is in `Claude outputs/8.7c-resume/live-specs.t
 - Modules grown a193b30 -> b7568fa, initial (source bytes before minify): `export-lazy.tsx` +1,209, `plan-species.ts` +134,
   `term-view.tsx` +20. Lazy: `printing.ts` +668, `map-picture.tsx` +220, `svg-clone.ts` +164, `fonts.ts` +146,
   `dom-to-svg.ts` +95, `depiction.tsx` +78, `use-picture.tsx` +67.
+
+## 8.7c deployed (2026-12-04). The resume point above is finished
+
+Study e671de22, Studio 9054027e, from bbbb060. Live specs: Chromium 45 passed, 11 skipped; WebKit one worker 44 passed, 12 skipped.
+Access check passed. Not tagged; Phase 8 not marked passed.
