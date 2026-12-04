@@ -20,8 +20,8 @@ This section replaces the figures and states below it. Detail: step-8-7-notes.md
 | Every view passes the screenshot QA list | walked over screenshots/8.7c | checks 1, 4, 7 now pass; check 2 NOT MET on the printed map |
 | Card picture holds the card (snapshot) | export-picture.spec, three engines | passed |
 | Full e2e, three engines | 8.7b run: 1,448 passed, 5 failed (accepted by the reviewer); no new full run (not asked) | affected specs passed |
-| Size | initial JS against b7568fa: see notes | +0 Study by the same-stamp build |
-| Deploy | 8.7b and 8.7c deployed 2026-12-03 | done |
+| Size | initial JS against b7568fa, same stamp: Study -5 bytes, Studio -10 | within +0 |
+| Deploy | 8.7b deployed 2026-12-03, 8.7c deployed 2026-12-04; live specs and Access check passed | done |
 | B2 (salts) | dropped by the reviewer; Phase 9 owner question | dropped |
 
 Phase 8 is NOT marked passed: it waits for the reviewer's look.
