@@ -7482,3 +7482,5 @@ Notes: docs/reviews/step-8-7-notes.md ("8.7c"). Phase 8 is NOT marked passed and
 - **Checks.** `npm run check` green; print, structures, arrangement, export-picture in three engines and mechanism-drawing:180 five
   times each (15 of 15); three Firefox load timeouts of the layout worker on the way (notes). `build:smoke` passed.
 
+- **Sizes (2026-12-04, against b7568fa, same commit stamp).** Initial JS gzip: Study -5 bytes, Studio -10; main CSS unchanged;
+  chem worker (lazy) +870. `npm audit --omit=dev`: 0.

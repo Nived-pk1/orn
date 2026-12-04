@@ -417,3 +417,19 @@ Left, in order:
 
 Saved with this commit: `npm run check` green (885 files passed, 1 skipped; 9,371 tests passed, 1 skipped; 0 lint errors, 4 warnings).
 The live spec list for the deploy is in `Claude outputs/8.7c-resume/live-specs.txt`. Commits since 4d28a50 are not pushed.
+
+## 8.7c close: sizes and audit (2026-12-04, on 96cd546)
+
+- `build:smoke` passed. Initial JS gzip: Study 341.46 kB (line 346), Studio 345.44 kB (line 350). `npm audit --omit=dev`: 0.
+- Exact bytes, b7568fa and 96cd546 both built from `git archive` outside git (same "unknown" commit stamp):
+  | | b7568fa | 96cd546 | change |
+  |---|---|---|---|
+  | Study initial JS | 341,463 | 341,458 | -5 |
+  | Studio initial JS | 345,431 | 345,421 | -10 |
+  | main CSS | 15,316 | 15,316 | 0 |
+  | chem worker (lazy) | 74,394 | 75,264 | +870 (`clear-subscripts.ts`) |
+  | export-host Study / Studio (lazy) | 8,220 / 8,217 | 8,077 / 8,075 | -143 / -142 |
+- The +0 limit on initial JS holds.
+- Modules grown a193b30 -> b7568fa, initial (source bytes before minify): `export-lazy.tsx` +1,209, `plan-species.ts` +134,
+  `term-view.tsx` +20. Lazy: `printing.ts` +668, `map-picture.tsx` +220, `svg-clone.ts` +164, `fonts.ts` +146,
+  `dom-to-svg.ts` +95, `depiction.tsx` +78, `use-picture.tsx` +67.
