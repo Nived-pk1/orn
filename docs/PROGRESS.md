@@ -7488,3 +7488,18 @@ Notes: docs/reviews/step-8-7-notes.md ("8.7c"). Phase 8 is NOT marked passed and
   9054027e-b9bc-4136-84ac-ed4cfcb2d031. Live specs: Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0
   failed. Access check: Studio 302 to the Cloudflare Access sign-in, Study 200. Seconds after the Study upload one request still got
   the old page and a 404 for its main JS file; the next requests got the new page and files (see the Phase 9 "new version" notice).
+
+REVIEWER VERDICT (2026-12-04): PHASE 8 PASSED. The reviewer opened screenshots/8.7c
+(print-map-selected, ethene card light) and checked master = origin/master = 870a565. 8.7c
+accepted: whole chip words with the [n] list on the printed map, no focus ring on paper, chips
+clear of arrowheads; the ethene bond lines end clear of the subscript; arrangement:136 was a
+test fault (map refit when the toolbar arrives). Deployed 8.7c: Study e671de22, Studio 9054027e.
+Accepted as they stand, on the Phase 9 list: (1) the printed map's text is small (about 6 pt)
+because the map uses about 60 percent of the page; fit the drawing to the page and trim the empty
+band; (2) the map refits about 38 px when the lazy toolbar arrives, so a very early click can
+land on the wrong thing; (3) Firefox layout misses its 2 s limit under parallel load; (4) an open
+tab after a deploy can ask for chunk names that are gone (several fire-and-forget loads then do
+nothing): a 'new version' notice; (5) owner question: reagents with no carbon (KMnO4, K2Cr2O7,
+NaBH4) as a written formula instead of a drawing; (6) the other code-sweep lines already listed.
+The +331 / +304 initial JS of 8.7b stays a one-off decision; Phase 9 sets its own size baseline.
+Next: a separate session tags phase-8 at the verdict commit.
