@@ -123,8 +123,9 @@ worker because the owner's rule is broken today, and a cache makes a wrong build
 | Step | Builds | Tests and proof | Size effect | Risk | Deploy |
 |---|---|---|---|---|---|
 | 9.1 | Measurement only: stress benches for A1, the 15 MEASURE items, boot, heap, long tasks, route search time on real-size data; item 206 bench. No fixes | numbers table, bench:compare | none | low | no |
-| 9.2 | Accuracy now (no schema): Study shows `limitations`; "general reaction, not checked for this compound" on routes, direct lists, family pages; broader-class moves leave the route list, counted in words; route names the chosen start; test bank format and runner | bank on demo in check; script on real data; screenshots; amend ADR-049 | initial +0, lazy +1-2 kB | medium: fewer routes | yes |
-| 9.3 | Applicability data: schema v4, migration, frozen v3 fixtures, class limits, enforced in core; Studio editor | P-03 real form, bank, INV tests | initial +0.5 kB (schema) | high: schema; no rollback below v4 | yes |
+| 9.2 | Accuracy now (no schema): Study shows `limitations`; "not checked for this compound" on routes, direct lists, family pages; "not checked: makes some <class>" and "isomer not checked" on class-level steps (G5); broader-class moves leave the route list, counted in words; route names the chosen start; condition shown on steps (G7); test bank format, runner and publishing gate (G9) | bank on demo in check; script on real data; condition test; gate refusal test; screenshots; amend ADR-049 | initial +0, lazy +1-2 kB | medium: fewer routes | yes |
+| 9.3 | Applicability data: schema v4, migration, frozen v3 fixtures, class limits, enforced in core; carbon change field and refusal (G5); Studio editor | P-03 real form, bank, INV tests | initial +0.5 kB (schema) | high: schema; no rollback below v4 | yes |
+| 9.3b | "No reaction" facts on reagent and family pages (G6) | component, bank | lazy +1 kB | medium: a wrong "does not react" | yes |
 | 9.4 | Structure-pattern limits: chem worker answers matches (derived, never stored), passed into projections as data | worker tests on real RDKit, bank | lazy +2 kB | high: new data flow, timing | yes |
 | 9.5 | The rest of the molecule (G2) | bank cases, property test | lazy +1 kB | medium: false flags | yes |
 | 9.6 | Written formula for no-carbon species (D) | unit, screenshots of cards, equation, hero | lazy +0.5 kB | low | yes |
@@ -132,6 +133,7 @@ worker because the owner's rule is broken today, and a cache makes a wrong build
 | 9.8 | Diagnostics A: the view, findings, quarantine | component, e2e | lazy +6 kB | low | yes |
 | 9.9 | Diagnostics B: snapshots, storage, performance marks | e2e per action, marks overhead bench | lazy +6 kB | medium: deletes files | yes |
 | 9.10 | Speed and map fixes chosen from 9.1 (and items 1, 2); the reviewer picks the list | re-measure | may fall (lazy levers) | medium | yes |
+| 9.10b | Exam versions 2027 (G8): content first, then JEE Main and JEE Advanced versions with exclusions marked | one scope test per exam | data only | low; waits for content | with the data |
 | 9.11 | Close: items 5, 210, full e2e in three engines, A1-A3 line by line, packet | full run | report | low | yes if clean |
 
 If 9.2 grows past one session, split it: "words and visibility" first, then the bank. Each step adds or updates its bench for any
@@ -230,6 +232,63 @@ Plainly: on Precursors, family pages and the inspector a family-level step carri
 The dot and the inspector sentence are the review mark; they disappear when the record is verified. The map and reagent pages were
 not screenshotted. The route search also said it "ran out of time" on this data (to 9.1).
 
+### G5. Product identity at the target (step 9.2; the largest hole)
+`backwardMovesInto` walks a SPECIFIC target up to its classes and takes any reaction that makes the class; the search then fills the
+class reactant with the named start by membership. Nothing checks that the product made from THAT start is THAT target
+(`route-generic-product.test.ts`: ethene, "alkenes give alcohols", ethanol). With propene as the start the same move offers propene to
+ethanol (wrong carbon count) and propene to propan-1-ol by acid hydration (wrong isomer).
+- A class-level step between two named compounds is NEVER shown as fine: "not checked: this makes some <class>; whether it is <target>
+  is not checked", unless a stated card links the two (9.2).
+- Carbon count: the chem worker already returns `carbonCount` (`src/chem/contracts.ts`). A general reaction states how it changes the
+  count of its carried reactant (`0`, `+1`, `-1`, `unknown`). Counts that cannot match: the route is REFUSED; any `unknown` step: it stays
+  "not checked". WHERE IT LIVES: no existing field can hold it (`ReactionSchema` is strict; a tag would be meaning hidden in free text),
+  so it goes into schema v4 and the check is built in 9.3. It depends on which reactant is carried and which product is made, so the
+  field is per (reactant, product), not one number per reaction.
+- Isomer, position and stereo are not tracked by family steps. A route reaching a named target through any class-level step says
+  "which isomer forms is not checked" (9.2).
+- Bank examples (the content chat writes the real list): propene to ethanol in one step, must_not_offer; propene to propan-1-ol by acid
+  hydration, must_not_offer.
+- FUTURE, not planned: reaction templates run by RDKit could compute the actual product.
+
+### G6. "No reaction" facts (step 9.3b)
+JEE asks what does NOT react: ketone with Tollens' reagent, aromatic aldehyde with Fehling's, 3-degree alcohol with acidified
+dichromate, benzene with bromine water, chlorobenzene with aqueous NaOH at room temperature, phenol with NaHCO3. Today a student finds
+nothing, which reads as "not in the app". A limit with no `insteadReactionId` is shown on the reagent's page and the family's page as
+"does not react: <note>". See open point 2 below.
+
+### G7. Conditions decide the product (step 9.2)
+154 to 156 of 657 reactions carry no condition parameter or variant (counting method differs; 27 of the 154 also have no reagent). The
+data has condition-decided pairs (aqueous vs alcoholic KOH; ethanol with conc. H2SO4 at 413 K vs 443 K; bromine water vs bromine in
+CS2; one equivalent vs excess). A route step must show the condition variant that gives the chosen product. Today the step's arrow text
+is that of the card group holding the chosen outcome (`precursor-explorer/model.ts`, `arrowPartsOf`), falling back to the first group;
+the step's `conditionVariantIds` are not read, and no test was found. 9.2 adds the test and fixes what it finds. Filling the missing
+conditions is content work.
+
+### G8. Exam scope accuracy (step 9.10b)
+All four exam versions are "provisional"; JEE Advanced has no `exam_relevance` rows (scope comes only from topics); the owner sits JEE
+Main 2027. From the official 2026 syllabi, as read by the reviewer (unchanged for 2027 by the reports the reviewer found): JEE Main has
+no Polymers and no Chemistry in Everyday Life; JEE Advanced keeps both, and EXCLUDES the benzyne mechanism, cine substitution, and R,S
+and E,Z naming (the data has 5 benzyne records and E/Z cards). Step: content makes JEE Main 2027 and JEE Advanced 2027 versions with
+these exclusions marked (topic coverage `excluded`, `exam_relevance` `outside`: existing fields), then one scope test per exam.
+
+### G9. Publishing gate (step 9.2)
+The bank runs on the dataset students get: `publish-dataset` refuses when any must_not_offer case fails or any case is not runnable, and
+prints the list. See open points 1 and 3.
+
+### Open points found in step 9.0b (for the reviewer; nothing decided)
+1. The gate and the bank cannot pass as planned. Family steps nobody checked are still shown (answer 1), so a route marked "not
+   checked" is still offered. propene to propan-1-ol by acid hydration then fails must_not_offer: its carbon count matches, and a G1 limit
+   is on the REACTANT, so excluding propene would also remove the right product, propan-2-ol. Proposal: define must_not_offer as "no
+   route, or only after the owner's yes: shown and marked", or add a per-(reactant, product) exclusion to schema v4.
+2. A limit with no `insteadReactionId` does not mean "does not react": "3-degree: elimination is major" with no elimination record would
+   be shown as no reaction. Proposal: v4 states it explicitly (`effect: 'no_reaction' | 'other'`). Also, ketone with Tollens' or benzene
+   with bromine water is outside the reaction's reactant family, so v4 must allow such a limit; "at room temperature" needs a condition
+   on the limit, or chlorobenzene reads as never reacting with NaOH.
+3. The gate in 9.2 would refuse every publish of a dataset that has such cases until 9.3 (enforcement) and the content limits exist,
+   including publishes that only fix other errors. Proposal: print-only in 9.2, refusing from 9.3; say whether `known_failing` (G3)
+   exempts a case.
+4. `data/published/` is absent in this checkout, so a Study build from it ships the demo; the gate first matters at the first publish.
+
 ## E. Size baseline (one `build:smoke` at 5742f60, 2026-12-04; gzip bytes)
 | | Study | Studio |
 |---|---|---|
@@ -247,6 +306,7 @@ budgets); new UI is lazy; each step reports before and after with the SAME commi
 levers of `phase-9-readiness.md` (equation about 4.9 kB, unused zod JSON-schema code about 7.3 kB) are looked at in 9.10.
 
 ## F. Questions (with a recommendation)
+Answered by the reviewer, 2026-12-04 (docs/PROGRESS.md "Step 9.0", reviewer block). Question 8 is still the owner's.
 1. (Owner) Before 9.3, a family step nobody checked: show it, marked "not checked for this compound", or hide it? Recommend show
    and mark; hiding would empty the route search, since 0 reactions are checked.
 2. (Owner) Broader-class moves (alcohols counted as cyanohydrins): remove from routes in 9.2? Recommend yes, with a count "n leads

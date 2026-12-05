@@ -7519,3 +7519,35 @@ Next: a separate session tags phase-8 at the verdict commit.
 - Size baseline at 5742f60 (build:smoke passed), gzip: initial JS Study 341,458 / Studio 345,438; main CSS 15,316.
 - **REVIEW REQUIRED** (plan section 0): on the real data Study offers family steps that cannot happen (a broader-class move: a
   reaction making "Nitriles" counted as making "Cyanohydrins"), and never shows a reaction's `limitations` text.
+
+### REVIEWER (2026-12-04), on step 9.0
+
+"REVIEWER (2026-12-04): the plan is accepted with the answers and additions below. The reviewer read
+phase-9-plan.md, `src/core/graph/route/moves.ts` and its tests, the real data (11-24 export) and the
+official 2026 syllabi."
+
+Answers to the plan's questions:
+1. Show unchecked family steps, marked "not checked for this compound". YES.
+2. Remove broader-family moves in 9.2, and say how many were left out. YES.
+3. The content chat writes the limits; order: haloalkanes, alcohols, aromatic substitution, carbonyl.
+   Brief: `Claude outputs/ORN_CONTENT_ACCURACY_BRIEF.md`.
+4. Diagnostics: Studio all five; Study snapshots, storage, quarantine. YES.
+5. Stress: this laptop unthrottled, plus one run on the owner's weakest device. YES.
+6. Firefox and WebKit boot: report only until 9.1 has numbers. YES.
+7. No service worker in Studio (a cached copy would skip the Access sign-in). YES.
+8. KCN and Na2CO3: OWNER QUESTION, not settled. Reviewer's proposal: written formula when the species
+   has no carbon, OR its `speciesKind` is `salt` with at most one carbon (KCN, NaCN, Na2CO3, NaHCO3).
+   A data rule, never a name rule. 9.6 waits for the owner's yes.
+9. A reagent that also attacks another group: refuse when the step's product would lose that group;
+   otherwise flag. YES.
+10. The stress 2x allowance covers long tasks over 100 ms. YES.
+11. Order and size rule (initial JS +2.0 kB over the phase, new UI lazy): APPROVED, with the additions.
+
+## Step 9.0b (2026-12-05): reviewer's answers and plan additions (docs only)
+
+- Plan: new sections G5 to G9; step table updated; section F marked answered.
+- Moved: the carbon-count check of G5 is built in 9.3, not 9.2 (no existing field can hold the change). New step 9.3b (G6; named
+  9.3b, not 9.2b, because limits exist only from 9.3). New step 9.10b (G8). No other step renumbered.
+- For the reviewer (plan, "Open points found in step 9.0b"): the bank case propene to propan-1-ol cannot pass as planned; a missing
+  `insteadReactionId` is not "does not react"; the publishing gate would block every publish until 9.3 and the content exist.
+- Not checked: the syllabus facts in G8 (taken from the reviewer). PROJECT_STATE openItems unchanged. Next: step 9.1.

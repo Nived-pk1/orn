@@ -161,8 +161,8 @@
     "protectedCheckedAt": "2026-12-04",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
-  "nextStep": "The reviewer's look at the Phase 9 plan (docs/reviews/phase-9-plan.md); then step 9.1.",
-  "nextStepTitle": "Step 9.0 done (2026-12-04): Phase 9 planned, nothing built.",
+  "nextStep": "9.1 (measurement only; docs/reviews/phase-9-plan.md section C).",
+  "nextStepTitle": "Step 9.0b done (2026-12-05): reviewer answers and plan additions (docs only). Owner question open: written formula for salts (9.6).",
   "canonicalSchemaVersion": 3,
   "gates": {
     "A": {
