@@ -7551,3 +7551,38 @@ Answers to the plan's questions:
 - For the reviewer (plan, "Open points found in step 9.0b"): the bank case propene to propan-1-ol cannot pass as planned; a missing
   `insteadReactionId` is not "does not react"; the publishing gate would block every publish until 9.3 and the content exist.
 - Not checked: the syllabus facts in G8 (taken from the reviewer). PROJECT_STATE openItems unchanged. Next: step 9.1.
+
+### REVIEWER (2026-12-05), on the 9.0b open points
+
+"REVIEWER (2026-12-05) on the 9.0b open points:
+ a) Test bank results have THREE states, never two: CLEAN (not offered), MARKED (offered only as 'not
+    checked'), WRONG (offered as fine). must_not_offer fails on WRONG. A case marked `strict` also fails
+    on MARKED; strict cases that cannot pass yet go to `known_failing` with the reason. The runner
+    prints the counts of all three states.
+ b) Stated beats inferred for the same start: when a stated card exists for a start compound and the
+    same general reaction (its `instanceOfId`) or the same reagent profile, the inferred class move from
+    that start is not offered. This removes 'propene to propan-1-ol by acid hydration' when the propene
+    hydration card exists. Plan it into 9.2 with tests; report how many inferred moves it removes on the
+    30 Nov export.
+ c) A limit states what it is: 'no_reaction', 'other_reaction' (with a reaction id or a name) or
+    'other_product' (a note). A missing kind is never read as 'no reaction'.
+ d) 'Does not react' facts are their own small record (a species, a family or a reagent, plus an
+    optional condition, a note and a citation), not a limit on a reaction. Put it in the SAME schema
+    bump as 9.3 (one v4, not two). 'Chlorobenzene with aqueous NaOH at room temperature' stands beside the
+    Dow reaction (623 K, high pressure).
+ e) Publishing gate: 9.2 prints the results and refuses nothing; from 9.3 it refuses on any WRONG
+    result. known_failing exempts a case only with a written reason and is printed every time; the list
+    may only shrink.
+ f) Carbon change is stored per carried reactant to main product pair, default 'unknown' (9.3).
+ g) The route step must show its own condition variant (G7): found missing by 9.0b; fix in 9.2 with a test.
+ h) OWNER (2026-12-05): the written formula is shown for species with NO carbon, and for salts
+    (`speciesKind` salt) with at most ONE carbon (KCN, NaCN, Na2CO3, NaHCO3). A data rule. 9.6 may go ahead.
+ i) Syllabus coverage checked by the reviewer against the owner's books (NCERT 11 and 12, Allen
+    modules, 30 Nov export): every named reaction and test in them is in the data except the Zeisel
+    method. The accuracy work is limits and facts (content chat), not missing reactions.
+ j) Families from structure: a compound's families come only from its stated `classIds`; the
+    pattern check (CHEM-007) only suggests. On the 30 Nov export Butane-1,3-diol is only 'Alcohols',
+    Pinacol is not a tertiary alcohol, Butane-2,3-diol is not a vicinal diol. Plan into 9.3/9.4: a
+    compound's families = stated classes PLUS the pattern matches of the chem worker (derived, never
+    stored; a stated class the pattern rejects is a finding). Haloalkanes have no 1/2/3-degree
+    sub-families yet (alcohols and amines have them): content will propose them for 9.3."
