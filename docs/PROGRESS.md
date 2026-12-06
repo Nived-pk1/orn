@@ -7586,3 +7586,15 @@ Answers to the plan's questions:
     compound's families = stated classes PLUS the pattern matches of the chem worker (derived, never
     stored; a stated class the pattern rejects is a finding). Haloalkanes have no 1/2/3-degree
     sub-families yet (alcohols and amines have them): content will propose them for 9.3."
+
+## Step 9.1 (2026-12-06): measurement only; waits for the reviewer
+
+- Section 0 done first: `User content/` added to `.git/info/exclude`; reviewer block recorded (8979be3, docs only).
+- `npm run check` at default workers FAILED twice in a row (4 tests, then 3; load timeouts in phone-precursors-window, reactions-window,
+  reactions-view, review-grouping; all pass alone). On the 9.1 list, not on a flaky list. Details: docs/reviews/step-9-1-numbers.md.
+- Added measuring scripts only (tests/measure: stress-tier, stress-browser, real-data, pointer-path). No source change, no deploy, no
+  data committed. Numbers, budgets and what is over: docs/reviews/step-9-1-numbers.md.
+- Over budget at the stress tier: projection build 37.8 ms (32), overview layout 1.9 to 2.4 s (600 ms; hard 2 s), search 159 to 258 ms
+  (100), long tasks over 100 ms at boot (worst 398 ms) and import (1,277 ms). Real data: route search 9 to 14 ms, default time budget 12 ms.
+  Rule (b) would remove 221 of 2,247 inferred moves; rule (j): 320 species with an unstated pattern family, 2 with a rejected stated one.
+- Not measured: brotli (needs the live address), item 113 alone, items 126/203/211/217 (not seen). WebKit stress import did not finish in 500 s.

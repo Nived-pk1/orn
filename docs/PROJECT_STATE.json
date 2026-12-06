@@ -1,9 +1,9 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-04",
+  "lastUpdated": "2026-12-06",
   "currentPhase": 9,
-  "currentPhaseStatus": "planning",
+  "currentPhaseStatus": "in progress (9.1 measured)",
   "completedPhases": [
     0,
     1,
@@ -161,8 +161,8 @@
     "protectedCheckedAt": "2026-12-04",
     "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
   },
-  "nextStep": "9.1 (measurement only; docs/reviews/phase-9-plan.md section C).",
-  "nextStepTitle": "Step 9.0b done (2026-12-05): reviewer answers and plan additions (docs only). Owner question open: written formula for salts (9.6).",
+  "nextStep": "9.2 (accuracy fixes, no schema change); the reviewer reads docs/reviews/step-9-1-numbers.md first.",
+  "nextStepTitle": "Step 9.1 done (2026-12-06): measurement only, numbers in docs/reviews/step-9-1-numbers.md; waits for the reviewer.",
   "canonicalSchemaVersion": 3,
   "gates": {
     "A": {
