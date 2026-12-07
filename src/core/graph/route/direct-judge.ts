@@ -11,7 +11,9 @@ import { judgeRoute, verdictContextOf } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 import { conditionalLimitWords, refusalWords, stepWarningWords } from './words';
 
-const names = (ctx: ProjectionContext) => {
+type Data = Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>;
+
+const names = (ctx: Data) => {
   const describer = createDescriber(ctx.state);
   const nameOf = (ref: RecordRef): string => describer.describe(ref)?.name ?? ref.id;
   const plain = (text: Parameters<typeof richTextPlain>[0]): string => richTextPlain(text, (ref) => describer.describe(ref)?.name);
@@ -19,7 +21,7 @@ const names = (ctx: ProjectionContext) => {
 };
 
 type Shown = Pick<ReactionLimit, 'effect' | 'condition' | 'note'>;
-const limitLine = (ctx: ProjectionContext, limit: Shown, compound: string): string[] =>
+const limitLine = (ctx: Data, limit: Shown, compound: string): string[] =>
   limit.condition === undefined ? [] : [conditionalLimitWords(limit.effect, { compound, condition: names(ctx).plain(limit.condition), note: names(ctx).plain(limit.note) })];
 
 /** What to say under a general reaction listed as making `target`, for the first chosen compound its reactant family holds; empty when none. */
@@ -45,7 +47,7 @@ export function directStepLines(ctx: ProjectionContext, reactionId: string, targ
 }
 
 /** What a limit says about a species a general reaction names as its reactant; empty when no limit matches it. */
-export function speciesUseLines(ctx: ProjectionContext, reactionId: string, speciesId: string): readonly string[] {
+export function speciesUseLines(ctx: Data, reactionId: string, speciesId: string): readonly string[] {
   const reaction = ctx.state.records.reaction[reactionId as never];
   if (reaction === undefined || reaction.scope !== 'generic' || reaction.applicability === undefined) return [];
   const { nameOf, plain } = names(ctx);

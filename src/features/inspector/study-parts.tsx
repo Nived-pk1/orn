@@ -169,7 +169,7 @@ function CardGroupView(props: { readonly group: CardGroup }) {
       <h4 className={styles.groupHeading}>{group.heading}</h4>
       <ListRows label={group.heading}>
         {shown.map((card) => (
-          <ListRow key={`${card.ref.kind}:${card.ref.id}`} label={card.title} sub={card.line} dataAttr={{ 'data-record-id': card.ref.id }} onOpen={() => openRecord(card.ref)} />
+          <ListRow key={`${card.ref.kind}:${card.ref.id}`} label={card.title} sub={card.notes === undefined ? card.line : <>{card.line}{card.notes.map((note) => <span key={note} data-line="verdict">{` ${note}`}</span>)}</>} dataAttr={{ 'data-record-id': card.ref.id }} onOpen={() => openRecord(card.ref)} />
         ))}
       </ListRows>
       {group.cards.length <= CARDS_SHOWN ? null : (

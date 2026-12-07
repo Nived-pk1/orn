@@ -14,7 +14,7 @@ export const MINOR_PRODUCT_WARNING = 'target given only as a minor product';
 
 export type Judged = { readonly ok: true; readonly steps: RouteStepDraft[] } | { readonly ok: false; readonly why: 'excluded' | 'statedOther' | 'carbon'; readonly stepKey: string; readonly note?: ReactionLimit['note'] };
 
-export const verdictContextOf = (ctx: ProjectionContext): VerdictContext => ({
+export const verdictContextOf = (ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>): VerdictContext => ({
   state: ctx.state,
   isMember: (classId, speciesId) => ctx.indexes.speciesInClass(classId as ClassId, { transitive: true }).some((m) => m.id === (speciesId as SpeciesId)),
   ...(ctx.chemFacts === undefined ? {} : { facts: ctx.chemFacts }),
