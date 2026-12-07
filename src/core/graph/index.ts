@@ -39,8 +39,8 @@ export { reagentExplorerProjection } from './reagent-explorer';
 export { namedReactionsProjection } from './named-reactions';
 export { mechanismsProjection } from './mechanisms';
 export { syllabusProjection } from './syllabus';
-export { backwardMovesInto, droppedWords, noRouteWords, routeCountWords, routeSizeWords, searchRoutes, stepWarningWords, truncationWords } from './route';
-export type { SearchRoutesOptions } from './route';
+export { backwardMovesInto, chosenStartOf, droppedWords, noRouteWords, routeCountWords, routeSizeWords, searchRoutes, stepWarningWords, truncationWords } from './route';
+export type { SearchRoutesOptions, StepWordsAbout } from './route';
 export type {
   Step,
   TraversalDirection,

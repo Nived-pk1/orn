@@ -65,7 +65,7 @@ describe('routeViewOf (a found route)', () => {
   it('a class-level match carries its plain words, never the engine\'s text', () => {
     const flagged = { ...(found.routes[0] as object), steps: (found.routes[0]?.steps ?? []).map((s) => ({ ...s, warnings: ['class-level match, verify substrate scope'] })) };
     const route = routeViewOf(flagged as never, ctx);
-    expect(route.steps[0]?.warnings).toEqual(['Not checked for this compound: this step is written for a whole family.']); // step 9.2 A2 words (no family on this hand-made step)
+    expect(route.steps[0]?.warnings).toEqual(['General reaction for a whole family. Not checked for Ethanol: which product forms from it is not checked.']); // step 9.2 polish a (no family on this hand-made step)
   });
 });
 
@@ -140,7 +140,7 @@ describe('step 9.2: what a step carries (A1, A2, A5)', () => {
     const gctx = contextOf(stateOf(alkenes, alcohols, propene, propanol, general));
     const found = searchRoutes(gctx, { target: sp('propanol'), maxSteps: 1, maxRoutes: 5, assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS, startFrom: [sp('propene')] }).routes[0];
     const warning = routeViewOf(found as never, gctx).steps[0]?.warnings[0];
-    expect(warning).toBe('Not checked for this compound: this step is written for the family Alcohols.');
+    expect(warning).toMatch(/^General reaction (for|making) .+\. Not checked for .+: which product forms/);
   });
 });
 

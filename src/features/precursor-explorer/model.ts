@@ -5,6 +5,7 @@
 import {
   arrowWordsOf,
   backwardMovesInto,
+  chosenStartOf,
   createDescriber,
   DEFAULT_ROUTE_MAX_ROUTES,
   DEFAULT_TRAVERSAL_LIMITS,
@@ -15,6 +16,7 @@ import {
   type FoundRoute,
   type ProjectionContext,
   type RouteQuery,
+  type StepWordsAbout,
 } from '@/core/graph';
 import { primarySubstrateOf } from '@/core/indexes/navigator-rollup';
 import type { CanonicalState, Reaction, RecordRef, Route } from '@/core/schema';
@@ -98,7 +100,7 @@ function arrowPartsOf(ctx: ProjectionContext, reactionId: string, outcomeId: str
 }
 
 
-function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[]; readonly family?: string }): StepView {
+function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[]; readonly about?: StepWordsAbout }): StepView {
   const reaction = ctx.state.records.reaction[step.reactionId as never] as Reaction | undefined;
   const parts = arrowPartsOf(ctx, step.reactionId, step.outcomeId);
   const describer = createDescriber(ctx.state);
@@ -113,22 +115,34 @@ function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: 
     arrow: arrowWordsOf(parts),
     arrowAbove: parts.above,
     arrowBelow: parts.below,
-    warnings: (step.warnings ?? []).map((warning) => stepWarningWords(warning, step.family)),
+    warnings: (step.warnings ?? []).map((warning) => stepWarningWords(warning, step.about)),
     ...(limitations === '' ? {} : { limitations }),
   };
 }
 
-/** A found route in words: "3 steps from Ethanol" and its numbered steps, in the order the engine gave (the first step starts the route). */
-export function routeViewOf(route: FoundRoute, ctx: ProjectionContext): RouteView {
+/** What a step's warning is about: the families it was matched through and the compound going into it (`given`: the start, or the step before). */
+function aboutStep(step: FoundRoute['steps'][number], given: RecordRef, nameOf: (ref: RecordRef) => string): StepWordsAbout {
+  const compound = step.carriedIn.kind === 'species' ? step.carriedIn : given.kind === 'species' ? given : undefined;
+  return {
+    ...(step.carriedIn.kind === 'class' ? { reactantFamily: nameOf(step.carriedIn) } : {}),
+    ...(step.matchedThrough === undefined ? {} : { madeFamily: nameOf(step.matchedThrough) }),
+    ...(compound === undefined ? {} : { compound: nameOf(compound) }),
+  };
+}
+
+/** A found route in words: "3 steps from Ethanol" (the compound the student chose, when one was) and its numbered steps, in the engine's order. */
+export function routeViewOf(route: FoundRoute, ctx: ProjectionContext, startFrom: readonly RecordRef[] = []): RouteView {
   const describer = createDescriber(ctx.state);
   const nameOf = (ref: RecordRef): string => describer.describe(ref)?.name ?? ref.id;
   const first = route.steps[0];
+  const chosen = first === undefined ? undefined : chosenStartOf(ctx, first.carriedIn, startFrom);
   return {
     key: route.key,
     found: route.steps.map((step) => ({ reactionId: step.reactionId, outcomeId: step.outcomeId, conditionVariantIds: [...step.conditionVariantIds] })),
-    heading: routeSizeWords(route.steps.length, first === undefined ? undefined : nameOf(first.carriedIn)),
+    heading: routeSizeWords(route.steps.length, chosen === undefined ? undefined : nameOf(chosen)),
     steps: route.steps.map((step, index) => {
-      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, ...(step.matchedThrough === undefined ? {} : { family: nameOf(step.matchedThrough) }) });
+      const given = (index === 0 ? chosen : route.steps[index - 1]?.carriedOut) ?? step.carriedIn;
+      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, about: aboutStep(step, given, nameOf) });
       const start = step.carriedIn;
       const offer = index === 0 && route.steps.length >= DEFAULT_PRECURSOR_STEPS && (start.kind === 'species' || start.kind === 'class') && backwardMovesInto(ctx, start, new Set()).length > 0;
       return offer ? { ...view, continueFrom: { kind: start.kind, id: start.id } as SubstanceChoice } : view;

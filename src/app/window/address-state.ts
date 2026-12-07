@@ -22,9 +22,9 @@ export interface AddressHost {
 
 const EXPLORERS = ['reactions', 'precursors', 'reagents', 'named', 'mechanisms', 'syllabus'] as const;
 /** The record kind each page view's pages are. */
-const PAGE_KIND: Readonly<Record<string, string>> = { chapters: 'topic', reagents: 'reagent', named: 'named_reaction', mechanisms: 'mechanism' };
+export const PAGE_KIND: Readonly<Record<string, string>> = { chapters: 'topic', reagents: 'reagent', named: 'named_reaction', mechanisms: 'mechanism' };
 
-const openPageOf = (ui: NavigatorUiStores, view: string): string | null =>
+export const openPageOf = (ui: NavigatorUiStores, view: string): string | null =>
   view === 'chapters' ? ui.chapters.getState().chapterId : view === 'reagents' ? ui.reagents.getState().reagentId : view === 'named' ? ui.named.getState().openId : view === 'mechanisms' ? ui.mechanisms.getState().openId : null;
 
 export function currentAddress(mode: string, host: Pick<AddressHost, 'ui' | 'inspector'>): Address {

@@ -1,7 +1,7 @@
 /** Step 9.2 B: the bank runner's three results, NOT RUNNABLE, strict, maxSteps and condition (a hand-made dataset, no real names). */
 import { describe, expect, it } from 'vitest';
 import { chemClass, cl, reaction, sp, species, stateOf } from './graph-state';
-import { CaseSchema, runBank, runCase, type Case } from './accuracy-bank';
+import { CaseSchema, reportLines, runBank, runCase, type Case } from './accuracy-bank';
 
 const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
 const alcohols = chemClass('alcohol', 'Alcohols', 'functional_group');
@@ -78,5 +78,18 @@ describe('known failing may only shrink', () => {
     const report = runBank(state, [c({ id: 'p', expect: 'must_offer' })], { maxCount: 2, cases: [{ id: 'p', reason: 'was wrong once' }, { id: 'gone', reason: 'no such case any more' }] });
     expect(report.nowPassing).toEqual(['p']);
     expect(report.unknownKnown).toEqual(['gone']);
+  });
+});
+
+describe('9.2 polish e: PASS or FAIL per case, the state beside it', () => {
+  it('a passing must_offer case offered as fine reads PASS, not just WRONG', () => {
+    const known = { maxCount: 0, cases: [] };
+    const report = runBank(state, [c({ id: 'p', expect: 'must_offer' }), c({ id: 'f', expect: 'must_not_offer' }), c({ id: 'n', from: 'Unobtainium' })], known);
+    expect(report.verdicts).toEqual({ PASS: 1, FAIL: 1, NOT_RUNNABLE: 1 });
+    const lines = reportLines(report, known);
+    expect(lines[0]).toBe('accuracy bank: 3 cases: PASS 1, FAIL 1, NOT RUNNABLE 1');
+    expect(lines.some((l) => /^p\s+PASS\s+WRONG/.test(l))).toBe(true);
+    expect(lines.some((l) => /^f\s+FAIL\s+WRONG\s+offered as fine/.test(l))).toBe(true);
+    expect(lines.some((l) => /^n\s+NOT RUNNABLE/.test(l))).toBe(true);
   });
 });

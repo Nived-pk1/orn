@@ -10,7 +10,7 @@
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
 import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
 import { backwardMovesInto as allMovesInto, CLASS_LEVEL_MATCH_WARNING, type CarriedMove } from './moves';
-import { draftStep, rankRoutes, type RouteStepDraft } from './rank';
+import { draftStep, rankRoutes, selectivityRank, type RouteStepDraft } from './rank';
 
 /** Injected clock, kept out of the (serialisable) `RouteQuery` — same pattern as `traverse`'s `now`. */
 export interface SearchRoutesOptions {
@@ -34,6 +34,13 @@ function completes(ctx: ProjectionContext, ref: RecordRef, startFrom: readonly S
   return { ok: false, inferred: false };
 }
 
+/** The compound a found route starts from, as the student chose it: a listed species that satisfies a class reactant, else the reactant itself. */
+export function chosenStartOf(ctx: ProjectionContext, carriedIn: RecordRef, startFrom: readonly RecordRef[] | undefined): RecordRef {
+  if (carriedIn.kind !== 'class') return carriedIn;
+  const members = ctx.indexes.speciesInClass(carriedIn.id as ClassId, { transitive: true });
+  return (startFrom ?? []).find((start) => start.kind === 'species' && members.some((m) => m.id === start.id)) ?? carriedIn;
+}
+
 /** Under `only_listed_inputs`, every side input must be a listed starting material or already produced earlier in the (chronological) route; the route's own first substance is always available. */
 function onlyListedInputsHold(steps: readonly RouteStepDraft[], startFrom: readonly SubstanceRef[] | undefined): boolean {
   const available = new Set<string>((startFrom ?? []).map(refKey));
@@ -48,6 +55,17 @@ function onlyListedInputsHold(steps: readonly RouteStepDraft[], startFrom: reado
 
 const moveKey = (m: CarriedMove): string => `${m.reaction.id}|${m.outcome.id}|${refKey(m.carriedIn)}|${refKey(m.carriedOut)}`;
 const sideKey = (m: CarriedMove): string => m.sideInputs.map(refKey).join(',');
+
+/** Outcome rows of one reaction that give the same step (same start, side inputs, conditions and warnings) are one way: the best row stands for them. */
+function foldOutcomeRows(moves: readonly CarriedMove[]): CarriedMove[] {
+  const byStep = new Map<string, CarriedMove>();
+  for (const move of moves) {
+    const key = [move.reaction.id, refKey(move.carriedIn), sideKey(move), move.conditionVariantIds.join(','), move.warnings.join(',')].join('|');
+    const held = byStep.get(key);
+    if (held === undefined || selectivityRank(move.outcome.selectivity) < selectivityRank(held.outcome.selectivity)) byStep.set(key, move);
+  }
+  return [...byStep.values()];
+}
 
 /**
  * Step 9.2 A4 (rule b): an inferred class move is not offered when a stated card from the same start makes the same step: the stated reaction
@@ -99,7 +117,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
   /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
   const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
     const all = allMovesInto(c, ref, exclude);
-    const { kept, beaten } = statedBeatsInferred(c, all.filter((m) => !m.broader), query.startFrom);
+    const { kept, beaten } = statedBeatsInferred(c, foldOutcomeRows(all.filter((m) => !m.broader)), query.startFrom);
     // only moves the search could have offered are counted: asking "is there a longer route?" at the last step is not an offer
     if (count) {
       for (const m of all) if (m.broader) droppedBroader.add(moveKey(m));

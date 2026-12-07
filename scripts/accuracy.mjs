@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // npm run accuracy -- <export.orn.json>   (step 9.2 B4, plan G3)
-// Runs every data/accuracy/cases-*.json on a dataset file with the app's own route search and prints CLEAN / MARKED / WRONG / NOT RUNNABLE, every
-// WRONG case by id, and the known-failing list with its reasons. Read-only: the file is read here and nowhere else, nothing is written.
+// Runs every data/accuracy/cases-*.json on a dataset file with the app's own route search and prints PASS / FAIL / NOT RUNNABLE per case with how it is
+// offered (CLEAN / MARKED / WRONG), and the known-failing list with its reasons. Read-only: the file is read here and nowhere else, nothing is written.
 // Exit 0 always for a printed run (the publishing gate only prints in 9.2); 2 on usage; 1 when the file cannot be read or parsed.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,5 +43,4 @@ const known = KnownFailingSchema.parse(JSON.parse(readFileSync(join(dir, 'known-
 const report = runBank(state, cases, known);
 console.log(`quarantined on parse: ${parsed.result.quarantined.length}; records ${records.length}`);
 for (const line of reportLines(report, known)) console.log(line);
-for (const r of report.results) console.log(`${r.id.padEnd(9)} ${r.offering.padEnd(12)} ${r.passed ? 'pass' : 'FAIL'} ${r.detail}`);
 if (report.nowPassing.length > 0) console.log(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);

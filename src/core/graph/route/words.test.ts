@@ -9,7 +9,7 @@ const looksLikeCode = (text: string): boolean => /[a-z]+_[a-z]+|_|[A-Z]{4,}|\bid
 
 describe('stepWarningWords', () => {
   it('the class-level match has its plain words', () => {
-    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toMatch(/^Not checked for this compound/); // step 9.2 A2 replaced the older 'Matched through a class' words
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toMatch(/^General reaction .* is not checked\.$/); // step 9.2 polish a: new wording
   });
   it('every warning the engine can give has words of its own (not the fallback)', () => {
     const fallback = stepWarningWords('something nobody wrote words for');
@@ -61,12 +61,16 @@ describe('the counts in words', () => {
   });
 });
 
-describe('step 9.2: "not checked for this compound", with the family it went through (A2)', () => {
-  it('names the family', () => {
-    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING, 'Alkenes')).toBe('Not checked for this compound: this step is written for the family Alkenes.');
+describe('step 9.2 polish: general reaction for the REACTANT family, not checked for the chosen compound', () => {
+  const second = 'Not checked for Propene: which product forms from it is not checked.';
+  it('names the family the reaction is written for and the compound', () => {
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING, { reactantFamily: 'Alkenes', madeFamily: 'Alcohols', compound: 'Propene' })).toBe(`General reaction for Alkenes. ${second}`);
   });
-  it('without a family it still says it is not checked', () => {
-    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toBe('Not checked for this compound: this step is written for a whole family.');
+  it('a specific reactant with a family product names what it makes', () => {
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING, { madeFamily: 'Alcohols', compound: 'Propene' })).toBe(`General reaction making Alcohols. ${second}`);
+  });
+  it('without a compound the second sentence stays', () => {
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toBe('General reaction for a whole family. Not checked for a particular compound: which product forms is not checked.');
   });
 });
 

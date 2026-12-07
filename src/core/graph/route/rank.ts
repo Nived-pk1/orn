@@ -37,6 +37,8 @@ const SELECTIVITY_RANK: Readonly<Record<Outcome['selectivity'], number>> = {
   unspecified: 2,
 };
 
+export const selectivityRank = (selectivity: Outcome['selectivity']): number => SELECTIVITY_RANK[selectivity];
+
 function routeKey(steps: readonly FoundRouteStep[]): string {
   const parts = steps.flatMap((s) => [s.reactionId, s.outcomeId, s.carriedIn.id, s.carriedOut.id, s.conditionVariantIds.join(',')]);
   return `rte_${hashParts(parts)}`;

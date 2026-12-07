@@ -8,15 +8,31 @@ import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
 export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING];
 
-/** Step 9.2 A2: a class-level step is never shown as plain fact; it says it is not checked for this compound, and names the family when it is known. */
-const WARNING_WORDS: Readonly<Record<string, (family: string | undefined) => string>> = {
-  [CLASS_LEVEL_MATCH_WARNING]: (family) => (family === undefined ? 'Not checked for this compound: this step is written for a whole family.' : `Not checked for this compound: this step is written for the family ${family}.`),
+/** What a class-level step is written for, and the compound it is being asked about; every part is a record's name, and may be absent. */
+export interface StepWordsAbout {
+  /** The family of the step's reactant, when the reaction is written for a family there. */
+  readonly reactantFamily?: string;
+  /** The family the reaction makes, when the step was matched through its product. */
+  readonly madeFamily?: string;
+  /** The compound going into the step: the chosen start, or what the step before made. */
+  readonly compound?: string;
+}
+
+function classLevelWords(about: StepWordsAbout): string {
+  const written = about.reactantFamily !== undefined ? `for ${about.reactantFamily}` : about.madeFamily !== undefined ? `making ${about.madeFamily}` : 'for a whole family';
+  const unchecked = about.compound === undefined ? 'Not checked for a particular compound: which product forms is not checked.' : `Not checked for ${about.compound}: which product forms from it is not checked.`;
+  return `General reaction ${written}. ${unchecked}`;
+}
+
+/** Step 9.2 A2 (reworded in the polish): a class-level step is never shown as plain fact. */
+const WARNING_WORDS: Readonly<Record<string, (about: StepWordsAbout) => string>> = {
+  [CLASS_LEVEL_MATCH_WARNING]: classLevelWords,
 };
 
 const UNKNOWN_WARNING_WORDS = 'Check this step before relying on it.';
 
-export function stepWarningWords(warning: string, family?: string): string {
-  return WARNING_WORDS[warning]?.(family) ?? UNKNOWN_WARNING_WORDS;
+export function stepWarningWords(warning: string, about: StepWordsAbout = {}): string {
+  return WARNING_WORDS[warning]?.(about) ?? UNKNOWN_WARNING_WORDS;
 }
 
 const steps = (n: number): string => (n === 1 ? '1 step' : `${n} steps`);

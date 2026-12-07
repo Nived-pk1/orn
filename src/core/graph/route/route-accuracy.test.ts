@@ -1,6 +1,6 @@
 /** Step 9.2 A3, A4: broader-family moves leave the route list (counted), a stated card beats the inferred class move from the same start (counted), and an inferred step names the family it was matched through. */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_TRAVERSAL_LIMITS, searchRoutes, type RouteQuery } from '@/core/graph';
+import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_TRAVERSAL_LIMITS, chosenStartOf, searchRoutes, type RouteQuery } from '@/core/graph';
 import { chemClass, cl, contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
 import { rxnId } from '@/test-support/demo/reaction-kit';
 
@@ -59,5 +59,43 @@ describe('A4: stated beats inferred for the same start', () => {
     expect(step?.warnings.length).toBeGreaterThan(0);
     expect(step?.matchedThrough).toEqual({ kind: 'class', id: 'cls_alcohol' });
     expect(result.dropped?.stated).toBe(0);
+  });
+});
+
+describe('9.2 polish b: the compound the student chose is the start of the route', () => {
+  const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
+  const propene = species('propene', 'Propene', { classes: ['alkene'] });
+  const ctx = contextOf(stateOf(alkenes, propene));
+  it('a class reactant completed from a chosen member is headed by the member', () => {
+    expect(chosenStartOf(ctx, cl('alkene'), [sp('propene')])).toEqual(sp('propene'));
+  });
+  it('otherwise it is the reactant itself', () => {
+    expect(chosenStartOf(ctx, cl('alkene'), undefined)).toEqual(cl('alkene'));
+    expect(chosenStartOf(ctx, sp('propene'), [cl('alkene')])).toEqual(sp('propene'));
+  });
+});
+
+describe('9.2 polish c, d: outcome rows that give the same step are one way, and cost one node', () => {
+  const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
+  const halides = chemClass('halide', 'Haloalkanes', 'functional_group');
+  const propene = species('propene', 'Propene', { classes: ['alkene'] });
+  const build = (rows: number) => {
+    const elimination = reaction({ slug: 'elimination', name: 'Elimination', scope: 'generic', participants: [{ ref: cl('halide'), role: 'reactant' }], outcomes: Array.from({ length: rows }, (_, i) => ({ sel: i === rows - 1 ? ('major' as const) : ('minor' as const), products: [{ ref: sp('propene') }] })) });
+    return contextOf(stateOf(alkenes, halides, propene, elimination));
+  };
+  it('two outcome rows: one route, using the major row; the same nodes as one row', () => {
+    const one = searchRoutes(build(1), query({ target: sp('propene') }));
+    const two = searchRoutes(build(2), query({ target: sp('propene') }));
+    expect(two.routes).toHaveLength(1);
+    expect(two.routes[0]?.steps[0]?.outcomeId).toBe(build(2).state.records.reaction[rxnId('elimination')]?.outcomes[1]?.id);
+    expect(two.explored).toBe(one.explored);
+  });
+  it('left-out moves cost no node of the budget', () => {
+    const hydrocarbons = chemClass('hydrocarbon', 'Hydrocarbons', 'functional_group');
+    const sub = chemClass('alkene', 'Alkenes', 'functional_group', { parents: ['hydrocarbon'] });
+    const broad = reaction({ slug: 'cracking', name: 'Cracking', scope: 'generic', participants: [{ ref: cl('halide'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('hydrocarbon') }] }] });
+    const result = searchRoutes(contextOf(stateOf(hydrocarbons, sub, halides, broad)), query({ target: cl('alkene'), limits: { ...DEFAULT_TRAVERSAL_LIMITS, maxNodes: 1, maxEdges: 1 } }));
+    expect(result.dropped?.broader).toBe(1);
+    expect(result.truncation).toBeNull();
   });
 });

@@ -29,7 +29,7 @@ type Outcome =
   | { readonly kind: 'none' }
   | { readonly kind: 'running' }
   | { readonly kind: 'failed'; readonly message: string }
-  | { readonly kind: 'done'; readonly result: RouteSearchResult; readonly targetName: string; readonly maxSteps: number };
+  | { readonly kind: 'done'; readonly result: RouteSearchResult; readonly targetName: string; readonly maxSteps: number; readonly startFrom: readonly SubstanceChoice[] };
 
 const reactions = (n: number): string => (n === 1 ? '1 reaction' : `${n} reactions`);
 
@@ -93,7 +93,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     void ports.findRoutes(query, abort.signal).then((answer) => {
       if (mine !== serial.current) return;
       controller.current = null;
-      if (answer.ok) setOutcome({ kind: 'done', result: answer.result, targetName: name, maxSteps: now.maxSteps });
+      if (answer.ok) setOutcome({ kind: 'done', result: answer.result, targetName: name, maxSteps: now.maxSteps, startFrom: now.startFrom });
       else setOutcome({ kind: 'failed', message: answer.cancelled === true ? STOPPED : answer.message });
     });
   }, [ports, state, scopeOf, store, stop, nameOf, only]);
@@ -151,7 +151,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     if (ports.saveAsRoute !== undefined && target !== null && steps !== undefined) return { onSave: () => ports.saveAsRoute?.({ steps, target }) };
     return {};
   };
-  const found = outcome.kind === 'done' ? outcome.result.routes.map((route) => routeViewOf(route, ctx)) : [];
+  const found = outcome.kind === 'done' ? outcome.result.routes.map((route) => routeViewOf(route, ctx, outcome.startFrom)) : [];
   const resultLine =
     outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeCountWords(outcome.result.routes.length)) : outcome.kind === 'failed' ? outcome.message : '';
   const line = resultLine !== '' ? resultLine : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;

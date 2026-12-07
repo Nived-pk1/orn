@@ -126,9 +126,13 @@ export function runCase(state: CanonicalState, c: Case, ctx = contextOf(state)):
   }
 }
 
+export type Verdict = 'PASS' | 'FAIL' | 'NOT_RUNNABLE';
+const verdictOf = (r: CaseResult): Verdict => (r.offering === 'NOT_RUNNABLE' ? 'NOT_RUNNABLE' : r.passed ? 'PASS' : 'FAIL');
+
 export interface BankReport {
   readonly results: readonly CaseResult[];
   readonly counts: Readonly<Record<Offering, number>>;
+  readonly verdicts: Readonly<Record<Verdict, number>>;
   /** Cases that failed and are not on the known-failing list. */
   readonly newFailures: readonly CaseResult[];
   /** Known-failing cases that now pass (the list must shrink: remove them). */
@@ -142,11 +146,14 @@ export function runBank(state: CanonicalState, cases: readonly Case[], known: Kn
   const results = cases.map((c) => runCase(state, c, ctx));
   const counts: Record<Offering, number> = { CLEAN: 0, MARKED: 0, WRONG: 0, NOT_RUNNABLE: 0 };
   for (const r of results) counts[r.offering] += 1;
+  const verdicts: Record<Verdict, number> = { PASS: 0, FAIL: 0, NOT_RUNNABLE: 0 };
+  for (const r of results) verdicts[verdictOf(r)] += 1;
   const knownIds = new Set(known.cases.map((k) => k.id));
   const byId = new Map(results.map((r) => [r.id, r]));
   return {
     results,
     counts,
+    verdicts,
     // a NOT RUNNABLE case is counted and printed, not a failure of the product (the dataset lacks the names)
     newFailures: results.filter((r) => !r.passed && r.offering !== 'NOT_RUNNABLE' && !knownIds.has(r.id)),
     nowPassing: known.cases.filter((k) => byId.get(k.id)?.passed === true).map((k) => k.id),
@@ -154,13 +161,16 @@ export function runBank(state: CanonicalState, cases: readonly Case[], known: Kn
   };
 }
 
-/** Plain lines for a run: counts, every WRONG case by id, the known-failing list with reasons. */
+const words = (value: string): string => value.replace('_', ' ');
+
+/** Plain lines for a run: PASS / FAIL / NOT RUNNABLE counts, one line per case with how it was offered, the known-failing list with reasons. */
 export function reportLines(report: BankReport, known: KnownFailing): string[] {
+  const v = report.verdicts;
   const c = report.counts;
   return [
-    `accuracy bank: ${report.results.length} cases: CLEAN ${c.CLEAN}, MARKED ${c.MARKED}, WRONG ${c.WRONG}, NOT RUNNABLE ${c.NOT_RUNNABLE}`,
-    `WRONG: ${report.results.filter((r) => r.offering === 'WRONG').map((r) => r.id).join(', ') || 'none'}`,
-    `failing (not NOT RUNNABLE): ${report.results.filter((r) => !r.passed && r.offering !== 'NOT_RUNNABLE').map((r) => `${r.id} (${r.detail})`).join('; ') || 'none'}`,
+    `accuracy bank: ${report.results.length} cases: PASS ${v.PASS}, FAIL ${v.FAIL}, NOT RUNNABLE ${v.NOT_RUNNABLE}`,
+    `how the routes are offered: CLEAN (not offered) ${c.CLEAN}, MARKED (not checked) ${c.MARKED}, WRONG (as fine) ${c.WRONG}`,
+    ...report.results.map((r) => `${r.id.padEnd(9)} ${words(verdictOf(r)).padEnd(13)}${r.offering === 'NOT_RUNNABLE' ? '' : r.offering.padEnd(8)}${r.detail}`.trimEnd()),
     `known failing (${known.cases.length}, may only shrink, max ${known.maxCount}):`,
     ...known.cases.map((k) => `  ${k.id}: ${k.reason}`),
   ];
