@@ -78,6 +78,20 @@ describe('the data says otherwise', () => {
     expect(result.dropped?.statedOther).toBeUndefined();
   });
 
+  it('alternative reagents: an example made with one of them says nothing about what the others give', () => {
+    const general = reaction({ slug: 'halogenation', name: 'Halogenation', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }, { ref: sp('bromine'), role: 'reagent' }, { ref: sp('chlorine'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const withReagents = (slug: string, ...reagents: string[]) => ({
+      ...reaction({ slug, name: slug, scope: 'specific', participants: [{ ref: sp('propene'), role: 'reactant' }, ...reagents.map((one) => ({ ref: sp(one), role: 'reagent' as const }))], outcomes: [{ sel: 'major', products: [{ ref: sp('propan-2-ol') }] }] }),
+      instanceOfId: rxnId('halogenation'),
+    });
+    const verdict = (example: Reaction) => {
+      const ctx = contextOf(stateOf(alkenes, alcohols, propene, one, two, species('bromine', 'Bromine'), species('chlorine', 'Chlorine'), general, example));
+      return productVerdict(verdictContextOf(ctx), general, general.participants[0]?.id ?? '', 'spc_propene', 'spc_propan-1-ol');
+    };
+    expect(verdict(withReagents('bromo', 'bromine'))).toBe('not_checked');
+    expect(verdict(withReagents('both', 'bromine', 'chlorine'))).toBe('other'); // it used everything the reaction lists
+  });
+
   it('a second family reactant: an example with one partner says nothing about another partner', () => {
     const ester = reaction({ slug: 'ester', name: 'Esterification', scope: 'generic', participants: [{ ref: cl('acid'), role: 'reactant' }, { ref: cl('alcohol'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('ester') }] }] });
     const ethyl = {

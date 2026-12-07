@@ -31,12 +31,15 @@ const coversByFamily = (ctx: VerdictContext, reaction: Reaction, speciesId: stri
   reaction.outcomes.some((o) => o.products.some((p) => p.ref.kind === 'class' && ctx.isMember(p.ref.id, speciesId)));
 
 /**
- * Whether the data says this start gives something else. An example with one partner says nothing about another partner, so this is only
- * judged when the carried compound is the reaction's ONLY reactant written as a family.
+ * Whether an example was run with everything the reaction lists beside the carried compound. One made with one of several reagents, or with
+ * one partner of a family, says nothing about what the others give.
  */
+const usedEverything = (reaction: Reaction, participantId: string, taker: Reaction): boolean =>
+  reaction.participants.every((p) => p.id === participantId || p.role === 'spectator' || taker.participants.some((own) => own.ref.id === p.ref.id));
+
+/** Whether the data says this start gives something else. */
 function saysOtherwise(ctx: VerdictContext, reaction: Reaction, participantId: string, takers: readonly Reaction[], targetId: string): boolean {
-  const partnerVaries = reaction.participants.some((p) => p.role === 'reactant' && p.id !== participantId && p.ref.kind === 'class');
-  return !partnerVaries && takers.some((taker) => !coversByFamily(ctx, taker, targetId));
+  return takers.some((taker) => usedEverything(reaction, participantId, taker) && !coversByFamily(ctx, taker, targetId));
 }
 
 export function reactantVerdict(ctx: VerdictContext, reaction: Reaction, participantId: string, speciesId: string): ReactantVerdict {

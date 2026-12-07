@@ -30,7 +30,7 @@ describe('a general reaction in the direct list, for a chosen starting compound'
     expect(lines(build(withLimits(limit(family, 'cls_alkene'))))).toEqual(['The data says this reaction does not fit Propene. Too crowded.']);
   });
   it('an example that gives something else is said', () => {
-    const other = { ...reaction({ slug: 'mk', name: 'Hydration', scope: 'specific', participants: [{ ref: sp('propene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propan-2-ol') }] }] }), instanceOfId: rxnId('oxo') };
+    const other = { ...reaction({ slug: 'mk', name: 'Hydration', scope: 'specific', participants: [{ ref: sp('propene'), role: 'reactant' }, { ref: sp('borane'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propan-2-ol') }] }] }), instanceOfId: rxnId('oxo') };
     expect(lines(build(general, other))).toEqual(['The data says Propene gives a different product here.']);
   });
 });

@@ -172,8 +172,9 @@ It extends rule b (stated beats inferred). The records that speak for a start co
 as a minor, trace or non-main product: the route is kept and says "Gives <target> only as a minor product." If those records exist and none
 gives the target: OTHER, the route is removed and counted. A record that makes a FAMILY containing the target says nothing either way.
 
-Narrowing, to be confirmed: OTHER is judged only when the carried compound is the only reactant of the general reaction written as a family.
-Otherwise "ethanoic acid + ethanol gives ethyl ethanoate" would remove "ethanoic acid to methyl ethanoate", which is a valid esterification.
+Narrowing, to be confirmed: an example counts AGAINST a target only if it used everything the general reaction lists beside the carried
+compound (reactants, reagents, catalysts, solvents; not spectators). Without it the real data removes benzene to chlorobenzene (the examples
+of arene halogenation are bromination and exhaustive chlorination) and "ethanoic acid + ethanol" removes the way to methyl ethanoate.
 
 A matching limit with a `condition` is shown on the step: "Limit <condition>: <compound> <does not react | reacts in another way | gives a
 different product>. <note>".
