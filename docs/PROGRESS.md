@@ -7598,3 +7598,26 @@ Answers to the plan's questions:
   (100), long tasks over 100 ms at boot (worst 398 ms) and import (1,277 ms). Real data: route search 9 to 14 ms, default time budget 12 ms.
   Rule (b) would remove 221 of 2,247 inferred moves; rule (j): 320 species with an unstated pattern family, 2 with a rejected stated one.
 - Not measured: brotli (needs the live address), item 113 alone, items 126/203/211/217 (not seen). WebKit stress import did not finish in 500 s.
+- REVIEWER (2026-12-06): 9.1 accepted as measurement. Answers:
+  1) Live Study address: take it from RELEASE.md and the wrangler config (it is what the Access check uses); no need to ask the owner.
+  2) Stress overview layout (1.9 to 2.4 s, over the 2 s hard timeout in 2 shapes) and the long tasks at boot (398 ms) and during import
+     (1,277 ms) go to 9.10 as FIX items. The WebKit stress import that had not finished after 500 s is the FIRST 9.10 item and blocks the
+     Phase 9 DoD ('stress tier usable').
+  3) Route search time budget (12 ms): NOT raised in 9.2. First make truncation visible to the student (nothing silent: 'search stopped
+     early, more routes may exist'), apply 9.2's pruning, then re-measure the three real-data searches. If they still stop early, propose
+     a number with the measurements; the reviewer decides.
+  4) Item 113 and watch items 126, 203, 211, 217 stay on the list as watch, marked 'not seen in 9.1'.
+  5) Rule (j) found 320 species with a pattern family that is not stated: families from structure are needed (9.3/9.4), but NOT switched
+     on until the owner reviews the list of changes.
+  6) Content: the content chat finished haloalkanes (`fable-work/accuracy/`). The reviewer tested its nine new haloalkane sub-family
+     patterns with the app's own RDKit on all 622 species of the 30 Nov export: all parse and pick the right compounds. But 'Primary
+     haloalkanes' also catches chloroethanoic acid, 3-chloropropanoic acid, 4-chlorobutanoic acid, bromopropanone, bromoethanal, ethyl
+     chloroethanoate, ethyl bromoethanoate and 2-chloroethanol. So a sub-family from a pattern must ALSO require membership of its parent
+     family, and the other groups those compounds carry are 9.5's job. These classes are data for 9.3, not 9.2.
+  7) JEE Advanced exclusions CONFIRMED from the official syllabus (jeeadv.ac.in, 2025 syllabus, 'same as 2024'): nucleophilic aromatic
+     substitution 'excluding benzyne mechanism and cine substitution'; stereoisomers 'R,S and E,Z configurations excluded'; Polymers and
+     Chemistry in Everyday Life are IN JEE Advanced. For 9.10b.
+- Check failures of 9.1 (2026-12-07 re-run): `npm run check` at default workers (4) on an idle machine (16 cores, 16 GB): green twice in a
+  row, 885 files passed, 1 skipped; 9,371 tests passed, 1 skipped (07:37 and 07:49; 606 s and 603 s). The four named files also pass with
+  16 busy-loop processes running beside them. NOT reproduced, so no cause is proven and NO code changed. Most likely cause (unproven): the
+  9.1 measure scripts (stress browser, 16-core builds) ran beside the check. Rule kept for every later run: nothing else runs beside a check.
