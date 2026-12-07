@@ -153,6 +153,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     return {};
   };
   const found = outcome.kind === 'done' ? outcome.result.routes.map((route) => routeViewOf(route, ctx, outcome.startFrom)) : [];
+  const startName = outcome.kind === 'done' && outcome.startFrom.length > 0 ? outcome.startFrom.map((one) => nameOf(one.kind, one.id)).join(' or ') : undefined;
   const resultLine =
     outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeCountWords(outcome.result.routes.length)) : outcome.kind === 'failed' ? outcome.message : '';
   const line = resultLine !== '' ? resultLine : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;
@@ -210,7 +211,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
               <p className={styles.resultLine}>{resultLine}</p>
               {outcome.kind === 'done' && outcome.result.truncation !== null ? <p className={styles.muted}>{truncationWords(outcome.result.truncation, outcome.maxSteps)}</p> : null}
               {outcome.kind === 'done' ? droppedWords(outcome.result.dropped).map((line) => <p key={line} className={styles.muted}>{line}</p>) : null}
-              <FoundRoutes routes={found} ports={ports} selected={selected} extrasOf={foundExtras} onContinue={continueFrom} />
+              <FoundRoutes routes={found} startName={startName} ports={ports} selected={selected} extrasOf={foundExtras} onContinue={continueFrom} />
             </section>
           )}
         </>

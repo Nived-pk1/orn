@@ -2,7 +2,7 @@
  * The two verdict functions (step 9.3). Pure. Nothing here knows any reaction or compound by name: limits, named examples (`instanceOfId`),
  * the `complete` statement and the carbon change are all data.
  */
-import type { Reaction, ReactionLimit } from '../schema';
+import type { Reaction, ReactionLimit, RecordRef } from '../schema';
 import type { ProductVerdict, ReactantVerdict, VerdictContext } from './contracts';
 
 /** Whether the limit's condition on the compound holds; undefined when nobody can say. */
@@ -20,10 +20,30 @@ const examplesOf = (ctx: VerdictContext, reaction: Reaction): Reaction[] =>
     .flatMap((id) => ctx.state.records.reaction[id as never] ?? []);
 
 const takes = (reaction: Reaction, speciesId: string): boolean => reaction.participants.some((p) => p.role === 'reactant' && p.ref.id === speciesId);
-/** How the reaction itself says it gives the compound: as a main product, only as a minor or non-main one, or not at all. */
-export function givenAs(reaction: Reaction, speciesId: string): 'main' | 'minor' | 'no' {
-  const rows = reaction.outcomes.flatMap((o) => o.products.filter((p) => p.ref.id === speciesId).map((p) => p.role === 'main' && o.selectivity !== 'minor' && o.selectivity !== 'trace'));
-  return rows.length === 0 ? 'no' : rows.includes(true) ? 'main' : 'minor';
+/** Best first: a record that gives the compound in several ways is said by the best of them. */
+const GIVEN_ORDER = ['main', 'minor', 'coproduct', 'byproduct'] as const;
+type Given = (typeof GIVEN_ORDER)[number];
+const bestOf = (all: readonly (Given | 'no')[]): Given | 'no' => GIVEN_ORDER.find((one) => all.includes(one)) ?? 'no';
+
+/** How the reaction itself says it gives the compound. `minor`: its main product, but only in a minor or trace outcome. */
+export function givenAs(reaction: Reaction, speciesId: string): Given | 'no' {
+  return bestOf(reaction.outcomes.flatMap((o) => o.products.filter((p) => p.ref.id === speciesId).map((p): Given => (p.role !== 'main' ? p.role : o.selectivity === 'minor' || o.selectivity === 'trace' ? 'minor' : 'main'))));
+}
+
+/** The main products of the first outcome that gives the compound as a coproduct. */
+export function mainBeside(reactions: readonly Reaction[], speciesId: string): readonly RecordRef[] {
+  for (const outcome of reactions.flatMap((r) => r.outcomes)) {
+    if (!outcome.products.some((p) => p.ref.id === speciesId && p.role === 'coproduct')) continue;
+    const main = outcome.products.filter((p) => p.role === 'main').map((p) => ({ kind: p.ref.kind, id: p.ref.id }) as RecordRef);
+    if (main.length > 0) return main;
+  }
+  return [];
+}
+
+/** The records that speak for THIS start: the reaction itself when it is written for it, and its named examples that take it. */
+export function takersOf(ctx: VerdictContext, reaction: Reaction, participantId: string, startId: string): readonly Reaction[] {
+  const own = reaction.participants.find((p) => p.id === participantId)?.ref.id === startId ? [reaction] : [];
+  return [...own, ...examplesOf(ctx, reaction).filter((example) => takes(example, startId))];
 }
 
 /** The reaction names a family product the compound belongs to: it does not say whether this compound forms. */
@@ -75,12 +95,9 @@ function carbonRefuses(ctx: VerdictContext, reaction: Reaction, participantId: s
 }
 
 export function productVerdict(ctx: VerdictContext, reaction: Reaction, participantId: string, startId: string, targetId: string): ProductVerdict {
-  // the records that speak for THIS start: the reaction itself when it is written for it, and its named examples that take it
-  const own = reaction.participants.find((p) => p.id === participantId)?.ref.id === startId ? [reaction] : [];
-  const takers = [...own, ...examplesOf(ctx, reaction).filter((example) => takes(example, startId))];
-  const given = takers.map((taker) => givenAs(taker, targetId));
-  if (given.includes('main')) return 'stated';
-  if (given.includes('minor')) return 'minor';
+  const takers = takersOf(ctx, reaction, participantId, startId);
+  const given = bestOf(takers.map((taker) => givenAs(taker, targetId)));
+  if (given !== 'no') return given === 'main' ? 'stated' : given;
   if (saysOtherwise(ctx, reaction, participantId, takers, targetId)) return 'other';
   return carbonRefuses(ctx, reaction, participantId, startId, targetId) ? 'refused' : 'not_checked';
 }

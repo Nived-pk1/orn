@@ -253,6 +253,8 @@ export interface FoundRouteStep {
   readonly warnings: readonly string[];
   /** Step 9.2: the family the step was matched through when it is a class-level step; the student is told "not checked for this compound". */
   readonly matchedThrough?: RecordRef;
+  /** Step 9.3d: the main products beside a target that is only a coproduct of this step. */
+  readonly alongside?: readonly RecordRef[];
   /** Step 9.3: nothing states which product this step gives from the compound going into it. */
   readonly productNotChecked?: true;
   /** Step 9.3: a limit that matches the compound but holds only under its stated condition; shown with the step. */

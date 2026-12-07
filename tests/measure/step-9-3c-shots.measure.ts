@@ -69,7 +69,7 @@ for (const [kind, options] of [['desktop', { viewport: { width: 1280, height: 80
   await open(page);
 
   let view = await search(page, 'Propan-1-ol', 'Propene');
-  const folded = view.locator('summary').filter({ hasText: 'Not checked for this compound' });
+  const folded = view.locator('summary').filter({ hasText: /Not checked for this compound|unchecked route/ });
   await shot(page, folded, `${kind}-fold-closed`);
   await folded.click();
   await shot(page, folded, `${kind}-fold-open`);

@@ -4,11 +4,11 @@
  */
 import type { LimitEffect } from '../../schema';
 import type { Truncation } from '../contracts';
-import { MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
+import { BYPRODUCT_WARNING, COPRODUCT_WARNING, MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
-export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING];
+export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING, COPRODUCT_WARNING, BYPRODUCT_WARNING];
 
 /** What a class-level step is written for, and the compound it is being asked about; every part is a record's name, and may be absent. */
 export interface StepWordsAbout {
@@ -20,6 +20,8 @@ export interface StepWordsAbout {
   readonly compound?: string;
   /** What the step makes. */
   readonly product?: string;
+  /** The main product made beside it, when it is only a coproduct. */
+  readonly alongside?: string;
 }
 
 function classLevelWords(about: StepWordsAbout): string {
@@ -34,6 +36,8 @@ const WARNING_WORDS: Readonly<Record<string, (about: StepWordsAbout) => string>>
   // step 9.3: the reaction fits the compound, but nothing states which product it gives
   [PRODUCT_NOT_CHECKED_WARNING]: (about) => `Fits ${about.compound ?? 'this compound'}; which product forms is not checked.`,
   [MINOR_PRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} only as a minor product.`,
+  [COPRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} alongside ${about.alongside ?? 'another product'}.`,
+  [BYPRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} only as a by-product.`,
 };
 
 const LIMIT_EFFECT_WORDS: Readonly<Record<LimitEffect, string>> = { no_reaction: 'does not react', other_reaction: 'reacts in another way', other_product: 'gives a different product' };
@@ -78,6 +82,16 @@ export const noRouteWords = (targetName: string, maxSteps: number): string => `N
 
 /** "3 steps from Ethanol" (the first substance of the route), or just "3 steps". */
 export const routeSizeWords = (stepCount: number, startName: string | undefined): string => (startName === undefined ? steps(stepCount) : `${steps(stepCount)} from ${startName}`);
+
+/**
+ * Study's closed line over the routes nothing has checked. Step 9.3d: when it holds EVERY route it says why the list looks empty; a bare
+ * count is enough only when checked routes stand above it. `start`: the chosen starting compounds in words, if any.
+ */
+export function foldedRoutesWords(folded: number, listed: number, start: string | undefined): string {
+  if (listed > 0) return `Not checked for this compound (${folded})`;
+  const lead = folded === 1 ? 'This route is not' : 'None of these routes is';
+  return `${lead} checked${start === undefined ? '' : ` for ${start}`} yet. Show ${folded === 1 ? '1 unchecked route' : `${folded} unchecked routes`}`;
+}
 
 const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);
 

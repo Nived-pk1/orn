@@ -39,7 +39,7 @@ export { reagentExplorerProjection } from './reagent-explorer';
 export { namedReactionsProjection } from './named-reactions';
 export { mechanismsProjection } from './mechanisms';
 export { syllabusProjection } from './syllabus';
-export { backwardMovesInto, chosenStartOf, conditionalLimitWords, directStepLines, droppedWords, noRouteWords, routeCountWords, routeSizeWords, searchRoutes, speciesUseLines, stepWarningWords, truncationWords } from './route';
+export { backwardMovesInto, chosenStartOf, conditionalLimitWords, directStepLines, droppedWords, foldedRoutesWords, noRouteWords, routeCountWords, routeSizeWords, searchRoutes, speciesUseLines, stepWarningWords, truncationWords } from './route';
 export type { SearchRoutesOptions, StepWordsAbout } from './route';
 export type {
   Step,

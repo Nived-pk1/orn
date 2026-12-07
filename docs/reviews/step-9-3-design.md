@@ -169,10 +169,11 @@ Choices made while building (for the reviewer to confirm):
 
 It extends rule b (stated beats inferred). The records that speak for a start compound are the reaction itself when written for it, and its
 `instanceOfId` examples that take it. If one gives the target as a main product (not a minor or trace outcome): STATED. If it is given only
-as a minor, trace or non-main product: the route is kept and says "Gives <target> only as a minor product." If those records exist and none
+otherwise: the route is kept and says so by role (9.3d): "Gives <target> only as a minor product." (the main product of a minor or trace
+outcome), "Gives <target> alongside <main product>." (coproduct) or "Gives <target> only as a by-product." If those records exist and none
 gives the target: OTHER, the route is removed and counted. A record that makes a FAMILY containing the target says nothing either way.
 
-Narrowing, to be confirmed: an example counts AGAINST a target only if it used everything the general reaction lists beside the carried
+Narrowing, confirmed by the reviewer (2026-12-07 evening): an example counts AGAINST a target only if it used everything the general reaction lists beside the carried
 compound (reactants, reagents, catalysts, solvents; not spectators). Without it the real data removes benzene to chlorobenzene (the examples
 of arene halogenation are bromination and exhaustive chlorination) and "ethanoic acid + ethanol" removes the way to methyl ethanoate.
 

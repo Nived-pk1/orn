@@ -9,6 +9,7 @@ import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
 import { judgeRoute, verdictContextOf } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
+import type { RouteStepDraft } from './rank';
 import { conditionalLimitWords, refusalWords, stepWarningWords } from './words';
 
 type Data = Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>;
@@ -39,9 +40,10 @@ export function directStepLines(ctx: ProjectionContext, reactionId: string, targ
     const step = { reactionId: reaction.id, outcomeId: outcome.id, conditionVariantIds: [], carriedIn: { kind: ref.kind, id: ref.id }, carriedOut: target, sideInputs: [], warnings: [CLASS_LEVEL_MATCH_WARNING], selectivity: outcome.selectivity, lifecycle: reaction.review.lifecycle };
     const judged = judgeRoute(ctx, [step], compound);
     if (!judged.ok) return [refusalWords(judged.why, nameOf(compound), judged.note === undefined ? undefined : names(ctx).plain(judged.note))];
-    const shown = judged.steps[0] ?? step;
-    const about = { reactantFamily: nameOf(ref), compound: nameOf(compound), product: nameOf(target) };
-    return [...shown.warnings.map((warning) => stepWarningWords(warning, about)), ...('conditionalLimit' in shown && shown.conditionalLimit !== undefined ? limitLine(ctx, shown.conditionalLimit, nameOf(compound)) : [])];
+    const shown: RouteStepDraft = judged.steps[0] ?? step;
+    const beside = shown.alongside === undefined ? {} : { alongside: shown.alongside.map(nameOf).join(' and ') };
+    const about = { reactantFamily: nameOf(ref), compound: nameOf(compound), product: nameOf(target), ...beside };
+    return [...shown.warnings.map((warning) => stepWarningWords(warning, about)), ...(shown.conditionalLimit !== undefined ? limitLine(ctx, shown.conditionalLimit, nameOf(compound)) : [])];
   }
   return [];
 }

@@ -9,7 +9,7 @@ import type { Reaction } from '@/core/schema';
 import { chemClass, cl, contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
 import { rxnId } from '@/test-support/demo/reaction-kit';
 import { productVerdict } from '../../applicability';
-import { MINOR_PRODUCT_WARNING, verdictContextOf } from './applicability';
+import { BYPRODUCT_WARNING, MINOR_PRODUCT_WARNING, verdictContextOf } from './applicability';
 
 const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
 const alcohols = chemClass('alcohol', 'Alcohols', 'functional_group');
@@ -62,12 +62,12 @@ describe('the data says otherwise', () => {
     expect(stepsOf(ctx)).toEqual([{ id: 'rxn_trace', warnings: [MINOR_PRODUCT_WARNING] }]);
   });
 
-  it('(c) a product that is not a main product: the general route is kept, with the minor-product warning', () => {
+  it('(c) a by-product: the general route is kept, and says by-product', () => {
     const ctx = build(example('side', 'propene', 'propan-1-ol', { role: 'byproduct' }));
-    expect(verdictOf(ctx)).toBe('minor');
+    expect(verdictOf(ctx)).toBe('byproduct');
     const steps = stepsOf(ctx);
     expect(steps.map((s) => s.id)).toEqual([hydration.id]);
-    expect(steps[0]?.warnings).toContain(MINOR_PRODUCT_WARNING);
+    expect(steps[0]?.warnings).toContain(BYPRODUCT_WARNING);
   });
 
   it('(d) an example from a different start changes nothing for this one', () => {

@@ -7730,3 +7730,10 @@ Amendment (CLAUDE.md section 7; reviewer approved the design with two verdicts):
 only), after the two small changes of §1." (Claude outputs/ORN_SONNET_9.3d_PROMPT.md: narrowing confirmed; words by product role; family
 reactions in the direct list and inspector = step 9.3e, plan only; hydrogen decided by the content chat; Study fold stays closed but explains
 itself when it holds every route.)
+
+## Step 9.3d (2026-12-07): words by product role, the fold explains itself
+
+Amendment (CLAUDE.md section 7; reviewer answer 2): `ProductVerdict` gains `coproduct` and `byproduct`; optional `FoundRouteStep.alongside`.
+No schema change. ADR-051 addendum 2.
+- RED first: `× coproduct`, `× byproduct`, `× no two roles share their words`, `× (c) a by-product`; `× Study: when every route is folded`, `× Study: one route, and folded`.
+- Packet section 11: 3 example cards whose conditions differ from their general reaction.

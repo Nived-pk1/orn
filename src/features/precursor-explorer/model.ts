@@ -134,6 +134,7 @@ function aboutStep(step: FoundRoute['steps'][number], given: RecordRef, nameOf: 
     ...(step.matchedThrough === undefined ? {} : { madeFamily: nameOf(step.matchedThrough) }),
     ...(compound === undefined ? {} : { compound: nameOf(compound) }),
     product: nameOf(step.carriedOut),
+    ...(step.alongside === undefined ? {} : { alongside: step.alongside.map(nameOf).join(' and ') }),
   };
 }
 

@@ -218,3 +218,22 @@ The published dataset can stay version 3; the new app migrates it on load.
 4. Hydrogen: "the content chat changes only the over-the-arrow ones" cannot be read off the app: on the card 80 of 81 are over the arrow,
    in the full equation all 81 are on the left. Which view did you mean, or does the content chat decide per reaction?
 5. Study's fold: keep it closed by default when it holds **every** route?
+
+## 11. After the verdict (9.3d, 2026-12-07)
+**Built, tests first.** Words by product role: minor, "alongside <main product>", by-product (`route-role-words.test.ts` walks the schema's
+role list). A record that gives the target several ways is said by the best: main, then minor, coproduct, by-product. Study's fold: when it
+holds every route it reads "None of these routes is checked for <start> yet. Show N unchecked routes"; with one route, "This route is not
+checked for <start> yet. Show 1 unchecked route" (the singular is my wording); with no chosen start, no "for <start>".
+
+**Examples whose conditions differ from every condition variant of their general reaction** (30 Nov export; no data changed). 205
+`instanceOfId` examples; 142 state a structured condition, 63 state none and cannot be compared. Compared: medium, temperature (as numbers;
+a word against a number is not counted), light, pressure, atmosphere, dryness, solvent character, activation. NOT compared: free-text
+conditions and which reagents were used. No example states light or electrolysis that its general reaction never mentions.
+- Toluene from heptane (catalytic reforming) (`rxn_heptane-to-toluene`) under "Aromatisation (reforming) of alkanes": clashes on temperature. Card: temperature 873 K. General: (stages): temperature 500 C; pressure 10 to 20 atm
+- Benzene from hexane (catalytic reforming) (`rxn_hexane-to-benzene`) under "Aromatisation (reforming) of alkanes": clashes on temperature. Card: temperature 873 K. General: (stages): temperature 500 C; pressure 10 to 20 atm
+- (R)-2-Bromobutane hydrolysed by the SN1 route (racemisation) (`rxn_r-2-bromobutane-sn1`) under "Hydrolysis of haloalkanes to alcohols": clashes on medium. Card: medium neutral; solventCharacter aqueous. General: (stages): medium basic; solventCharacter aqueous
+
+The reviewer's own case: in this export `rxn_benzene-chlorine-addition` (chlorine, UV light) has **no** `instanceOfId`, so it is not filed
+under arene halogenation. The content chat should check it in the current Studio data.
+
+Screenshots (`screenshots/9.3d/`, git-ignored, each opened): `{desktop,pixel7}-fold-closed`, `-fold-open`.

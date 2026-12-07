@@ -78,6 +78,21 @@ describe('routes not checked for this compound (section 7, Study default)', () =
     expect(screen.getByRole('list', { name: 'Routes' }).querySelectorAll(':scope > li')).toHaveLength(1);
   });
 
+  it('Study: when every route is folded, the closed line explains itself and names the start', async () => {
+    setup(choices as never, { state: stateOf(...records, hydration, unchecked), edition: 'study' });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    const summary = await screen.findByText('None of these routes is checked for Propene yet. Show 2 unchecked routes');
+    expect(summary.tagName).toBe('SUMMARY');
+    expect((summary.closest('details') as HTMLDetailsElement).open).toBe(false);
+    expect(screen.queryByText(/^Not checked for this compound \(/)).toBeNull();
+  });
+
+  it('Study: one route, and folded: the same, in the singular', async () => {
+    setup(choices as never, { state: stateOf(...records, hydration), edition: 'study' });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByText('This route is not checked for Propene yet. Show 1 unchecked route')).toBeTruthy();
+  });
+
   it('Studio: every route is open, in one list', async () => {
     await search('studio');
     expect(screen.queryByText(/^Not checked for this compound \(/)).toBeNull();
