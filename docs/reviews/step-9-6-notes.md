@@ -1,8 +1,7 @@
 # Step 9.6 notes: written formula for species with no carbon, or a salt with one (2026-12-07, autonomous run)
 
 ## Resume point
-Code committed (13baa30), check green once on it (893 files / 9,420 tests, 606 s). Left: a second green check, deploy
-(Study then Studio), live specs, Access check, record versions. Screenshots taken (screenshots/9.6/, git-ignored).
+Closed: code 13baa30, checks green twice, deployed (Study 4ce7f32c, Studio 9189ebf2), live specs green, Access check done. Nothing left but review.
 
 ## What was built
 - Core rule (data only, no names): `writtenFormulaRule(speciesKind, carbonCount)` in `src/core/graph/equation-term.ts`:

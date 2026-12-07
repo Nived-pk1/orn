@@ -7643,3 +7643,4 @@ Answers to the plan's questions:
 - Check: green once on the code (893 files / 9,420 tests, 606 s), a second run before the deploy. Sizes: Study 341,749 gzip (START 341,458: +291), Studio 345.71 kB (START 345,438). `npm audit --omit=dev`: 0.
 - Screenshots: KMnO4, NaBH4, KCN, H2SO4 in Study, light and dark (screenshots/9.6/, read); KCN keeps its drawing because its species has no formula.
 - The 9 wrongly ordered formulas and the questions are in docs/reviews/step-9-6-notes.md.
+- Deployed 2026-12-07 at ef82458 (9.6 code 13baa30): Study 4ce7f32c-5c74-4a9e-8095-8c268830dfd7, Studio 9189ebf2-081d-420c-93be-c2c28aa00dc1. Second check green (893 files / 9,420 tests). Live specs (13 files): Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0 failed. Access check: Studio 302 to cloudflareaccess.com, Study 200.
