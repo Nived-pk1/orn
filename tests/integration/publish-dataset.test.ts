@@ -95,6 +95,9 @@ describe('scripts/publish-dataset.mjs', () => {
     const { status, out, dir } = run(valid);
     expect(status, out).toBe(0);
     expect(out).toContain('publish: accepted');
+    // the accuracy bank's results are printed with the verdict (step 9.2, G9)
+    expect(out).toContain('accuracy bank (printed only, nothing is refused):');
+    expect(out).toMatch(/quarantined on parse: \d+; records \d+/);
     expect(out).toMatch(/species\s+\d+/);
     expect(files(dir)).toEqual(['dataset.orn.json', 'manifest.json']);
     expect(sha(readFileSync(join(dir, 'dataset.orn.json')))).toBe(sha(valid));
@@ -125,6 +128,10 @@ describe('scripts/publish-dataset.mjs', () => {
     // the real script still writes exactly this (one process, in the first test above)
     const written = run(valid);
     expect(JSON.parse(readFileSync(join(written.dir, 'manifest.json'), 'utf8'))).toEqual(a);
+  });
+
+  it('runs in ONE process: the bank is not a second Node start with a second compile (step 9.3c)', () => {
+    expect(readFileSync(SCRIPT, 'utf8')).not.toContain('node:child_process');
   });
 
   it('accepts pictures embedded in the file, and a package (.ornpkg: the file takes the format\'s own name)', () => {

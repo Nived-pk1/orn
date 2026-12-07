@@ -7,12 +7,12 @@
 // Step 8.4s: it counts the records whose review status is not `verified`, per kind, prints that every time and refuses while it is above 0
 // unless run with --allow-unreviewed N where N is the EXACT count (a wrong N refuses too).
 // ORN_PUBLISH_DIR changes the folder (the tests use a temporary one). Exit: 0 accepted, 1 refused, 2 usage.
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'tsx/esm/api';
+import { printAccuracy } from './accuracy-report.mjs';
 
 const USAGE = 'usage: npm run publish:dataset -- <file> [--allow-unreviewed N]';
 const args = process.argv.slice(2);
@@ -111,5 +111,11 @@ renameSync(join(dir, 'manifest.json.tmp'), join(dir, 'manifest.json'));
 if (existsSync(join(dir, other))) rmSync(join(dir, other));
 // Step 9.2 (plan G9): the accuracy bank PRINTS its results on this dataset and refuses nothing (the gate starts to refuse in 9.3)
 console.log('accuracy bank (printed only, nothing is refused):');
-spawnSync(process.execPath, [join(root, 'scripts', 'accuracy.mjs'), file], { stdio: 'inherit' });
+// a bank that cannot run is printed and refuses nothing: the dataset is already published at this line
+try {
+  const done = await printAccuracy(bytes);
+  if (!done.ok) console.error(`accuracy: ${done.message}`);
+} catch (error) {
+  console.error(`accuracy: ${error instanceof Error ? error.message : String(error)}`);
+}
 console.log(`publish: accepted ${file} -> ${join(dir, name)} (sha256 ${sha256})`);
