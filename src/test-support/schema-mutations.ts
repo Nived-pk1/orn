@@ -28,8 +28,8 @@ export interface Mutation {
  * StructureRep by a parent refinement, base64 by its alphabet (its cap is tested in primitives.test.ts).
  */
 const PARENT_CAPPED_SHAPES = new Set(['StructureRep.value', 'document.embeddedAssets[].base64']);
-/** Enum fields a parent refinement ties to a sibling (RecordRef kind ↔ id prefix); tested in refs.test.ts. */
-const PARENT_BOUND_ENUMS = new Set(['RecordRef.kind']);
+/** Enum fields a parent refinement ties to a sibling (RecordRef kind ↔ id prefix: refs.test.ts; reaction scope ↔ limits: route-verdicts.test.ts). */
+const PARENT_BOUND_ENUMS = new Set(['RecordRef.kind', 'reaction.scope']);
 
 const ID_PATTERN_SOURCE = /^\^([a-z]{3})_/;
 

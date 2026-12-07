@@ -12,7 +12,7 @@
 const STAMP = '2026-11-15T00:00:00.000Z';
 const prov = { origin: 'seed', createdAt: STAMP, updatedAt: STAMP };
 const review = { lifecycle: 'published', status: 'unreviewed', reasons: [] as string[] };
-const KINDS = ['reference', 'concept', 'species', 'class', 'reagent', 'transformation', 'named_reaction', 'mechanism', 'reaction', 'caveat', 'route', 'relationship', 'exam', 'exam_version', 'topic', 'topic_mapping', 'exam_relevance', 'asset', 'navigator_anchor', 'reaction_scheme', 'view_preset', 'entity_display'];
+const KINDS = ['reference', 'concept', 'species', 'class', 'reagent', 'transformation', 'named_reaction', 'mechanism', 'reaction', 'caveat', 'route', 'relationship', 'no_reaction_fact', 'exam', 'exam_version', 'topic', 'topic_mapping', 'exam_relevance', 'asset', 'navigator_anchor', 'reaction_scheme', 'view_preset', 'entity_display'];
 
 /** [column, row, group, tone] of the 17 families: the owner's arrangement. */
 const CELLS: readonly (readonly [number, number, string, string])[] = [

@@ -50,6 +50,7 @@ export function buildDemoDocument(): DatasetDocument {
       caveat: demoCaveats(),
       route: demoRoutes(),
       relationship: demoRelationships(),
+      no_reaction_fact: [],
       exam: demoExams(),
       exam_version: demoExamVersions(),
       topic: demoTopics(),

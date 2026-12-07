@@ -80,7 +80,7 @@ describe('duplicateRecord', () => {
     const ctx = testContext(2);
     mustCommit(store.dispatch(envelopeOf(duplicateRecord(store.getState(), RXN, ctx))));
     mustCommit(store.dispatch(envelopeOf(duplicateRecord(store.getState(), RXN, ctx))));
-    expect(Object.keys(store.getState().records.reaction)).toHaveLength(6);
+    expect(Object.keys(store.getState().records.reaction)).toHaveLength(7); // step 9.3: the v4 maximal fixture has one reaction more (limits)
     expect(store.findings.all({ severity: 'error' })).toEqual([]);
   });
 });

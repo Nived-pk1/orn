@@ -10,7 +10,7 @@ export const migrateV3ToV4: SchemaMigration = {
   to: 4,
   description: 'new record kind no_reaction_fact; optional limits and carbon change on reactions; no record changes',
   migrate(doc) {
-    const records = (typeof doc['records'] === 'object' && doc['records'] !== null ? doc['records'] : {}) as Record<string, unknown>;
+    const records = doc.records;
     return {
       doc: { ...doc, schemaVersion: 4, records: { ...records, no_reaction_fact: records['no_reaction_fact'] ?? [] } },
       report: { from: 3, to: 4, description: 'schema version 4: "does not react" facts and reaction limits can be stored; no record changed', changedRecordIds: [], notes: [] },

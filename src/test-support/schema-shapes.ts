@@ -69,6 +69,7 @@ export const MACHINE_STRING_SHAPES: ReadonlyMap<string, string> = new Map([
   ['class.generic.smarts', 'SMARTS query; parsed by the chem worker'],
   ['transformation.reactionSmarts', 'reaction SMARTS; parsed by the chem worker'],
   ['reaction.mappedReaction.value', 'reaction SMILES / rxnfile; parsed by the chem worker'],
+  ['reaction.applicability.limits[].when<1>.smarts', 'SMARTS query of a limit; run by the chem worker only'],
   ['reference.url', 'SafeUrlSchema: http(s) only, no credentials, no control/bidi characters'],
   ['document.embeddedAssets[].base64', 'Base64Schema: alphabet and length checked; decoded and hash-checked on import (AST-003)'],
 ]);
