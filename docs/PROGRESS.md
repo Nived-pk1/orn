@@ -7716,3 +7716,10 @@ Amendment (CLAUDE.md section 7; reviewer approved the design with two verdicts):
 ## Step 9.3c on wip/9.3-2026-12-07 (2026-12-07): rulings, third product answer, direct list, Study fold
 
 - Run 2 never ran the whole suite on this branch. Found and fixed here: no inspector view for `no_reaction_fact`; the map-layout fixture lacked the new collection; six tests still expected schema 3; three lint errors; the schema fingerprint was the version 3 one (rewritten now: the change is the 3 to 4 bump, ADR-051).
+
+## Step 9.3c close (2026-12-07): STOPPED for the reviewer; not deployed, not tagged
+
+- Packet: `docs/reviews/step-9-3-packet.md`. Branch check green: 902 files, 9,481 tests (1 skipped), 617 s. Browser specs (26 files): Chromium 96, WebKit 88, Firefox 82 passed, 0 failed.
+- Release gzip on the branch: Study 342,636 (+1,178 on the Phase 9 start), Studio 346,500 (+1,062).
+- Product rule narrowed (to be confirmed): an example counts against a target only if it used everything the general reaction lists.
+- Upgrade rehearsal: version 3 saved data migrates with a pre_migration snapshot; the old app then opens it read-only. Roll forward only.
