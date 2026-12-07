@@ -16,6 +16,7 @@ export type Judged = { readonly ok: true; readonly steps: RouteStepDraft[] } | {
 
 export const verdictContextOf = (ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>): VerdictContext => ({
   state: ctx.state,
+  exampleIdsOf: (reactionId) => ctx.indexes.referrersOf(reactionId).filter((r) => r.owner.kind === 'reaction' && r.path === 'instanceOfId').map((r) => r.owner.id),
   isMember: (classId, speciesId) => ctx.indexes.speciesInClass(classId as ClassId, { transitive: true }).some((m) => m.id === (speciesId as SpeciesId)),
   ...(ctx.chemFacts === undefined ? {} : { facts: ctx.chemFacts }),
 });

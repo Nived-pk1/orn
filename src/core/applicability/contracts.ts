@@ -12,6 +12,8 @@ export interface ChemFacts {
 
 export interface VerdictContext {
   readonly state: CanonicalState;
+  /** The IDs of the reactions written as named examples of a reaction (an index lookup: this is asked once per step judged). */
+  readonly exampleIdsOf: (reactionId: string) => readonly string[];
   /** Membership through the class tree. */
   readonly isMember: (classId: string, speciesId: string) => boolean;
   readonly facts?: ChemFacts;

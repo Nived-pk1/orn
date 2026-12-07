@@ -15,9 +15,9 @@ function limitMatches(ctx: VerdictContext, limit: ReactionLimit, speciesId: stri
 
 /** The specific reactions written as named examples of `reaction`, in ID order. */
 const examplesOf = (ctx: VerdictContext, reaction: Reaction): Reaction[] =>
-  Object.values(ctx.state.records.reaction)
-    .filter((one) => one.instanceOfId === reaction.id)
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  [...ctx.exampleIdsOf(reaction.id)]
+    .sort()
+    .flatMap((id) => ctx.state.records.reaction[id as never] ?? []);
 
 const takes = (reaction: Reaction, speciesId: string): boolean => reaction.participants.some((p) => p.role === 'reactant' && p.ref.id === speciesId);
 /** How the reaction itself says it gives the compound: as a main product, only as a minor or non-main one, or not at all. */
