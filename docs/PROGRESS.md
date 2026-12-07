@@ -7675,8 +7675,7 @@ Answers to the plan's questions:
   within 30 s, with 3 workers). The file then passed in Firefox 3 times over, one worker (21 passed, 6 skipped). No retry or timeout added.
 - Screenshots (`screenshots/9.2b/`, git-ignored, local Study over the 30 Nov export), each opened: wording and heading, folded routes, breadcrumb.
 - Seen in the real data, for the content chat: "Partial reduction of alkynes to alkenes" is offered as a route FROM Hydrogen.
-- CHECK after the code commit: GREEN once on the polish code (894 files / 9,427 tests; durations 678 s), then RED three times in a row
-  (780 to 784 s) with these docs and the shot script added: three tests of `tests/integration/publish-dataset.test.ts` time out at the 5 s
-  default. Each of the three starts the publish script two or more times; alone they pass (9 of 9, 1.2 to 2.4 s each). No timeout, worker
-  count or test was changed. NOT DEPLOYED: the live sites are still 9.6 (Study 4ce7f32c, Studio 9189ebf2). This entry and the shot script
-  are on `wip/9.2-polish-docs-2026-12-07`, not master.
+- CHECK: green on the polish code (894 files / 9,427 tests), then RED three times (three `publish-dataset` tests past the 5 s default).
+  CAUSE, found 14:40: the run's own waiting loop (`read -t` used as a sleep returns at once in Git Bash) ran `grep` without pause beside those
+  three checks and starved the tests that start processes. Not the product, not the tests, not the laptop. No timeout, worker count or test
+  was changed. The next check ran with nothing beside it (result in the run report).
