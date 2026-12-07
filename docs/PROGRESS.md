@@ -7659,3 +7659,24 @@ Answers to the plan's questions:
    9.3 design: APPROVED with the corrections in item 3 of the run 2 prompt; open points 1 (small record),
      2 (known_failing exempts, shrink-only), 3 (SMARTS limits in 9.4), 4 (condition link later) and 5
      (cap 32): all as recommended.
+
+## Step 9.2 polish (2026-12-07, run 2): wording, chosen start, folded routes, bank output, breadcrumb; waits for the reviewer
+
+- Commit fd7d057. Tests first, run red (11 failures). One new test (left-out moves cost no node) passed at once: 9.2 Q1 was already how the
+  code worked, so no code changed for it; the 9.2 note that said otherwise was wrong.
+- a: "General reaction for <reactant family>. Not checked for <compound>: which product forms from it is not checked." A specific reactant
+  matched through its product reads "General reaction making <family>. ..."; with no compound: "Not checked for a particular compound: ...".
+- b: the route heading names the chosen start. c: outcome rows that give the same step are one way (best selectivity kept).
+- e: the bank prints PASS / FAIL / NOT RUNNABLE per case with CLEAN / MARKED / WRONG beside it. 30 Nov export: PASS 39, FAIL 4, NOT RUNNABLE 0.
+- f: a REAL bug: on a chapter, reagent, named reaction or mechanism page the breadcrumb named whatever the inspector showed. It names the page.
+- Searches on the real data (5 runs, ms): 2-Bromo-2-methylpropane to Nitriles 22,18,15,14,16 (2 routes, max_nodes); Propene to Propan-1-ol
+  15,16,14,16,14 (10, complete); Benzene to Aniline 15,13,13,13,14 (6, max_nodes). Timed with other work idle; no budget changed.
+- E2E, 10 affected specs, 3 engines: 140 passed, 12 skipped, 1 failed (Firefox study-edition: family page not opened by a double click
+  within 30 s, with 3 workers). The file then passed in Firefox 3 times over, one worker (21 passed, 6 skipped). No retry or timeout added.
+- Screenshots (`screenshots/9.2b/`, git-ignored, local Study over the 30 Nov export), each opened: wording and heading, folded routes, breadcrumb.
+- Seen in the real data, for the content chat: "Partial reduction of alkynes to alkenes" is offered as a route FROM Hydrogen.
+- CHECK after the code commit: GREEN once on the polish code (894 files / 9,427 tests; durations 678 s), then RED three times in a row
+  (780 to 784 s) with these docs and the shot script added: three tests of `tests/integration/publish-dataset.test.ts` time out at the 5 s
+  default. Each of the three starts the publish script two or more times; alone they pass (9 of 9, 1.2 to 2.4 s each). No timeout, worker
+  count or test was changed. NOT DEPLOYED: the live sites are still 9.6 (Study 4ce7f32c, Studio 9189ebf2). This entry and the shot script
+  are on `wip/9.2-polish-docs-2026-12-07`, not master.
