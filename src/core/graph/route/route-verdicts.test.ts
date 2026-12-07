@@ -4,7 +4,7 @@ import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_TRAVERSAL_LIMITS, searchRoutes, type 
 import { ReactionSchema, type Reaction } from '@/core/schema';
 import { chemClass, cl, contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
 import { rxnId } from '@/test-support/demo/reaction-kit';
-import { reactantVerdict } from '../../applicability';
+import { productVerdict, reactantVerdict } from '../../applicability';
 import { PRODUCT_NOT_CHECKED_WARNING, verdictContextOf } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 
@@ -65,6 +65,17 @@ describe('carbon change', () => {
     const result = search({ ...build(plusOne), chemFacts: { carbonOf } }, 'propene');
     expect(result.routes).toEqual([]);
     expect(result.dropped?.carbon).toBe(1);
+  });
+  it('refuses only when EVERY way of giving the target states a number that cannot fit', () => {
+    const twoWays = reaction({ slug: 'hydration', name: 'Acid hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }, { sel: 'minor', products: [{ ref: cl('alcohol') }] }] });
+    const delta = (outcome: number, value: number) => ({ reactantParticipantId: twoWays.participants[0]?.id, productId: twoWays.outcomes[outcome]?.products[0]?.id, delta: value });
+    const verdict = (carbonChange: unknown[]) => {
+      const general = { ...twoWays, carbonChange } as unknown as Reaction;
+      return productVerdict({ ...verdictContextOf(build(general)), facts: { carbonOf } }, general, general.participants[0]?.id ?? '', 'spc_propene', 'spc_propan-1-ol');
+    };
+    expect(verdict([delta(0, 1), delta(1, 0)])).toBe('not_checked'); // one way fits
+    expect(verdict([delta(0, 1)])).toBe('not_checked'); // one way states nothing
+    expect(verdict([delta(0, 1), delta(1, 2)])).toBe('refused'); // none fits
   });
   it('without carbon counts, or with "unknown", nothing is refused', () => {
     expect(search(build(plusOne), 'propene').routes).toHaveLength(1);
