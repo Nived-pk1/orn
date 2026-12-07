@@ -18,6 +18,8 @@ import type { ChemChecks } from '@/chem';
 
 const smiles = (value: string) => ({ format: 'smiles' as const, value });
 const sp = (id: string): RecordRef => ({ kind: 'species', id });
+// CHEM-010 (step 9.6, no written formula) has its own tests; these fixtures carry no formula on purpose
+const without010 = <T extends { ruleId: string }>(list: readonly T[]): T[] => list.filter((f) => f.ruleId !== 'CHEM-010');
 const l4 = (store: StoreHandle) => store.findings.all({ level: 4 }).map((f) => `${f.ruleId} ${f.subject.id} ${f.path ?? ''}`);
 
 let checks: ChemChecks;
@@ -199,11 +201,11 @@ describe('CHEM-009 and CHEM-005 through the real worker checks', () => {
     services.push(service);
     service.checkAll();
     await service.flush();
-    expect(findings.all({ level: 4 }).map((f) => [f.ruleId, f.severity, f.subject.id, f.path, (f.data as { differences: object }).differences])).toEqual([['CHEM-005', 'info', 'rxn_t', 'outcomes[0]', { H: 2, O: 1 }]]);
+    expect(without010(findings.all({ level: 4 })).map((f) => [f.ruleId, f.severity, f.subject.id, f.path, (f.data as { differences: object }).differences])).toEqual([['CHEM-005', 'info', 'rxn_t', 'outcomes[0]', { H: 2, O: 1 }]]);
     state.current = stateWith(reaction(2));
     service.onChange({ revision: 1, label: 't', cause: 'command', created: [], updated: [{ kind: 'reaction', id: 'rxn_t' }], deleted: [], patches: [], inversePatches: [] });
     await service.flush();
-    expect(findings.all({ level: 4 })).toEqual([]);
+    expect(without010(findings.all({ level: 4 }))).toEqual([]);
     expect(service.statusOf({ kind: 'reaction', id: 'rxn_t' })).toEqual({ state: 'checked', notCompared: [] });
   });
 });
@@ -241,25 +243,25 @@ describe('records that refer to a changed record are re-checked (follow-up b), r
 
   it('a species edit changes the CHEM-005 of its reaction, which was not edited', async () => {
     const { findings, state, service } = await start([species('spc_a', 'CCO'), species('spc_b', 'O=O'), species('spc_c', 'CC=O'), species('spc_d', 'O'), reaction]);
-    expect(findings.all({ level: 4 })).toEqual([]);
+    expect(without010(findings.all({ level: 4 }))).toEqual([]);
     state.current = stateOfRecords([species('spc_a', 'CCO'), species('spc_b', 'O=O'), species('spc_c', 'CC(C)=O'), species('spc_d', 'O'), reaction] as never);
     service.onChange(change([{ kind: 'species', id: 'spc_c' }]));
     await service.flush();
-    expect(findings.all({ level: 4 }).map((f) => [f.ruleId, f.subject.id])).toEqual([['CHEM-005', 'rxn_t']]);
+    expect(without010(findings.all({ level: 4 })).map((f) => [f.ruleId, f.subject.id])).toEqual([['CHEM-005', 'rxn_t']]);
     state.current = stateOfRecords([species('spc_a', 'CCO'), species('spc_b', 'O=O'), species('spc_c', 'CC=O'), species('spc_d', 'O'), reaction] as never);
     service.onChange(change([{ kind: 'species', id: 'spc_c' }]));
     await service.flush();
-    expect(findings.all({ level: 4 })).toEqual([]);
+    expect(without010(findings.all({ level: 4 }))).toEqual([]);
   });
 
   it('a class SMARTS edit changes the CHEM-007 of the species that list it, which were not edited', async () => {
     const klass = (smarts: string) => ({ id: 'cls_alc', kind: 'class', parentIds: [], generic: { smarts } }) as never;
     const { findings, state, service } = await start([klass('[CX4][OX2H]'), species('spc_a', 'CCO', ['cls_alc']), species('spc_other', 'CC=O')]);
-    expect(findings.all({ level: 4 })).toEqual([]);
+    expect(without010(findings.all({ level: 4 }))).toEqual([]);
     state.current = stateOfRecords([klass('[CX3]=O'), species('spc_a', 'CCO', ['cls_alc']), species('spc_other', 'CC=O')] as never);
     service.onChange(change([{ kind: 'class', id: 'cls_alc' }], [{ op: 'replace', path: ['records', 'class', 'cls_alc', 'generic', 'smarts'], value: '[CX3]=O' }]));
     await service.flush();
-    expect(findings.all({ level: 4 }).map((f) => [f.ruleId, f.subject.id])).toContainEqual(['CHEM-007', 'spc_a']);
+    expect(without010(findings.all({ level: 4 })).map((f) => [f.ruleId, f.subject.id])).toContainEqual(['CHEM-007', 'spc_a']);
   });
 });
 

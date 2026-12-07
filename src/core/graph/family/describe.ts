@@ -66,7 +66,8 @@ export function createDescriber(state: CanonicalState): RecordDescriber {
     const structure = structureOf(speciesRecord.structure);
     const formula = text(speciesRecord.formula);
     const charge = typeof speciesRecord.charge === 'number' ? speciesRecord.charge : undefined;
-    return { kind, name, ...(structure === undefined ? {} : { structure }), ...(formula === undefined ? {} : { formula }), ...(charge === undefined ? {} : { charge }) };
+    const speciesKind = text(speciesRecord.speciesKind);
+    return { kind, name, ...(structure === undefined ? {} : { structure }), ...(formula === undefined ? {} : { formula }), ...(charge === undefined ? {} : { charge }), ...(speciesKind === undefined ? {} : { speciesKind }) };
   };
   return { describe, describeForArrow, substanceOf };
 }

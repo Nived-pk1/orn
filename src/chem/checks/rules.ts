@@ -54,6 +54,7 @@ export const L4_RULES: readonly L4Rule[] = [
     implemented: true,
     description: 'Mechanism bond change or electron movement uses an atom map absent from the step structures',
   },
+  { id: 'CHEM-010', defaultSeverity: 'info', owner: 'worker', implemented: true, description: 'No written formula: a species with no carbon, or a salt with one, has no entered formula' },
   { id: 'CHEM-009', defaultSeverity: 'warning', owner: 'service', implemented: true, description: 'Two species have identical canonical structures' },
 ];
 

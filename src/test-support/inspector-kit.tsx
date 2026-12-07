@@ -26,6 +26,8 @@ export interface InspectorRigOptions {
   readonly depictions?: InspectorPorts['depictions'];
   /** 8.1: true = the Study layout (no "For authors" section); the default is the Studio layout, where the old levels live. */
   readonly studyView?: boolean;
+  /** What the chem worker says about a structure (step 9.6: the hero writes a small inorganic species as its formula). */
+  readonly facts?: InspectorPorts['facts'];
 }
 
 export function inspectorRig(state: CanonicalState, options: InspectorRigOptions = {}) {
@@ -40,6 +42,7 @@ export function inspectorRig(state: CanonicalState, options: InspectorRigOptions
     findings: store.findings,
     l4: { statusOf: () => ({ state: 'none' }), derivedFormulaOf: () => undefined, subscribe: () => () => undefined, subscribeFormulas: () => () => undefined },
     ...(options.depictions === undefined ? {} : { depictions: options.depictions }),
+    ...(options.facts === undefined ? {} : { facts: options.facts }),
     timers,
     ui: { inspector, selection: createSelectionStore(), family: createFamilyStore(), panels },
     log: () => undefined,

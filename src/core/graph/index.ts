@@ -16,7 +16,7 @@ export type { OutcomeGroup, OutcomeLike } from './outcome-groups';
 export { headlineOutcomeOf, MAX_HEADLINE_ALTERNATIVES } from './headline-outcome';
 export type { HeadlineOutcome } from './headline-outcome';
 export type { EquationShape, EquationTerm, FullEquation, ProductRoleWord, SelectivityQuantifier } from './full-equation';
-export { MAX_FORMULA_HEAVY_ATOMS, needsFacts, termRepresentationOf } from './equation-term';
+export { MAX_FORMULA_HEAVY_ATOMS, needsFacts, termRepresentationOf, writtenFormulaRule } from './equation-term';
 export type { FactsInput, FormulaRepresentation, TermRepresentation, TermSubstance } from './equation-term';
 export { selectivityWordOf } from './selectivity-word';
 export { quietGroups, shownWordOf, withoutExclusive } from './quiet-words';

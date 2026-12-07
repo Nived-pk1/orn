@@ -112,3 +112,22 @@ describe('a reagent term', () => {
     expect(termRepresentationOf({ kind: 'reagent', name: 'Lindlar catalyst' }, { state: 'pending' })).toEqual({ kind: 'name' });
   });
 });
+
+describe('step 9.6: a salt with at most one carbon is its written formula', () => {
+  it('a salt with one carbon and more than 3 heavy atoms (sodium methanoate) is the formula; a molecule of the same size is drawn', () => {
+    const salt = species({ name: 'Sodium methanoate', speciesKind: 'salt', structure: smiles('[Na+].[O-]C=O'), formula: 'HCOONa' });
+    expect(termRepresentationOf(salt, ready(4, 1))).toEqual({ kind: 'formula', text: 'HCOONa' });
+    expect(termRepresentationOf({ ...salt, speciesKind: 'molecule' }, ready(4, 1)).kind).toBe('drawing');
+    expect(termRepresentationOf({ ...salt, speciesKind: undefined }, ready(4, 1)).kind).toBe('drawing');
+  });
+
+  it('a salt with two carbons stays drawn (sodium ethanoate)', () => {
+    const salt = species({ name: 'Sodium ethanoate', speciesKind: 'salt', structure: smiles('CC(=O)[O-].[Na+]'), formula: 'CH3COONa' });
+    expect(termRepresentationOf(salt, ready(5, 2)).kind).toBe('drawing');
+  });
+
+  it('a salt with one carbon and NO written formula keeps its drawing (the finding says so in Studio)', () => {
+    const salt = species({ name: 'Sodium methanoate', speciesKind: 'salt', structure: smiles('[Na+].[O-]C=O') });
+    expect(termRepresentationOf(salt, ready(4, 1)).kind).toBe('drawing');
+  });
+});

@@ -46,7 +46,7 @@ export function speciesRequestsOf(value: unknown): readonly SpeciesCheckRequest[
     const item = itemOf(raw, `species[${i}]`);
     if (item.formula !== undefined) text(item.formula, `species[${i}].formula`);
     if (item.charge !== undefined && !Number.isInteger(item.charge)) bad(`species[${i}].charge must be an integer`);
-    return { id: text(item.id, `species[${i}].id`, 200), structure: structureOf(item.structure), ...(item.formula === undefined ? {} : { formula: item.formula as string }), ...(item.charge === undefined ? {} : { charge: item.charge as number }) };
+    return { id: text(item.id, `species[${i}].id`, 200), structure: structureOf(item.structure), ...(item.formula === undefined ? {} : { formula: item.formula as string }), ...(item.charge === undefined ? {} : { charge: item.charge as number }), ...(typeof item.speciesKind === 'string' ? { speciesKind: item.speciesKind } : {}) };
   });
 }
 

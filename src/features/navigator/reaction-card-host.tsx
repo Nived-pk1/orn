@@ -5,7 +5,7 @@
  * No chemistry here: the card is the core's value.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { reactionCard } from '@/core/graph';
+import { createDescriber, reactionCard } from '@/core/graph';
 import { useStructureMode } from '@/render/svg';
 import { useLayoutMode } from '@/ui/hooks';
 import { equationBindingOf } from './depictions';
@@ -64,7 +64,7 @@ export function ReactionCardHost(props: ReactionCardHostProps) {
   const binding = equationBindingOf(ports);
   const env = useMemo<FamilyEnv>(() => {
     const scene = createScenePorts(ports.store.getState(), binding?.keyOf);
-    return { describe: scene.describe, keyOf: scene.keyAt, manager: binding?.manager, timers: ports.timers, layout, ...(ports.openNamedReaction === undefined ? {} : { openNamed: ports.openNamedReaction }), equation: { binding, facts: ports.facts, structures: ports.structures } };
+    return { describe: scene.describe, substanceOf: createDescriber(ports.store.getState()).substanceOf, keyOf: scene.keyAt, manager: binding?.manager, timers: ports.timers, layout, ...(ports.openNamedReaction === undefined ? {} : { openNamed: ports.openNamedReaction }), equation: { binding, facts: ports.facts, structures: ports.structures } };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `structureMode` is read through the binding; it only has to make a new env; `version` re-makes it when the data moved
   }, [ports, binding, layout, structureMode, version]);
   if ('missing' in card) return <>{props.fallback(card.reason)}</>;

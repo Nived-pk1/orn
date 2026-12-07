@@ -44,6 +44,8 @@ export interface SpeciesCheckRequest {
   readonly formula?: string;
   /** The charge as entered, if any. */
   readonly charge?: number;
+  /** The species' kind (step 9.6, CHEM-010): a salt with one carbon falls under the written-formula rule. */
+  readonly speciesKind?: string;
   /** The species' stereo descriptors as entered (CHEM-006); absent when it has none. */
   readonly stereoDescriptors?: readonly string[];
 }

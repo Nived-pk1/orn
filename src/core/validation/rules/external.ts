@@ -15,4 +15,5 @@ export const EXTERNAL_RULES: Readonly<Record<string, string>> = {
   'CHEM-007': 'L4, chem worker (phase 4)',
   'CHEM-008': 'L4, chem worker (phase 4)',
   'CHEM-009': 'L4, chem worker (phase 4)',
+  'CHEM-010': 'L4, chem worker (step 9.6)',
 };

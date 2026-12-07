@@ -44,7 +44,8 @@ async function species(structure: string, extra: { formula?: string; charge?: nu
   if (result === undefined) throw new Error('no result');
   return result;
 }
-const rulesOf = (result: { drafts: readonly { ruleId: string }[] }): string[] => result.drafts.map((d) => d.ruleId);
+// CHEM-010 (step 9.6, no written formula) has its own tests (src/chem/checks/no-formula.test.ts); these fixtures carry no formula on purpose
+const rulesOf = (result: { drafts: readonly { ruleId: string }[] }): string[] => result.drafts.map((d) => d.ruleId).filter((id) => id !== 'CHEM-010');
 
 describe('CHEM-001 and CHEM-002: a structure that cannot be read, and one that is readable but not valid', () => {
   it('CHEM-001 fires for a broken SMILES (and not CHEM-002); silent on a clean one', async () => {
@@ -112,7 +113,7 @@ describe('CHEM-004: the entered charge against the structure\'s net charge', () 
     expect(rulesOf(await species('[OH3+]', { charge: 1 }))).toEqual([]);
     expect(rulesOf(await species('[OH3+]'))).toEqual([]);
     expect(rulesOf(await species('CCO', { charge: 0 }))).toEqual([]);
-    expect((await species('[OH3+]', { charge: 2 })).drafts[0]?.data).toEqual({ entered: 2, derived: 1 });
+    expect((await species('[OH3+]', { charge: 2 })).drafts.find((d) => d.ruleId === 'CHEM-004')?.data).toEqual({ entered: 2, derived: 1 });
   });
 });
 

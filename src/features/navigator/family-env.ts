@@ -3,6 +3,7 @@
  * the depiction key of a species with a structure, the shared depiction manager and the timers. No chemistry here.
  */
 import { createContext, useContext } from 'react';
+import type { TermSubstance } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import type { StructureFactsPort } from '@/render/equation';
 import type { DepictionBinding, DepictionManager } from '@/render/svg';
@@ -13,6 +14,8 @@ export interface FamilyEnv {
   readonly describe: (ref: RecordRef) => { readonly name: string; readonly formula?: string } | undefined;
   /** The depiction key of a species with a structure, else undefined (a class, a reagent, a species without a structure). */
   readonly keyOf: (ref: RecordRef, bondPx?: number) => string | undefined;
+  /** What the written-formula rule needs of a record (step 9.6): its structure, formula, charge and kind. Absent: the card draws as before. */
+  readonly substanceOf?: (ref: RecordRef) => TermSubstance;
   readonly manager: DepictionManager | undefined;
   readonly timers: NavigatorPorts['timers'];
   /** The layout (the one `useLayoutMode` value, read by the page). Absent: desktop. A phone draws a reaction top to bottom. */

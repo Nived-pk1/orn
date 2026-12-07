@@ -3,7 +3,8 @@
  * (`Hero`); this draws it with the parts the inspector already has. No hero: nothing is drawn (no empty box).
  */
 import { lazy, Suspense } from 'react';
-import { Runs } from '@/render/equation';
+import { needsFacts, termRepresentationOf } from '@/core/graph';
+import { Runs, useFactsInput } from '@/render/equation';
 import { formulaRuns } from '@/render/scene';
 import type { Mechanism, Reaction, Species, ChemicalClass } from '@/core/schema';
 import { Depiction } from './depiction';
@@ -14,6 +15,25 @@ import type { Hero } from './model/study-model';
 import styles from './study-inspector.module.css';
 
 const HeroPicture = lazy(() => import('./view-pictures').then((module) => ({ default: module.HeroPicture })));
+
+/** The hero of a species (step 9.6): the written formula when the data says so (no carbon, or a salt with one), else the drawing with its formula line. */
+function SpeciesHero(props: { readonly record: Species; readonly name: string; readonly formula: string | undefined; readonly charge: number | undefined }) {
+  const { ports } = useInspectorEnv();
+  const { record } = props;
+  const term = { kind: 'species' as const, name: props.name, ...(record.structure === undefined ? {} : { structure: record.structure }), ...(record.formula === undefined ? {} : { formula: record.formula }), ...(record.charge === undefined ? {} : { charge: record.charge }), speciesKind: record.speciesKind };
+  const facts = useFactsInput(ports.facts, record.structure, needsFacts(term));
+  const written = needsFacts(term) && facts.state === 'ready' && termRepresentationOf(term, facts).kind === 'formula';
+  return (
+    <div className={styles.hero} data-hero="species">
+      {written ? null : <Depiction structure={record.structure} name={props.name} {...(record.formula === undefined ? {} : { fallback: record.formula })} />}
+      {props.formula === undefined ? null : (
+        <p className={styles.formula} {...(written ? { 'data-hero-formula': '' } : {})}>
+          <Runs runs={formulaRuns(props.formula, props.charge)} />
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function StudyHero(props: { readonly hero: Hero | undefined }) {
   const { state } = useInspectorEnv();
@@ -37,12 +57,7 @@ export function StudyHero(props: { readonly hero: Hero | undefined }) {
     case 'species': {
       const record = recordOf(state, hero.ref) as Species | undefined;
       if (record === undefined) return null;
-      return (
-        <div className={styles.hero} data-hero="species">
-          <Depiction structure={record.structure} name={nameOf(state, hero.ref)} {...(record.formula === undefined ? {} : { fallback: record.formula })} />
-          {hero.formula === undefined ? null : <p className={styles.formula}><Runs runs={formulaRuns(hero.formula, hero.charge)} /></p>}
-        </div>
-      );
+      return <SpeciesHero record={record} name={nameOf(state, hero.ref)} formula={hero.formula} charge={hero.charge} />;
     }
     case 'class': {
       const record = recordOf(state, hero.ref) as ChemicalClass | undefined;

@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
+import { createDescriber } from '@/core/graph';
 import { usePrinting } from '@/render/print';
 import { useStructureMode } from '@/render/svg';
 import { useLayoutMode } from '@/ui/hooks';
@@ -79,6 +80,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
     const scene = createScenePorts(ports.store.getState(), binding?.keyOf);
     return {
       describe: scene.describe,
+      substanceOf: createDescriber(ports.store.getState()).substanceOf,
       keyOf: scene.keyAt,
       manager: binding?.manager,
       timers: ports.timers,

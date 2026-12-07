@@ -6,7 +6,8 @@
  */
 import type { KeyboardEvent } from 'react';
 import type { RecordRef } from '@/core/schema';
-import { CROWDED_WORDS, NameText, SIZE_RULES, sizeDrawing, useMeasuredWidth } from '@/render/equation';
+import { needsFacts, termRepresentationOf } from '@/core/graph';
+import { CROWDED_WORDS, NameText, SIZE_RULES, sizeDrawing, useFactsInput, useMeasuredWidth } from '@/render/equation';
 import { DepictionSurface, drawingFailed, useRetryingDepiction } from '@/render/svg';
 import { useFamilyEnv } from './family-env';
 import { BoxFormula, FormulaText } from './family-text';
@@ -17,7 +18,11 @@ export function Structure(props: { readonly substance: RecordRef; readonly capti
   const env = useFamilyEnv();
   const described = env.describe(props.substance);
   const name = described?.name ?? props.substance.id;
-  const key = props.writtenAs === undefined ? env.keyOf(props.substance, SIZE_RULES.family.standard) : undefined;
+  // step 9.6: the data decides (no carbon, or a salt with one carbon: the written formula); the facts come from the chem worker
+  const term = props.writtenAs === undefined ? env.substanceOf?.(props.substance) : undefined;
+  const facts = useFactsInput(env.equation?.facts, term?.structure, term !== undefined && needsFacts(term));
+  const written = term !== undefined && needsFacts(term) && facts.state === 'ready' && termRepresentationOf(term, facts).kind === 'formula' ? term : undefined;
+  const key = props.writtenAs === undefined && written === undefined ? env.keyOf(props.substance, SIZE_RULES.family.standard) : undefined;
   const status = useRetryingDepiction(env.manager, key, env.timers);
   const [measure, available] = useMeasuredWidth('scheme');
   const url = key !== undefined && status.state === 'ready' ? status.url : undefined;
@@ -54,6 +59,10 @@ export function Structure(props: { readonly substance: RecordRef; readonly capti
           {props.writtenAs !== undefined ? (
             <span className={scheme.formula} data-written-as="">
               <BoxFormula formula={props.writtenAs} />
+            </span>
+          ) : written?.formula !== undefined ? (
+            <span className={scheme.formula}>
+              <BoxFormula formula={written.formula} />
             </span>
           ) : described?.formula === undefined ? (
             <span className={scheme.noStructure}>{key === undefined ? 'No structure' : unavailable ? 'Structure not available' : ''}</span>

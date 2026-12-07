@@ -5,6 +5,7 @@
  */
 import type { StructureFacts, StructureToolkit } from '../contracts';
 import type { CheckDraft, NotCompared, SpeciesCheckRequest, SpeciesCheckResult } from './contracts';
+import { writtenFormulaRule } from '@/core/graph';
 import { countDifferences, countsText, parseFormula } from './formula';
 import { compareStereo } from './stereo';
 
@@ -51,6 +52,9 @@ export async function checkOneSpecies(toolkit: StructureToolkit, request: Specie
   const drafts: CheckDraft[] = [];
   const notCompared: NotCompared[] = [];
   formulaDrafts(request, outcome.facts, drafts, notCompared);
+  if ((request.formula === undefined || request.formula.trim() === '') && writtenFormulaRule(request.speciesKind, outcome.facts.carbonCount)) {
+    drafts.push({ ruleId: 'CHEM-010', path: 'formula', message: 'This species has no written formula. It has no carbon (or is a salt with one), so the app would show its written formula; until one is entered it keeps its drawing.', data: { speciesKind: request.speciesKind ?? null } });
+  }
   if (request.charge !== undefined && outcome.facts.charge !== undefined && request.charge !== outcome.facts.charge) {
     drafts.push({
       ruleId: 'CHEM-004',

@@ -13,7 +13,7 @@ describe('L4_RULES', () => {
   it('matches the L4 entries of the core rule registry (EXTERNAL_RULES), ID for ID', () => {
     const external = Object.keys(EXTERNAL_RULES).filter((id) => id.startsWith('CHEM-')).sort();
     expect([...L4_RULE_IDS].sort()).toEqual(external);
-    expect(external).toHaveLength(9);
+    expect(external).toHaveLength(10); // CHEM-010 added in step 9.6 (nine before)
     for (const id of external) expect(EXTERNAL_RULES[id]).toMatch(/L4, chem worker/);
   });
 

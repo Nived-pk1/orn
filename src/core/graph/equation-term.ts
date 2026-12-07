@@ -24,6 +24,8 @@ export interface TermSubstance {
   readonly formula?: string;
   /** The species' charge when it has one; with it the typography can tell a charge from a subscript. */
   readonly charge?: number;
+  /** The species' `speciesKind` (step 9.6): a salt with at most one carbon is written as its formula. */
+  readonly speciesKind?: string;
 }
 
 /** The facts the rule needs about a structure, as the screen has them. */
@@ -44,6 +46,9 @@ export type TermRepresentation =
 /** A structure with at most one carbon and at most this many heavy atoms is written as its formula (when it has one). */
 export const MAX_FORMULA_HEAVY_ATOMS = 3;
 
+/** Step 9.6, the data rule: a species with NO carbon, or of kind `salt` with at most ONE carbon, is shown as its written formula (never computed, never from the name). */
+export const writtenFormulaRule = (speciesKind: string | undefined, carbonCount: number | undefined): boolean => carbonCount === 0 || (carbonCount === 1 && speciesKind === 'salt');
+
 const formulaOf = (substance: TermSubstance): FormulaRepresentation | undefined =>
   substance.formula === undefined ? undefined : { kind: 'formula', text: substance.formula, ...(substance.charge === undefined ? {} : { charge: substance.charge }) };
 
@@ -62,7 +67,8 @@ export function termRepresentationOf(substance: TermSubstance, facts: FactsInput
   if (facts.state === 'pending') return { kind: 'pending' };
   if (facts.state === 'unavailable') return formula;
   const { carbonCount, heavyAtomCount } = facts;
-  const text = carbonCount === 0 || (carbonCount === 1 && heavyAtomCount !== undefined && heavyAtomCount <= MAX_FORMULA_HEAVY_ATOMS);
+  // step 9.6: a salt with at most one carbon is its written formula whatever its size (the data's `speciesKind`, never the name)
+  const text = writtenFormulaRule(substance.speciesKind, carbonCount) || (carbonCount === 1 && heavyAtomCount !== undefined && heavyAtomCount <= MAX_FORMULA_HEAVY_ATOMS);
   return text ? formula : { kind: 'drawing', structure, fallback };
 }
 
