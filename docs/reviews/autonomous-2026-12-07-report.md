@@ -46,8 +46,8 @@ SIZES (release builds, gzip) vs the Phase 9 START (Study 341,458 / Studio 345,43
 
 TEST BANK (npm run accuracy, owner's 30 Nov export, 43 haloalkane cases)
   CLEAN 14, MARKED 28, WRONG 1, NOT RUNNABLE 0. WRONG id: hal-035 (a must_offer case that passes).
-  Failing, on known-failing.json (max 4, may only shrink): hal-028 (the data names sodium cyanide, not
-  potassium), hal-030, hal-036, hal-037 (no "aqueous" variant in the data).
+  Failing, on known-failing.json (max 4, may only shrink): hal-028 (the data names
+  sodium cyanide, not potassium), hal-030, hal-036, hal-037 (no "aqueous" variant in the data).
   On the demo dataset inside check: CLEAN 4, NOT RUNNABLE 39.
 
 ROUTE SEARCH TIMES (real data, 5 runs, 9.1 vs now, ms)
@@ -57,8 +57,10 @@ ROUTE SEARCH TIMES (real data, 5 runs, 9.1 vs now, ms)
   The searches stop on maxNodes 400, not on the 12 ms budget. No budget raised.
 
 DEPLOYS
-  9.2 (at f7e2c94): Study 70950189-145e-4c31-9c05-3565f2da0854, Studio 13ee5bc5-87b3-46fb-bb76-ee487791e742
-  9.6 (at ef82458): Study 4ce7f32c-5c74-4a9e-8095-8c268830dfd7, Studio 9189ebf2-081d-420c-93be-c2c28aa00dc1
+  9.2 (at f7e2c94): Study 70950189-145e-4c31-9c05-3565f2da0854
+                    Studio 13ee5bc5-87b3-46fb-bb76-ee487791e742
+  9.6 (at ef82458): Study 4ce7f32c-5c74-4a9e-8095-8c268830dfd7
+                    Studio 9189ebf2-081d-420c-93be-c2c28aa00dc1
   Live specs (13 files by name), both deploys: Chromium 45 passed, 11 skipped, 0 failed; WebKit with
   one worker 44 passed, 12 skipped, 0 failed.
   Access check, both deploys: Studio answers 302 to cloudflareaccess.com; Study answers 200.
