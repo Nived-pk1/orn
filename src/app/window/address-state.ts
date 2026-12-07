@@ -5,6 +5,7 @@
  */
 import { currentOf, PAGE_VIEWS, RECORD_VIEWS, type Address, type InspectorStore, type NavigatorUiStores, type Parsed } from '@/ui/state';
 import type { RecordRef } from '@/core/schema';
+import { openPageOf, PAGE_KIND } from './open-page';
 
 export interface AddressHost {
   readonly ui: NavigatorUiStores;
@@ -21,12 +22,6 @@ export interface AddressHost {
 }
 
 const EXPLORERS = ['reactions', 'precursors', 'reagents', 'named', 'mechanisms', 'syllabus'] as const;
-/** The record kind each page view's pages are. */
-export const PAGE_KIND: Readonly<Record<string, string>> = { chapters: 'topic', reagents: 'reagent', named: 'named_reaction', mechanisms: 'mechanism' };
-
-export const openPageOf = (ui: NavigatorUiStores, view: string): string | null =>
-  view === 'chapters' ? ui.chapters.getState().chapterId : view === 'reagents' ? ui.reagents.getState().reagentId : view === 'named' ? ui.named.getState().openId : view === 'mechanisms' ? ui.mechanisms.getState().openId : null;
-
 export function currentAddress(mode: string, host: Pick<AddressHost, 'ui' | 'inspector'>): Address {
   const { ui } = host;
   const id = mode === 'chapters' ? ui.chapters.getState().chapterId : mode === 'reagents' ? ui.reagents.getState().reagentId : mode === 'named' ? ui.named.getState().openId : mode === 'mechanisms' ? ui.mechanisms.getState().openId : null;
