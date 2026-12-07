@@ -97,11 +97,14 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
   const droppedBroader = new Set<string>();
   const droppedStated = new Set<string>();
   /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
-  const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>): CarriedMove[] => {
+  const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
     const all = allMovesInto(c, ref, exclude);
-    for (const m of all) if (m.broader) droppedBroader.add(moveKey(m));
     const { kept, beaten } = statedBeatsInferred(c, all.filter((m) => !m.broader), query.startFrom);
-    for (const m of beaten) droppedStated.add(moveKey(m));
+    // only moves the search could have offered are counted: asking "is there a longer route?" at the last step is not an offer
+    if (count) {
+      for (const m of all) if (m.broader) droppedBroader.add(moveKey(m));
+      for (const m of beaten) droppedStated.add(moveKey(m));
+    }
     return kept;
   };
 
@@ -122,7 +125,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
         const chronological = [...backward].reverse();
         found.push(done.inferred ? withExtraWarning(chronological, CLASS_LEVEL_MATCH_WARNING, currentRef) : chronological);
       }
-      if (backwardMovesInto(ctx, currentRef, excludeReactionIds).length > 0) frontierOpen = true;
+      if (backwardMovesInto(ctx, currentRef, excludeReactionIds, false).length > 0) frontierOpen = true;
       return;
     }
 

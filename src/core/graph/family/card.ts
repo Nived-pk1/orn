@@ -14,8 +14,8 @@ import { outcomeGroupsOf, type OutcomeDraft } from './groups';
 import type { FamilyCard, FamilyCardOutcome, FamilyElsewhere, FamilyOutcomeGroup, FamilyProduct } from './types';
 
 /** The reaction's limitations in plain words; undefined when it has none or only markup (step 9.2 A1). */
-const limitationsOf = (reaction: Reaction): string | undefined => {
-  const plain = reaction.limitations === undefined ? '' : richTextPlain(reaction.limitations);
+const limitationsOf = (reaction: Reaction, describer: CardKit['describer']): string | undefined => {
+  const plain = reaction.limitations === undefined ? '' : richTextPlain(reaction.limitations, (ref) => describer.describe(ref)?.name);
   return plain === '' ? undefined : plain;
 };
 
@@ -101,7 +101,7 @@ export function cardOf(kit: CardKit, reaction: Reaction, key: string, gathered: 
     namedReactions: reaction.namedReactionIds.map((id) => ({ id, name: ctx.state.records.named_reaction[id]?.name ?? id })),
     reviewStatus: reaction.review.status,
     caveatCount: ctx.indexes.caveatsFor({ kind: 'reaction', id: reaction.id } as RecordRef).length,
-    ...(limitationsOf(reaction) === undefined ? {} : { limitations: limitationsOf(reaction) as string }),
+    ...(limitationsOf(reaction, kit.describer) === undefined ? {} : { limitations: limitationsOf(reaction, kit.describer) as string }),
     substrate: gathered.substrate,
     ...(substrateWrittenAs === undefined ? {} : { substrateWrittenAs }),
     groups: cardGroupsOf(kit, reaction, gathered),

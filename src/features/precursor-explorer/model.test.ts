@@ -143,3 +143,14 @@ describe('step 9.2: what a step carries (A1, A2, A5)', () => {
     expect(warning).toBe('Not checked for this compound: this step is written for the family Alcohols.');
   });
 });
+
+describe('step 9.2 A1: limits never show a record ID', () => {
+  it('a link in the limitations says the record\'s name', () => {
+    const target = species('tee', 'Tee');
+    const other = reaction({ slug: 'other', name: 'Dehydrohalogenation', scope: 'specific', participants: [{ ref: sp('tee'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('tee') }] }] });
+    const linked = reaction({ slug: 'linked', name: 'Hydrolysis', scope: 'specific', limitations: 'Alcoholic KOH gives the alkene instead ([[rxn_other]]).', participants: [{ ref: sp('tee'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('tee') }] }] });
+    const lctx = contextOf(stateOf(target, other, linked));
+    const found = { key: 'k', score: 1, steps: [{ reactionId: 'rxn_linked', outcomeId: 'out_linked-1', conditionVariantIds: [], carriedIn: sp('tee'), carriedOut: sp('tee'), sideInputs: [], warnings: [] }] };
+    expect(routeViewOf(found as never, lctx).steps[0]?.limitations).toBe('Alcoholic KOH gives the alkene instead (Dehydrohalogenation).');
+  });
+});

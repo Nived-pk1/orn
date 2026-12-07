@@ -19,6 +19,22 @@ describe('A3: a reaction that makes a BROADER family than the one walked is not 
   });
 });
 
+describe('A3: only moves the search could have offered are counted', () => {
+  it('a broader-family move met only while looking one step beyond the last step is not counted', () => {
+    const hydrocarbons = chemClass('hydrocarbon', 'Hydrocarbons', 'functional_group');
+    const alkenes = chemClass('alkene', 'Alkenes', 'functional_group', { parents: ['hydrocarbon'] });
+    const alcohols = chemClass('alcohol', 'Alcohols', 'functional_group');
+    const ethanol = species('ethanol', 'Ethanol', { classes: ['alcohol'] });
+    const hydration = reaction({ slug: 'hydration', name: 'Hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const cracking = reaction({ slug: 'cracking', name: 'Cracking', scope: 'generic', participants: [{ ref: cl('hydrocarbon'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('hydrocarbon') }] }] });
+    const ctx = contextOf(stateOf(hydrocarbons, alkenes, alcohols, ethanol, hydration, cracking));
+    // one step: "Hydrocarbons -> Hydrocarbons" would only be met while asking whether a longer route exists from Alkenes
+    const result = searchRoutes(ctx, query({ target: sp('ethanol') }));
+    expect(result.routes.map((r) => r.steps.map((s) => s.reactionId))).toEqual([['rxn_hydration']]);
+    expect(result.dropped?.broader).toBe(0);
+  });
+});
+
 describe('A4: stated beats inferred for the same start', () => {
   const build = (withStated: boolean) => {
     const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');

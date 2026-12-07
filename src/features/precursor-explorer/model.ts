@@ -101,6 +101,8 @@ function arrowPartsOf(ctx: ProjectionContext, reactionId: string, outcomeId: str
 function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[]; readonly family?: string }): StepView {
   const reaction = ctx.state.records.reaction[step.reactionId as never] as Reaction | undefined;
   const parts = arrowPartsOf(ctx, step.reactionId, step.outcomeId);
+  const describer = createDescriber(ctx.state);
+  const limitations = reaction?.limitations === undefined ? '' : richTextPlain(reaction.limitations, (ref) => describer.describe(ref)?.name);
   return {
     n,
     reactionId: step.reactionId,
@@ -112,7 +114,7 @@ function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: 
     arrowAbove: parts.above,
     arrowBelow: parts.below,
     warnings: (step.warnings ?? []).map((warning) => stepWarningWords(warning, step.family)),
-    ...(reaction?.limitations === undefined || richTextPlain(reaction.limitations) === '' ? {} : { limitations: richTextPlain(reaction.limitations) }),
+    ...(limitations === '' ? {} : { limitations }),
   };
 }
 
