@@ -49,6 +49,12 @@ export function stepWarningWords(warning: string, about: StepWordsAbout = {}): s
   return WARNING_WORDS[warning]?.(about) ?? UNKNOWN_WARNING_WORDS;
 }
 
+/** Why a listed general reaction cannot be used for this compound (the card stays; route search leaves such a way out and counts it). */
+export function refusalWords(why: 'excluded' | 'statedOther' | 'carbon', compound: string, note?: string): string {
+  const said = why === 'excluded' ? `The data says this reaction does not fit ${compound}.` : why === 'statedOther' ? `The data says ${compound} gives a different product here.` : `The carbon count cannot give this from ${compound}.`;
+  return note === undefined || note === '' ? said : `${said} ${note}`;
+}
+
 const steps = (n: number): string => (n === 1 ? '1 step' : `${n} steps`);
 
 /** Why a search may have missed routes, and what to do about it. */

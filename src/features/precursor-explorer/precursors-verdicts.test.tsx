@@ -3,7 +3,7 @@
  * Step 9.3c (ruling 2 and section 4e): what the verdicts say reaches the student in the Precursors view: a conditional limit's condition and
  * note on its step, and the count of ways left out because the data says they give something else.
  */
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { emptyRecordTables, type AnyRecord, type CanonicalState, type Reaction } from '@/core/schema';
 import { demoState } from '@/test-support/app-boot-kit';
@@ -44,5 +44,42 @@ describe('the verdicts in the view', () => {
     setup(choices as never, { state: stateOf(...records, hydration, other) });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     expect(await screen.findByText('1 way was left out: the data says it gives a different product from the compound going into it.')).toBeTruthy();
+  });
+});
+
+describe('the direct list, for a chosen starting compound (section 7a)', () => {
+  const named = reaction({ slug: 'anti', name: 'Anti addition', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propan-1-ol') }] }] });
+  it('the card of a general reaction carries the route-search words', () => {
+    setup(choices as never, { state: stateOf(...records, named) });
+    const direct = screen.getByRole('region', { name: 'Made directly from' });
+    expect(within(direct).getByText('General reaction for Alkenes. Not checked for Propene: which product forms from it is not checked.')).toBeTruthy();
+  });
+});
+
+describe('routes not checked for this compound (section 7, Study default)', () => {
+  // one route the data states (the example) and one it does not (another general reaction)
+  const stated = { ...reaction({ slug: 'peroxide', name: 'With peroxide', scope: 'specific', participants: [{ ref: sp('propene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propan-1-ol') }] }] }), instanceOfId: rxnId('hydration') };
+  const unchecked = reaction({ slug: 'unchecked', name: 'Another hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+  const search = async (edition: 'study' | 'studio') => {
+    setup(choices as never, { state: stateOf(...records, hydration, stated, unchecked), edition });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByText('2 routes found');
+  };
+
+  it('Study: folded under one line with the count, closed by default; the checked route is outside it', async () => {
+    await search('study');
+    const summary = screen.getByText('Not checked for this compound (1)');
+    const details = summary.closest('details') as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(summary.tagName).toBe('SUMMARY'); // a summary takes focus and opens with Enter or Space without any script of ours
+    expect(summary.getAttribute('tabindex')).toBeNull();
+    expect(details.querySelectorAll('li[data-route]')).toHaveLength(1);
+    expect(screen.getByRole('list', { name: 'Routes' }).querySelectorAll(':scope > li')).toHaveLength(1);
+  });
+
+  it('Studio: every route is open, in one list', async () => {
+    await search('studio');
+    expect(screen.queryByText(/^Not checked for this compound \(/)).toBeNull();
+    expect(screen.getByRole('list', { name: 'Routes' }).querySelectorAll(':scope > li')).toHaveLength(2);
   });
 });

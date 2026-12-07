@@ -7712,3 +7712,7 @@ Amendment (CLAUDE.md section 7; reviewer approved the design with two verdicts):
 - Release gzip, same commit stamp, vs Phase 9 START (Study 341,458 / Studio 345,438): Study 343,037 (+1,579) to 341,908 (+450); Studio 346,926 (+1,488) to 345,875 (+437). Not deployed alone.
 - Check on this change: run 1 was cut off when the owner closed the session by accident. Runs 2 and 3 (nothing beside them) were RED: `publish-dataset` tests past the 5 s default (2 failed, then 1). CAUSE: since 9.2 (07c2e7b) every accepted publish started a second Node process for the accuracy bank, with its own TypeScript compile. This also means run 2 of 2026-12-07 blamed its wait loop for something that had a second cause.
 - Fix: the bank runs in the publish process (`scripts/accuracy-report.mjs`, used by both scripts); test seen red first. The tests that publish got about 40% faster (pictures and package: 2.65 s to 1.57 s, run alone). No timeout, worker count or existing assertion changed.
+
+## Step 9.3c on wip/9.3-2026-12-07 (2026-12-07): rulings, third product answer, direct list, Study fold
+
+- Run 2 never ran the whole suite on this branch. Found and fixed here: no inspector view for `no_reaction_fact`; the map-layout fixture lacked the new collection; six tests still expected schema 3; three lint errors; the schema fingerprint was the version 3 one (rewritten now: the change is the 3 to 4 bump, ADR-051).

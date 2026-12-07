@@ -4,7 +4,7 @@
  * the reaction fits the compound AND the data states the product; every other answer keeps words of its own.
  */
 import { givenAs, productVerdict, reactantVerdict, type ProductVerdict, type ReactantVerdict, type VerdictContext } from '../../applicability';
-import type { ClassId, Reaction, RecordRef, SpeciesId } from '../../schema';
+import type { ClassId, Reaction, ReactionLimit, RecordRef, SpeciesId } from '../../schema';
 import type { ProjectionContext } from '../contracts';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 import type { RouteStepDraft } from './rank';
@@ -12,7 +12,7 @@ import type { RouteStepDraft } from './rank';
 export const PRODUCT_NOT_CHECKED_WARNING = 'reactant fits, product not stated';
 export const MINOR_PRODUCT_WARNING = 'target given only as a minor product';
 
-export type Judged = { readonly ok: true; readonly steps: RouteStepDraft[] } | { readonly ok: false; readonly why: 'excluded' | 'statedOther' | 'carbon'; readonly stepKey: string };
+export type Judged = { readonly ok: true; readonly steps: RouteStepDraft[] } | { readonly ok: false; readonly why: 'excluded' | 'statedOther' | 'carbon'; readonly stepKey: string; readonly note?: ReactionLimit['note'] };
 
 export const verdictContextOf = (ctx: ProjectionContext): VerdictContext => ({
   state: ctx.state,
@@ -61,7 +61,7 @@ export function judgeRoute(ctx: ProjectionContext, steps: readonly RouteStepDraf
     }
     const stepKey = `${reaction.id}|${compound.id}|${step.carriedOut.id}`;
     const reactant = reactantVerdict(verdicts, reaction, participant.id, compound.id);
-    if (reactant.verdict === 'excluded') return { ok: false, why: 'excluded', stepKey };
+    if (reactant.verdict === 'excluded') return { ok: false, why: 'excluded', stepKey, note: reactant.limit.note };
     const product = step.carriedOut.kind === 'species' ? productVerdict(verdicts, reaction, participant.id, compound.id, step.carriedOut.id) : 'not_checked';
     if (product === 'other') return { ok: false, why: 'statedOther', stepKey };
     if (product === 'refused') return { ok: false, why: 'carbon', stepKey };

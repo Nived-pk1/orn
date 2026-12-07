@@ -282,3 +282,9 @@
 .view[data-layout='phone'] .stepReaction {
   flex-wrap: wrap;
 }
+
+/* step 9.3c: the routes nothing has checked, under one line (Study) */
+.unchecked > summary {
+  cursor: pointer;
+  padding-block: var(--space-8);
+}

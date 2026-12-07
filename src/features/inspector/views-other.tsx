@@ -3,12 +3,12 @@
  * `views.tsx` loads it with a dynamic `import()` when such a record is first opened (`lazy-views.tsx`).
  */
 import type { Finding } from '@/core/validation';
-import type { AnyRecord, Asset, RecordRef, ChemicalClass, Reaction, Reagent, Species, Caveat, Concept, EntityDisplay, Exam, ExamRelevance, ExamVersion, Mechanism, NamedReaction, NavigatorAnchor, ReactionScheme, Reference, Relationship, Route, Topic, TopicMapping, Transformation, ViewPreset } from '@/core/schema';
+import type { AnyRecord, Asset, RecordRef, ChemicalClass, Reaction, Reagent, Species, Caveat, Concept, EntityDisplay, Exam, ExamRelevance, ExamVersion, Mechanism, NamedReaction, NavigatorAnchor, NoReactionFact, ReactionScheme, Reference, Relationship, Route, Topic, TopicMapping, Transformation, ViewPreset } from '@/core/schema';
 import { ReactionLevels } from './view-reaction';
 import { ClassLevels, ReagentLevels, SpeciesLevels } from './view-substance';
 import { ExamLevels, ExamRelevanceLevels, ExamVersionLevels, TopicMappingLevels } from './view-curriculum';
 import { AssetLevels } from './view-asset';
-import { CaveatLevels, ConceptLevels, NamedReactionLevels, TransformationLevels } from './view-knowledge';
+import { CaveatLevels, ConceptLevels, NamedReactionLevels, NoReactionLevels, TransformationLevels } from './view-knowledge';
 import { MechanismLevels } from './view-mechanism';
 import { ReferenceLevels, RelationshipLevels, RouteLevels, TopicLevels } from './view-organisation';
 import { EntityDisplayLevels, NavigatorAnchorLevels, ReactionSchemeLevels, ViewPresetLevels } from './view-presentation';
@@ -44,6 +44,8 @@ function LevelsOf(props: { readonly record: AnyRecord; readonly findings: readon
       return <TransformationLevels record={record as Transformation} />;
     case 'caveat':
       return <CaveatLevels record={record as Caveat} />;
+    case 'no_reaction_fact':
+      return <NoReactionLevels record={record as NoReactionFact} />;
     case 'mechanism':
       return <MechanismLevels record={record as Mechanism} />;
     case 'route':

@@ -3,15 +3,16 @@
  * compact row (Compact, the Reactions view's own toggle), outside reactions marked as on the family page, a click opens the inspector.
  */
 import type { ReactNode } from 'react';
-import { compactEquationOf, exampleLookupOf, foldExamples, quietGroups, reactionCard, type DirectPrecursors, type ProjectionContext } from '@/core/graph';
-import type { ExplorerView } from '@/ui/state';
+import type { RecordRef } from '@/core/schema';
+import { compactEquationOf, directStepLines, exampleLookupOf, foldExamples, quietGroups, reactionCard, type DirectPrecursors, type ProjectionContext } from '@/core/graph';
+import type { ExplorerView, SubstanceChoice } from '@/ui/state';
 import { useStudyChrome } from '@/ui/study-chrome';
 import type { PrecursorPorts } from './contracts';
 import styles from './precursors-view.module.css';
 
 const reactions = (n: number): string => (n === 1 ? '1 reaction' : `${n} reactions`);
 
-function CompactRow(props: { readonly examples?: ReactNode; readonly exampleCount?: number; readonly exampleOf?: string; readonly reactionId: string; readonly name: string; readonly equation: string; readonly outside: string | undefined; readonly selected: boolean; readonly onSelect: (id: string) => void }) {
+function CompactRow(props: { readonly examples?: ReactNode; readonly exampleCount?: number; readonly exampleOf?: string; readonly notes?: ReactNode; readonly reactionId: string; readonly name: string; readonly equation: string; readonly outside: string | undefined; readonly selected: boolean; readonly onSelect: (id: string) => void }) {
   return (
     <li className={styles.compactRow} data-reaction-id={props.reactionId} data-selected={props.selected ? '' : undefined} data-outside={props.outside === undefined ? undefined : ''}>
       <button type="button" className={styles.compactName} aria-pressed={props.selected} onClick={() => props.onSelect(props.reactionId)}>
@@ -20,6 +21,7 @@ function CompactRow(props: { readonly examples?: ReactNode; readonly exampleCoun
       {props.equation === '' ? null : <span className={styles.compactEquation}>{props.equation}</span>}
       {props.outside === undefined ? null : <span className={styles.outsideMark}>{props.outside}</span>}
       {props.exampleOf === undefined ? null : <span className={styles.muted}>{`Example of ${props.exampleOf}`}</span>}
+      {props.notes}
       {props.examples === undefined ? null : (
         <details className={styles.compactExamples} onClick={(event) => event.stopPropagation()}>
           <summary>{`${props.exampleCount} ${props.exampleCount === 1 ? 'example' : 'examples'}`}</summary>
@@ -38,12 +40,20 @@ export function DirectBlock(props: {
   readonly view: ExplorerView;
   readonly selected: string | null;
   readonly outsideNote: string | undefined;
+  /** The chosen starting compounds: a general reaction says what the data knows about the first one in its family (step 9.3c). */
+  readonly startFrom?: readonly SubstanceChoice[];
 }) {
   const { ports, direct } = props;
   const { exclusiveWord } = useStudyChrome();
   const outsideOf = (outside: boolean): string | undefined => (outside ? props.outsideNote : undefined);
   const lookup = exampleLookupOf(props.ctx.state);
   const nameOf = (id: string): string => props.ctx.state.records.reaction[id as never]?.name ?? id;
+  const notesOf = (reactionId: string): ReactNode =>
+    directStepLines(props.ctx, reactionId, direct.target, (props.startFrom ?? []) as readonly RecordRef[]).map((line) => (
+      <span key={line} className={styles.warning} data-line="verdict">
+        {line}
+      </span>
+    ));
   // the list is ONE starting material's block: an example folds under its general reaction when that card is in the block (7.3a C1, C2)
   const compact = (reactionId: string, name: string, outside: boolean, reason?: string, fold?: { readonly examples: readonly string[]; readonly of: string | undefined; readonly rowOf: (id: string) => ReactNode }) => {
     const card = reactionCard(props.ctx, reactionId);
@@ -52,6 +62,7 @@ export function DirectBlock(props: {
     return (
       <CompactRow
         key={reactionId}
+        notes={notesOf(reactionId)}
         reactionId={reactionId}
         name={name}
         equation={reason === undefined ? equation : reason}
@@ -97,6 +108,7 @@ export function DirectBlock(props: {
                     ...(folding.exampleOf.get(one.reactionId) === undefined ? {} : { exampleOf: { id: folding.exampleOf.get(one.reactionId) as string, name: nameOf(folding.exampleOf.get(one.reactionId) as string) } }),
                     fallback: (reason) => <ul className={styles.fallback}>{compact(one.reactionId, one.name, one.outside, reason)}</ul>,
                   })}
+                  {notesOf(one.reactionId)}
                 </li>
               ),
             )}

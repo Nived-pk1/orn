@@ -23,7 +23,7 @@ const GROUPS = [
   { name: 'Oxygen compounds', tone: 'green', count: 6, row: 2 },
   { name: 'Nitrogen compounds', tone: 'violet', count: 5, row: 3 },
 ];
-const KINDS = ["reference","concept","species","class","reagent","transformation","named_reaction","mechanism","reaction","caveat","route","relationship","exam","exam_version","topic","topic_mapping","exam_relevance","asset","navigator_anchor","reaction_scheme","view_preset","entity_display"];
+const KINDS = ["reference","concept","species","class","reagent","transformation","named_reaction","mechanism","reaction","caveat","route","relationship","no_reaction_fact","exam","exam_version","topic","topic_mapping","exam_relevance","asset","navigator_anchor","reaction_scheme","view_preset","entity_display"];
 const pad = (n) => String(n).padStart(2, '0');
 const families = [];
 GROUPS.forEach((group) => {
