@@ -1,8 +1,9 @@
 # Step 9.2 notes (autonomous run 2026-12-07)
 
 ## Resume point
-Items A1-A6 (code + tests), B (bank, runner, haloalkane file, known-failing) and C (real-data run, route re-measure) written and
-tested in unit/component tests. Left: full `npm run check` twice, affected e2e specs, screenshots, sizes, docs rows, deploy.
+A, B, C done and committed (07c2e7b, 6975dd3). Affected e2e specs in 3 engines: 50 passed, 6 skipped, 1 Firefox failure (a 90 s wait in the
+demo-open helper under 9 parallel workers; the spec passes alone in Firefox, 6 of 6). Screenshots in screenshots/9.2/. Sizes: Study 341,543
+(+85), Studio 345,470 (+32). Left: second consecutive `npm run check`, deploy (Study then Studio), live specs, Access check, record versions.
 
 ## DECISIONS MADE ALONE
 - Broader-family moves and "beaten by a stated card" moves are filtered in `search.ts` (not in `backwardMovesInto`), so other users of
@@ -48,5 +49,9 @@ dropped move is still met once).
 
 ## QUESTIONS FOR THE REVIEWER
 1. Route search still ends on `maxNodes` 400 for 2 of 3 real searches. Proposal: count dropped moves out of the node budget (no new number).
-2. A5: the step's own variant text was already right in the cases tested (outcome-keyed card group); the test is new and green on its first
+2. A route is headed "1 step from Alkenes" / "from Haloalkanes" when the student chose Propene / 1-Bromopropane (the plan says "route names
+   the chosen start"; not in the 9.2 prompt, so not done). Recommend: show the chosen start in the heading, the class in the step.
+3. Two routes to Propene read identically ("alc. KOH / NaOEt / NaNH2"): two outcomes of one reaction. Recommend: fold routes that differ only
+   by outcome row. 9.10.
+4. A5: the step's own variant text was already right in the cases tested (outcome-keyed card group); the test is new and green on its first
    run. The `groups[0]` fallback (saved routes with no outcome id) is unchanged.

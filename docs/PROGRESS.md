@@ -7621,3 +7621,15 @@ Answers to the plan's questions:
   row, 885 files passed, 1 skipped; 9,371 tests passed, 1 skipped (07:37 and 07:49; 606 s and 603 s). The four named files also pass with
   16 busy-loop processes running beside them. NOT reproduced, so no cause is proven and NO code changed. Most likely cause (unproven): the
   9.1 measure scripts (stress browser, 16-core builds) ran beside the check. Rule kept for every later run: nothing else runs beside a check.
+
+## Step 9.2 (2026-12-07, autonomous run): accuracy now, no schema change; waits for the reviewer
+
+- Commits: f176978 (reviewer record, check runs, 9.3 and 9.8 design notes), 07c2e7b (A, B, C), 6975dd3 (limits name linked records, dropped counts skip frontier probes, shots script).
+- Check: `npm run check` green twice in a row on the final code (890 files / 9,408 tests, 600 s) after one green run of the earlier code (890 / 9,404); before the step it was green twice (885 / 9,371); the 9.1 load failures did NOT reproduce (details above, under Step 9.1); no code changed for them.
+- A: limitations on every card and route step (plain words, linked records by name); class-level steps say "Not checked for this compound: this step is written for the family <name>."; broader-family moves and moves beaten by a stated card are left out and counted in words (30 Nov export, Propene to Propan-1-ol: 19 broader ways left out in the 5-step search; the rule b count on the whole export is in step-9-1-numbers.md: 221 of 2,247); the step's own variant text is tested (aqueous vs alcoholic); a stopped search says "The search stopped early, so more routes may exist."
+- B: the bank (43 haloalkane cases, 7 `condition` and 3 `maxSteps` changes listed in step-9-2-notes.md), the runner, `npm run accuracy`, `tests/accuracy/` in check (demo: CLEAN 4, NOT RUNNABLE 39), `publish-dataset` prints the results.
+- C: owner's 30 Nov export: CLEAN 14, MARKED 28, WRONG 1 (hal-035, a must_offer), NOT RUNNABLE 0; failing: hal-028, hal-030, hal-036, hal-037 (content gaps, on known-failing.json). Route searches still end on `maxNodes` 400 for 2 of 3 (12 / 14 / 13 ms, then 14 / 12 / 12): QUESTION 1 in the notes.
+- Sizes (release builds, gzip): Study 341,543 (START 341,458: +85), Studio 345,470 (START 345,438: +32). `npm audit --omit=dev`: 0.
+- Screenshots (`screenshots/9.2/`, git-ignored, real data in a local Study build): route-not-checked, card-limitations, koh-aqueous, koh-alcoholic, search-stopped-early; each opened and read.
+- Amendment (ADR-049 addendum 5): optional contract fields `FoundRouteStep.matchedThrough`, `RouteSearchResult.dropped`, `FamilyCard.limitations`; no schema change.
+- Reviewer open items: notes file QUESTIONS (node budget; a route "from Alkenes" when Propene was chosen; two identical-looking alc. KOH routes).
