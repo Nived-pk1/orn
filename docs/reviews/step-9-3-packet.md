@@ -237,3 +237,15 @@ The reviewer's own case: in this export `rxn_benzene-chlorine-addition` (chlorin
 under arene halogenation. The content chat should check it in the current Studio data.
 
 Screenshots (`screenshots/9.3d/`, git-ignored, each opened): `{desktop,pixel7}-fold-closed`, `-fold-open`.
+
+## 12. Deployed (2026-12-07)
+The top of this packet ("nothing is deployed") was true when it was written.
+
+- Merged into master (2b303751). Check on the merged tree green: 903 files passed, 1 skipped; 9,487 tests passed, 1 skipped; 639 s. `npm audit --omit=dev`: 0.
+- Release gzip: Study 342,634 bytes (+1,176 on the Phase 9 start), Studio 346,492 (+1,054).
+- Owner's export before the update: `ORN-demo-dataset-2026-12-07.orn.json`, schema 3, 4,969 records (every kind equal to 30 Nov).
+- DEPLOYED 2026-12-07 from 2b303751: Study e5a44640-789e-4299-9f3e-2ee210e47d6b, Studio 5851e535-39f0-4b7e-82d2-744f8a9b6cbb. Access: Studio 302 to cloudflareaccess.com, Study 200.
+- Live specs on Study (13 files): Chromium 45 passed, 11 skipped; WebKit (1 worker) 44 passed, 12 skipped; 0 failed.
+- Upgrade on a profile saved from the live Study before the deploy: schema 3 to 4, 305 records before and after, `pre_migration` snapshot, "1 data migration step ran at start-up." shown.
+- Studio after the update (owner's second export, schema 4): all 4,969 records equal kind by kind and record by record to the export before; 47 pictures equal.
+- Roll forward only from here (RELEASE.md).

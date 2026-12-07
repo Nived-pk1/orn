@@ -3,7 +3,7 @@
   "stateFileVersion": 1,
   "lastUpdated": "2026-12-07",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (9.2, 9.6 deployed; 9.3 core on wip/9.3-2026-12-07, packet docs/reviews/step-9-3-packet.md, waits for the reviewer; not deployed)",
+  "currentPhaseStatus": "in progress (9.2, 9.3 core, 9.6 deployed; 9.3e planned in docs/reviews/step-9-3e-plan.md; the next build step waits for the reviewer)",
   "completedPhases": [
     0,
     1,
@@ -145,16 +145,16 @@
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-07",
-    "commit": "f2abb96",
-    "version": "1df51560-97a4-43a4-b063-7cee1d9c4b38",
-    "liveSpecs": "2026-12-07 (9.2 polish): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
+    "commit": "2b30375",
+    "version": "e5a44640-789e-4299-9f3e-2ee210e47d6b",
+    "liveSpecs": "2026-12-07 (9.3): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-07",
-    "version": "7da6613b-11bc-47d0-ae75-891213e73cce",
+    "version": "5851e535-39f0-4b7e-82d2-744f8a9b6cbb",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
     "commit": "f2abb96",

@@ -47,3 +47,13 @@ none of the editor modules (`scripts/editor-modules.json`, `check-edition`).
 Verdicts are wired into route search only. Precursors direct lists, family pages, map and inspector still show a general reaction without a
 verdict: they need a chosen compound to judge, which only the direct list and the inspector of a species have. Recommendation: wire those two,
 and leave family pages and the map as they are (there is no compound to ask about).
+
+## Notes from the 9.3d verdict (for step 9.10; not fixed now)
+- **The same search can answer differently.** In the browser "Propene → Propan-1-ol" showed 9 or 10 routes because it stops on the TIME
+  budget. Measure on the stress tier, then propose a fix that gives the same result on every run (for example a node budget that ends before
+  the time budget on real data). This matters for step 3 too: the match table and carbon counts must not add time inside the search.
+- **Pixel 7:** opening a species by its address shows an empty map behind the sheet.
+- **Size:** about 820 bytes of the Phase 9 allowance remain for Study. Step 9.7 (service worker and new-version notice) must load lazily,
+  apart from the registration line.
+
+Family reactions of a compound in the direct list and inspector are step 9.3e: `step-9-3e-plan.md`.

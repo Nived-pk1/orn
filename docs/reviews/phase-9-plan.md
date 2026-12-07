@@ -132,7 +132,7 @@ worker because the owner's rule is broken today, and a cache makes a wrong build
 | 9.7 | Service worker and "new version" notice (A2), item 4 | A2 proof list | initial +1 kB at most; sw.js ≤ 4 kB | high: stale clients | yes, alone |
 | 9.8 | Diagnostics A: the view, findings, quarantine | component, e2e | lazy +6 kB | low | yes |
 | 9.9 | Diagnostics B: snapshots, storage, performance marks | e2e per action, marks overhead bench | lazy +6 kB | medium: deletes files | yes |
-| 9.10 | Speed and map fixes chosen from 9.1 (and items 1, 2); the reviewer picks the list | re-measure | may fall (lazy levers) | medium | yes |
+| 9.10 | Speed and map fixes chosen from 9.1 (and items 1, 2; and the 9.3d notes: route answers that differ between runs, the Pixel 7 empty map: step-9-3-steps-3-4-plan.md); the reviewer picks the list | re-measure | may fall (lazy levers) | medium | yes |
 | 9.10b | Exam versions 2027 (G8): content first, then JEE Main and JEE Advanced versions with exclusions marked | one scope test per exam | data only | low; waits for content | with the data |
 | 9.11 | Close: items 5, 210, full e2e in three engines, A1-A3 line by line, packet | full run | report | low | yes if clean |
 

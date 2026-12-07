@@ -63,6 +63,11 @@ Schema 3 is live on Study since step 8.5h. A visitor's stored data has been migr
 it read-only. Never `wrangler rollback` Study (or Studio) to a Worker version older than 8.5h Part C (Study 83f96c60): fix forward instead.
 This limits the rollback in "Deploy again" step 3.
 
+## Never roll back below data schema 4 (reviewer, 2026-12-07)
+
+Schema 4 is live on both sites since step 9.3 (Study e5a44640, Studio 5851e535). A build older than these opens migrated data read-only and
+shows no records: never `wrangler rollback` past them; fix forward.
+
 ## Access (Studio)
 
 Studio is protected by Cloudflare Access in front of the Worker; the app holds no secret and checks no identity. The user does every dashboard
