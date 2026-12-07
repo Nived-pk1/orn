@@ -15,6 +15,7 @@ import { asChoice, useScopeOnly, type SubstanceChoice } from '@/ui/state';
 import type { PrecursorPorts } from './contracts';
 import { DirectBlock } from './direct-block';
 import { outsideReactionIds, pruneChoices, queryOf, routeViewOf, savedMatchOf, savedRoutesFor, type RouteView } from './model';
+import { FoundRoutes } from './found-routes';
 import { RouteCard } from './route-card';
 import { pushTargetEntry, targetOfState } from './continue-from';
 import { RoutePanel } from './route-panel';
@@ -152,6 +153,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     return {};
   };
   const found = outcome.kind === 'done' ? outcome.result.routes.map((route) => routeViewOf(route, ctx, outcome.startFrom)) : [];
+  const startName = outcome.kind === 'done' && outcome.startFrom.length > 0 ? outcome.startFrom.map((one) => nameOf(one.kind, one.id)).join(' or ') : undefined;
   const resultLine =
     outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeCountWords(outcome.result.routes.length)) : outcome.kind === 'failed' ? outcome.message : '';
   const line = resultLine !== '' ? resultLine : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;
@@ -192,7 +194,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
       )}
       {target === null || direct === null ? null : (
         <>
-          <DirectBlock ports={ports} ctx={ctx} direct={direct} targetName={targetName} view={view} selected={selected} outsideNote={examName === undefined ? undefined : `outside ${examName}`} />
+          <DirectBlock ports={ports} ctx={ctx} direct={direct} startFrom={startFrom} targetName={targetName} view={view} selected={selected} outsideNote={examName === undefined ? undefined : `outside ${examName}`} />
           <RoutePanel ports={ports} store={store} nameOf={nameOf} hidden={only ? { count: hiddenCount, examName, onShow: () => ports.ui.exam.getState().setMode('everything') } : undefined} running={outcome.kind === 'running'} onSearch={search} onCancel={cancel} />
           {saved.length === 0 ? null : (
             <section className={styles.section} aria-label="Saved routes">
@@ -209,13 +211,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
               <p className={styles.resultLine}>{resultLine}</p>
               {outcome.kind === 'done' && outcome.result.truncation !== null ? <p className={styles.muted}>{truncationWords(outcome.result.truncation, outcome.maxSteps)}</p> : null}
               {outcome.kind === 'done' ? droppedWords(outcome.result.dropped).map((line) => <p key={line} className={styles.muted}>{line}</p>) : null}
-              {found.length === 0 ? null : (
-                <ul className={styles.routes} aria-label="Routes">
-                  {found.map((route) => (
-                    <RouteCard key={route.key} route={route} ports={ports} selected={selected} {...foundExtras(route)} onContinue={continueFrom} />
-                  ))}
-                </ul>
-              )}
+              <FoundRoutes routes={found} startName={startName} ports={ports} selected={selected} extrasOf={foundExtras} onContinue={continueFrom} />
             </section>
           )}
         </>

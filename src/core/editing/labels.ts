@@ -18,18 +18,21 @@ export function relationshipWords(type: string, from: string, to: string): strin
 
 /**
  * Records with no name of their own are named by what they join (step 6.6c): a topic mapping by its record and topic, an exam relevance by
- * its record and exam, a map family by its label or its class. Undefined for any other kind or while a part is not chosen.
+ * its record and exam, a map family by its label or its class, a "does not react" fact by its two substances (step 9.3). Undefined for any other kind or while a part is not chosen.
  */
 export function composedName(state: CanonicalState, record: AnyRecord): string | undefined {
   if (record.kind === 'topic_mapping') return `${shortName(nameOfRef(state, record.target))} in ${shortName(state.records.topic[record.topicId]?.name ?? record.topicId)}`;
   if (record.kind === 'exam_relevance') return `${shortName(nameOfRef(state, record.target))} for ${shortName(state.records.exam[record.examId]?.name ?? record.examId)}`;
   if (record.kind === 'navigator_anchor') return shortName(record.label ?? nameOfRef(state, record.target));
+  if (record.kind === 'no_reaction_fact') return `${shortName(nameOfRef(state, record.reactant))} does not react with ${shortName(nameOfRef(state, record.reagent))}`;
   return undefined;
 }
 
-/** The name of a stored record for a label (its canonical name, name or title), or its ID. */
+/** The name of a stored record for a label (its canonical name, name or title; a fact by its substances), or its ID. */
 export function nameOfRef(state: CanonicalState, ref: RecordRef): string {
-  const fields = recordAt(state, ref) as { names?: { canonical?: unknown }; name?: unknown; title?: unknown; label?: unknown } | undefined;
+  const record = recordAt(state, ref);
+  if (record?.kind === 'no_reaction_fact') return composedName(state, record) ?? ref.id;
+  const fields = record as { names?: { canonical?: unknown }; name?: unknown; title?: unknown; label?: unknown } | undefined;
   const own = fields?.names?.canonical ?? fields?.name ?? fields?.title ?? fields?.label; // an exam version has a `label`
   return typeof own === 'string' && own !== '' ? own : ref.id;
 }

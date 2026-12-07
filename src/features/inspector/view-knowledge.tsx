@@ -4,7 +4,7 @@
  * the raw record at L5 has the rest. No chemistry here.
  */
 import { useMemo } from 'react';
-import type { Caveat, Concept, NamedReaction, Transformation } from '@/core/schema';
+import type { Caveat, Concept, NamedReaction, NoReactionFact, Transformation } from '@/core/schema';
 import { Connections } from './connections';
 import { useInspectorEnv } from './env';
 import { FactList, Facts, LevelSection } from './levels';
@@ -166,6 +166,29 @@ export function TransformationLevels(props: { readonly record: Transformation })
           <CitationsAndTags citations={record.citations} tags={record.tags} />
         </FactList>
         <Connections target={{ kind: 'transformation', id: record.id }} />
+      </LevelSection>
+    </>
+  );
+}
+
+/** A "does not react" fact (step 9.3): the two substances, under what condition, and why. */
+export function NoReactionLevels(props: { readonly record: NoReactionFact }) {
+  const { record } = props;
+  return (
+    <>
+      <LevelSection level={2} title="Does not react">
+        <FactList label="Does not react">
+          <LinkFact label="Substance" refs={[record.reactant]} />
+          <LinkFact label="With" refs={[record.reagent]} />
+          <NoteFact label="Condition" source={record.condition} />
+          <NoteFact label="Why" source={record.reason} />
+        </FactList>
+      </LevelSection>
+      <LevelSection level={4} title="Sources">
+        <FactList label="Fact sources">
+          <CitationsAndTags citations={record.citations} tags={record.tags} />
+        </FactList>
+        <Connections target={{ kind: 'no_reaction_fact', id: record.id }} />
       </LevelSection>
     </>
   );

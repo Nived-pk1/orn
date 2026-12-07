@@ -2,6 +2,7 @@
  * Species, class and reagent in the inspector (step 5.6a). L2: what it is; L3: its detail (properties, composition, profiles);
  * L4: notes, citations and tags. Every field that is shown is shown as stored; the raw record at L5 has the rest. No chemistry here.
  */
+import { speciesUseLines } from '@/core/graph';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
 import type { ChemicalClass, Reagent, RecordRef, Species } from '@/core/schema';
 import type { Finding } from '@/core/validation';
@@ -79,13 +80,30 @@ const reactionsOfSubstances = (indexes: ReadonlyIndexes, refs: readonly RecordRe
   return [...ids].sort().map((id) => ({ kind: 'reaction', id }));
 };
 
+const MAX_VERDICT_LINES = 20;
+
 /** The reactions that use a species: long lists are virtualised. */
 function SpeciesReactions(props: { readonly record: Species }) {
   const env = useInspectorEnv();
   const reactions = useMemo(() => reactionsOfSubstances(env.ports.indexes.current(), [{ kind: 'species', id: props.record.id } as RecordRef]), [env, props.record.id]);
+  // step 9.3c: what a limit says about this species. Above the list, not in its rows: they are virtualised and one line high
+  const noted = useMemo(() => {
+    const data = { state: env.state, indexes: env.ports.indexes.current() };
+    return reactions.flatMap((one) => speciesUseLines(data, one.id, props.record.id).map((line) => ({ id: one.id, line })));
+  }, [env, reactions, props.record.id]);
   return (
     <>
       <h4 className={styles.subheading}>Reactions that use it ({reactions.length})</h4>
+      {noted.length === 0 ? null : (
+        <ul aria-label="What the data says about this species in a general reaction">
+          {noted.slice(0, MAX_VERDICT_LINES).map((one) => (
+            <li key={`${one.id}:${one.line}`}>
+              <RecordLink kind="reaction" id={one.id} />: <span className={styles.muted}>{one.line}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {noted.length <= MAX_VERDICT_LINES ? null : <p className={styles.muted}>{noted.length - MAX_VERDICT_LINES} more such lines are not shown.</p>}
       {reactions.length === 0 ? <p className={styles.muted}>No reaction takes it as a participant or makes it.</p> : <RecordList label="Reactions of this species" items={reactions} />}
     </>
   );

@@ -152,7 +152,7 @@ describe('the legacy importer writes the current schema', () => {
     expect((await run.session.apply(plan.preview.batchId, plan)).ok).toBe(true);
     const doc = stateToDocument(run.store.getState(), { exportedAt: '2026-10-09T00:00:00.000Z', exportScope: 'full', generator: { app: 'test', version: '0' } });
     expect(doc.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
-    expect(CURRENT_SCHEMA_VERSION).toBe(3);
+    expect(CURRENT_SCHEMA_VERSION).toBe(4);
     expect(DatasetDocumentSchema.safeParse(doc).success).toBe(true);
     expect(doc.records.navigator_anchor.every((anchor) => anchor.cell === undefined && anchor.group === undefined && anchor.tone === undefined)).toBe(true);
   });

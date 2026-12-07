@@ -28,8 +28,12 @@ export interface Mutation {
  * StructureRep by a parent refinement, base64 by its alphabet (its cap is tested in primitives.test.ts).
  */
 const PARENT_CAPPED_SHAPES = new Set(['StructureRep.value', 'document.embeddedAssets[].base64']);
-/** Enum fields a parent refinement ties to a sibling (RecordRef kind ↔ id prefix); tested in refs.test.ts. */
+/** Enum fields a parent refinement ties to a sibling (RecordRef kind ↔ id prefix: refs.test.ts). */
 const PARENT_BOUND_ENUMS = new Set(['RecordRef.kind']);
+/** Enum values a refinement forbids because of something else the record holds: expected to be REFUSED, not skipped (step 9.3c, 6). */
+const REFUSED_PAIRINGS: Readonly<Record<string, (root: unknown, option: string) => boolean>> = {
+  'reaction.scope': (root, option) => option !== 'generic' && (root as { applicability?: unknown }).applicability !== undefined,
+};
 
 const ID_PATTERN_SOURCE = /^\^([a-z]{3})_/;
 
@@ -133,7 +137,7 @@ export function schemaMutations(schema: z.ZodType, value: unknown, root: string,
     } else if (type === 'boolean') {
       add(path, 'type: string instead of boolean', false, set(path, 'true'));
     } else if (type === 'enum') {
-      if (!PARENT_BOUND_ENUMS.has(node.fieldShape)) for (const option of Object.values(def.entries ?? {})) add(path, `enum: ${option}`, true, set(path, option));
+      if (!PARENT_BOUND_ENUMS.has(node.fieldShape)) for (const option of Object.values(def.entries ?? {})) add(path, `enum: ${option}`, !REFUSED_PAIRINGS[node.fieldShape]?.(value, String(option)), set(path, option));
       add(path, 'enum: unknown value', false, set(path, 'not_a_value'));
     } else if (type === 'literal') {
       add(path, 'literal: other value', false, set(path, `${String(node.value)}_other`));

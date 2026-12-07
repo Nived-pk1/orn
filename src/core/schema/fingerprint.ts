@@ -3,4 +3,4 @@
  * Change it only with the schema version bump, or with a note in docs/PROGRESS.md saying why the version stays.
  * Update: `node scripts/schema-fingerprint.mjs --write`.
  */
-export const SCHEMA_FINGERPRINT = '5f4eb3a8c75b355b3579e953481e65da5c76f4baf2caf3ce06b88b8b01288b09';
+export const SCHEMA_FINGERPRINT = '74c95583b86c6a815f8bd1215df6795a28706642dd6db3f9fc3fef1ecfa82fa7';

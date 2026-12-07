@@ -34,6 +34,8 @@ export interface StudyChrome {
   readonly exclusiveWord: boolean;
   /** The status words after an exam's name in the exam select ("provisional, not verified"). */
   readonly examStatusWords: boolean;
+  /** Found routes with a step whose product nothing states: `folded` under one counted line, closed; `open` in the list (step 9.3c). */
+  readonly uncheckedRoutes: 'folded' | 'open';
 }
 
 export const STUDIO_CHROME: StudyChrome = {
@@ -48,6 +50,7 @@ export const STUDIO_CHROME: StudyChrome = {
   reviewMark: 'pill',
   exclusiveWord: true,
   examStatusWords: true,
+  uncheckedRoutes: 'open',
 };
 
 const STUDY_CHROME: StudyChrome = {
@@ -62,6 +65,7 @@ const STUDY_CHROME: StudyChrome = {
   reviewMark: 'dot',
   exclusiveWord: false,
   examStatusWords: false,
+  uncheckedRoutes: 'folded',
 };
 
 export function studyChrome(edition: ChromeEdition, visitor: Visitor): StudyChrome {

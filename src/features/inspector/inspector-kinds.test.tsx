@@ -29,10 +29,10 @@ async function show(ref: RecordRef, withState: CanonicalState = state, options: 
 }
 const all = RECORD_KINDS.flatMap((kind) => Object.values(state.records[kind] as Record<string, AnyRecord>));
 
-describe('all 22 kinds', () => {
+describe('all 23 kinds', () => {
   it('every kind of the schema is readable, and the maximal fixture has a record of each', () => {
     expect([...READABLE_KINDS].sort()).toEqual([...RECORD_KINDS].sort());
-    expect(RECORD_KINDS).toHaveLength(22);
+    expect(RECORD_KINDS).toHaveLength(23); // step 9.3: no_reaction_fact
     for (const kind of RECORD_KINDS) expect(Object.keys(state.records[kind]).length, kind).toBeGreaterThan(0);
   });
 

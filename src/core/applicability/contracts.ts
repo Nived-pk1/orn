@@ -1,0 +1,32 @@
+/**
+ * Step 9.3: the two verdicts on a general reaction used for one compound (docs/reviews/step-9-3-design.md, addendum). Derived, never stored.
+ * The REACTANT verdict says whether the reaction fits the compound; the PRODUCT verdict says whether the data states which product it gives.
+ */
+import type { CanonicalState, ReactionLimit } from '../schema';
+
+/** Answers only the chem worker can give; a missing function or answer means "not checked", never "applies" or "fits". */
+export interface ChemFacts {
+  readonly carbonOf?: (speciesId: string) => number | undefined;
+  readonly smartsMatch?: (smarts: string, speciesId: string) => boolean | undefined;
+}
+
+export interface VerdictContext {
+  readonly state: CanonicalState;
+  /** The IDs of the reactions written as named examples of a reaction (an index lookup: this is asked once per step judged). */
+  readonly exampleIdsOf: (reactionId: string) => readonly string[];
+  /** Membership through the class tree. */
+  readonly isMember: (classId: string, speciesId: string) => boolean;
+  readonly facts?: ChemFacts;
+}
+
+export type ReactantVerdict =
+  | { readonly verdict: 'excluded'; readonly limit: ReactionLimit }
+  | { readonly verdict: 'applies' }
+  /** `limit`: a limit that matches but holds only under its stated condition. */
+  | { readonly verdict: 'not_checked'; readonly limit?: ReactionLimit };
+
+/**
+ * `minor`, `coproduct`, `byproduct`: given, but only so (`minor`: the main product of a minor or trace outcome). `other`: the data says this
+ * compound gives something else.
+ */
+export type ProductVerdict = 'stated' | 'minor' | 'coproduct' | 'byproduct' | 'other' | 'refused' | 'not_checked';

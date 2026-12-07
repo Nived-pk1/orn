@@ -15,6 +15,7 @@ import {
   TransformationSchema,
 } from './knowledge';
 import { MechanismSchema } from './mechanism';
+import { NoReactionFactSchema } from './no-reaction';
 import { EntityDisplaySchema, NavigatorAnchorSchema, ReactionSchemeSchema, ViewPresetSchema } from './presentation';
 import { ReactionSchema } from './reaction';
 import { RelationshipSchema } from './relationship';
@@ -33,6 +34,7 @@ export const RECORD_SCHEMAS = {
   caveat: CaveatSchema,
   route: RouteSchema,
   relationship: RelationshipSchema,
+  no_reaction_fact: NoReactionFactSchema,
   exam: ExamSchema,
   exam_version: ExamVersionSchema,
   topic: TopicSchema,
@@ -61,6 +63,7 @@ export const AnyRecordSchema = z.discriminatedUnion('kind', [
   CaveatSchema,
   RouteSchema,
   RelationshipSchema,
+  NoReactionFactSchema,
   ExamSchema,
   ExamVersionSchema,
   TopicSchema,

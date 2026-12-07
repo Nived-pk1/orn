@@ -3,7 +3,7 @@
   "stateFileVersion": 1,
   "lastUpdated": "2026-12-07",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (9.2 and 9.6 done, deployed; waits for the reviewer)",
+  "currentPhaseStatus": "in progress (9.2, 9.6 deployed; 9.3 core on wip/9.3-2026-12-07, packet docs/reviews/step-9-3-packet.md, waits for the reviewer; not deployed)",
   "completedPhases": [
     0,
     1,

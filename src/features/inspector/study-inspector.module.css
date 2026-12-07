@@ -74,3 +74,9 @@
 [data-sheet='peek'] [aria-label='Record'] { gap: calc(var(--space-4) / 2); }
 [data-sheet='peek'] .hero { padding: 0; }
 .reviewLine { display: flex; align-items: center; gap: var(--space-8); font-size: var(--text-14); color: var(--color-ink-2); }
+
+/* step 9.3c: what a limit says, under the one-line equation of the row, in full */
+.verdict {
+  display: block;
+  white-space: normal;
+}

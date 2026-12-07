@@ -3,7 +3,7 @@
  * headings. A card is a title and one line: the reaction's arrow in words ("Ethanol → Ethanal") or the record's kind chip. Pure; empty
  * groups are not returned; a group holds at most MAX_CARDS cards and says its real total.
  */
-import { headlineOutcomeOf, relatedReactionsOf } from '@/core/graph';
+import { headlineOutcomeOf, relatedReactionsOf, speciesUseLines } from '@/core/graph';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
 import { byConditionsOf } from './headline-words';
 import type { CanonicalState, Reaction, RecordRef, Relationship } from '@/core/schema';
@@ -23,6 +23,8 @@ export interface Card {
   readonly title: string;
   /** One line under the title: the arrow in words for a reaction, else the kind in plain words. */
   readonly line: string;
+  /** Step 9.3c: what a limit says about the species this general reaction names. */
+  readonly notes?: readonly string[];
 }
 export interface CardGroup {
   readonly key: string;
@@ -85,6 +87,15 @@ const reactionsOfSubstances = (indexes: ReadonlyIndexes, refs: readonly RecordRe
 };
 const madeBy = (indexes: ReadonlyIndexes, ref: RecordRef): RecordRef[] => [...new Set(indexes.productionsOf(ref).map((p) => p.reactionId))].sort().map(reactionRef);
 
+/** The reactions of a species: those a limit says something about stand first (only a few cards show until "Show all"), with the words. */
+function withVerdicts(snapshot: Snapshot, refs: readonly RecordRef[], speciesId: string, make: (refs: readonly RecordRef[]) => CardGroup | undefined): CardGroup | undefined {
+  const notes = new Map(refs.map((ref) => [ref.id as string, speciesUseLines(snapshot, ref.id, speciesId)]));
+  const noted = (ref: RecordRef): boolean => (notes.get(ref.id)?.length ?? 0) > 0;
+  const group = make([...refs.filter(noted), ...refs.filter((ref) => !noted(ref))]);
+  if (group === undefined) return group;
+  return { ...group, cards: group.cards.map((card) => ((notes.get(card.ref.id)?.length ?? 0) === 0 ? card : { ...card, notes: notes.get(card.ref.id) })) };
+}
+
 /** Stored "commonly confused with" relationships of a record, the other end of each. */
 function confusedWith(snapshot: Snapshot, ref: RecordRef): RecordRef[] {
   const out: RecordRef[] = [];
@@ -133,7 +144,7 @@ export function connectedOf(snapshot: Snapshot, ref: RecordRef): CardGroup[] {
     case 'reaction':
       return reactionGroups(snapshot, record as Reaction);
     case 'species':
-      groups = [uses(reactionsOfSubstances(indexes, [ref])), groupOf(snapshot, 'made-by', 'How it is made', madeBy(indexes, ref)), confused];
+      groups = [withVerdicts(snapshot, reactionsOfSubstances(indexes, [ref]), ref.id, uses), groupOf(snapshot, 'made-by', 'How it is made', madeBy(indexes, ref)), confused];
       break;
     case 'class': {
       const all = indexes.speciesInClass(ref.id as never, { transitive: true });

@@ -22,6 +22,7 @@ export const RECORD_KINDS = [
   'caveat',
   'route',
   'relationship',
+  'no_reaction_fact',
   // Layer 3 — curriculum
   'exam',
   'exam_version',
@@ -62,6 +63,7 @@ export const LAYER_OF_KIND = {
   caveat: 2,
   route: 2,
   relationship: 2,
+  no_reaction_fact: 2,
   exam: 3,
   exam_version: 3,
   topic: 3,
@@ -87,6 +89,7 @@ export const RECORD_ID_PREFIX = {
   caveat: 'cav',
   route: 'rte',
   relationship: 'rel',
+  no_reaction_fact: 'nrf',
   exam: 'exm',
   exam_version: 'exv',
   topic: 'top',
@@ -111,6 +114,7 @@ export const NESTED_ID_PREFIX = {
   mechanismStep: 'mst',
   routeStep: 'rst',
   syllabusUnit: 'unt',
+  limit: 'lim',
 } as const;
 export type NestedObjectKind = keyof typeof NESTED_ID_PREFIX;
 
@@ -174,7 +178,10 @@ export const ReactionSchemeIdSchema = idSchema<'ReactionSchemeId'>(RECORD_ID_PRE
 export const ViewPresetIdSchema = idSchema<'ViewPresetId'>(RECORD_ID_PREFIX.view_preset);
 export const EntityDisplayIdSchema = idSchema<'EntityDisplayId'>(RECORD_ID_PREFIX.entity_display);
 
+export const NoReactionFactIdSchema = idSchema<'NoReactionFactId'>(RECORD_ID_PREFIX.no_reaction_fact);
+
 // Nested-object IDs
+export const LimitIdSchema = idSchema<'LimitId'>(NESTED_ID_PREFIX.limit);
 export const ReagentProfileIdSchema = idSchema<'ReagentProfileId'>(NESTED_ID_PREFIX.reagentProfile);
 export const ParticipantIdSchema = idSchema<'ParticipantId'>(NESTED_ID_PREFIX.participant);
 export const StageIdSchema = idSchema<'StageId'>(NESTED_ID_PREFIX.stage);
@@ -223,4 +230,6 @@ export type MechanismVariantId = z.infer<typeof MechanismVariantIdSchema>;
 export type MechanismStepId = z.infer<typeof MechanismStepIdSchema>;
 export type RouteStepId = z.infer<typeof RouteStepIdSchema>;
 export type SyllabusUnitId = z.infer<typeof SyllabusUnitIdSchema>;
+export type NoReactionFactId = z.infer<typeof NoReactionFactIdSchema>;
+export type LimitId = z.infer<typeof LimitIdSchema>;
 export type ImportBatchId = z.infer<typeof ImportBatchIdSchema>;

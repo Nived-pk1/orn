@@ -24,6 +24,8 @@ export const RICH_TEXT_PATHS: Readonly<Record<RecordKind, readonly string[]>> = 
     'variants[].steps[].note',
   ],
   reaction: [
+    'applicability.limits[].condition',
+    'applicability.limits[].note',
     'conditionVariants[].note',
     'intermediates[].note',
     'limitations',
@@ -42,6 +44,7 @@ export const RICH_TEXT_PATHS: Readonly<Record<RecordKind, readonly string[]>> = 
   caveat: ['explanation', 'notes', 'rule', 'statement', 'trigger'],
   route: ['description', 'notes', 'steps[].note'],
   relationship: ['note'],
+  no_reaction_fact: ['condition', 'reason'],
   exam: ['notes'],
   exam_version: ['notes', 'units[].officialText'],
   topic: ['notes', 'summary'],

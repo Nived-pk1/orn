@@ -9,6 +9,7 @@
  */
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
 import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
+import { judgeRoute } from './applicability';
 import { backwardMovesInto as allMovesInto, CLASS_LEVEL_MATCH_WARNING, type CarriedMove } from './moves';
 import { draftStep, rankRoutes, selectivityRank, type RouteStepDraft } from './rank';
 
@@ -114,6 +115,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
 
   const droppedBroader = new Set<string>();
   const droppedStated = new Set<string>();
+  const droppedByData = { excluded: new Set<string>(), statedOther: new Set<string>(), carbon: new Set<string>() };
   /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
   const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
     const all = allMovesInto(c, ref, exclude);
@@ -141,7 +143,11 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
       const done = completes(ctx, currentRef, query.startFrom);
       if (done.ok) {
         const chronological = [...backward].reverse();
-        found.push(done.inferred ? withExtraWarning(chronological, CLASS_LEVEL_MATCH_WARNING, currentRef) : chronological);
+        const marked = done.inferred ? withExtraWarning(chronological, CLASS_LEVEL_MATCH_WARNING, currentRef) : chronological;
+        // step 9.3: the data's limits and carbon changes, judged for the compound going into each step
+        const judged = judgeRoute(ctx, marked, chosenStartOf(ctx, currentRef, query.startFrom));
+        if (judged.ok) found.push(judged.steps);
+        else droppedByData[judged.why].add(judged.stepKey);
       }
       if (backwardMovesInto(ctx, currentRef, excludeReactionIds, false).length > 0) frontierOpen = true;
       return;
@@ -181,7 +187,13 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
     routes: rankRoutes(valid, query.maxRoutes),
     explored: lastPassNodes,
     truncation: budget.reason === null ? null : { reason: budget.reason, hiddenNodeEstimate: budget.hiddenEstimate },
-    dropped: { broader: droppedBroader.size, stated: droppedStated.size },
+    dropped: {
+      broader: droppedBroader.size,
+      stated: droppedStated.size,
+      ...(droppedByData.excluded.size === 0 ? {} : { excluded: droppedByData.excluded.size }),
+      ...(droppedByData.statedOther.size === 0 ? {} : { statedOther: droppedByData.statedOther.size }),
+      ...(droppedByData.carbon.size === 0 ? {} : { carbon: droppedByData.carbon.size }),
+    },
   };
 }
 

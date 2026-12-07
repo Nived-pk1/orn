@@ -15,6 +15,7 @@ import {
   TransformationSchema,
 } from './knowledge';
 import { MechanismSchema } from './mechanism';
+import { NoReactionFactSchema } from './no-reaction';
 import { EntityDisplaySchema, NavigatorAnchorSchema, ReactionSchemeSchema, ViewPresetSchema } from './presentation';
 import { Base64Schema, IsoDateTimeSchema, LabelTextSchema, NameTextSchema, RichTextSchema } from './primitives';
 import { ReactionSchema } from './reaction';
@@ -22,7 +23,7 @@ import type { RecordByKind } from './records';
 import { RelationshipSchema } from './relationship';
 import { ChemicalClassSchema, ReagentSchema, SpeciesSchema } from './substances';
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 export const DATASET_FORMAT = 'orn.dataset';
 export const PACKAGE_FORMAT = 'orn.package';
 
@@ -51,6 +52,7 @@ export const RecordCollectionsSchema = z.strictObject({
   caveat: z.array(CaveatSchema),
   route: z.array(RouteSchema),
   relationship: z.array(RelationshipSchema),
+  no_reaction_fact: z.array(NoReactionFactSchema),
   exam: z.array(ExamSchema),
   exam_version: z.array(ExamVersionSchema),
   topic: z.array(TopicSchema),

@@ -16,6 +16,7 @@ Package section **#27 Migration from v6**, plus schema-version migrations (#10 u
 | 1 | 1.2 | the first schema |
 | 2 | 5.5c | `navigator_anchor` gains the optional `cell`, `group`, `tone`; the step 1 to 2 changes only the version number. Frozen fixtures: `data/fixtures/schema/v1/` (never edited), `data/fixtures/schema/v2/` (`minimal-valid`, `maximal-valid`) and `v2/expected/*-from-v1` (the committed output of migrating the v1 files). |
 | 3 | 8.5h | `asset.attachedTo[]` gains the optional `asDrawing` (`true`: this picture stands in for the computer drawing of that species); the step 2 to 3 changes only the version number. Frozen fixtures: `data/fixtures/schema/v1/` and `v2/` (never edited), `data/fixtures/schema/v3/` (`minimal-valid`, `maximal-valid`) and `v3/expected/*-from-v1`, `*-from-v2`. |
+| 4 | 9.3 | new record kind `no_reaction_fact`; `reaction.applicability` (limits) and `reaction.carbonChange`, both optional; the step 3 to 4 changes the version number and adds the empty collection. Frozen fixtures: `v1/` to `v3/` (never edited), `data/fixtures/schema/v4/` (`minimal-valid`, `maximal-valid`) and `v4/expected/`. NOT DEPLOYED as of 2026-12-07: a v4 file cannot be opened by the live v3 app. |
 
 ## 2. Migration framework
 

@@ -31,6 +31,7 @@ export const KIND_WORD: Readonly<Record<string, string>> = {
   reaction_scheme: 'reaction scheme',
   view_preset: 'saved view',
   entity_display: 'display choice',
+  no_reaction_fact: 'no-reaction fact',
 };
 
 export const kindWord = (kind: string): string => KIND_WORD[kind] ?? kind.replaceAll('_', ' ');
@@ -48,6 +49,8 @@ export function refOfId(id: string): RecordRef | undefined {
 export function nameOfRecord(record: AnyRecord): string {
   const loose = record as unknown as Loose;
   const names = loose.names as Loose | undefined;
+  // a fact has no name of its own; its view and the delete dialog name its two substances
+  if (record.kind === 'no_reaction_fact') return 'Does not react';
   return text(names?.display) ?? text(names?.canonical) ?? text(loose.name) ?? text(loose.title) ?? text(loose.label) ?? text(loose.id) ?? '';
 }
 

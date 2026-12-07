@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import expectedMaximal from '../../../data/fixtures/schema/v3/expected/maximal-from-v1.orn.json';
-import expectedMaximalFromV2 from '../../../data/fixtures/schema/v3/expected/maximal-from-v2.orn.json';
-import expectedMinimal from '../../../data/fixtures/schema/v3/expected/minimal-from-v1.orn.json';
-import expectedMinimalFromV2 from '../../../data/fixtures/schema/v3/expected/minimal-from-v2.orn.json';
+import expectedMaximal from '../../../data/fixtures/schema/v4/expected/maximal-from-v1.orn.json';
+import expectedMaximalFromV2 from '../../../data/fixtures/schema/v4/expected/maximal-from-v2.orn.json';
+import expectedMinimal from '../../../data/fixtures/schema/v4/expected/minimal-from-v1.orn.json';
+import expectedMinimalFromV2 from '../../../data/fixtures/schema/v4/expected/minimal-from-v2.orn.json';
 import maximalV3 from '../../../data/fixtures/schema/v3/maximal-valid.orn.json';
 import minimalV3 from '../../../data/fixtures/schema/v3/minimal-valid.orn.json';
+import expectedMaximalFromV3 from '../../../data/fixtures/schema/v4/expected/maximal-from-v3.orn.json';
+import expectedMinimalFromV3 from '../../../data/fixtures/schema/v4/expected/minimal-from-v3.orn.json';
+import maximalV4 from '../../../data/fixtures/schema/v4/maximal-valid.orn.json';
+import minimalV4 from '../../../data/fixtures/schema/v4/minimal-valid.orn.json';
 import maximalV2 from '../../../data/fixtures/schema/v2/maximal-valid.orn.json';
 import minimalV2 from '../../../data/fixtures/schema/v2/minimal-valid.orn.json';
 import maximalV1 from '../../../data/fixtures/schema/v1/maximal-valid.orn.json';
@@ -35,25 +39,32 @@ function step(from: number): SchemaMigration {
   };
 }
 
-describe('application runner (1 to 2 and 2 to 3 registered)', () => {
-  it('registers exactly the steps 1 to 2 and 2 to 3 while the schema is at version 3', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(3);
-    expect(MIGRATIONS.map((m) => [m.from, m.to])).toEqual([[1, 2], [2, 3]]);
+/** The migrated document with what the 3 to 4 step added taken away again. */
+function withoutFacts(migrated: MigratableDocument, version: number): unknown {
+  const { no_reaction_fact: added, ...records } = migrated.records as Record<string, unknown>;
+  expect(added).toEqual([]);
+  return { ...migrated, schemaVersion: version, records };
+}
+
+describe('application runner (1 to 2, 2 to 3 and 3 to 4 registered)', () => {
+  it('registers exactly the three steps while the schema is at version 4', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(4);
+    expect(MIGRATIONS.map((m) => [m.from, m.to])).toEqual([[1, 2], [2, 3], [3, 4]]);
     expect(migrationRunner.target).toBe(CURRENT_SCHEMA_VERSION);
   });
 
   it.each([
     ['minimal', minimalV1, expectedMinimal],
     ['maximal', maximalV1, expectedMaximal],
-  ])('migrates the frozen %s v1 fixture to the committed v3 output, changing nothing but the version', (_name, fixture, expected) => {
+  ])('migrates the frozen %s v1 fixture to the committed v4 output: the version and one empty collection', (_name, fixture, expected) => {
     const input = fixture as unknown as MigratableDocument;
     const before = JSON.stringify(input);
     const result = migrationRunner.run(input);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.doc).toEqual(expected);
-    expect({ ...result.doc, schemaVersion: 1 }).toEqual(input);
-    expect(result.steps).toHaveLength(2);
+    expect(withoutFacts(result.doc, 1)).toEqual(input);
+    expect(result.steps).toHaveLength(3);
     expect(result.steps[0]).toMatchObject({ from: 1, to: 2, changedRecordIds: [], notes: [] });
     expect(result.steps[1]).toMatchObject({ from: 2, to: 3, changedRecordIds: [], notes: [] });
     expect(JSON.stringify(input)).toBe(before);
@@ -62,17 +73,27 @@ describe('application runner (1 to 2 and 2 to 3 registered)', () => {
   it.each([
     ['minimal', minimalV2, expectedMinimalFromV2],
     ['maximal', maximalV2, expectedMaximalFromV2],
-  ])('migrates the frozen %s v2 fixture to the committed v3 output (no picture becomes a drawing)', (_name, fixture, expected) => {
+  ])('migrates the frozen %s v2 fixture to the committed v4 output (no picture becomes a drawing)', (_name, fixture, expected) => {
     const result = migrationRunner.run(fixture as unknown as MigratableDocument);
     expect(result.ok && result.doc).toEqual(expected);
-    expect(result.ok && result.steps).toHaveLength(1);
+    expect(result.ok && result.steps).toHaveLength(2);
     expect(JSON.stringify(result.ok && result.doc)).not.toContain('asDrawing');
   });
 
   it.each([
-    ['minimal', minimalV3],
-    ['maximal', maximalV3],
-  ])('returns the %s v3 fixture unchanged (same object, no reports)', (_name, fixture) => {
+    ['minimal', minimalV3, expectedMinimalFromV3],
+    ['maximal', maximalV3, expectedMaximalFromV3],
+  ])('migrates the frozen %s v3 fixture to the committed v4 output, changing no record', (_name, fixture, expected) => {
+    const result = migrationRunner.run(fixture as unknown as MigratableDocument);
+    expect(result.ok && result.doc).toEqual(expected);
+    expect(result.ok && result.steps).toHaveLength(1);
+    expect(result.ok && withoutFacts(result.doc, 3)).toEqual(fixture);
+  });
+
+  it.each([
+    ['minimal', minimalV4],
+    ['maximal', maximalV4],
+  ])('returns the %s v4 fixture unchanged (same object, no reports)', (_name, fixture) => {
     const input = fixture as unknown as MigratableDocument;
     const result = migrationRunner.run(input);
     expect(result).toEqual({ ok: true, doc: input, steps: [] });

@@ -4,5 +4,6 @@ export { backwardMovesInto, CLASS_LEVEL_MATCH_WARNING, sharedVariants } from './
 export type { CarriedMove } from './moves';
 export { rankRoutes } from './rank';
 export type { RouteStepDraft } from './rank';
-export { droppedWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
+export { directStepLines, speciesUseLines } from './direct-judge';
+export { conditionalLimitWords, droppedWords, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
 export type { StepWordsAbout } from './words';

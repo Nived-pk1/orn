@@ -7675,6 +7675,22 @@ Answers to the plan's questions:
   within 30 s, with 3 workers). The file then passed in Firefox 3 times over, one worker (21 passed, 6 skipped). No retry or timeout added.
 - Screenshots (`screenshots/9.2b/`, git-ignored, local Study over the 30 Nov export), each opened: wording and heading, folded routes, breadcrumb.
 - Seen in the real data, for the content chat: "Partial reduction of alkynes to alkenes" is offered as a route FROM Hydrogen.
+- CHECK after the code commit: GREEN once on the polish code (894 files / 9,427 tests; durations 678 s), then RED three times in a row
+  (780 to 784 s) with these docs and the shot script added: three tests of `tests/integration/publish-dataset.test.ts` time out at the 5 s
+  default. Each of the three starts the publish script two or more times; alone they pass (9 of 9, 1.2 to 2.4 s each). No timeout, worker
+  count or test was changed. NOT DEPLOYED: the live sites are still 9.6 (Study 4ce7f32c, Studio 9189ebf2). This entry and the shot script
+  are on `wip/9.2-polish-docs-2026-12-07`, not master.
+## Step 9.3 part 1 (2026-12-07, run 2): core only; NOT DEPLOYED; waits for the reviewer
+
+Amendment (CLAUDE.md section 7; reviewer approved the design with two verdicts): schema 3 to 4, ADR-051.
+- Schema: `reaction.applicability`, `reaction.carbonChange`, record kind `no_reaction_fact` (`nrf_`), nested id `lim_`; migration step v3-to-v4;
+  fixtures `data/fixtures/schema/v4/` (v1 to v3 untouched).
+- Core: `src/core/applicability` (the reactant and product verdicts), wired into ROUTE SEARCH only (`route/applicability.ts`), counted in words.
+  Optional contract fields: `ProjectionContext.chemFacts`, `RouteSearchResult.dropped.excluded` and `.carbon`.
+- NOT wired: Precursors direct lists, family pages, map, inspector; nothing in the app supplies `chemFacts` (carbon never refuses in the app yet).
+- The verdict functions were written BEFORE their tests, so those tests were never seen red (disclosed).
+- `docs/content/ACCURACY_IMPORT_FORMAT.md` (new): the typed JSON for limits, facts and carbon change.
+
 - CHECK: green on the polish code (894 files / 9,427 tests), then RED three times (three `publish-dataset` tests past the 5 s default).
   CAUSE, found 14:40: the run's own waiting loop (`read -t` used as a sleep returns at once in Git Bash) ran `grep` without pause beside those
   three checks and starved the tests that start processes. Not the product, not the tests, not the laptop. No timeout, worker count or test
@@ -7696,3 +7712,28 @@ Answers to the plan's questions:
 - Release gzip, same commit stamp, vs Phase 9 START (Study 341,458 / Studio 345,438): Study 343,037 (+1,579) to 341,908 (+450); Studio 346,926 (+1,488) to 345,875 (+437). Not deployed alone.
 - Check on this change: run 1 was cut off when the owner closed the session by accident. Runs 2 and 3 (nothing beside them) were RED: `publish-dataset` tests past the 5 s default (2 failed, then 1). CAUSE: since 9.2 (07c2e7b) every accepted publish started a second Node process for the accuracy bank, with its own TypeScript compile. This also means run 2 of 2026-12-07 blamed its wait loop for something that had a second cause.
 - Fix: the bank runs in the publish process (`scripts/accuracy-report.mjs`, used by both scripts); test seen red first. The tests that publish got about 40% faster (pictures and package: 2.65 s to 1.57 s, run alone). No timeout, worker count or existing assertion changed.
+
+## Step 9.3c on wip/9.3-2026-12-07 (2026-12-07): rulings, third product answer, direct list, Study fold
+
+- Run 2 never ran the whole suite on this branch. Found and fixed here: no inspector view for `no_reaction_fact`; the map-layout fixture lacked the new collection; six tests still expected schema 3; three lint errors; the schema fingerprint was the version 3 one (rewritten now: the change is the 3 to 4 bump, ADR-051).
+
+## Step 9.3c close (2026-12-07): STOPPED for the reviewer; not deployed, not tagged
+
+- Packet: `docs/reviews/step-9-3-packet.md`. Branch check green: 902 files, 9,481 tests (1 skipped), 617 s. Browser specs (26 files): Chromium 96, WebKit 88, Firefox 82 passed, 0 failed.
+- Release gzip on the branch: Study 342,636 (+1,178 on the Phase 9 start), Studio 346,500 (+1,062).
+- Product rule narrowed (to be confirmed): an example counts against a target only if it used everything the general reaction lists.
+- Upgrade rehearsal: version 3 saved data migrates with a pre_migration snapshot; the old app then opens it read-only. Roll forward only.
+
+## 9.3c: reviewer verdict (2026-12-07 evening)
+
+"Reviewer 2026-12-07 evening: 9.3c ACCEPTED, with answers to the five questions below. Deploy plan of packet §8 APPROVED (roll forward
+only), after the two small changes of §1." (Claude outputs/ORN_SONNET_9.3d_PROMPT.md: narrowing confirmed; words by product role; family
+reactions in the direct list and inspector = step 9.3e, plan only; hydrogen decided by the content chat; Study fold stays closed but explains
+itself when it holds every route.)
+
+## Step 9.3d (2026-12-07): words by product role, the fold explains itself
+
+Amendment (CLAUDE.md section 7; reviewer answer 2): `ProductVerdict` gains `coproduct` and `byproduct`; optional `FoundRouteStep.alongside`.
+No schema change. ADR-051 addendum 2.
+- RED first: `× coproduct`, `× byproduct`, `× no two roles share their words`, `× (c) a by-product`; `× Study: when every route is folded`, `× Study: one route, and folded`.
+- Packet section 11: 3 example cards whose conditions differ from their general reaction.
