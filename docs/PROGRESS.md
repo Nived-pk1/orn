@@ -7723,3 +7723,10 @@ Amendment (CLAUDE.md section 7; reviewer approved the design with two verdicts):
 - Release gzip on the branch: Study 342,636 (+1,178 on the Phase 9 start), Studio 346,500 (+1,062).
 - Product rule narrowed (to be confirmed): an example counts against a target only if it used everything the general reaction lists.
 - Upgrade rehearsal: version 3 saved data migrates with a pre_migration snapshot; the old app then opens it read-only. Roll forward only.
+
+## 9.3c: reviewer verdict (2026-12-07 evening)
+
+"Reviewer 2026-12-07 evening: 9.3c ACCEPTED, with answers to the five questions below. Deploy plan of packet §8 APPROVED (roll forward
+only), after the two small changes of §1." (Claude outputs/ORN_SONNET_9.3d_PROMPT.md: narrowing confirmed; words by product role; family
+reactions in the direct list and inspector = step 9.3e, plan only; hydrogen decided by the content chat; Study fold stays closed but explains
+itself when it holds every route.)
