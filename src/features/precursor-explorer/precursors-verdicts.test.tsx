@@ -52,7 +52,8 @@ describe('the direct list, for a chosen starting compound (section 7a)', () => {
   it('the card of a general reaction carries the route-search words', () => {
     setup(choices as never, { state: stateOf(...records, named) });
     const direct = screen.getByRole('region', { name: 'Made directly from' });
-    expect(within(direct).getByText('General reaction for Alkenes. Not checked for Propene: which product forms from it is not checked.')).toBeTruthy();
+    // a paragraph of its own: two lines never run together (seen on the screenshot)
+    expect(within(direct).getByText('General reaction for Alkenes. Not checked for Propene: which product forms from it is not checked.').tagName).toBe('P');
   });
 });
 

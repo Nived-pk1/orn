@@ -50,9 +50,9 @@ export function DirectBlock(props: {
   const nameOf = (id: string): string => props.ctx.state.records.reaction[id as never]?.name ?? id;
   const notesOf = (reactionId: string): ReactNode =>
     directStepLines(props.ctx, reactionId, direct.target, (props.startFrom ?? []) as readonly RecordRef[]).map((line) => (
-      <span key={line} className={styles.warning} data-line="verdict">
+      <p key={line} className={styles.warning} data-line="verdict">
         {line}
-      </span>
+      </p>
     ));
   // the list is ONE starting material's block: an example folds under its general reaction when that card is in the block (7.3a C1, C2)
   const compact = (reactionId: string, name: string, outside: boolean, reason?: string, fold?: { readonly examples: readonly string[]; readonly of: string | undefined; readonly rowOf: (id: string) => ReactNode }) => {

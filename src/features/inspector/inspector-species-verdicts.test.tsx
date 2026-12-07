@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { CanonicalState, Reaction, RecordRef, Species } from '@/core/schema';
 import { fakeLayout, inspectorRig, maximalState, openLevels, preloadViews } from '@/test-support/inspector-kit';
 import { indexEngine } from '@/core/indexes';
+import { StudyChromeProvider, studyChrome } from '@/ui/study-chrome';
 import { Inspector } from './inspector';
 import { connectedOf } from './model/study-connected';
 
@@ -35,6 +36,19 @@ describe('a general reaction that names the species', () => {
     const noted = uses?.cards.filter((card) => card.notes !== undefined);
     expect(noted?.map((card) => [card.ref.id, card.notes])).toEqual([['rxn_max-zz-limits', [LINE]]]);
     expect(uses?.cards.length).toBeGreaterThan(1);
+    // first, although its ID sorts last: the section shows only a few cards until "Show all"
+    expect(uses?.cards[0]?.ref.id).toBe('rxn_max-zz-limits');
+  });
+
+  it('Study: the words are on a wrapping line of their own, not at the end of the one-line equation', async () => {
+    const rig = inspectorRig(limited(), { studyView: true });
+    render(
+      <StudyChromeProvider value={studyChrome('study', { ownData: false } as never)}>
+        <Inspector ports={rig.ports} host={rig.host} />
+      </StudyChromeProvider>,
+    );
+    act(() => rig.inspector.getState().open({ kind: 'species', id: SPECIES } as RecordRef));
+    expect((await screen.findByText(LINE)).className).toContain('verdict');
   });
 
   it('Studio: the list of its reactions says it beside that reaction', async () => {
