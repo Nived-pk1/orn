@@ -164,3 +164,16 @@ Choices made while building (for the reviewer to confirm):
 - Carbon refuses only when every way the reaction could give the target states a number and none fits.
 - `no_reaction_fact` uses the app's usual typed references (`{kind, id}`) and `citations`, not `{speciesId}` and `source`; deleting a
   substance it names deletes the fact (cascade, shown in the delete preview): a fact about nothing cannot be kept.
+
+## Addendum 2 (2026-12-07, step 9.3c; reviewer): a third product answer, "the data says otherwise"
+
+It extends rule b (stated beats inferred). The records that speak for a start compound are the reaction itself when written for it, and its
+`instanceOfId` examples that take it. If one gives the target as a main product (not a minor or trace outcome): STATED. If it is given only
+as a minor, trace or non-main product: the route is kept and says "Gives <target> only as a minor product." If those records exist and none
+gives the target: OTHER, the route is removed and counted. A record that makes a FAMILY containing the target says nothing either way.
+
+Narrowing, to be confirmed: OTHER is judged only when the carried compound is the only reactant of the general reaction written as a family.
+Otherwise "ethanoic acid + ethanol gives ethyl ethanoate" would remove "ethanoic acid to methyl ethanoate", which is a valid esterification.
+
+A matching limit with a `condition` is shown on the step: "Limit <condition>: <compound> <does not react | reacts in another way | gives a
+different product>. <note>".

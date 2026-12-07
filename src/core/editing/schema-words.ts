@@ -31,8 +31,15 @@ interface Token {
 const tokensOf = (path: string): Token[] =>
   [...path.matchAll(/([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\])?/g)].map((m) => ({ name: m[1] as string, index: m[2] === undefined ? undefined : Number(m[2]) }));
 
+/** Levels that only wrap others: saying them helps nobody ("limit 1", not "when of limit 1 of applicability"). */
+const WRAPPERS: ReadonlySet<string> = new Set(['applicability', 'when']);
+
 const placeOf = (tokens: readonly Token[]): string =>
-  [...tokens].reverse().map((token) => (token.index === undefined ? spaced(token.name) : `${singular(token.name)} ${token.index + 1}`)).join(' of ');
+  [...tokens]
+    .reverse()
+    .filter((token) => token.index !== undefined || !WRAPPERS.has(token.name))
+    .map((token) => (token.index === undefined ? spaced(token.name) : `${singular(token.name)} ${token.index + 1}`))
+    .join(' of ');
 
 function fieldAndPlace(path: string | undefined): { readonly field: string; readonly place: string } {
   const tokens = tokensOf(path ?? '');

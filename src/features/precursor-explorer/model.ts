@@ -6,6 +6,7 @@ import {
   arrowWordsOf,
   backwardMovesInto,
   chosenStartOf,
+  conditionalLimitWords,
   createDescriber,
   DEFAULT_ROUTE_MAX_ROUTES,
   DEFAULT_TRAVERSAL_LIMITS,
@@ -100,11 +101,14 @@ function arrowPartsOf(ctx: ProjectionContext, reactionId: string, outcomeId: str
 }
 
 
-function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[]; readonly about?: StepWordsAbout }): StepView {
+function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[]; readonly about?: StepWordsAbout; readonly limit?: FoundRoute['steps'][number]['conditionalLimit'] }): StepView {
   const reaction = ctx.state.records.reaction[step.reactionId as never] as Reaction | undefined;
   const parts = arrowPartsOf(ctx, step.reactionId, step.outcomeId);
   const describer = createDescriber(ctx.state);
-  const limitations = reaction?.limitations === undefined ? '' : richTextPlain(reaction.limitations, (ref) => describer.describe(ref)?.name);
+  const plain = (text: Parameters<typeof richTextPlain>[0]): string => richTextPlain(text, (ref) => describer.describe(ref)?.name);
+  const limitations = reaction?.limitations === undefined ? '' : plain(reaction.limitations);
+  const { limit } = step;
+  const conditional = limit?.condition === undefined ? [] : [conditionalLimitWords(limit.effect, { compound: step.about?.compound, condition: plain(limit.condition), note: plain(limit.note) })];
   return {
     n,
     reactionId: step.reactionId,
@@ -115,7 +119,7 @@ function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: 
     arrow: arrowWordsOf(parts),
     arrowAbove: parts.above,
     arrowBelow: parts.below,
-    warnings: (step.warnings ?? []).map((warning) => stepWarningWords(warning, step.about)),
+    warnings: [...(step.warnings ?? []).map((warning) => stepWarningWords(warning, step.about)), ...conditional],
     ...(limitations === '' ? {} : { limitations }),
   };
 }
@@ -127,6 +131,7 @@ function aboutStep(step: FoundRoute['steps'][number], given: RecordRef, nameOf: 
     ...(step.carriedIn.kind === 'class' ? { reactantFamily: nameOf(step.carriedIn) } : {}),
     ...(step.matchedThrough === undefined ? {} : { madeFamily: nameOf(step.matchedThrough) }),
     ...(compound === undefined ? {} : { compound: nameOf(compound) }),
+    product: nameOf(step.carriedOut),
   };
 }
 
@@ -142,7 +147,7 @@ export function routeViewOf(route: FoundRoute, ctx: ProjectionContext, startFrom
     heading: routeSizeWords(route.steps.length, chosen === undefined ? undefined : nameOf(chosen)),
     steps: route.steps.map((step, index) => {
       const given = (index === 0 ? chosen : route.steps[index - 1]?.carriedOut) ?? step.carriedIn;
-      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, about: aboutStep(step, given, nameOf) });
+      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, about: aboutStep(step, given, nameOf), limit: step.conditionalLimit });
       const start = step.carriedIn;
       const offer = index === 0 && route.steps.length >= DEFAULT_PRECURSOR_STEPS && (start.kind === 'species' || start.kind === 'class') && backwardMovesInto(ctx, start, new Set()).length > 0;
       return offer ? { ...view, continueFrom: { kind: start.kind, id: start.id } as SubstanceChoice } : view;

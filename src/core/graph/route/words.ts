@@ -2,12 +2,13 @@
  * The words of route search (step 7.2a C2): what each engine warning and each truncation means, in plain text for a student. Pure.
  * Nothing the engine wrote reaches the user: an unknown warning is said in general words, never shown raw.
  */
+import type { LimitEffect } from '../../schema';
 import type { Truncation } from '../contracts';
-import { PRODUCT_NOT_CHECKED_WARNING } from './applicability';
+import { MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
-export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING];
+export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING];
 
 /** What a class-level step is written for, and the compound it is being asked about; every part is a record's name, and may be absent. */
 export interface StepWordsAbout {
@@ -17,6 +18,8 @@ export interface StepWordsAbout {
   readonly madeFamily?: string;
   /** The compound going into the step: the chosen start, or what the step before made. */
   readonly compound?: string;
+  /** What the step makes. */
+  readonly product?: string;
 }
 
 function classLevelWords(about: StepWordsAbout): string {
@@ -30,7 +33,15 @@ const WARNING_WORDS: Readonly<Record<string, (about: StepWordsAbout) => string>>
   [CLASS_LEVEL_MATCH_WARNING]: classLevelWords,
   // step 9.3: the reaction fits the compound, but nothing states which product it gives
   [PRODUCT_NOT_CHECKED_WARNING]: (about) => `Fits ${about.compound ?? 'this compound'}; which product forms is not checked.`,
+  [MINOR_PRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} only as a minor product.`,
 };
+
+const LIMIT_EFFECT_WORDS: Readonly<Record<LimitEffect, string>> = { no_reaction: 'does not react', other_reaction: 'reacts in another way', other_product: 'gives a different product' };
+
+/** Step 9.3 ruling 2: a limit that holds only under a condition is shown with the step, never used to hide it. */
+export function conditionalLimitWords(effect: LimitEffect, about: { readonly compound?: string | undefined; readonly condition: string; readonly note: string }): string {
+  return `Limit ${about.condition}: ${about.compound ?? 'this compound'} ${LIMIT_EFFECT_WORDS[effect]}. ${about.note}`;
+}
 
 const UNKNOWN_WARNING_WORDS = 'Check this step before relying on it.';
 
@@ -65,12 +76,13 @@ export const routeSizeWords = (stepCount: number, startName: string | undefined)
 const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);
 
 /** Step 9.2 A3, A4: what route search left out and why, in words (nothing silent). Empty when nothing was left out. */
-export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly carbon?: number } | undefined): readonly string[] {
+export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number } | undefined): readonly string[] {
   if (dropped === undefined) return [];
   return [
     ...(dropped.broader === 0 ? [] : [`${ways(dropped.broader)} left out: ${dropped.broader === 1 ? 'it makes' : 'they make'} a broader family than the one asked for.`]),
     ...(dropped.stated === 0 ? [] : [`${ways(dropped.stated)} left out: a reaction written for the starting compound itself is already listed.`]),
     ...((dropped.excluded ?? 0) === 0 ? [] : [`${ways(dropped.excluded ?? 0)} left out: the data says the reaction does not fit the compound going into it.`]),
+    ...((dropped.statedOther ?? 0) === 0 ? [] : [`${ways(dropped.statedOther ?? 0)} left out: the data says ${dropped.statedOther === 1 ? 'it gives' : 'they give'} a different product from the compound going into ${dropped.statedOther === 1 ? 'it' : 'them'}.`]),
     ...((dropped.carbon ?? 0) === 0 ? [] : [`${ways(dropped.carbon ?? 0)} left out: the carbon count cannot give the compound asked for.`]),
   ];
 }

@@ -23,4 +23,5 @@ export type ReactantVerdict =
   /** `limit`: a limit that matches but holds only under its stated condition. */
   | { readonly verdict: 'not_checked'; readonly limit?: ReactionLimit };
 
-export type ProductVerdict = 'stated' | 'refused' | 'not_checked';
+/** `minor`: given only as a minor or non-main product. `other`: the data says this compound gives something else. */
+export type ProductVerdict = 'stated' | 'minor' | 'other' | 'refused' | 'not_checked';

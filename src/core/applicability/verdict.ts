@@ -20,7 +20,24 @@ const examplesOf = (ctx: VerdictContext, reaction: Reaction): Reaction[] =>
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 
 const takes = (reaction: Reaction, speciesId: string): boolean => reaction.participants.some((p) => p.role === 'reactant' && p.ref.id === speciesId);
-const makes = (reaction: Reaction, speciesId: string): boolean => reaction.outcomes.some((o) => o.products.some((p) => p.role === 'main' && p.ref.id === speciesId));
+/** How the reaction itself says it gives the compound: as a main product, only as a minor or non-main one, or not at all. */
+export function givenAs(reaction: Reaction, speciesId: string): 'main' | 'minor' | 'no' {
+  const rows = reaction.outcomes.flatMap((o) => o.products.filter((p) => p.ref.id === speciesId).map((p) => p.role === 'main' && o.selectivity !== 'minor' && o.selectivity !== 'trace'));
+  return rows.length === 0 ? 'no' : rows.includes(true) ? 'main' : 'minor';
+}
+
+/** The reaction names a family product the compound belongs to: it does not say whether this compound forms. */
+const coversByFamily = (ctx: VerdictContext, reaction: Reaction, speciesId: string): boolean =>
+  reaction.outcomes.some((o) => o.products.some((p) => p.ref.kind === 'class' && ctx.isMember(p.ref.id, speciesId)));
+
+/**
+ * Whether the data says this start gives something else. An example with one partner says nothing about another partner, so this is only
+ * judged when the carried compound is the reaction's ONLY reactant written as a family.
+ */
+function saysOtherwise(ctx: VerdictContext, reaction: Reaction, participantId: string, takers: readonly Reaction[], targetId: string): boolean {
+  const partnerVaries = reaction.participants.some((p) => p.role === 'reactant' && p.id !== participantId && p.ref.kind === 'class');
+  return !partnerVaries && takers.some((taker) => !coversByFamily(ctx, taker, targetId));
+}
 
 export function reactantVerdict(ctx: VerdictContext, reaction: Reaction, participantId: string, speciesId: string): ReactantVerdict {
   const participant = reaction.participants.find((p) => p.id === participantId);
@@ -55,7 +72,12 @@ function carbonRefuses(ctx: VerdictContext, reaction: Reaction, participantId: s
 }
 
 export function productVerdict(ctx: VerdictContext, reaction: Reaction, participantId: string, startId: string, targetId: string): ProductVerdict {
-  const own = reaction.participants.find((p) => p.id === participantId)?.ref.id === startId && makes(reaction, targetId);
-  if (own || examplesOf(ctx, reaction).some((example) => takes(example, startId) && makes(example, targetId))) return 'stated';
+  // the records that speak for THIS start: the reaction itself when it is written for it, and its named examples that take it
+  const own = reaction.participants.find((p) => p.id === participantId)?.ref.id === startId ? [reaction] : [];
+  const takers = [...own, ...examplesOf(ctx, reaction).filter((example) => takes(example, startId))];
+  const given = takers.map((taker) => givenAs(taker, targetId));
+  if (given.includes('main')) return 'stated';
+  if (given.includes('minor')) return 'minor';
+  if (saysOtherwise(ctx, reaction, participantId, takers, targetId)) return 'other';
   return carbonRefuses(ctx, reaction, participantId, startId, targetId) ? 'refused' : 'not_checked';
 }

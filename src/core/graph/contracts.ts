@@ -5,6 +5,7 @@
  * Edges are never deduplicated by endpoints (INV-26); parallel edges are bundled visually only.
  */
 import type {
+  ReactionLimit,
   AnchorTone,
   CanonicalState,
   ConditionVariantId,
@@ -252,6 +253,10 @@ export interface FoundRouteStep {
   readonly warnings: readonly string[];
   /** Step 9.2: the family the step was matched through when it is a class-level step; the student is told "not checked for this compound". */
   readonly matchedThrough?: RecordRef;
+  /** Step 9.3: nothing states which product this step gives from the compound going into it. */
+  readonly productNotChecked?: true;
+  /** Step 9.3: a limit that matches the compound but holds only under its stated condition; shown with the step. */
+  readonly conditionalLimit?: Pick<ReactionLimit, 'effect' | 'condition' | 'note'>;
 }
 
 export interface FoundRoute {
@@ -266,5 +271,5 @@ export interface RouteSearchResult {
   readonly explored: number;
   readonly truncation: Truncation | null;
   /** Step 9.2: moves left out of the search and counted (never silent): a reaction that makes a broader family than the one walked, and an inferred class move beaten by a stated card from the same start. */
-  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly carbon?: number };
+  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number };
 }

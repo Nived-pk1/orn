@@ -72,6 +72,8 @@ const toPublicStep = (s: RouteStepDraft): FoundRouteStep => ({
   sideInputs: s.sideInputs,
   warnings: s.warnings,
   ...(s.matchedThrough === undefined ? {} : { matchedThrough: s.matchedThrough }),
+  ...(s.productNotChecked === undefined ? {} : { productNotChecked: s.productNotChecked }),
+  ...(s.conditionalLimit === undefined ? {} : { conditionalLimit: s.conditionalLimit }),
 });
 
 /** Deduplicates candidate routes by their step-sequence key, sorts by the ranking rule, trims to `maxRoutes`. */

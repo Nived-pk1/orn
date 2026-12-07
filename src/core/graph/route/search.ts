@@ -115,7 +115,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
 
   const droppedBroader = new Set<string>();
   const droppedStated = new Set<string>();
-  const droppedByData = { excluded: new Set<string>(), carbon: new Set<string>() };
+  const droppedByData = { excluded: new Set<string>(), statedOther: new Set<string>(), carbon: new Set<string>() };
   /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
   const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
     const all = allMovesInto(c, ref, exclude);
@@ -191,6 +191,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
       broader: droppedBroader.size,
       stated: droppedStated.size,
       ...(droppedByData.excluded.size === 0 ? {} : { excluded: droppedByData.excluded.size }),
+      ...(droppedByData.statedOther.size === 0 ? {} : { statedOther: droppedByData.statedOther.size }),
       ...(droppedByData.carbon.size === 0 ? {} : { carbon: droppedByData.carbon.size }),
     },
   };
