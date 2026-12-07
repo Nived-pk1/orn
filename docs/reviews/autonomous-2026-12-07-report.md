@@ -61,19 +61,25 @@ DEPLOYS
                     Studio 13ee5bc5-87b3-46fb-bb76-ee487791e742
   9.6 (at ef82458): Study 4ce7f32c-5c74-4a9e-8095-8c268830dfd7
                     Studio 9189ebf2-081d-420c-93be-c2c28aa00dc1
-  Live specs (13 files by name), both deploys: Chromium 45 passed, 11 skipped, 0 failed; WebKit with
+  Live specs (13 files by name), both deploys: Chromium 45 passed, 11 skipped, 0 failed; WebKit
+    with
   one worker 44 passed, 12 skipped, 0 failed.
   Access check, both deploys: Studio answers 302 to cloudflareaccess.com; Study answers 200.
   Push: done after every commit.
 
 SCREENSHOTS (git-ignored, read one by one)
-  9.2: screenshots/9.2/ route-not-checked, card-limitations, koh-aqueous, koh-alcoholic, search-stopped-early
-  9.6: screenshots/9.6/ kmno4, nabh4, kcn, h2so4: cards and inspector, light and dark. KMnO4 hero typeset;
-       KCN keeps its drawing because its species has no formula (the rule, and a CHEM-010 finding in Studio).
+  9.2: screenshots/9.2/ route-not-checked, card-limitations, koh-aqueous, koh-alcoholic, search-
+    stopped-early
+  9.6: screenshots/9.6/ kmno4, nabh4, kcn, h2so4: cards and inspector, light and dark. KMnO4
+    hero typeset;
+       KCN keeps its drawing because its species has no formula (the rule, and a CHEM-010
+         finding in Studio).
 
 9.10a RESULT
-  Not a stall: about 15.5 ms per IndexedDB put in Playwright's WebKit; 35,201 records need about 546 s, the
-  script stopped at 500 s. Reproduced raw and in the app. No code change (fix changes the stored format).
+  Not a stall: about 15.5 ms per IndexedDB put in Playwright's WebKit; 35,201 records need about
+    546 s, the
+  script stopped at 500 s. Reproduced raw and in the app. No code change (fix changes the stored
+    format).
   See docs/reviews/step-9-10a-webkit-import.md.
 
 DECISIONS MADE ALONE (details in step-9-2-notes.md and step-9-6-notes.md)
@@ -82,24 +88,31 @@ DECISIONS MADE ALONE (details in step-9-2-notes.md and step-9-6-notes.md)
   - 9.2: 7 condition and 3 maxSteps fields added to the copied bank cases (listed in the notes).
   - 9.6: the 7.6 rule (one carbon, three heavy atoms) stays; 9.6 adds the salt rule on top.
   - 9.6: mechanism steps and editors untouched; CHEM-010 is INFO.
-  - 9.6: tests whose subject changed were updated with a reason (rules.test count 9 to 10; two integration
+  - 9.6: tests whose subject changed were updated with a reason (rules.test count 9 to 10; two
+    integration
     fixtures filter CHEM-010).
 
 QUESTIONS FOR THE REVIEWER
-  See "QUESTIONS" in docs/reviews/step-9-2-notes.md (node budget, route heading names the class not the chosen
-  start, two identical-looking routes), step-9-6-notes.md (mechanism steps, the 7.6 rule), step-9-10a-webkit-import.md
-  (paged record rows or real Safari first), and step-9-3-design.md / step-9-8-design.md (open points).
+  See "QUESTIONS" in docs/reviews/step-9-2-notes.md (node budget, route heading names the class
+    not the chosen
+  start, two identical-looking routes), step-9-6-notes.md (mechanism steps, the 7.6 rule),
+    step-9-10a-webkit-import.md
+  (paged record rows or real Safari first), and step-9-3-design.md / step-9-8-design.md (open
+    points).
 
 DISCLOSED
   - No limit, timeout, threshold or budget was raised. No test deleted, skipped or given a retry.
-  - One Firefox e2e flake (precursor-explorer, 9 parallel workers) passed alone 6 of 6; not retried by config.
+  - One Firefox e2e flake (precursor-explorer, 9 parallel workers) passed alone 6 of 6; not
+    retried by config.
   - 9.1 check failures were not reproduced; no code was changed for them.
-  - The 9 formulas written in the wrong order (H3N, BrH4N, H4N2, ClNO, H3NO, BaH2O2, BrLi, H3O2P, H3O3P) are
+  - The 9 formulas written in the wrong order (H3N, BrH4N, H4N2, ClNO, H3NO, BaH2O2, BrLi,
+    H3O2P, H3O3P) are
     for the content chat; I changed no data.
 
 WIP BRANCHES
   None created today. (wip/8.7b-b2-2026-12-01 and wip/8.7d3-2026-12-01 are from the earlier run.)
 
 RESUME POINT
-  Nothing is half done. Next: the reviewer reads the notes; then 9.3 (after design approval), 9.4, 9.5, 9.7 ...
+  Nothing is half done. Next: the reviewer reads the notes; then 9.3 (after design approval),
+    9.4, 9.5, 9.7 ...
   per docs/reviews/phase-9-plan.md. Worth doing first: the questions above.
