@@ -1,9 +1,9 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-06",
+  "lastUpdated": "2026-12-07",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (9.1 measured)",
+  "currentPhaseStatus": "in progress (9.2 done, deployed; waits for the reviewer)",
   "completedPhases": [
     0,
     1,
@@ -144,25 +144,25 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-04",
-    "commit": "bbbb060",
-    "version": "e671de22-7cb6-4670-9f3c-44bb7c637706",
-    "liveSpecs": "2026-12-04 (8.7c): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
+    "deployedAt": "2026-12-07",
+    "commit": "f7e2c94",
+    "version": "70950189-145e-4c31-9c05-3565f2da0854",
+    "liveSpecs": "2026-12-07 (9.2): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-04",
-    "version": "9054027e-b9bc-4136-84ac-ed4cfcb2d031",
+    "deployedAt": "2026-12-07",
+    "version": "13ee5bc5-87b3-46fb-bb76-ee487791e742",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "bbbb060",
-    "protectedCheckedAt": "2026-12-04",
-    "workerVersion": "f0b8de10-7b24-4608-bd96-73787e810893"
+    "commit": "f7e2c94",
+    "protectedCheckedAt": "2026-12-07",
+    "workerVersion": "13ee5bc5-87b3-46fb-bb76-ee487791e742"
   },
-  "nextStep": "9.2 (accuracy fixes, no schema change); the reviewer reads docs/reviews/step-9-1-numbers.md first.",
-  "nextStepTitle": "Step 9.1 done (2026-12-06): measurement only, numbers in docs/reviews/step-9-1-numbers.md; waits for the reviewer.",
+  "nextStep": "9.3 design approval (docs/reviews/step-9-3-design.md), then 9.6 (written formula), 9.10a (WebKit stress import); the reviewer reads docs/reviews/step-9-2-notes.md first.",
+  "nextStepTitle": "Step 9.2 done (2026-12-07): Study shows limitations and not-checked words, broader and beaten moves leave routes (counted), accuracy bank and runner; deployed; waits for the reviewer.",
   "canonicalSchemaVersion": 3,
   "gates": {
     "A": {

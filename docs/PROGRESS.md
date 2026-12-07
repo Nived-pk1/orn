@@ -7633,3 +7633,4 @@ Answers to the plan's questions:
 - Screenshots (`screenshots/9.2/`, git-ignored, real data in a local Study build): route-not-checked, card-limitations, koh-aqueous, koh-alcoholic, search-stopped-early; each opened and read.
 - Amendment (ADR-049 addendum 5): optional contract fields `FoundRouteStep.matchedThrough`, `RouteSearchResult.dropped`, `FamilyCard.limitations`; no schema change.
 - Reviewer open items: notes file QUESTIONS (node budget; a route "from Alkenes" when Propene was chosen; two identical-looking alc. KOH routes).
+- Deployed 2026-12-07 at f7e2c94 (code as of 6975dd3): Study 70950189-145e-4c31-9c05-3565f2da0854, Studio 13ee5bc5-87b3-46fb-bb76-ee487791e742. Live specs (exact names, 13 files): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed. Access check after the Studio deploy: Studio answered 302 (not the app), Study 200; no preview URL listed.
