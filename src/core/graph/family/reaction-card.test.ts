@@ -92,3 +92,20 @@ describe('reactionCard on changed copies of the demo', () => {
     expect(answer.reason).toBe('No main product is marked, so this reaction has no card.');
   });
 });
+
+describe('step 9.2 A1: the card carries the reaction\'s limitations as plain words', () => {
+  it('a reaction with limitations has them on its card; one without has none', () => {
+    const withText = reactions.filter((r) => r.limitations !== undefined && r.limitations !== '');
+    expect(withText.length).toBeGreaterThan(0);
+    for (const r of withText.slice(0, 5)) {
+      const card = reactionCard(demo, r.id);
+      if (!isCard(card)) continue;
+      expect(card.limitations).toBeTruthy();
+      expect(card.limitations).not.toMatch(/[*_[\]]{2}/);
+    }
+    for (const r of reactions.filter((one) => one.limitations === undefined).slice(0, 5)) {
+      const card = reactionCard(demo, r.id);
+      if (isCard(card)) expect(card.limitations).toBeUndefined();
+    }
+  });
+});

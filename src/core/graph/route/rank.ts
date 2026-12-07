@@ -23,6 +23,7 @@ export const draftStep = (move: CarriedMove): RouteStepDraft => ({
   carriedOut: move.carriedOut,
   sideInputs: move.sideInputs,
   warnings: move.warnings,
+  ...(move.matchedThrough === undefined ? {} : { matchedThrough: move.matchedThrough }),
   selectivity: move.outcome.selectivity,
   lifecycle: move.reaction.review.lifecycle,
 });
@@ -68,6 +69,7 @@ const toPublicStep = (s: RouteStepDraft): FoundRouteStep => ({
   carriedOut: s.carriedOut,
   sideInputs: s.sideInputs,
   warnings: s.warnings,
+  ...(s.matchedThrough === undefined ? {} : { matchedThrough: s.matchedThrough }),
 });
 
 /** Deduplicates candidate routes by their step-sequence key, sorts by the ranking rule, trims to `maxRoutes`. */

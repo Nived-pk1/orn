@@ -23,6 +23,10 @@ export interface CarriedMove {
   readonly conditionVariantIds: readonly ConditionVariantId[];
   readonly inferred: boolean;
   readonly warnings: readonly string[];
+  /** Step 9.2: the class the reaction makes when the move is inferred through a class (a species walked up, or a class walked up). */
+  readonly matchedThrough?: RecordRef;
+  /** Step 9.2: the reaction makes a BROADER class than the class walked; route search leaves these out and counts them. */
+  readonly broader: boolean;
 }
 
 const refKey = (ref: RecordRef): string => `${ref.kind}:${ref.id}`;
@@ -61,6 +65,7 @@ interface ProducedAs {
   readonly ref: RecordRef;
   readonly inferred: boolean;
   readonly warning: string | null;
+  readonly broader: boolean;
 }
 
 /**
@@ -69,13 +74,13 @@ interface ProducedAs {
  * classes ("class-level match"); a class walks up to its ancestor classes ("made as the broader class").
  */
 function producedAs(ctx: ProjectionContext, target: RecordRef): ProducedAs[] {
-  const out: ProducedAs[] = [{ ref: target, inferred: false, warning: null }];
+  const out: ProducedAs[] = [{ ref: target, inferred: false, warning: null, broader: false }];
   const seen = new Set<string>([refKey(target)]);
-  const add = (id: string, warning: string): void => {
+  const add = (id: string, warning: string, broader = false): void => {
     const ref: RecordRef = { kind: 'class', id };
     if (seen.has(refKey(ref))) return;
     seen.add(refKey(ref));
-    out.push({ ref, inferred: true, warning });
+    out.push({ ref, inferred: true, warning, broader });
   };
   if (target.kind === 'species') {
     const record = ctx.indexes.get(target.id);
@@ -85,7 +90,7 @@ function producedAs(ctx: ProjectionContext, target: RecordRef): ProducedAs[] {
       for (const ancestor of ctx.indexes.classAncestors(classId)) add(ancestor, CLASS_LEVEL_MATCH_WARNING);
     }
   } else if (target.kind === 'class') {
-    for (const ancestor of ctx.indexes.classAncestors(target.id as ClassId)) add(ancestor, BROADER_CLASS_WARNING);
+    for (const ancestor of ctx.indexes.classAncestors(target.id as ClassId)) add(ancestor, BROADER_CLASS_WARNING, true);
   }
   return out;
 }
@@ -120,6 +125,8 @@ export function backwardMovesInto(ctx: ProjectionContext, target: RecordRef, exc
           carriedIn: { kind: participant.ref.kind, id: participant.ref.id },
           inferred: made.inferred,
           warnings: made.warning === null ? [] : [made.warning],
+          ...(made.inferred ? { matchedThrough: made.ref } : {}),
+          broader: made.broader,
         });
       }
     }

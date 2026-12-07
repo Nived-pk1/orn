@@ -121,13 +121,13 @@ describe('by-products (7.2b A3)', () => {
 });
 
 describe('Save as route and "Saved as" (7.2b C2, C3)', () => {
-  it('Studio: each found route that is not saved yet has "Save as route" (the demo saves one of the three); it hands the steps (reaction, outcome, variants) and the target over, and saves nothing itself', async () => {
+  it('Studio: each found route that is not saved yet has "Save as route" (the demo saves one of the two); it hands the steps (reaction, outcome, variants) and the target over, and saves nothing itself', async () => {
     const { saveAsRoute } = setup({ target: PROPANOL, startFrom: [ETHANOL] }, { withSave: true });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await screen.findByText('3 routes found');
+    await screen.findByText('2 routes found');
     const buttons = screen.getAllByRole('button', { name: 'Save as route' });
-    // step C3: the demo's generic "primary alcohol to aldehyde" reaction adds a third (inferred) route, so two are unsaved
-    expect(buttons).toHaveLength(2);
+    // step 9.2 A4: the demo's generic "primary alcohol to aldehyde" route is beaten by ethanol's stated card, so one route of two is unsaved
+    expect(buttons).toHaveLength(1);
     expect(screen.getAllByText(/Saved as/)).toHaveLength(1);
     fireEvent.click(buttons[0] as HTMLElement);
     expect(saveAsRoute).toHaveBeenCalledTimes(1);
@@ -140,7 +140,7 @@ describe('Save as route and "Saved as" (7.2b C2, C3)', () => {
   it('Study (no such port): no Save as route button anywhere', async () => {
     setup({ target: PROPANOL, startFrom: [ETHANOL] });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await screen.findByText('3 routes found');
+    await screen.findByText('2 routes found');
     expect(screen.queryByRole('button', { name: 'Save as route' })).toBeNull();
   });
 
@@ -204,12 +204,12 @@ describe('a search', () => {
   it('Search with a start: "n routes found", each "k steps from <start>" with numbered steps, the reaction link, the arrow text', async () => {
     const { precursors, select, asked } = setup({ target: PROPANOL, startFrom: [ETHANOL] });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await screen.findByText('3 routes found');
+    await screen.findByText('2 routes found');
     expect(asked).toHaveLength(1);
     expect(asked[0]).toMatchObject({ target: PROPANOL, startFrom: [ETHANOL], maxSteps: 5, assumption: 'side_inputs_available' });
     expect(precursors.getState().searched).toBe(true);
     const routes = screen.getByRole('list', { name: 'Routes' }).querySelectorAll(':scope > li');
-    expect(routes).toHaveLength(3); // the third is the inferred generic route (step C3), listed last
+    expect(routes).toHaveLength(2); // step 9.2 A4: the inferred generic route (step C3) is beaten by the stated card and counted
     const first = within(routes[0] as HTMLElement);
     expect(first.getByText('2 steps from Ethanol')).toBeTruthy();
     expect(first.getByText('1. Ethanol → Ethanal')).toBeTruthy();
@@ -221,7 +221,7 @@ describe('a search', () => {
   it('"Show the reaction" expands that step\'s card and folds it again', async () => {
     setup({ target: PROPANOL, startFrom: [ETHANOL] });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await screen.findByText('3 routes found');
+    await screen.findByText('2 routes found');
     const routes = screen.getByRole('list', { name: 'Routes' }).querySelectorAll(':scope > li');
     const toggle = within(routes[0] as HTMLElement).getAllByRole('button', { name: 'Show the reaction' })[0] as HTMLElement;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -271,21 +271,21 @@ describe('a search', () => {
   it('says nothing about saving a found route', async () => {
     setup({ target: PROPANOL, startFrom: [ETHANOL] });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await screen.findAllByText('3 routes found');
+    await screen.findAllByText('2 routes found');
     expect(within(screen.getByRole('region', { name: 'Routes found' })).queryByText(/sav/i)).toBeNull();
   });
 
   it('the live region says the count after a search', async () => {
     setup({ target: PROPANOL, startFrom: [ETHANOL] });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    await screen.findByText('3 routes found');
+    await screen.findByText('2 routes found');
     const live = screen.getByRole('status', { name: 'Announcements' });
-    await waitFor(() => expect(live.textContent).toBe('3 routes found'));
+    await waitFor(() => expect(live.textContent).toBe('2 routes found'));
   });
 
   it('a search that was saved as made runs again from its query when the view opens', async () => {
     const { asked } = setup({ target: PROPANOL, startFrom: [ETHANOL], searched: true });
-    await screen.findByText('3 routes found');
+    await screen.findByText('2 routes found');
     expect(asked).toHaveLength(1);
   });
 });

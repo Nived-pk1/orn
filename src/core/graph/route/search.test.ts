@@ -229,7 +229,7 @@ describe('bookkeeping', () => {
   it('an unknown target has no producers and returns zero routes, not an error', () => {
     const ctx = contextOf(stateOf());
     const result = searchRoutes(ctx, query({ target: sp('sp-missing') }));
-    expect(result).toEqual({ routes: [], explored: 1, truncation: null });
+    expect(result).toEqual({ routes: [], explored: 1, truncation: null, dropped: { broader: 0, stated: 0 } }); // `dropped` is step 9.2's count
   });
 });
 

@@ -1,0 +1,525 @@
+[
+ {
+  "id": "hal-001",
+  "from": "2-Bromo-2-methylpropane",
+  "reagent": "Potassium cyanide",
+  "to": "Nitriles",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22; ex. 6.20 p.33"
+  },
+  "note": "SURE. Tertiary halide with cyanide eliminates to isobutene."
+ },
+ {
+  "id": "hal-002",
+  "from": "2-Bromo-2-methylpropane",
+  "reagent": "Sodium alkoxide",
+  "to": "Ethers",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.14 Q5, p.26"
+  },
+  "note": "SURE. Williamson with a tertiary halide gives alkene."
+ },
+ {
+  "id": "hal-003",
+  "from": "2-Bromo-2-methylpropane",
+  "reagent": "Ammonia",
+  "to": "Primary aliphatic amines",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22; Allen halides p.25"
+  },
+  "note": "SURE. Ammonia acts as a base with a tertiary halide; alkene forms."
+ },
+ {
+  "id": "hal-004",
+  "from": "2-Bromo-2-methylpropane",
+  "reagent": "Sodium metal",
+  "to": "Alkanes",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.15 (Wurtz). The tertiary limit is standard chemistry, not on that page"
+  },
+  "note": "SURE. Wurtz with a tertiary halide gives alkene, not the dimer alkane."
+ },
+ {
+  "id": "hal-005",
+  "from": "Chlorobenzene",
+  "reagent": "Potassium cyanide",
+  "to": "Nitriles",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF pp.23–24"
+  },
+  "note": "SURE. Aryl halide does not do SN2/SN1 with cyanide."
+ },
+ {
+  "id": "hal-006",
+  "from": "Chlorobenzene",
+  "reagent": "Sodium iodide in acetone",
+  "to": "Iodobenzene",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.7, pp.23–24"
+  },
+  "note": "LIKELY. Finkelstein is for alkyl halides."
+ },
+ {
+  "id": "hal-007",
+  "from": "Chloroethene",
+  "reagent": "Sodium hydroxide",
+  "to": "Alcohols",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.26"
+  },
+  "note": "SURE. Vinyl halides do not undergo substitution."
+ },
+ {
+  "id": "hal-008",
+  "from": "1-Chloro-2,2-dimethylpropane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alkenes",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.21"
+  },
+  "note": "SURE. Neopentyl halide has no β-hydrogen."
+ },
+ {
+  "id": "hal-009",
+  "from": "Bromomethane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alkenes",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.21"
+  },
+  "note": "SURE. No β-carbon, so no elimination."
+ },
+ {
+  "id": "hal-010",
+  "from": "Chlorotriphenylmethane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alkenes",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.21"
+  },
+  "note": "SURE. No β-hydrogen on the carbons next to the C–Cl carbon."
+ },
+ {
+  "id": "hal-011",
+  "from": "Tetrachloromethane",
+  "reagent": "Sodium cyanide",
+  "to": "Nitriles",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.30 (freons unreactive)"
+  },
+  "note": "LIKELY. CCl4 has no SN2 or SN1 path with cyanide under ordinary conditions (LIKELY, not a page statement)."
+ },
+ {
+  "id": "hal-012",
+  "from": "2-Chloroethanol",
+  "reagent": "Magnesium in dry ether",
+  "to": "Grignard reagents",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.22"
+  },
+  "note": "SURE. The OH destroys a Grignard reagent as it forms."
+ },
+ {
+  "id": "hal-013",
+  "from": "Bromomethane",
+  "reagent": "Sodium metal",
+  "to": "Propane",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.23"
+  },
+  "note": "SURE. Wurtz of one halide doubles the carbons (ethane); propane needs two different halides and gives a mixture."
+ },
+ {
+  "id": "hal-014",
+  "from": "1-Bromopropane",
+  "to": "2-Bromopropane",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "ex. 6.19(iii) p.32"
+  },
+  "note": "SURE. No one-step route; go through propene then HBr.",
+  "maxSteps": 1
+ },
+ {
+  "id": "hal-015",
+  "from": "2-Bromopropane",
+  "to": "1-Bromopropane",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "ex. 6.19(xvi) p.33"
+  },
+  "note": "SURE. No one-step route; elimination then peroxide addition of HBr.",
+  "maxSteps": 1
+ },
+ {
+  "id": "hal-016",
+  "from": "2-Bromo-2-methylpropane",
+  "to": "1-Bromo-2-methylpropane",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "ex. 6.19(xix) p.33"
+  },
+  "note": "SURE. No one-step route; elimination then anti-Markovnikov HBr.",
+  "maxSteps": 1
+ },
+ {
+  "id": "hal-017",
+  "from": "Bromoethane",
+  "reagent": "Silver cyanide",
+  "to": "Nitriles",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.13 (example 6.5)"
+  },
+  "note": "SURE. AgCN gives the isocyanide, not the nitrile."
+ },
+ {
+  "id": "hal-018",
+  "from": "Bromoethane",
+  "reagent": "Potassium cyanide",
+  "to": "Isocyanides",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.13 (example 6.5)"
+  },
+  "note": "SURE. KCN gives the nitrile, not the isocyanide."
+ },
+ {
+  "id": "hal-019",
+  "from": "Bromoethane",
+  "reagent": "Silver nitrite",
+  "to": "Alkyl nitrites",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF pp.12–13"
+  },
+  "note": "SURE. AgNO2 gives the nitroalkane, not the alkyl nitrite."
+ },
+ {
+  "id": "hal-020",
+  "from": "Bromoethane",
+  "reagent": "Potassium nitrite",
+  "to": "Nitro compounds",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF pp.12–13"
+  },
+  "note": "SURE. KNO2 gives the alkyl nitrite as main product."
+ },
+ {
+  "id": "hal-021",
+  "from": "Fluoroethane",
+  "reagent": "Sodium iodide in acetone",
+  "to": "Alkyl iodides",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.6 (Table 6.2); Allen p.11–12"
+  },
+  "note": "SURE. C–F is too strong and fluoride a poor leaving group."
+ },
+ {
+  "id": "hal-022",
+  "from": "1,1-Dichloroethane",
+  "reagent": "Potassium hydroxide",
+  "to": "Ketones",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.18 Q4, Q7"
+  },
+  "note": "SURE. A terminal gem-dihalide gives an aldehyde, not a ketone."
+ },
+ {
+  "id": "hal-023",
+  "from": "2,2-Dibromobutane",
+  "reagent": "Potassium hydroxide",
+  "to": "Aldehydes",
+  "expect": "must_not_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.18 Q4"
+  },
+  "note": "SURE. An internal gem-dihalide gives a ketone, not an aldehyde."
+ },
+ {
+  "id": "hal-024",
+  "from": "Chlorobenzene",
+  "reagent": "Sodium hydroxide",
+  "to": "Phenols",
+  "expect": "must_warn",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.24"
+  },
+  "note": "SURE. Only at 623 K and 300 atm; no reaction at ordinary conditions."
+ },
+ {
+  "id": "hal-025",
+  "from": "2-Bromo-2-methylpropane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alcohols",
+  "expect": "must_warn",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22"
+  },
+  "note": "SURE. Elimination competes with SN1 hydrolysis for a tertiary halide."
+ },
+ {
+  "id": "hal-026",
+  "from": "1-Bromobutane",
+  "reagent": "Ammonia",
+  "to": "Primary aliphatic amines",
+  "expect": "must_warn",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.12 (Table 6.4); amines PDF pp.4–7"
+  },
+  "note": "SURE. Ammonolysis gives a mixture of primary, secondary, tertiary amines and quaternary salt."
+ },
+ {
+  "id": "hal-027",
+  "from": "2-Bromopropane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alcohols",
+  "expect": "must_warn",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22"
+  },
+  "note": "SURE. Secondary halide: substitution and elimination compete with aqueous hydroxide.",
+  "condition": "aqueous"
+ },
+ {
+  "id": "hal-028",
+  "from": "1-Bromobutane",
+  "reagent": "Potassium cyanide",
+  "to": "Nitriles",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.12–13, ex. 6.15"
+  },
+  "note": "SURE. Primary halide + KCN: SN2, +1 carbon."
+ },
+ {
+  "id": "hal-029",
+  "from": "2-Bromo-2-methylpropane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alkenes",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22; ex. 6.14(ii) p.32"
+  },
+  "note": "SURE. Tertiary halide + strong base (alcoholic KOH): alkene.",
+  "condition": "alcoholic"
+ },
+ {
+  "id": "hal-030",
+  "from": "Chloroethane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alcohols",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "ex. 6.22(iv) p.33"
+  },
+  "note": "SURE. Aqueous KOH: ethanol.",
+  "condition": "aqueous"
+ },
+ {
+  "id": "hal-031",
+  "from": "1-Chlorobutane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alkenes",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "ex. 6.22(i) p.33"
+  },
+  "note": "SURE. Alcoholic KOH: but-1-ene.",
+  "condition": "alcoholic"
+ },
+ {
+  "id": "hal-032",
+  "from": "Bromobenzene",
+  "reagent": "Magnesium in dry ether",
+  "to": "Grignard reagents",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "ex. 6.22(ii) p.33"
+  },
+  "note": "SURE. Aryl bromide + Mg in dry ether: PhMgBr."
+ },
+ {
+  "id": "hal-033",
+  "from": "1-Bromopropane",
+  "reagent": "Magnesium in dry ether",
+  "to": "Grignard reagents",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22"
+  },
+  "note": "SURE. Primary bromide + Mg in dry ether."
+ },
+ {
+  "id": "hal-034",
+  "from": "1-Chloropropane",
+  "reagent": "Sodium iodide in acetone",
+  "to": "Alkyl iodides",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.7; ex. 6.14(i) p.32"
+  },
+  "note": "SURE. Finkelstein: NaI in dry acetone."
+ },
+ {
+  "id": "hal-035",
+  "from": "Tetrachloromethane",
+  "reagent": "Antimony trifluoride",
+  "to": "Dichlorodifluoromethane",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.30"
+  },
+  "note": "SURE. Freon-12 by the Swarts reaction."
+ },
+ {
+  "id": "hal-036",
+  "from": "1,2-Dibromoethane",
+  "reagent": "Potassium hydroxide",
+  "to": "Vicinal diols (glycols)",
+  "expect": "must_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.17"
+  },
+  "note": "SURE. Aqueous KOH: ethane-1,2-diol.",
+  "condition": "aqueous"
+ },
+ {
+  "id": "hal-037",
+  "from": "1,1-Dichloroethane",
+  "reagent": "Potassium hydroxide",
+  "to": "Aldehydes",
+  "expect": "must_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.18 Q7"
+  },
+  "note": "SURE. Terminal gem-dihalide + aqueous KOH: ethanal.",
+  "condition": "aqueous"
+ },
+ {
+  "id": "hal-038",
+  "from": "1,3-Dichloropropane",
+  "reagent": "Zinc",
+  "to": "Cycloalkanes",
+  "expect": "must_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.18"
+  },
+  "note": "SURE. 1,3-Dihalide + Zn: cyclopropane."
+ },
+ {
+  "id": "hal-039",
+  "from": "1,2-Dibromoethane",
+  "reagent": "Zinc",
+  "to": "Alkenes",
+  "expect": "must_offer",
+  "source": {
+   "book": "Allen",
+   "page": "PDF p.18"
+  },
+  "note": "SURE. Vicinal dihalide + Zn: ethene."
+ },
+ {
+  "id": "hal-040",
+  "from": "1-Chloro-4-nitrobenzene",
+  "reagent": "Sodium hydroxide",
+  "to": "Phenols",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF pp.24–25"
+  },
+  "note": "SURE. Para nitro group activates; milder conditions than chlorobenzene."
+ },
+ {
+  "id": "hal-041",
+  "from": "Chlorobenzene",
+  "reagent": "Sodium metal",
+  "to": "Arenes",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.28"
+  },
+  "note": "SURE. Fittig reaction: biphenyl."
+ },
+ {
+  "id": "hal-042",
+  "from": "Bromobenzene",
+  "reagent": "Sodium metal",
+  "to": "Alkylarenes",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.28"
+  },
+  "note": "SURE. Wurtz–Fittig with an alkyl halide."
+ },
+ {
+  "id": "hal-043",
+  "from": "1-Bromo-2-methylpropane",
+  "reagent": "Potassium hydroxide",
+  "to": "Alkenes",
+  "expect": "must_offer",
+  "source": {
+   "book": "NCERT",
+   "page": "PDF p.22; Allen p.18 illustration 5"
+  },
+  "note": "SURE. Primary halide with a β-hydrogen eliminates with alcoholic KOH.",
+  "condition": "alcoholic"
+ }
+]

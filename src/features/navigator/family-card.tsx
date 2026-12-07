@@ -76,6 +76,12 @@ export const FamilyCardView = memo(function FamilyCardView({ card, selected, onS
           </button>
         </p>
       )}
+      {card.limitations === undefined ? null : (
+        <p className={styles.limitations} data-limitations="">
+          <strong>Limits: </strong>
+          {card.limitations}
+        </p>
+      )}
       <div className={outside === undefined ? undefined : styles.dimmedScheme}>
         {card.groups.length === 1 ? (
           card.groups.map((group) => <GroupScheme key={group.key} card={card} group={group} />)

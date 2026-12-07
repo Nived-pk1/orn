@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUTE_MAX_STEPS, DEFAULT_TRAVERSAL_LIMITS, searchRoutes } from '@/core/graph';
 import { DEFAULT_PRECURSOR_STEPS } from '@/ui/state';
 import { demoState } from '@/test-support/app-boot-kit';
-import { contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
+import { chemClass, cl, contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
 import { outsideReactionIds, pruneChoices, queryOf, routeViewOf, savedRoutesFor } from './model';
 
 const ctx = contextOf(demoState());
@@ -65,7 +65,7 @@ describe('routeViewOf (a found route)', () => {
   it('a class-level match carries its plain words, never the engine\'s text', () => {
     const flagged = { ...(found.routes[0] as object), steps: (found.routes[0]?.steps ?? []).map((s) => ({ ...s, warnings: ['class-level match, verify substrate scope'] })) };
     const route = routeViewOf(flagged as never, ctx);
-    expect(route.steps[0]?.warnings).toEqual(['Matched through a class: check that this compound fits.']);
+    expect(route.steps[0]?.warnings).toEqual(['Not checked for this compound: this step is written for a whole family.']); // step 9.2 A2 words (no family on this hand-made step)
   });
 });
 
@@ -102,5 +102,44 @@ describe('"Continue from here" (step C6)', () => {
   it('no offer when the starting compound has no makers, or the route is shorter than 5 steps', () => {
     expect(routeOf(chain(false), 5).steps[0]?.continueFrom).toBeUndefined();
     expect(routeOf(chain(true), 4).steps[0]?.continueFrom).toBeUndefined();
+  });
+});
+
+
+describe('step 9.2: what a step carries (A1, A2, A5)', () => {
+  const halo = chemClass('haloalkane', 'Haloalkanes', 'functional_group');
+  const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
+  const alcohols = chemClass('alcohol', 'Alcohols', 'functional_group');
+  const bromide = species('bromopropane', '1-Bromopropane', { classes: ['haloalkane'] });
+  const propene = species('propene', 'Propene', { classes: ['alkene'] });
+  const propanol = species('propanol', 'Propan-1-ol', { classes: ['alcohol'] });
+  // one reaction, two reagents decided by the condition: aqueous KOH gives the alcohol, alcoholic KOH the alkene
+  const koh = reaction({
+    slug: 'koh', name: 'Haloalkane with KOH', scope: 'specific', limitations: 'Tertiary halides eliminate.',
+    participants: [{ ref: sp('bromopropane'), role: 'reactant' }, { ref: sp('aq-koh'), role: 'reagent' }, { ref: sp('alc-koh'), role: 'reagent' }],
+    variants: [{ label: 'Aqueous', members: [1] }, { label: 'Alcoholic', members: [2] }],
+    outcomes: [{ sel: 'major', variants: [0], products: [{ ref: sp('propanol') }] }, { sel: 'major', variants: [1], products: [{ ref: sp('propene') }] }],
+  });
+  const kctx = contextOf(stateOf(halo, alkenes, alcohols, bromide, propene, propanol, species('aq-koh', 'Aqueous KOH'), species('alc-koh', 'Alcoholic KOH'), koh));
+  const routeTo = (target: string) => searchRoutes(kctx, { target: sp(target), maxSteps: 1, maxRoutes: 5, assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS, startFrom: [sp('bromopropane')] }).routes[0];
+
+  it('the step carries the reaction\'s limitations in plain words', () => {
+    const view = routeViewOf(routeTo('propene') as never, kctx);
+    expect(view.steps[0]?.limitations).toBe('Tertiary halides eliminate.');
+  });
+  it('the step to the alkene shows the alcoholic variant, the step to the alcohol the aqueous one, never the other (A5)', () => {
+    const toAlkene = routeViewOf(routeTo('propene') as never, kctx).steps[0];
+    const toAlcohol = routeViewOf(routeTo('propanol') as never, kctx).steps[0];
+    expect(toAlkene?.arrow).toContain('Alcoholic KOH');
+    expect(toAlkene?.arrow).not.toContain('Aqueous KOH');
+    expect(toAlcohol?.arrow).toContain('Aqueous KOH');
+    expect(toAlcohol?.arrow).not.toContain('Alcoholic KOH');
+  });
+  it('a class-level step names the family in its words (A2)', () => {
+    const general = reaction({ slug: 'gen', name: 'Alkene hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const gctx = contextOf(stateOf(alkenes, alcohols, propene, propanol, general));
+    const found = searchRoutes(gctx, { target: sp('propanol'), maxSteps: 1, maxRoutes: 5, assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS, startFrom: [sp('propene')] }).routes[0];
+    const warning = routeViewOf(found as never, gctx).steps[0]?.warnings[0];
+    expect(warning).toBe('Not checked for this compound: this step is written for the family Alcohols.');
   });
 });

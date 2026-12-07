@@ -1,0 +1,9 @@
+{
+ "maxCount": 4,
+ "cases": [
+  { "id": "hal-028", "reason": "30 Nov export: the cyanide card names sodium cyanide, not potassium cyanide, so the reagent filter finds no card (the route is offered without the filter). Content decision, not a route-search defect." },
+  { "id": "hal-030", "reason": "30 Nov export: the hydrolysis card has no condition variants, so 'aqueous' matches nothing (the route is offered without the condition). Content gap, fixes.md section 1." },
+  { "id": "hal-036", "reason": "30 Nov export: no 'aqueous' condition variant on the vicinal dihalide card (the route is offered without the condition). Content gap, fixes.md section 1." },
+  { "id": "hal-037", "reason": "30 Nov export: same kind as hal-036 for the gem-dihalide card; not separately checked without the condition. Content gap, fixes.md section 1." }
+ ]
+}

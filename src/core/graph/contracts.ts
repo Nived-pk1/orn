@@ -247,6 +247,8 @@ export interface FoundRouteStep {
   readonly sideInputs: readonly RecordRef[];
   /** e.g. "minor product", "class-level match (inferred)". */
   readonly warnings: readonly string[];
+  /** Step 9.2: the family the step was matched through when it is a class-level step; the student is told "not checked for this compound". */
+  readonly matchedThrough?: RecordRef;
 }
 
 export interface FoundRoute {
@@ -260,4 +262,6 @@ export interface RouteSearchResult {
   readonly routes: readonly FoundRoute[];
   readonly explored: number;
   readonly truncation: Truncation | null;
+  /** Step 9.2: moves left out of the search and counted (never silent): a reaction that makes a broader family than the one walked, and an inferred class move beaten by a stated card from the same start. */
+  readonly dropped?: { readonly broader: number; readonly stated: number };
 }

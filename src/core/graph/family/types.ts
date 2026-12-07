@@ -71,6 +71,8 @@ export interface FamilyCard {
   readonly namedReactions: readonly { readonly id: NamedReactionId; readonly name: string }[];
   readonly reviewStatus: Review['status'];
   readonly caveatCount: number;
+  /** Step 9.2 A1: the reaction's limitations as plain words; absent when it has none. Study shows it on the card. */
+  readonly limitations?: string;
   /** The carried substrate (a ref). */
   readonly substrate: RecordRef;
   /** The text the reaction writes for a CLASS substrate (7.3b A5); absent for a species or when none is stored. */

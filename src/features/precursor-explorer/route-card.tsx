@@ -39,6 +39,7 @@ function Step(props: { readonly step: StepView; readonly ports: Pick<PrecursorPo
           </button>
         </span>
       )}
+      {step.limitations === undefined ? null : <span className={styles.warning} data-line="limitations">{`Limits: ${step.limitations}`}</span>}
       {step.warnings.map((words) => (
         <span key={words} className={styles.warning}>
           {words}

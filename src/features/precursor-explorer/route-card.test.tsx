@@ -53,3 +53,17 @@ describe('a route heading', () => {
     expect(first.className).toBe(second.className);
   });
 });
+
+describe('step 9.2: a step says what is not checked and shows the reaction\'s limits (A1, A2)', () => {
+  it('shows the warning words and a "Limits:" line, both as the step\'s own lines', () => {
+    const words = 'Not checked for this compound: this step is written for the family Alkenes.';
+    render(<RouteCard route={{ ...found, steps: [{ ...step, warnings: [words], limitations: 'Not for tertiary halides.' }] }} ports={ports} selected={null} />);
+    expect(screen.getByText(words)).toBeTruthy();
+    expect((document.querySelector('[data-line="limitations"]') as HTMLElement).textContent).toBe('Limits: Not for tertiary halides.');
+  });
+  it('a step without limitations has no such line', () => {
+    render(<RouteCard route={found} ports={ports} selected={null} />);
+    expect(document.querySelector('[data-line="limitations"]')).toBeNull();
+  });
+});
+

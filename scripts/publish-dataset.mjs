@@ -7,6 +7,7 @@
 // Step 8.4s: it counts the records whose review status is not `verified`, per kind, prints that every time and refuses while it is above 0
 // unless run with --allow-unreviewed N where N is the EXACT count (a wrong N refuses too).
 // ORN_PUBLISH_DIR changes the folder (the tests use a temporary one). Exit: 0 accepted, 1 refused, 2 usage.
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -108,4 +109,7 @@ writeFileSync(join(dir, 'manifest.json.tmp'), `${JSON.stringify(manifest, null, 
 renameSync(join(dir, `${name}.tmp`), join(dir, name));
 renameSync(join(dir, 'manifest.json.tmp'), join(dir, 'manifest.json'));
 if (existsSync(join(dir, other))) rmSync(join(dir, other));
+// Step 9.2 (plan G9): the accuracy bank PRINTS its results on this dataset and refuses nothing (the gate starts to refuse in 9.3)
+console.log('accuracy bank (printed only, nothing is refused):');
+spawnSync(process.execPath, [join(root, 'scripts', 'accuracy.mjs'), file], { stdio: 'inherit' });
 console.log(`publish: accepted ${file} -> ${join(dir, name)} (sha256 ${sha256})`);

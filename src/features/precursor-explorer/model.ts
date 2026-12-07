@@ -18,6 +18,7 @@ import {
 } from '@/core/graph';
 import { primarySubstrateOf } from '@/core/indexes/navigator-rollup';
 import type { CanonicalState, Reaction, RecordRef, Route } from '@/core/schema';
+import { richTextPlain } from '@/core/text';
 import { DEFAULT_PRECURSOR_STEPS, type PrecursorsState, type SubstanceChoice } from '@/ui/state';
 
 export type Choices = Pick<PrecursorsState, 'target' | 'startFrom' | 'maxSteps' | 'onlyListed' | 'onlyInScope'>;
@@ -68,6 +69,8 @@ export interface StepView {
   readonly arrowBelow: readonly ArrowTextPart[];
   /** Plain words, never the engine's text. */
   readonly warnings: readonly string[];
+  /** Step 9.2 A1: the reaction's limitations in plain words; absent when it has none. */
+  readonly limitations?: string;
   /** Step C6: on the first step of a 5-step found route, the starting compound when it has makers of its own. */
   readonly continueFrom?: SubstanceChoice;
 }
@@ -95,7 +98,7 @@ function arrowPartsOf(ctx: ProjectionContext, reactionId: string, outcomeId: str
 }
 
 
-function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[] }): StepView {
+function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: string; readonly outcomeId?: string | undefined; readonly from: string; readonly to: string; readonly warnings?: readonly string[]; readonly family?: string }): StepView {
   const reaction = ctx.state.records.reaction[step.reactionId as never] as Reaction | undefined;
   const parts = arrowPartsOf(ctx, step.reactionId, step.outcomeId);
   return {
@@ -108,7 +111,8 @@ function stepOf(ctx: ProjectionContext, n: number, step: { readonly reactionId: 
     arrow: arrowWordsOf(parts),
     arrowAbove: parts.above,
     arrowBelow: parts.below,
-    warnings: (step.warnings ?? []).map(stepWarningWords),
+    warnings: (step.warnings ?? []).map((warning) => stepWarningWords(warning, step.family)),
+    ...(reaction?.limitations === undefined || richTextPlain(reaction.limitations) === '' ? {} : { limitations: richTextPlain(reaction.limitations) }),
   };
 }
 
@@ -122,7 +126,7 @@ export function routeViewOf(route: FoundRoute, ctx: ProjectionContext): RouteVie
     found: route.steps.map((step) => ({ reactionId: step.reactionId, outcomeId: step.outcomeId, conditionVariantIds: [...step.conditionVariantIds] })),
     heading: routeSizeWords(route.steps.length, first === undefined ? undefined : nameOf(first.carriedIn)),
     steps: route.steps.map((step, index) => {
-      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings });
+      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, ...(step.matchedThrough === undefined ? {} : { family: nameOf(step.matchedThrough) }) });
       const start = step.carriedIn;
       const offer = index === 0 && route.steps.length >= DEFAULT_PRECURSOR_STEPS && (start.kind === 'species' || start.kind === 'class') && backwardMovesInto(ctx, start, new Set()).length > 0;
       return offer ? { ...view, continueFrom: { kind: start.kind, id: start.id } as SubstanceChoice } : view;

@@ -9,7 +9,7 @@
  */
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
 import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
-import { backwardMovesInto, CLASS_LEVEL_MATCH_WARNING } from './moves';
+import { backwardMovesInto as allMovesInto, CLASS_LEVEL_MATCH_WARNING, type CarriedMove } from './moves';
 import { draftStep, rankRoutes, type RouteStepDraft } from './rank';
 
 /** Injected clock, kept out of the (serialisable) `RouteQuery` — same pattern as `traverse`'s `now`. */
@@ -46,6 +46,27 @@ function onlyListedInputsHold(steps: readonly RouteStepDraft[], startFrom: reado
   return true;
 }
 
+const moveKey = (m: CarriedMove): string => `${m.reaction.id}|${m.outcome.id}|${refKey(m.carriedIn)}|${refKey(m.carriedOut)}`;
+const sideKey = (m: CarriedMove): string => m.sideInputs.map(refKey).join(',');
+
+/**
+ * Step 9.2 A4 (rule b): an inferred class move is not offered when a stated card from the same start makes the same step: the stated reaction
+ * instantiates the general one (`instanceOfId`), or both take the same other participants (the same reagent profile).
+ */
+function statedBeatsInferred(ctx: ProjectionContext, moves: readonly CarriedMove[], startFrom: readonly SubstanceRef[] | undefined): { readonly kept: CarriedMove[]; readonly beaten: CarriedMove[] } {
+  const kept: CarriedMove[] = [];
+  const beaten: CarriedMove[] = [];
+  const startSpecies = (startFrom ?? []).filter((s) => s.kind === 'species');
+  for (const move of moves) {
+    const fromStart = move.inferred && move.carriedIn.kind === 'class' ? startSpecies.filter((s) => ctx.indexes.speciesInClass(move.carriedIn.id as ClassId, { transitive: true }).some((m) => m.id === s.id)) : [];
+    const beatenByStated = fromStart.some((s) =>
+      moves.some((other) => !other.inferred && other.carriedIn.kind === 'species' && other.carriedIn.id === s.id && refKey(other.carriedOut) === refKey(move.carriedOut) && (other.reaction.instanceOfId === move.reaction.id || (sideKey(other) !== '' && sideKey(other) === sideKey(move)))),
+    );
+    (beatenByStated ? beaten : kept).push(move);
+  }
+  return { kept, beaten };
+}
+
 interface Budget {
   nodesExplored: number;
   edgesExplored: number;
@@ -73,6 +94,17 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
     return false;
   };
 
+  const droppedBroader = new Set<string>();
+  const droppedStated = new Set<string>();
+  /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
+  const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>): CarriedMove[] => {
+    const all = allMovesInto(c, ref, exclude);
+    for (const m of all) if (m.broader) droppedBroader.add(moveKey(m));
+    const { kept, beaten } = statedBeatsInferred(c, all.filter((m) => !m.broader), query.startFrom);
+    for (const m of beaten) droppedStated.add(moveKey(m));
+    return kept;
+  };
+
   const found: RouteStepDraft[][] = [];
   let frontierOpen = false;
   let passNodes = 0;
@@ -88,7 +120,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
       const done = completes(ctx, currentRef, query.startFrom);
       if (done.ok) {
         const chronological = [...backward].reverse();
-        found.push(done.inferred ? withExtraWarning(chronological, CLASS_LEVEL_MATCH_WARNING) : chronological);
+        found.push(done.inferred ? withExtraWarning(chronological, CLASS_LEVEL_MATCH_WARNING, currentRef) : chronological);
       }
       if (backwardMovesInto(ctx, currentRef, excludeReactionIds).length > 0) frontierOpen = true;
       return;
@@ -128,11 +160,12 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
     routes: rankRoutes(valid, query.maxRoutes),
     explored: lastPassNodes,
     truncation: budget.reason === null ? null : { reason: budget.reason, hiddenNodeEstimate: budget.hiddenEstimate },
+    dropped: { broader: droppedBroader.size, stated: droppedStated.size },
   };
 }
 
-function withExtraWarning(steps: readonly RouteStepDraft[], warning: string): RouteStepDraft[] {
+function withExtraWarning(steps: readonly RouteStepDraft[], warning: string, through: RecordRef): RouteStepDraft[] {
   const [first, ...rest] = steps;
   if (first === undefined || first.warnings.includes(warning)) return [...steps];
-  return [{ ...first, warnings: [...first.warnings, warning] }, ...rest];
+  return [{ ...first, warnings: [...first.warnings, warning], matchedThrough: first.matchedThrough ?? through }, ...rest];
 }

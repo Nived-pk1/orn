@@ -1,0 +1,82 @@
+/** Step 9.2 B: the bank runner's three results, NOT RUNNABLE, strict, maxSteps and condition (a hand-made dataset, no real names). */
+import { describe, expect, it } from 'vitest';
+import { chemClass, cl, reaction, sp, species, stateOf } from './graph-state';
+import { CaseSchema, runBank, runCase, type Case } from './accuracy-bank';
+
+const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
+const alcohols = chemClass('alcohol', 'Alcohols', 'functional_group');
+const ethene = species('ethene', 'Ethene', { classes: ['alkene'] });
+const ethanol = species('ethanol', 'Ethanol', { classes: ['alcohol'] });
+const propanol = species('propanol', 'Propan-1-ol', { classes: ['alcohol'] });
+const acid = species('h2so4', 'Sulfuric acid');
+const stated = reaction({ slug: 'stated', name: 'Ethene to ethanol', scope: 'specific', participants: [{ ref: sp('ethene'), role: 'reactant' }, { ref: sp('h2so4'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: sp('ethanol') }] }] });
+const general = reaction({ slug: 'general', name: 'Alkene hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+const state = stateOf(alkenes, alcohols, ethene, ethanol, propanol, acid, stated, general);
+const src = { book: 'NCERT', page: 'p.1' };
+const c = (over: Partial<Case>): Case => ({ id: 'x', from: 'Ethene', to: 'Ethanol', expect: 'must_offer', source: src, ...over });
+
+describe('the three results', () => {
+  it('WRONG: a stated card offers it as fine', () => {
+    expect(runCase(state, c({ expect: 'must_not_offer' }))).toMatchObject({ offering: 'WRONG', passed: false });
+    expect(runCase(state, c({ expect: 'must_offer' }))).toMatchObject({ offering: 'WRONG', passed: true });
+  });
+  it('MARKED: only a class-level step offers it; must_not_offer passes unless strict', () => {
+    const marked = c({ to: 'Propan-1-ol', expect: 'must_not_offer' });
+    expect(runCase(state, marked)).toMatchObject({ offering: 'MARKED', passed: true });
+    expect(runCase(state, { ...marked, strict: true })).toMatchObject({ offering: 'MARKED', passed: false });
+    expect(runCase(state, { ...marked, expect: 'must_warn' })).toMatchObject({ offering: 'MARKED', passed: true });
+  });
+  it('CLEAN: nothing offered; must_offer fails with "not offered"', () => {
+    const none = c({ from: 'Ethanol', to: 'Ethene' });
+    expect(runCase(state, { ...none, expect: 'must_not_offer' })).toMatchObject({ offering: 'CLEAN', passed: true });
+    expect(runCase(state, none)).toMatchObject({ offering: 'CLEAN', passed: false, detail: 'not offered' });
+  });
+  it('must_warn fails when offered without a mark', () => {
+    expect(runCase(state, c({ expect: 'must_warn' }))).toMatchObject({ offering: 'WRONG', passed: false });
+  });
+});
+
+describe('NOT RUNNABLE is counted, never a pass and never a failure of the product', () => {
+  it('a name that does not resolve', () => {
+    const result = runCase(state, c({ from: 'Unobtainium' }));
+    expect(result).toMatchObject({ offering: 'NOT_RUNNABLE', passed: false });
+    expect(result.detail).toContain('Unobtainium');
+    const report = runBank(state, [c({ id: 'a', from: 'Unobtainium' }), c({ id: 'b', expect: 'must_not_offer' })], { maxCount: 1, cases: [{ id: 'b', reason: 'a stated card makes it' }] });
+    expect(report.counts).toEqual({ CLEAN: 0, MARKED: 0, WRONG: 1, NOT_RUNNABLE: 1 });
+    expect(report.newFailures).toEqual([]);
+  });
+  it('a reagent that does not resolve', () => {
+    expect(runCase(state, c({ reagent: 'Unobtainium acid' })).offering).toBe('NOT_RUNNABLE');
+  });
+});
+
+describe('reagent, condition and steps', () => {
+  it('a reagent filter keeps only routes whose reaction uses it', () => {
+    expect(runCase(state, c({ reagent: 'Sulfuric acid', expect: 'must_not_offer' })).offering).toBe('WRONG');
+    expect(runCase(state, c({ reagent: 'Ethanol', expect: 'must_not_offer' })).offering).toBe('CLEAN');
+  });
+  it('maxSteps defaults to 1: a two-step route is not found unless asked for', () => {
+    const two = c({ from: 'Ethene', to: 'Propan-1-ol', expect: 'must_offer' });
+    expect(runCase(state, two).offering).toBe('MARKED');
+    expect(runCase(state, { ...two, maxSteps: 2 }).passed).toBe(true);
+  });
+  it('a condition must appear in the step\'s variant words', () => {
+    expect(runCase(state, c({ condition: 'alcoholic', expect: 'must_not_offer' })).offering).toBe('CLEAN');
+  });
+});
+
+describe('the case format is strict', () => {
+  it('rejects an unknown field and an unknown expectation', () => {
+    expect(CaseSchema.safeParse({ ...c({}), colour: 'red' }).success).toBe(false);
+    expect(CaseSchema.safeParse({ ...c({}), expect: 'maybe' }).success).toBe(false);
+    expect(CaseSchema.safeParse(c({ maxSteps: 2, condition: 'aqueous', strict: true })).success).toBe(true);
+  });
+});
+
+describe('known failing may only shrink', () => {
+  it('a known case that now passes is reported so it is removed; an unknown id is reported', () => {
+    const report = runBank(state, [c({ id: 'p', expect: 'must_offer' })], { maxCount: 2, cases: [{ id: 'p', reason: 'was wrong once' }, { id: 'gone', reason: 'no such case any more' }] });
+    expect(report.nowPassing).toEqual(['p']);
+    expect(report.unknownKnown).toEqual(['gone']);
+  });
+});

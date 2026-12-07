@@ -8,14 +8,15 @@ import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
 export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING];
 
-const WARNING_WORDS: Readonly<Record<string, string>> = {
-  [CLASS_LEVEL_MATCH_WARNING]: 'Matched through a class: check that this compound fits.',
+/** Step 9.2 A2: a class-level step is never shown as plain fact; it says it is not checked for this compound, and names the family when it is known. */
+const WARNING_WORDS: Readonly<Record<string, (family: string | undefined) => string>> = {
+  [CLASS_LEVEL_MATCH_WARNING]: (family) => (family === undefined ? 'Not checked for this compound: this step is written for a whole family.' : `Not checked for this compound: this step is written for the family ${family}.`),
 };
 
 const UNKNOWN_WARNING_WORDS = 'Check this step before relying on it.';
 
-export function stepWarningWords(warning: string): string {
-  return WARNING_WORDS[warning] ?? UNKNOWN_WARNING_WORDS;
+export function stepWarningWords(warning: string, family?: string): string {
+  return WARNING_WORDS[warning]?.(family) ?? UNKNOWN_WARNING_WORDS;
 }
 
 const steps = (n: number): string => (n === 1 ? '1 step' : `${n} steps`);
@@ -26,12 +27,12 @@ export function truncationWords(truncation: Truncation, maxSteps: number): strin
     case 'max_depth':
       return `Longer routes than ${steps(maxSteps)} exist but were not searched. Allow more steps to see them.`;
     case 'time_budget':
-      return 'The search ran out of time, so some routes may be missing. Choose a starting material or allow fewer steps.';
+      return 'The search stopped early, so more routes may exist. It ran out of time. Choose a starting material or allow fewer steps.';
     case 'aborted':
       return 'The search was stopped, so the routes may be incomplete.';
     case 'max_nodes':
     case 'max_edges':
-      return 'The search looked at as many possibilities as it is allowed to, so some routes may be missing. Choose a starting material or allow fewer steps.';
+      return 'The search stopped early, so more routes may exist. It looked at as many possibilities as it is allowed to. Choose a starting material or allow fewer steps.';
   }
 }
 
@@ -41,3 +42,14 @@ export const noRouteWords = (targetName: string, maxSteps: number): string => `N
 
 /** "3 steps from Ethanol" (the first substance of the route), or just "3 steps". */
 export const routeSizeWords = (stepCount: number, startName: string | undefined): string => (startName === undefined ? steps(stepCount) : `${steps(stepCount)} from ${startName}`);
+
+const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);
+
+/** Step 9.2 A3, A4: what route search left out and why, in words (nothing silent). Empty when nothing was left out. */
+export function droppedWords(dropped: { readonly broader: number; readonly stated: number } | undefined): readonly string[] {
+  if (dropped === undefined) return [];
+  return [
+    ...(dropped.broader === 0 ? [] : [`${ways(dropped.broader)} left out: ${dropped.broader === 1 ? 'it makes' : 'they make'} a broader family than the one asked for.`]),
+    ...(dropped.stated === 0 ? [] : [`${ways(dropped.stated)} left out: a reaction written for the starting compound itself is already listed.`]),
+  ];
+}

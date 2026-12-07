@@ -2,14 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Truncation } from '../contracts';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
-import { KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
+import { droppedWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
 
 const TRUNCATION_REASONS: readonly Truncation['reason'][] = ['max_nodes', 'max_edges', 'max_depth', 'time_budget', 'aborted'];
 const looksLikeCode = (text: string): boolean => /[a-z]+_[a-z]+|_|[A-Z]{4,}|\bid\b/.test(text);
 
 describe('stepWarningWords', () => {
   it('the class-level match has its plain words', () => {
-    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toBe('Matched through a class: check that this compound fits.');
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toMatch(/^Not checked for this compound/); // step 9.2 A2 replaced the older 'Matched through a class' words
   });
   it('every warning the engine can give has words of its own (not the fallback)', () => {
     const fallback = stepWarningWords('something nobody wrote words for');
@@ -58,5 +58,36 @@ describe('the counts in words', () => {
     expect(routeSizeWords(3, 'Ethanol')).toBe('3 steps from Ethanol');
     expect(routeSizeWords(1, 'Ethanol')).toBe('1 step from Ethanol');
     expect(routeSizeWords(2, undefined)).toBe('2 steps');
+  });
+});
+
+describe('step 9.2: "not checked for this compound", with the family it went through (A2)', () => {
+  it('names the family', () => {
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING, 'Alkenes')).toBe('Not checked for this compound: this step is written for the family Alkenes.');
+  });
+  it('without a family it still says it is not checked', () => {
+    expect(stepWarningWords(CLASS_LEVEL_MATCH_WARNING)).toBe('Not checked for this compound: this step is written for a whole family.');
+  });
+});
+
+describe('step 9.2: a search that stopped early says so in words (A6)', () => {
+  it('every budget reason starts with "The search stopped early, so more routes may exist."', () => {
+    for (const reason of ['max_nodes', 'max_edges', 'time_budget'] as const) {
+      expect(truncationWords({ reason, hiddenNodeEstimate: 0 }, 3)).toMatch(/^The search stopped early, so more routes may exist\./);
+    }
+  });
+});
+
+describe('step 9.2: what was left out is counted in words (A3, A4)', () => {
+  it('says nothing when nothing was left out', () => {
+    expect(droppedWords(undefined)).toEqual([]);
+    expect(droppedWords({ broader: 0, stated: 0 })).toEqual([]);
+  });
+  it('one line per reason, with the count', () => {
+    expect(droppedWords({ broader: 1, stated: 0 })).toEqual(['1 way was left out: it makes a broader family than the one asked for.']);
+    expect(droppedWords({ broader: 2, stated: 3 })).toEqual([
+      '2 ways were left out: they make a broader family than the one asked for.',
+      '3 ways were left out: a reaction written for the starting compound itself is already listed.',
+    ]);
   });
 });

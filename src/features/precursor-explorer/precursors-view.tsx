@@ -7,7 +7,7 @@
 import { useLayoutMode } from '@/ui/hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
-import { createDescriber, createScopeOf, directPrecursors, noRouteWords, routeCountWords, truncationWords, type ProjectionContext, type RouteSearchResult } from '@/core/graph';
+import { createDescriber, createScopeOf, directPrecursors, droppedWords, noRouteWords, routeCountWords, truncationWords, type ProjectionContext, type RouteSearchResult } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import { LiveRegion } from '@/ui/primitives';
 import { StructuresChoice } from '@/ui/structures';
@@ -208,6 +208,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
             <section className={styles.section} aria-label="Routes found">
               <p className={styles.resultLine}>{resultLine}</p>
               {outcome.kind === 'done' && outcome.result.truncation !== null ? <p className={styles.muted}>{truncationWords(outcome.result.truncation, outcome.maxSteps)}</p> : null}
+              {outcome.kind === 'done' ? droppedWords(outcome.result.dropped).map((line) => <p key={line} className={styles.muted}>{line}</p>) : null}
               {found.length === 0 ? null : (
                 <ul className={styles.routes} aria-label="Routes">
                   {found.map((route) => (

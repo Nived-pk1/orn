@@ -204,6 +204,14 @@
   cursor: pointer;
 }
 
+.limitations {
+  margin: 0;
+  padding: var(--space-8);
+  border-left: 3px solid var(--color-rule);
+  font-size: var(--text-14);
+  color: var(--color-ink);
+}
+
 .elsewhere {
   display: flex;
   flex-wrap: wrap;
