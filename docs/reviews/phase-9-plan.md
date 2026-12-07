@@ -128,7 +128,7 @@ worker because the owner's rule is broken today, and a cache makes a wrong build
 | 9.3b | "No reaction" facts on reagent and family pages (G6) | component, bank | lazy +1 kB | medium: a wrong "does not react" | yes |
 | 9.4 | Structure-pattern limits: chem worker answers matches (derived, never stored), passed into projections as data | worker tests on real RDKit, bank | lazy +2 kB | high: new data flow, timing | yes |
 | 9.5 | The rest of the molecule (G2) | bank cases, property test | lazy +1 kB | medium: false flags | yes |
-| 9.6 | Written formula for no-carbon species (D) | unit, screenshots of cards, equation, hero | lazy +0.5 kB | low | yes |
+| 9.6 DONE 2026-12-07 (13baa30; notes step-9-6-notes.md) | Written formula for no-carbon species (D) | unit, screenshots of cards, equation, hero | lazy +0.5 kB | low | yes |
 | 9.7 | Service worker and "new version" notice (A2), item 4 | A2 proof list | initial +1 kB at most; sw.js ≤ 4 kB | high: stale clients | yes, alone |
 | 9.8 | Diagnostics A: the view, findings, quarantine | component, e2e | lazy +6 kB | low | yes |
 | 9.9 | Diagnostics B: snapshots, storage, performance marks | e2e per action, marks overhead bench | lazy +6 kB | medium: deletes files | yes |

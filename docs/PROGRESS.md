@@ -7634,3 +7634,12 @@ Answers to the plan's questions:
 - Amendment (ADR-049 addendum 5): optional contract fields `FoundRouteStep.matchedThrough`, `RouteSearchResult.dropped`, `FamilyCard.limitations`; no schema change.
 - Reviewer open items: notes file QUESTIONS (node budget; a route "from Alkenes" when Propene was chosen; two identical-looking alc. KOH routes).
 - Deployed 2026-12-07 at f7e2c94 (code as of 6975dd3): Study 70950189-145e-4c31-9c05-3565f2da0854, Studio 13ee5bc5-87b3-46fb-bb76-ee487791e742. Live specs (exact names, 13 files): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed. Access check after the Studio deploy: Studio answered 302 (not the app), Study 200; no preview URL listed.
+
+## Step 9.6 (2026-12-07, autonomous run): written formula for species with no carbon, or a salt with one; waits for the reviewer
+
+- Commits: 13baa30 (code), then notes and docs. Tests first, run red: equation-term (salt, 1 carbon, 4 heavy atoms), card (`family-structure-formula`), hero (`study-hero-formula`), CHEM-010 (`no-formula`).
+- Rule: data only. `writtenFormulaRule(speciesKind, carbonCount)`: no carbon, or `salt` with one carbon; the carbon count is the chem worker's. The text is `species.formula` as entered, never computed, never from a name. Cards, equations and the inspector hero use it; mechanism steps and editors were not changed.
+- A species under the rule with no formula keeps its drawing; Studio finding CHEM-010 (INFO, new rule id, `docs/VALIDATION_RULES.md`). No schema change.
+- Check: green once on the code (893 files / 9,420 tests, 606 s), a second run before the deploy. Sizes: Study 341,749 gzip (START 341,458: +291), Studio 345.71 kB (START 345,438). `npm audit --omit=dev`: 0.
+- Screenshots: KMnO4, NaBH4, KCN, H2SO4 in Study, light and dark (screenshots/9.6/, read); KCN keeps its drawing because its species has no formula.
+- The 9 wrongly ordered formulas and the questions are in docs/reviews/step-9-6-notes.md.
