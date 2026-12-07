@@ -7684,3 +7684,15 @@ Answers to the plan's questions:
 - Deployed 2026-12-07 14:53 at f2abb96: Study 1df51560-97a4-43a4-b063-7cee1d9c4b38, Studio 7da6613b-11bc-47d0-ae75-891213e73cce. Access:
   Studio 302 to cloudflareaccess.com, Study 200.
 - Live specs on Study (13 files by name): Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0 failed.
+
+## 9.2 / 9.3: reviewer record (2026-12-07)
+
+- Reviewer 2026-12-07 (run 2): 9.2 polish accepted as deployed (Study 1df51560, Studio
+  7da6613b). 9.3 core reviewed on wip/9.3-2026-12-07: not accepted yet; rulings in Claude outputs/ORN_SONNET_9.3c_PROMPT.md.
+
+## Step 9.3c, 1 (2026-12-07): the page lookup leaves the address module out of the initial download
+
+- `openPageOf` and `PAGE_KIND` moved to `src/app/window/open-page.ts`; `use-frame.ts` no longer imports `address-state.ts`. Test `frame-lazy.test.ts` seen red first.
+- Release gzip, same commit stamp, vs Phase 9 START (Study 341,458 / Studio 345,438): Study 343,037 (+1,579) to 341,908 (+450); Studio 346,926 (+1,488) to 345,875 (+437). Not deployed alone.
+- Check on this change: run 1 was cut off when the owner closed the session by accident. Runs 2 and 3 (nothing beside them) were RED: `publish-dataset` tests past the 5 s default (2 failed, then 1). CAUSE: since 9.2 (07c2e7b) every accepted publish started a second Node process for the accuracy bank, with its own TypeScript compile. This also means run 2 of 2026-12-07 blamed its wait loop for something that had a second cause.
+- Fix: the bank runs in the publish process (`scripts/accuracy-report.mjs`, used by both scripts); test seen red first. The tests that publish got about 40% faster (pictures and package: 2.65 s to 1.57 s, run alone). No timeout, worker count or existing assertion changed.

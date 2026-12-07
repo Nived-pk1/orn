@@ -10,10 +10,10 @@ import { nameOfRecord } from '@/features/inspector';
 import { useStoreSelector } from '@/ui/hooks';
 import { currentOf } from '@/ui/state';
 import type { AnyRecord, RecordRef } from '@/core/schema';
-import { openPageOf, PAGE_KIND } from './address-state';
 import { useApp } from './context';
 import { SETTINGS_MODE } from './modes';
 import { crumbOf, documentTitleOf, type Crumb } from './frame-title';
+import { openPageOf, PAGE_KIND } from './open-page';
 
 export function useFrame(mode: string, modes: readonly { readonly id: string; readonly label: string }[]): Crumb {
   const { services, navigator, inspector } = useApp();
