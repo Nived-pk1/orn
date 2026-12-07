@@ -3,10 +3,11 @@
  * Nothing the engine wrote reaches the user: an unknown warning is said in general words, never shown raw.
  */
 import type { Truncation } from '../contracts';
+import { PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
-export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING];
+export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING];
 
 /** What a class-level step is written for, and the compound it is being asked about; every part is a record's name, and may be absent. */
 export interface StepWordsAbout {
@@ -27,6 +28,8 @@ function classLevelWords(about: StepWordsAbout): string {
 /** Step 9.2 A2 (reworded in the polish): a class-level step is never shown as plain fact. */
 const WARNING_WORDS: Readonly<Record<string, (about: StepWordsAbout) => string>> = {
   [CLASS_LEVEL_MATCH_WARNING]: classLevelWords,
+  // step 9.3: the reaction fits the compound, but nothing states which product it gives
+  [PRODUCT_NOT_CHECKED_WARNING]: (about) => `Fits ${about.compound ?? 'this compound'}; which product forms is not checked.`,
 };
 
 const UNKNOWN_WARNING_WORDS = 'Check this step before relying on it.';
@@ -62,10 +65,12 @@ export const routeSizeWords = (stepCount: number, startName: string | undefined)
 const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);
 
 /** Step 9.2 A3, A4: what route search left out and why, in words (nothing silent). Empty when nothing was left out. */
-export function droppedWords(dropped: { readonly broader: number; readonly stated: number } | undefined): readonly string[] {
+export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly carbon?: number } | undefined): readonly string[] {
   if (dropped === undefined) return [];
   return [
     ...(dropped.broader === 0 ? [] : [`${ways(dropped.broader)} left out: ${dropped.broader === 1 ? 'it makes' : 'they make'} a broader family than the one asked for.`]),
     ...(dropped.stated === 0 ? [] : [`${ways(dropped.stated)} left out: a reaction written for the starting compound itself is already listed.`]),
+    ...((dropped.excluded ?? 0) === 0 ? [] : [`${ways(dropped.excluded ?? 0)} left out: the data says the reaction does not fit the compound going into it.`]),
+    ...((dropped.carbon ?? 0) === 0 ? [] : [`${ways(dropped.carbon ?? 0)} left out: the carbon count cannot give the compound asked for.`]),
   ];
 }

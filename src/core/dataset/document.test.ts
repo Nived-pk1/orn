@@ -9,7 +9,7 @@ import { deserializeDocument, serializeDocument } from './serialize';
 
 const FIXTURES = ['minimal-valid', 'maximal-valid'] as const;
 const read = (name: string): string =>
-  readFileSync(new URL(`../../../data/fixtures/schema/v3/${name}.orn.json`, import.meta.url), 'utf8');
+  readFileSync(new URL(`../../../data/fixtures/schema/v4/${name}.orn.json`, import.meta.url), 'utf8');
 
 function load(name: string): DatasetDocument {
   const result = deserializeDocument(read(name));

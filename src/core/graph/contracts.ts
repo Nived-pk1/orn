@@ -22,6 +22,7 @@ import type {
   ViewFilters,
   ViewKey,
 } from '../schema';
+import type { ChemFacts } from '../applicability/contracts';
 import type { ReadonlyIndexes } from '../indexes/contracts';
 
 export type GraphNodeKind =
@@ -206,6 +207,8 @@ export interface ProjectionRequest {
 export interface ProjectionContext {
   readonly state: CanonicalState;
   readonly indexes: ReadonlyIndexes;
+  /** Step 9.3: carbon counts and structure matches from the chem worker; absent: those are not checked. */
+  readonly chemFacts?: ChemFacts;
   /** Derived exam scope lookup for the active exam version (docs/JEE_ONTOLOGY.md §4). */
   scopeOf(ref: RecordRef): 'official' | 'prerequisite' | 'enrichment' | 'outside' | 'unmapped';
 }
@@ -263,5 +266,5 @@ export interface RouteSearchResult {
   readonly explored: number;
   readonly truncation: Truncation | null;
   /** Step 9.2: moves left out of the search and counted (never silent): a reaction that makes a broader family than the one walked, and an inferred class move beaten by a stated card from the same start. */
-  readonly dropped?: { readonly broader: number; readonly stated: number };
+  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly carbon?: number };
 }

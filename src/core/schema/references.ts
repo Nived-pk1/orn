@@ -203,6 +203,17 @@ const SPECS: readonly ReferenceSpec[] = [
   { owner: 'relationship', path: 'from', target: ref(kindsUpToLayer(2)), onDelete: 'cascade' },
   { owner: 'relationship', path: 'to', target: ref(kindsUpToLayer(2)), onDelete: 'cascade' },
 
+  // Limits (step 9.3). A family a limit names cannot be deleted from under it; "instead" is only a pointer.
+  { owner: 'reaction', path: 'applicability.limits[].participantId', target: local('participants'), onDelete: 'restrict' },
+  { owner: 'reaction', path: 'applicability.limits[].when.classId', target: id('class'), onDelete: 'restrict' },
+  { owner: 'reaction', path: 'applicability.limits[].insteadReactionId', target: id('reaction'), onDelete: 'detach' },
+  { owner: 'reaction', path: 'applicability.limits[].source[].referenceId', target: id('reference'), onDelete: 'detach', container: 'applicability.limits[].source[]' },
+  { owner: 'reaction', path: 'carbonChange[].reactantParticipantId', target: local('participants'), onDelete: 'detach', container: 'carbonChange[]' },
+  { owner: 'reaction', path: 'carbonChange[].productId', target: local('outcomes[].products'), onDelete: 'detach', container: 'carbonChange[]' },
+  // "Does not react" facts say nothing without both their substances.
+  { owner: 'no_reaction_fact', path: 'reactant', target: ref(SPECIES_OR_CLASS), onDelete: 'cascade' },
+  { owner: 'no_reaction_fact', path: 'reagent', target: ref(SUBSTANCE), onDelete: 'cascade' },
+
   // Curriculum
   { owner: 'exam_version', path: 'examId', target: id('exam'), onDelete: 'restrict' },
   {
@@ -275,6 +286,7 @@ export const NESTED_ID_SPECS: readonly NestedIdSpec[] = [
   { owner: 'reaction', path: 'outcomes[].id', prefix: 'out' },
   { owner: 'reaction', path: 'outcomes[].products[].id', prefix: 'pdt' },
   { owner: 'reaction', path: 'intermediates[].id', prefix: 'int' },
+  { owner: 'reaction', path: 'applicability.limits[].id', prefix: 'lim' },
   { owner: 'mechanism', path: 'variants[].id', prefix: 'mvr' },
   { owner: 'mechanism', path: 'variants[].steps[].id', prefix: 'mst' },
   { owner: 'route', path: 'steps[].id', prefix: 'rst' },

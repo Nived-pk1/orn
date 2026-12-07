@@ -144,3 +144,23 @@ import. A mapping failure is a value (`{ ok: false }`) listed in the report, nev
    (as the plan says) and SMARTS limits arrive with 9.4?
 4. `condition` on a limit is free text; should it later link to a condition variant id? (Recommend: later, not in v4.)
 5. Is the cap of 32 limits per reaction enough? The largest block in `limits-haloalkanes.md` has 8 entries.
+
+## Addendum (2026-12-07 13:30, reviewer): TWO verdicts, not one
+
+Section 1(a)'s APPLIES is about the REACTANT only; it does not say which PRODUCT forms. With `complete` and no limit matching propene,
+"Propene to Propan-1-ol by acid hydration" would read as fine, which is wrong (it gives propan-2-ol). So:
+
+- reactant verdict: EXCLUDED / APPLIES / NOT CHECKED (as above);
+- product verdict, for a step between a family and a NAMED target: STATED (a stated card or a named example links this start and this
+  target), REFUSED (the carbon count cannot match) or NOT CHECKED.
+
+A step is shown as plain fact ONLY if the reactant verdict is APPLIES and the product verdict is STATED. APPLIES with the product NOT
+CHECKED reads "Fits <start>; which product forms is not checked."
+
+Choices made while building (for the reviewer to confirm):
+- STATED needs the reaction itself, or a card that is an `instanceOfId` example of it, to link the pair. A card of ANOTHER reaction making
+  the same product does not state what THIS reaction gives.
+- A matching limit that has a `condition` never hides a route (the app cannot judge free text): the step stays NOT CHECKED.
+- Carbon refuses only when every way the reaction could give the target states a number and none fits.
+- `no_reaction_fact` uses the app's usual typed references (`{kind, id}`) and `citations`, not `{speciesId}` and `source`; deleting a
+  substance it names deletes the fact (cascade, shown in the delete preview): a fact about nothing cannot be kept.

@@ -24,6 +24,7 @@ Canonical data is a set of **records**. Each record has a `kind`, an immutable `
 | 2 | `caveat` | `cav` | Exception, trap, limitation, special case |
 | 2 | `route` | `rte` | Stored multi-step synthesis |
 | 2 | `relationship` | `rel` | Curated relation between records (alternative, reverse, confused-with …) |
+| 2 | `no_reaction_fact` | `nrf` | A substance and a reagent that give nothing, under a stated condition, with the reason (schema 4, ADR-051) |
 | 3 Curriculum | `exam`, `exam_version` | `exm`, `exv` | Exam and a dated version of its syllabus |
 | 3 | `topic` | `top` | Version-independent subject tree (chapter → section → topic) |
 | 3 | `topic_mapping` | `tmp` | Places any L1–L2 record into a topic (many-to-many) |

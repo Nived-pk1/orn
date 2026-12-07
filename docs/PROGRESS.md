@@ -7680,3 +7680,13 @@ Answers to the plan's questions:
   default. Each of the three starts the publish script two or more times; alone they pass (9 of 9, 1.2 to 2.4 s each). No timeout, worker
   count or test was changed. NOT DEPLOYED: the live sites are still 9.6 (Study 4ce7f32c, Studio 9189ebf2). This entry and the shot script
   are on `wip/9.2-polish-docs-2026-12-07`, not master.
+## Step 9.3 part 1 (2026-12-07, run 2): core only; NOT DEPLOYED; waits for the reviewer
+
+Amendment (CLAUDE.md section 7; reviewer approved the design with two verdicts): schema 3 to 4, ADR-051.
+- Schema: `reaction.applicability`, `reaction.carbonChange`, record kind `no_reaction_fact` (`nrf_`), nested id `lim_`; migration step v3-to-v4;
+  fixtures `data/fixtures/schema/v4/` (v1 to v3 untouched).
+- Core: `src/core/applicability` (the reactant and product verdicts), wired into ROUTE SEARCH only (`route/applicability.ts`), counted in words.
+  Optional contract fields: `ProjectionContext.chemFacts`, `RouteSearchResult.dropped.excluded` and `.carbon`.
+- NOT wired: Precursors direct lists, family pages, map, inspector; nothing in the app supplies `chemFacts` (carbon never refuses in the app yet).
+- The verdict functions were written BEFORE their tests, so those tests were never seen red (disclosed).
+- `docs/content/ACCURACY_IMPORT_FORMAT.md` (new): the typed JSON for limits, facts and carbon change.

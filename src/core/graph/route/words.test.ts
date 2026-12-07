@@ -1,6 +1,7 @@
 /** Step 7.2a C2: the words for route search's warnings and truncations; no code and no raw engine text reaches the user. */
 import { describe, expect, it } from 'vitest';
 import type { Truncation } from '../contracts';
+import { PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 import { droppedWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
 
@@ -92,6 +93,18 @@ describe('step 9.2: what was left out is counted in words (A3, A4)', () => {
     expect(droppedWords({ broader: 2, stated: 3 })).toEqual([
       '2 ways were left out: they make a broader family than the one asked for.',
       '3 ways were left out: a reaction written for the starting compound itself is already listed.',
+    ]);
+  });
+});
+
+describe('step 9.3: the words of the two verdicts and of what the data left out', () => {
+  it('fits, but the product is not stated', () => {
+    expect(stepWarningWords(PRODUCT_NOT_CHECKED_WARNING, { compound: 'Propene' })).toBe('Fits Propene; which product forms is not checked.');
+  });
+  it('counts the excluded and the carbon refusals', () => {
+    expect(droppedWords({ broader: 0, stated: 0, excluded: 1, carbon: 2 })).toEqual([
+      '1 way was left out: the data says the reaction does not fit the compound going into it.',
+      '2 ways were left out: the carbon count cannot give the compound asked for.',
     ]);
   });
 });

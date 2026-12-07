@@ -20,6 +20,7 @@ import {
   StageIdSchema,
   TransformationIdSchema,
 } from './ids';
+import { ApplicabilitySchema, CarbonChangeSchema } from './applicability';
 import { ConditionParametersSchema } from './conditions';
 import {
   ClassificationSchema,
@@ -208,7 +209,8 @@ export const REACTION_PURPOSES = [
   'mechanistic_probe',
 ] as const;
 
-export const ReactionSchema = z.strictObject({
+export const ReactionSchema = z
+  .strictObject({
   id: ReactionIdSchema,
   kind: z.literal('reaction'),
   name: NameTextSchema,
@@ -247,9 +249,13 @@ export const ReactionSchema = z.strictObject({
   conceptIds: z.array(ConceptIdSchema).max(LIMITS.idList),
   prerequisiteConceptIds: z.array(ConceptIdSchema).max(LIMITS.idList),
   limitations: RichTextSchema.optional(),
+  /** Step 9.3: which members of the reactant family the reaction does not fit (general reactions only). */
+  applicability: ApplicabilitySchema.optional(),
+  carbonChange: z.array(CarbonChangeSchema).max(LIMITS.products).optional(),
   difficulty: DifficultySchema.optional(),
   studyNotes: RichTextSchema.optional(),
   notes: RichTextSchema.optional(),
   ...recordMetaShape,
-});
+  })
+  .refine((r) => r.applicability === undefined || r.scope === 'generic', { message: 'Limits belong to a general reaction only', path: ['applicability'] });
 export type Reaction = z.infer<typeof ReactionSchema>;

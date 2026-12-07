@@ -20,7 +20,7 @@ function load(path: string): CanonicalState {
 
 describe.each([
   ['the demo', 'data/seed/demo.orn.json'],
-  ['the maximal fixture', 'data/fixtures/schema/v3/maximal-valid.orn.json'],
+  ['the maximal fixture', 'data/fixtures/schema/v4/maximal-valid.orn.json'],
 ])('explainScope over %s', (_name, path) => {
   const state = load(path);
   const indexes = indexEngine.build(state);
