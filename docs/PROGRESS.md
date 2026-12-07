@@ -7679,3 +7679,8 @@ Answers to the plan's questions:
   CAUSE, found 14:40: the run's own waiting loop (`read -t` used as a sleep returns at once in Git Bash) ran `grep` without pause beside those
   three checks and starved the tests that start processes. Not the product, not the tests, not the laptop. No timeout, worker count or test
   was changed. The next check ran with nothing beside it (result in the run report).
+- Final check on master's tree: GREEN, 894 files / 9,427 tests, 613 s, nothing beside it. Sizes (release, gzip): Study 343,022 (START
+  341,458: +1,564), Studio 346,936 (+1,498); inside +2,000; about 1.2 kB came with the polish, cause: use-frame.ts now imports the lazy address-state.ts (fix next step). `npm audit --omit=dev`: 0.
+- Deployed 2026-12-07 14:53 at f2abb96: Study 1df51560-97a4-43a4-b063-7cee1d9c4b38, Studio 7da6613b-11bc-47d0-ae75-891213e73cce. Access:
+  Studio 302 to cloudflareaccess.com, Study 200.
+- Live specs on Study (13 files by name): Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0 failed.
