@@ -7644,3 +7644,18 @@ Answers to the plan's questions:
 - Screenshots: KMnO4, NaBH4, KCN, H2SO4 in Study, light and dark (screenshots/9.6/, read); KCN keeps its drawing because its species has no formula.
 - The 9 wrongly ordered formulas and the questions are in docs/reviews/step-9-6-notes.md.
 - Deployed 2026-12-07 at ef82458 (9.6 code 13baa30): Study 4ce7f32c-5c74-4a9e-8095-8c268830dfd7, Studio 9189ebf2-081d-420c-93be-c2c28aa00dc1. Second check green (893 files / 9,420 tests). Live specs (13 files): Chromium 45 passed, 11 skipped; WebKit (one worker) 44 passed, 12 skipped; 0 failed. Access check: Studio 302 to cloudflareaccess.com, Study 200.
+- REVIEWER (2026-12-07 13:30): run 1 accepted (9.2 Study 70950189 / Studio 13ee5bc5; 9.6 Study 4ce7f32c /
+  Studio 9189ebf2; b6dedec). The run ended at 10:41 because its list was done (watchdog log: 'run
+  finished normally'). Screenshots opened: limits and 'not checked' show; KMnO4 typeset; KCN drawn (no
+  formula, CHEM-010). Answers:
+   9.2 Q1 count dropped moves outside the node budget: YES (no new number).
+   9.2 Q2 the route heading names the CHOSEN start: YES.
+   9.2 Q3 fold routes that differ only by outcome row: YES, now (not 9.10).
+   9.6 Q1 mechanism steps keep what they do since 7.6: YES. Q2 keep the 7.6 rule: YES.
+   9.10a: measure real Safari before any storage change. Owner question (does he have an iPhone, iPad or
+     Mac?). Until then the item stays open; no storage change.
+   Test bank names: the three states describe how a route is offered, so a passing must_offer case
+     printed as 'WRONG' (hal-035) is confusing. Print PASS or FAIL per case, with the state beside it.
+   9.3 design: APPROVED with the corrections in item 3 of the run 2 prompt; open points 1 (small record),
+     2 (known_failing exempts, shrink-only), 3 (SMARTS limits in 9.4), 4 (condition link later) and 5
+     (cap 32): all as recommended.
