@@ -16,8 +16,8 @@ const butene = species('methylpropene', '2-Methylpropene', { classes: ['branched
 const propanol = species('propan-1-ol', 'Propan-1-ol', { classes: ['alcohol'] });
 
 const hydration = reaction({ slug: 'hydration', name: 'Acid hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
-const participantId = hydration.participants[0]!.id;
-const productId = hydration.outcomes[0]!.products[0]!.id;
+const participantId = hydration.participants[0]?.id ?? '';
+const productId = hydration.outcomes[0]?.products[0]?.id ?? '';
 const limit = (over: Record<string, unknown> = {}) => ({ id: 'lim_one', participantId, when: { classId: 'cls_branched' }, effect: 'no_reaction', note: 'Too crowded.', ...over });
 const withData = (over: Record<string, unknown>): Reaction => ({ ...hydration, ...over }) as Reaction;
 

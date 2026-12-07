@@ -29,7 +29,7 @@ describe('the verdicts in the view', () => {
   it('a limit that holds only under a condition is shown on the step with its condition and note', async () => {
     const limited = {
       ...hydration,
-      applicability: { limits: [{ id: 'lim_one', participantId: hydration.participants[0]!.id, when: { classId: 'cls_alkene' }, effect: 'other_reaction', note: 'It polymerises.', condition: 'with concentrated acid' }] },
+      applicability: { limits: [{ id: 'lim_one', participantId: hydration.participants[0]?.id ?? '', when: { classId: 'cls_alkene' }, effect: 'other_reaction', note: 'It polymerises.', condition: 'with concentrated acid' }] },
     } as unknown as Reaction;
     setup(choices as never, { state: stateOf(...records, limited) });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));

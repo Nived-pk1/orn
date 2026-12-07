@@ -37,7 +37,7 @@ const example = (slug: string, from: string, to: string, over: { sel?: Sel; role
 const build = (...reactions: Reaction[]): ProjectionContext => contextOf(stateOf(alkenes, alcohols, propene, butene, one, two, hydration, ...reactions));
 const search = (ctx: ProjectionContext) =>
   searchRoutes(ctx, { target: sp('propan-1-ol'), startFrom: [sp('propene')], maxSteps: 1, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES, assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS });
-const verdictOf = (ctx: ProjectionContext) => productVerdict(verdictContextOf(ctx), hydration, hydration.participants[0]!.id, 'spc_propene', 'spc_propan-1-ol');
+const verdictOf = (ctx: ProjectionContext) => productVerdict(verdictContextOf(ctx), hydration, hydration.participants[0]?.id ?? '', 'spc_propene', 'spc_propan-1-ol');
 const stepsOf = (ctx: ProjectionContext) => search(ctx).routes.map((route) => ({ id: route.steps[0]?.reactionId, warnings: route.steps[0]?.warnings }));
 
 describe('the data says otherwise', () => {
@@ -87,6 +87,6 @@ describe('the data says otherwise', () => {
     const ctx = contextOf(
       stateOf(acids, alcohols, esters, species('ethanoic', 'Ethanoic acid', { classes: ['acid'] }), species('ethanol', 'Ethanol', { classes: ['alcohol'] }), species('ethyl-ethanoate', 'Ethyl ethanoate', { classes: ['ester'] }), species('methyl-ethanoate', 'Methyl ethanoate', { classes: ['ester'] }), ester, ethyl),
     );
-    expect(productVerdict(verdictContextOf(ctx), ester, ester.participants[0]!.id, 'spc_ethanoic', 'spc_methyl-ethanoate')).toBe('not_checked');
+    expect(productVerdict(verdictContextOf(ctx), ester, ester.participants[0]?.id ?? '', 'spc_ethanoic', 'spc_methyl-ethanoate')).toBe('not_checked');
   });
 });
