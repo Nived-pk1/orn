@@ -17,6 +17,18 @@ Tests: the table on a hand-made set (match, no match, bad pattern, species witho
 "primary haloalkane" without the parent); determinism; the route search with and without the table; a timing line on the 30 Nov export (622
 species) BEFORE it is switched on, because route search already stops on its node budget in 2 of 3 real searches.
 
+### Carbon-free reactants in route search (reviewer ruling, 9.3c §9)
+
+Route search carries a reactant with no carbon (hydrogen, water, oxygen) only when the student chose it as the start. Structural: it asks
+`carbonOf`, never a name or an ID. No count (not answered yet, or no structure) leaves the search as it is today.
+
+| File | Change |
+|---|---|
+| `src/core/graph/route/search.ts` | skip a carried-in species with `carbonOf === 0` unless it is in `startFrom` |
+
+Tests, each seen RED: not carried when no start is chosen; not carried when another start is chosen; carried when it is the chosen start; an
+unknown count changes nothing; a family reactant is never skipped. The list of affected data: `step-9-3-carbon-free-reactants.md`.
+
 ## Step 4: Studio (all lazy, Study unchanged)
 
 | File | Change |

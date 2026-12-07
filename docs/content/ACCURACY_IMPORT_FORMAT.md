@@ -28,7 +28,7 @@ record of the export. Marks SURE / LIKELY / CHECK go in `review.reasons`, with `
 }
 ```
 
-- `when`: `{ "classId": … }` or `{ "smarts": …, "match": "present" | "absent" }` (SMARTS limits are stored but not enforced before step 9.4).
+- `when`: `{ "classId": … }` or `{ "smarts": …, "match": "present" | "absent" }` (SMARTS limits are stored but not enforced before step 9.3, design step 3).
 - `effect`: `no_reaction` (only this one reads "does not react"), `other_reaction`, `other_product`.
 - `condition` (optional text, "at room temperature"): such a limit warns but never hides a route.
 - `"complete": true` beside `limits` ONLY when the list is the whole list. Leave it out otherwise.
