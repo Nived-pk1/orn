@@ -3,7 +3,7 @@
   "stateFileVersion": 1,
   "lastUpdated": "2026-12-08",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (step 4a built on wip/9.3-4a-2026-12-08; not merged, not deployed: npm run check fails on a test that also fails on untouched master)",
+  "currentPhaseStatus": "in progress (step 4a merged and deployed 2026-12-08; waits for the reviewer)",
   "completedPhases": [
     0,
     1,
@@ -144,24 +144,24 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-07",
-    "commit": "2b30375",
-    "version": "e5a44640-789e-4299-9f3e-2ee210e47d6b",
-    "liveSpecs": "2026-12-07 (9.3): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
+    "deployedAt": "2026-12-08",
+    "commit": "1a603d0",
+    "version": "03cd5708-3a5b-4fcb-93c5-51c2641552d9",
+    "liveSpecs": "2026-12-08 (4a): Chromium 45 passed, 11 skipped, 0 failed; WebKit (one worker) 44 passed, 12 skipped, 0 failed"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-07",
-    "version": "5851e535-39f0-4b7e-82d2-744f8a9b6cbb",
+    "deployedAt": "2026-12-08",
+    "version": "167389b3-8dea-4706-9563-9675615f1410",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "f2abb96",
-    "protectedCheckedAt": "2026-12-07",
+    "commit": "1a603d0",
+    "protectedCheckedAt": "2026-12-08",
     "workerVersion": "9189ebf2-081d-420c-93be-c2c28aa00dc1"
   },
-  "nextStep": "4a close: a green npm run check on wip/9.3-4a-2026-12-08, merge, deploy per RELEASE.md, live specs, Access check. Then design step 3 and 9.3e, both waiting for the reviewer.",
+  "nextStep": "Owner imports the content files and runs the iPhone test. Then design step 3 and 9.3e, both waiting for the reviewer.",
   "nextStepTitle": "Steps 9.2 and 9.6 done (2026-12-07): limitations and not-checked words, accuracy bank, written formula for no-carbon species; deployed; waits for the reviewer.",
   "canonicalSchemaVersion": 4,
   "gates": {

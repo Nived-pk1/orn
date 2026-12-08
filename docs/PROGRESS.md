@@ -7797,3 +7797,13 @@ ode.exe"` (undo: `reset` in place of `disable`).
 - `phone-precursors-window.test.tsx` also had its own fault: a first visit to a lazy view takes about 340 ms (28 ms the second time), React holding the placeholder for 300 ms, inside a 1 s wait. Fixed: the test waits for the dynamic imports inside `act`, then asserts at once. RED before: full runs of 5 Dec, 8 Dec (three) and today's master. After: 10 of 10 alone, 9 tests each. No timeout, worker count or assertion changed.
 - Publishing gate on the 7 Dec export (nothing written): refused, 4,949 of 4,969 records not verified, no other reason. "Publishing to Study" in HOW_TO_IMPORT.md; `docs/reviews/iphone-import-test.md` written.
 - Before a first publish: "About this preview" still calls the chemistry a small demo.
+
+## Step 4a close, part 2 (2026-12-08): merged and deployed
+
+- Check: branch green, 905 files / 9,512 tests (1 skipped), 667 s. Merged (1a603d0d); check on master green, same counts, 687 s.
+- Sizes (release gzip): Study 342,641 bytes, Studio 346,651. Study's initial script against the live 2b303751, commit stamp and file hashes blanked: identical (1,061,942 characters).
+- `npm run build:smoke` passed; `npm audit --omit=dev`: 0.
+- DEPLOYED 2026-12-08 from 1a603d0d: Study 03cd5708-3a5b-4fcb-93c5-51c2641552d9, Studio 167389b3-8dea-4706-9563-9675615f1410. Access: Studio 302 to cloudflareaccess.com, Study 200.
+- Live specs on Study (13 files): Chromium 45 passed, 11 skipped; WebKit (1 worker) 44 passed, 12 skipped; 0 failed.
+- Content folder at close (13 content files): 399 records clean, 0 problems, 310 warnings; 24 of 51 examples do not qualify; 43 SMARTS limits stored, not enforced. Banks: alcohols 50/0/0, aldehydes-ketones 43/7/6, aromatic 37/5/13, haloalkanes 43/0/0 (PASS/FAIL/NOT RUNNABLE).
+- Not pushed (the finish prompt did not ask). Not tagged.

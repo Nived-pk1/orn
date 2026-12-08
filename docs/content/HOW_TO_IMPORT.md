@@ -6,22 +6,18 @@ All of this is in **Studio**: https://reaction-navigator-studio.organic-reaction
 
 1. First make a backup: **File → Export…**, keep the file.
 2. **File → Import content (accuracy)…**
-3. In the file chooser go to `fable-work\accuracy` and select the files together (hold Ctrl). Select `.json` files only; the `.md` files are
-   notes and are not read.
+3. In the file chooser go to `fable-workaccuracy` and select the files together (hold Ctrl). Select `.json` files only, and **not** the
+   ones whose names start with `cases-` (they are test questions). The `.md` files are notes and are not read.
 4. Read the preview.
    - **"Nothing can be imported"**: nothing was changed. Press **Cancel** and give the content chat `CHECK-REPORT.md`.
    - Otherwise press **Import … records**.
 5. Wrong result? Press the **Undo** arrow at the top straight away. One press removes the whole import. Undo is forgotten if you reload the
    page; after that use the backup.
 
-**Today (8 Dec)** these four import together (163 records): `classes-aromatic.json`, `examples-alcohols.json`,
-`examples-aromatic.json`, `no-reaction-alcohols.json`. Select all four at once: the aromatic examples need the compounds in the classes file.
-The three `limits-…` files wait for the content chat: nine families it has only described in its notes, and one aromatic limit that points at
-a reagent (`lim_halogenation-iodine-alone`). Importing the same file twice is refused.
+**Today (8 Dec, midday)** all 13 content files import together: 399 records, no problems. That is every `.json` file except the four
+`cases-` ones. Select them all at once: some need records that another file adds. Importing the same file twice is refused.
 
 New families arrive as drafts, so the preview shows many warnings "This published record refers to 1 draft record". They do not block.
-
-**Not yet live:** the menu item appears in Studio only after the next deploy.
 
 ## 2. Read the review queue and approve
 
