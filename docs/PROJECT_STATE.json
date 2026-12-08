@@ -1,9 +1,9 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-08",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (9.2, 9.3 core, 9.6 deployed; 9.3e planned in docs/reviews/step-9-3e-plan.md; the next build step waits for the reviewer)",
+  "currentPhaseStatus": "in progress (step 4a built on wip/9.3-4a-2026-12-08; not merged, not deployed: npm run check fails on a test that also fails on untouched master)",
   "completedPhases": [
     0,
     1,
@@ -161,9 +161,9 @@
     "protectedCheckedAt": "2026-12-07",
     "workerVersion": "9189ebf2-081d-420c-93be-c2c28aa00dc1"
   },
-  "nextStep": "9.3 design approval (docs/reviews/step-9-3-design.md), then 9.10a (WebKit stress import); the reviewer reads step-9-2-notes.md and step-9-6-notes.md first.",
+  "nextStep": "4a close: a green npm run check on wip/9.3-4a-2026-12-08, merge, deploy per RELEASE.md, live specs, Access check. Then design step 3 and 9.3e, both waiting for the reviewer.",
   "nextStepTitle": "Steps 9.2 and 9.6 done (2026-12-07): limitations and not-checked words, accuracy bank, written formula for no-carbon species; deployed; waits for the reviewer.",
-  "canonicalSchemaVersion": 3,
+  "canonicalSchemaVersion": 4,
   "gates": {
     "A": {
       "phase": 1,

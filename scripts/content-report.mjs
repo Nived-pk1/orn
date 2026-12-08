@@ -84,7 +84,7 @@ export function reportText(done, { exportFile }) {
     `export: ${done.records} records, ${done.quarantined} quarantined`,
     `files: ${done.files.length} (${together.leftOut.length} test-case files left out of the import)`,
     `with every content file chosen: ${together.rows.length} records clean, ${together.problems.length} problem(s), ${together.warnings.length} warning(s)`,
-    `importable as they stand: ${done.usable.length > 0 ? done.usable.join(', ') : 'none'}`,
+    `importable as they stand: ${done.usable.length > 0 ? `${done.usable.join(', ')} (${done.usableRows} records)` : 'none'}`,
     `examples: ${together.examples.length}, of which ${bad.length} do not qualify under the narrowing rule`,
     `limits with a condition (warn only, never hide a route): ${together.conditions.length}`,
     `limits written as SMARTS (stored, NOT enforced yet): ${smartsLimits(done.files).length}`,

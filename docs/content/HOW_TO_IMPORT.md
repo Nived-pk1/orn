@@ -14,8 +14,14 @@ All of this is in **Studio**: https://reaction-navigator-studio.organic-reaction
 5. Wrong result? Press the **Undo** arrow at the top straight away. One press removes the whole import. Undo is forgotten if you reload the
    page; after that use the backup.
 
-**Today (8 Dec)** only these two import: `examples-alcohols.json` and `no-reaction-alcohols.json` (46 records). The two `limits-…` files wait
-for the content chat to add ten families it has only described in its notes. Importing the same file twice is refused.
+**Today (8 Dec)** these four import together (163 records): `classes-aromatic.json`, `examples-alcohols.json`,
+`examples-aromatic.json`, `no-reaction-alcohols.json`. Select all four at once: the aromatic examples need the compounds in the classes file.
+The three `limits-…` files wait for the content chat: nine families it has only described in its notes, and one aromatic limit that points at
+a reagent (`lim_halogenation-iodine-alone`). Importing the same file twice is refused.
+
+New families arrive as drafts, so the preview shows many warnings "This published record refers to 1 draft record". They do not block.
+
+**Not yet live:** the menu item appears in Studio only after the next deploy.
 
 ## 2. Read the review queue and approve
 

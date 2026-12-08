@@ -7775,3 +7775,8 @@ Reviewer 2026-12-07 night: 9.3 deploy accepted (Study e5a44640, Studio 5851e535;
 - Sizes before the tag change: Study 342,628 bytes gzip (baseline 342,643), 0 editor modules; Studio 346,663 (was 346,492).
 - `docs/content/HOW_TO_IMPORT.md` written. Study has never had a published dataset (`data/published/` does not exist): said there, nothing published.
 - First full check of this session (part 1 only) FAILED: 2 of 9,509, `phone-precursors-window.test.tsx` "region not found" (Reagents, Syllabus), run 893 s against 639 s on 7 Dec; the file alone passed 9 of 9. Not changed.
+- Second full check (all of step 4a): FAILED 5 of 9,513 (one was mine: the CSS scale guard, fixed). Third: FAILED 1 of 9,513, `phone-precursors-window.test.tsx`, "Reagents is a choice".
+- Diagnostic on untouched master (26782187, green on 7 Dec in 639 s): FAILED 1 of 9,488, the same file ("Syllabus is a choice"), 888 s. So it is not from this step. The file already warms its six screens; what is left is the default 1 s wait on a slow run. No timeout was changed.
+- STOPPED: work is on `wip/9.3-4a-2026-12-08`; master unchanged; NOT deployed, no live specs, no Access check. Waits for the owner or reviewer.
+- The content chat added an aromatic chapter at 07:53: with it, 251 records clean, 25 problems; `classes-, examples-aromatic` and the two alcohol files import together (163 records); aromatic bank 37 / 5 / 13. The 89 RVW-002 warnings come from new families being drafts.
+- For the reviewer: a general reaction that lists a family as partner (acyl halides) can never have a qualifying example; 25 of 47 examples do not qualify.

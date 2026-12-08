@@ -49,5 +49,5 @@ export async function checkFolder(files, exportBytes) {
     const known = { maxCount: 0, cases: [] };
     banks.push({ file: file.name, problems: [], before: runBank(state, cases.data, known), after: plan.after === undefined ? undefined : runBank(plan.after, cases.data, known) });
   }
-  return { ok: true, files, records: records.length, quarantined: parsed.result.quarantined.length, together, alone, usable: plan.commands.length > 0 ? usable.map((f) => f.name) : [], banks };
+  return { ok: true, files, records: records.length, quarantined: parsed.result.quarantined.length, together, alone, usable: plan.commands.length > 0 ? usable.map((f) => f.name) : [], usableRows: plan.commands.length, banks };
 }
