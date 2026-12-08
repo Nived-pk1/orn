@@ -7748,3 +7748,52 @@ No schema change. ADR-051 addendum 2.
 - Upgrade on a profile saved from the live Study before the deploy: schema 3 to 4, 305 records before and after, `pre_migration` snapshot, "1 data migration step ran at start-up." shown.
 - Studio after the update (owner's second export, schema 4): all 4,969 records equal kind by kind and record by record to the export before; 47 pictures equal.
 - Roll forward only from here (RELEASE.md).
+
+## 9.3 deploy: reviewer record (2026-12-07 night)
+
+Reviewer 2026-12-07 night: 9.3 deploy accepted (Study e5a44640, Studio 5851e535; 4,969 records and 47 pictures equal). Roll forward only. 9.3e answer below. Next: step 4a.
+
+9.3e answer (plan only; written into `docs/reviews/step-9-3e-plan.md`): refused rows (EXCLUDED, OTHER, carbon) are not hidden in the direct list and inspector; they go in their own closed section "Doesn't work for <compound> (n)", with the reason and what happens instead. Route search stays: removed and counted.
+
+## Step 4a, part 1 and 2 (2026-12-08): content checker and reports
+
+- `npm run content:check -- <folder> <export.orn.json>` (`scripts/content-check.mjs`, `content-run.mjs`, `content-report.mjs`): writes `<folder>/CHECK-REPORT.md`, changes nothing else.
+- The checks are `src/io/accuracy/` (pure planner; the Studio importer uses the same one). Format doc rewritten: one file wrapper, plus a bare list of facts.
+- Amendment (CLAUDE.md section 7): new contracts file `src/io/accuracy/contracts.ts`; `core/applicability` exports `unusedByExample` (the narrowing rule's own test, so the report cannot disagree with route search). No schema change.
+- RED first: 18 of 19 planner tests failed against a stub; later 2 more (limit named in the message; no RVW-001 per imported record).
+- Folder as of 2026-12-08 07:43 (the content chat updated the limits files during the session), against the 7 Dec export (4,969 records, 0 quarantined): 110 records clean, 27 problems, all families that exist only in Markdown; importable as they stand: `examples-alcohols.json`, `no-reaction-alcohols.json`; 16 of 32 examples do not qualify; 52 limits have a condition; 34 are SMARTS (not enforced before design step 3).
+- Bank baseline: alcohols 50 / 0 / 0 (PASS / FAIL / NOT RUNNABLE), haloalkanes 42 / 1 / 0 (hal-028). Many pass because a "not checked" route passes "must not offer".
+- `SMARTS-REPORT.md` (RDKit, parent rule) written beside it; 13 patterns parse.
+
+## Step 4a, part 3 and 4 (2026-12-08): the Studio importer
+
+- Studio only, lazy: File → "Import content (accuracy)..." (`src/app/window/accuracy-host.tsx`, `src/features/accuracy-import/`), the same planner as the checker. One envelope, one Undo; nothing is imported while there is a problem. No schema change.
+- Every written record is `review_required` and gets the tag `content-<date>`: without it the new records were lost among about 5,000 in the review queue (seen on the owner's export), and the queue already filters by tag.
+- Amendment (CLAUDE.md section 7): new contracts file `src/features/accuracy-import/contracts.ts`; `EditorsApi.importContent` (optional). Three paths added to `scripts/editor-modules.json`.
+- RED first: the three window tests against empty stubs; the tag test.
+- Browser, Studio build, the owner's 7 Dec export, real chemistry worker, 1280×800 (screenshots opened): four files, "27 problems", no Import button; the two clean files, 46 records, imported, one undo step; no page errors.
+- Sizes before the tag change: Study 342,628 bytes gzip (baseline 342,643), 0 editor modules; Studio 346,663 (was 346,492).
+- `docs/content/HOW_TO_IMPORT.md` written. Study has never had a published dataset (`data/published/` does not exist): said there, nothing published.
+- First full check of this session (part 1 only) FAILED: 2 of 9,509, `phone-precursors-window.test.tsx` "region not found" (Reagents, Syllabus), run 893 s against 639 s on 7 Dec; the file alone passed 9 of 9. Not changed.
+- Second full check (all of step 4a): FAILED 5 of 9,513 (one was mine: the CSS scale guard, fixed). Third: FAILED 1 of 9,513, `phone-precursors-window.test.tsx`, "Reagents is a choice".
+- Diagnostic on untouched master (26782187, green on 7 Dec in 639 s): FAILED 1 of 9,488, the same file ("Syllabus is a choice"), 888 s. So it is not from this step. The file already warms its six screens; what is left is the default 1 s wait on a slow run. No timeout was changed.
+- STOPPED: work is on `wip/9.3-4a-2026-12-08`; master unchanged; NOT deployed, no live specs, no Access check. Waits for the owner or reviewer.
+- The content chat added an aromatic chapter at 07:53: with it, 251 records clean, 25 problems; `classes-, examples-aromatic` and the two alcohol files import together (163 records); aromatic bank 37 / 5 / 13. The 89 RVW-002 warnings come from new families being drafts.
+- For the reviewer: a general reaction that lists a family as partner (acyl halides) can never have a qualifying example; 25 of 47 examples do not qualify.
+
+## 4a: reviewer record (2026-12-08)
+
+Reviewer, "ORN_SONNET_9.3-4a_FINISH.md": no deploy with a red check. Family partners: narrowing stays strict (ADR-051 addendum 3). Directing effects: no schema change now. NCERT decides over Allen p.13: anisole is acylated, no ether limit, aro-020 is must_offer (already so in the cases file).
+
+Content to do: split the broad cards (halogenation, both Friedel-Crafts cards, the ethylbenzene card) into one card per reagent set.
+Open idea for after Phase 9: regiochemistry on outcomes (directing effects); selectivity already lives on outcomes.
+
+## Step 4a close, part 1 (2026-12-08): why the check was slow
+
+- No left-over process. Master untouched, after a shutdown, on mains: 5 of 9,488 failed, 1,085 s (639 s on 7 Dec).
+- CAUSE: Windows power throttling. With the terminal behind another window, CPU-bound node processes ran only on the 4 efficiency cores (logical 12-15 of 16) with the 6 performance cores idle. Opted out of throttling, the same six processes ran on the performance cores. The owner ran `powercfg /powerthrottling disable /path "C:Program Files
+odejs
+ode.exe"` (undo: `reset` in place of `disable`).
+- `phone-precursors-window.test.tsx` also had its own fault: a first visit to a lazy view takes about 340 ms (28 ms the second time), React holding the placeholder for 300 ms, inside a 1 s wait. Fixed: the test waits for the dynamic imports inside `act`, then asserts at once. RED before: full runs of 5 Dec, 8 Dec (three) and today's master. After: 10 of 10 alone, 9 tests each. No timeout, worker count or assertion changed.
+- Publishing gate on the 7 Dec export (nothing written): refused, 4,949 of 4,969 records not verified, no other reason. "Publishing to Study" in HOW_TO_IMPORT.md; `docs/reviews/iphone-import-test.md` written.
+- Before a first publish: "About this preview" still calls the chemistry a small demo.
