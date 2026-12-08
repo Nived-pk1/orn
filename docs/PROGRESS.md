@@ -7791,9 +7791,7 @@ Open idea for after Phase 9: regiochemistry on outcomes (directing effects); sel
 ## Step 4a close, part 1 (2026-12-08): why the check was slow
 
 - No left-over process. Master untouched, after a shutdown, on mains: 5 of 9,488 failed, 1,085 s (639 s on 7 Dec).
-- CAUSE: Windows power throttling. With the terminal behind another window, CPU-bound node processes ran only on the 4 efficiency cores (logical 12-15 of 16) with the 6 performance cores idle. Opted out of throttling, the same six processes ran on the performance cores. The owner ran `powercfg /powerthrottling disable /path "C:Program Files
-odejs
-ode.exe"` (undo: `reset` in place of `disable`).
+- CAUSE: Windows power throttling. With the terminal behind another window, CPU-bound node processes ran only on the 4 efficiency cores (logical 12-15 of 16) with the 6 performance cores idle. Opted out of throttling, the same six processes ran on the performance cores. The owner ran `powercfg /powerthrottling disable /path "C:\Program Files\nodejs\node.exe"` (undo: `reset` in place of `disable`).
 - `phone-precursors-window.test.tsx` also had its own fault: a first visit to a lazy view takes about 340 ms (28 ms the second time), React holding the placeholder for 300 ms, inside a 1 s wait. Fixed: the test waits for the dynamic imports inside `act`, then asserts at once. RED before: full runs of 5 Dec, 8 Dec (three) and today's master. After: 10 of 10 alone, 9 tests each. No timeout, worker count or assertion changed.
 - Publishing gate on the 7 Dec export (nothing written): refused, 4,949 of 4,969 records not verified, no other reason. "Publishing to Study" in HOW_TO_IMPORT.md; `docs/reviews/iphone-import-test.md` written.
 - Before a first publish: "About this preview" still calls the chemistry a small demo.
@@ -7806,4 +7804,10 @@ ode.exe"` (undo: `reset` in place of `disable`).
 - DEPLOYED 2026-12-08 from 1a603d0d: Study 03cd5708-3a5b-4fcb-93c5-51c2641552d9, Studio 167389b3-8dea-4706-9563-9675615f1410. Access: Studio 302 to cloudflareaccess.com, Study 200.
 - Live specs on Study (13 files): Chromium 45 passed, 11 skipped; WebKit (1 worker) 44 passed, 12 skipped; 0 failed.
 - Content folder at close (13 content files): 399 records clean, 0 problems, 310 warnings; 24 of 51 examples do not qualify; 43 SMARTS limits stored, not enforced. Banks: alcohols 50/0/0, aldehydes-ketones 43/7/6, aromatic 37/5/13, haloalkanes 43/0/0 (PASS/FAIL/NOT RUNNABLE).
-- Not pushed (the finish prompt did not ask). Not tagged.
+- Pushed to origin/master (981f9d26) when the owner said yes. Not tagged.
+
+## 4a: reviewer verdict (2026-12-08)
+
+Reviewer 2026-12-08: 4a accepted (Study 03cd5708, Studio 167389b3). Cause of slow checks: Windows efficiency cores when the terminal is in the background — note it in docs/SONNET_HANDOFF.md §19 with the fix the owner ran. Next: design step 3.
+
+Owner (through the reviewer's prompt): push master after every green commit from now on.

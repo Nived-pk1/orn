@@ -114,6 +114,11 @@ npm run bench:compare        # fail if any entry's p99 regresses > 20% against b
 npm run e2e                  # Playwright (available from Phase 5: npx playwright install first)
 npm run check                # everything required before each commit
 ```
+
+**Slow `npm run check` with timeout failures on the owner's laptop (2026-12-08):** with the terminal behind another window, Windows runs
+node only on the efficiency cores (900-1,085 s instead of about 650 s). The owner ran, as administrator,
+`powercfg /powerthrottling disable /path "C:\Program Files\nodejs\node.exe"`. It did NOT hold: later the same day node was on the efficiency cores again with
+another window in front. What works: keep the terminal window that runs the check IN FRONT until it ends.
 Test workers: Vitest runs at most 4 workers (`vitest.config.ts`); set `ORN_TEST_WORKERS=<n>` to change it (e.g. `ORN_TEST_WORKERS=8 npm test`). It is a resource limit, never a reason to raise a timeout or weaken a test (docs/TEST_STRATEGY.md §1).
 Real-thread test files (`tests/integration/*-threads.test.ts`, `worker-crash-recovery.test.ts`) run as their own serial Vitest project (`real-threads`), after the rest of the suite; the results cache is off.
 If a real-thread test times out: delete `node_modules/.vite/vitest` and run `npm run check` ONCE more; if it times out again, STOP and report the failing tests and, for information only, the power state; never raise a timeout and never weaken a test.
