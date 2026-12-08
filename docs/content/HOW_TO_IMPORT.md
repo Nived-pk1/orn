@@ -31,13 +31,32 @@ New families arrive as drafts, so the preview shows many warnings "This publishe
 4. For the ones that are right: tick them (or **Select all shown**), then **Mark verified**. Leave the CHECK ones until a teacher has seen
    them.
 
-## 3. Publish to Study
+## 3. Publishing to Study
 
-**Your data has never been published.** The public Study site still shows the small demo. There is no Publish button, and publishing the
-first time is a decision of its own: it gives every visitor your whole dataset, most of which is not verified yet, so the publish command
-asks you to confirm the exact number of unverified records.
+**Publishing is your choice. Until you do it, Study shows the small demo.** Nothing publishes by itself, importing and approving do not
+publish, and there is no Publish button.
 
-When you want to do it: export as in step 4, with pictures **Inside the file**, then ask Claude Code: "publish this export to Study" and give
+**What publishing does.** It puts a copy of one export file inside the public Study website. Everything in that file goes: every record,
+your notes and the pictures. Anyone with the address can see it and download it, so check first that you may share what is in it (pictures or
+text taken from books).
+
+**What students then see.** A first-time visitor is offered "Load the study dataset" and gets your data instead of the demo. Someone who
+already loaded an older version is asked "Load it" or "Later". Records you have not verified are shown too, with a small dot: "Not yet
+reviewed" or "Needs checking". Their own copy stays in their browser; your Studio data is never touched.
+
+**What the publishing check refuses.**
+- Any record that is not verified, unless you accept the exact number of them on purpose.
+- Any serious error in the data.
+- A picture that is missing or damaged.
+
+A refusal writes nothing.
+
+**Today.** Run on your 7 December export, it refuses: **4,949 of 4,969 records are not verified** (none are verified; the other 20 are
+layout and display settings, which have no review status). It gave no other reason.
+
+**Before a first publish**, one thing in the app needs a change: "About this preview" still says the chemistry is a small demo.
+
+When you want to publish: export as in step 4, with pictures **Inside the file**, then ask Claude Code "publish this export to Study" and give
 it the file. (What it runs is in `docs/RELEASE.md`, "Publishing a dataset".)
 
 ## 4. Export a fresh file for the content chat

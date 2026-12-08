@@ -7780,3 +7780,20 @@ Reviewer 2026-12-07 night: 9.3 deploy accepted (Study e5a44640, Studio 5851e535;
 - STOPPED: work is on `wip/9.3-4a-2026-12-08`; master unchanged; NOT deployed, no live specs, no Access check. Waits for the owner or reviewer.
 - The content chat added an aromatic chapter at 07:53: with it, 251 records clean, 25 problems; `classes-, examples-aromatic` and the two alcohol files import together (163 records); aromatic bank 37 / 5 / 13. The 89 RVW-002 warnings come from new families being drafts.
 - For the reviewer: a general reaction that lists a family as partner (acyl halides) can never have a qualifying example; 25 of 47 examples do not qualify.
+
+## 4a: reviewer record (2026-12-08)
+
+Reviewer, "ORN_SONNET_9.3-4a_FINISH.md": no deploy with a red check. Family partners: narrowing stays strict (ADR-051 addendum 3). Directing effects: no schema change now. NCERT decides over Allen p.13: anisole is acylated, no ether limit, aro-020 is must_offer (already so in the cases file).
+
+Content to do: split the broad cards (halogenation, both Friedel-Crafts cards, the ethylbenzene card) into one card per reagent set.
+Open idea for after Phase 9: regiochemistry on outcomes (directing effects); selectivity already lives on outcomes.
+
+## Step 4a close, part 1 (2026-12-08): why the check was slow
+
+- No left-over process. Master untouched, after a shutdown, on mains: 5 of 9,488 failed, 1,085 s (639 s on 7 Dec).
+- CAUSE: Windows power throttling. With the terminal behind another window, CPU-bound node processes ran only on the 4 efficiency cores (logical 12-15 of 16) with the 6 performance cores idle. Opted out of throttling, the same six processes ran on the performance cores. The owner ran `powercfg /powerthrottling disable /path "C:Program Files
+odejs
+ode.exe"` (undo: `reset` in place of `disable`).
+- `phone-precursors-window.test.tsx` also had its own fault: a first visit to a lazy view takes about 340 ms (28 ms the second time), React holding the placeholder for 300 ms, inside a 1 s wait. Fixed: the test waits for the dynamic imports inside `act`, then asserts at once. RED before: full runs of 5 Dec, 8 Dec (three) and today's master. After: 10 of 10 alone, 9 tests each. No timeout, worker count or assertion changed.
+- Publishing gate on the 7 Dec export (nothing written): refused, 4,949 of 4,969 records not verified, no other reason. "Publishing to Study" in HOW_TO_IMPORT.md; `docs/reviews/iphone-import-test.md` written.
+- Before a first publish: "About this preview" still calls the chemistry a small demo.

@@ -61,6 +61,10 @@ reaction. **To count against a wrong product, an example must list every partici
 (reagents, catalysts, partners; spectators excepted). A general reaction that lists a family as a partner cannot be matched by one compound
 of it. The check report names each example that does not qualify and what is missing.
 
+**Known limit (kept on purpose; reviewer, 8 Dec).** When the partner is only a member of a family the general reaction lists (a bromination
+example under a card that lists the halogens), the example does not count against other targets: a bromination example must not remove a
+chlorination route. It still confirms its own products. The cure is data, not a looser rule: one general card per reagent set.
+
 ## 5. Limits (`limits`, one entry per general reaction)
 
 ```json
