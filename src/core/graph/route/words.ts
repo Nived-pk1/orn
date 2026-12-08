@@ -106,3 +106,17 @@ export function droppedWords(dropped: { readonly broader: number; readonly state
     ...((dropped.carbon ?? 0) === 0 ? [] : [`${ways(dropped.carbon ?? 0)} left out: the carbon count cannot give the compound asked for.`]),
   ];
 }
+
+const SHOWN_PATTERNS = 3;
+
+/** Step 9.3: what the chemistry checks could not answer, so that nothing unchecked passes in silence. */
+export function factNotes(answer: { readonly problems: readonly { readonly smarts: string }[]; readonly unavailable: boolean; readonly unasked: number }): readonly string[] {
+  const { problems, unavailable, unasked } = answer;
+  const shown = problems.slice(0, SHOWN_PATTERNS).map((one) => one.smarts).join(', ');
+  const more = problems.length > SHOWN_PATTERNS ? ` and ${problems.length - SHOWN_PATTERNS} more` : '';
+  return [
+    ...(unavailable ? ['Structure checks did not run, so what depends on them is not checked.'] : []),
+    ...(problems.length === 0 ? [] : [`${problems.length === 1 ? '1 structure condition' : `${problems.length} structure conditions`} could not be read and ${problems.length === 1 ? 'was' : 'were'} not applied: ${shown}${more}`]),
+    ...(unasked === 0 ? [] : [`${unasked} structure questions were over the limit and are not checked.`]),
+  ];
+}

@@ -7,6 +7,7 @@
 import { useLayoutMode } from '@/ui/hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
+import { chemFactsOf } from '@/core/applicability';
 import { createDescriber, createScopeOf, directPrecursors, droppedWords, noRouteWords, routeCountWords, truncationWords, type ProjectionContext, type RouteSearchResult } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import { LiveRegion } from '@/ui/primitives';
@@ -19,6 +20,7 @@ import { FoundRoutes } from './found-routes';
 import { RouteCard } from './route-card';
 import { pushTargetEntry, targetOfState } from './continue-from';
 import { RoutePanel } from './route-panel';
+import { useRouteFacts } from './use-route-facts';
 import { SubstanceSearch } from './substance-search';
 import styles from './precursors-view.module.css';
 
@@ -57,7 +59,8 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
   const source = useMemo(() => ({ state: ports.store.getState(), indexes: ports.indexes.current() }), [ports, version]);
   const { state, indexes } = source;
   const scopeOf = useMemo(() => (active === null ? undefined : createScopeOf(indexes, active.examId, active.examVersionId)), [indexes, active]);
-  const ctx = useMemo<ProjectionContext>(() => ({ state, indexes, scopeOf: scopeOf ?? unscoped }), [state, indexes, scopeOf]);
+  const facts = useRouteFacts(ports, state, target !== null);
+  const ctx = useMemo<ProjectionContext>(() => ({ state, indexes, scopeOf: scopeOf ?? unscoped, ...(facts === undefined ? {} : { chemFacts: chemFactsOf(facts.data) }) }), [state, indexes, scopeOf, facts]);
   const describer = useMemo(() => createDescriber(state), [state]);
   const nameOf = useCallback((kind: string, id: string): string => describer.describe({ kind, id } as RecordRef)?.name ?? id, [describer]);
 
@@ -91,12 +94,18 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     const name = nameOf(now.target.kind, now.target.id);
     setOutcome({ kind: 'running' });
     store.getState().setSearched(true);
-    void ports.findRoutes(query, abort.signal).then((answer) => {
-      if (mine !== serial.current) return;
-      controller.current = null;
-      if (answer.ok) setOutcome({ kind: 'done', result: answer.result, targetName: name, maxSteps: now.maxSteps, startFrom: now.startFrom });
-      else setOutcome({ kind: 'failed', message: answer.cancelled === true ? STOPPED : answer.message });
-    });
+    const run = (asked: typeof query): void =>
+      void ports.findRoutes(asked, abort.signal).then((answer) => {
+        if (mine !== serial.current) return;
+        controller.current = null;
+        if (answer.ok) setOutcome({ kind: 'done', result: answer.result, targetName: name, maxSteps: now.maxSteps, startFrom: now.startFrom });
+        else setOutcome({ kind: 'failed', message: answer.cancelled === true ? STOPPED : answer.message });
+      });
+    if (ports.facts === undefined) run(query);
+    else
+      void ports.facts().then((answered) => {
+        if (mine === serial.current) run({ ...query, chemFacts: answered.data });
+      });
   }, [ports, state, scopeOf, store, stop, nameOf, only]);
   const cancel = useCallback((): void => {
     stop();
@@ -194,6 +203,11 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
       )}
       {target === null || direct === null ? null : (
         <>
+          {facts?.notes.map((note) => (
+            <p key={note} className={styles.muted}>
+              {note}
+            </p>
+          ))}
           <DirectBlock ports={ports} ctx={ctx} direct={direct} startFrom={startFrom} targetName={targetName} view={view} selected={selected} outsideNote={examName === undefined ? undefined : `outside ${examName}`} />
           <RoutePanel ports={ports} store={store} nameOf={nameOf} hidden={only ? { count: hiddenCount, examName, onShow: () => ports.ui.exam.getState().setMode('everything') } : undefined} running={outcome.kind === 'running'} onSearch={search} onCancel={cancel} />
           {saved.length === 0 ? null : (

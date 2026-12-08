@@ -40,7 +40,7 @@ const cyanide = (smarts: string): Reaction =>
   ({ ...cyanideBase, applicability: { limits: [{ id: 'lim_tertiary', participantId: cyanideBase.participants[0]?.id, when: { smarts, match: 'present' }, effect: 'other_reaction', note: 'The alkene forms.' }] } }) as Reaction;
 const hydration = reaction({ slug: 'hydration', name: 'Acid hydration', scope: 'generic', participants: [{ ref: cl('alkene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
 const hydrationExample = { ...reaction({ slug: 'example', name: 'Propene hydration', scope: 'specific', participants: [{ ref: sp('propene'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propan-2-ol') }] }] }), instanceOfId: rxnId('hydration') };
-const saturate = reaction({ slug: 'saturate', name: 'Hydrogenation', participants: [{ ref: sp('propene'), role: 'reactant' }, { ref: sp('hydrogen'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propane') }] }] });
+const saturate = reaction({ slug: 'saturate', name: 'Hydrogenation', scope: 'specific', participants: [{ ref: sp('propene'), role: 'reactant' }, { ref: sp('hydrogen'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('propane') }] }] });
 
 const build = (...reactions: Reaction[]): ProjectionContext =>
   contextOf(stateOf(halides, nitriles, alkenes, alcohols, tButyl, ethyl, propene, propane, hydrogen, primaryOl, secondaryOl, ...reactions));

@@ -11,6 +11,7 @@ import type { ExplorerFilter } from '@/ui/state';
 import { EDITING } from '@/app/edition';
 import { useApp } from './context';
 import { useEditors } from './editors-access';
+import { routeFactsFor } from './route-facts';
 
 /** A route ends at, and starts from, a species or a class (never a reagent). */
 const SUBSTANCE_KINDS = ['species', 'class'] as const;
@@ -32,6 +33,7 @@ export function PrecursorsHost(props: { readonly onReactions: (filter: Partial<E
         return answer.ok ? { ok: true, hits: answer.value.map((hit) => ({ ref: hit.ref as RecordRef, title: hit.title })) } : { ok: false, message: answer.message };
       },
       findRoutes: (query, signal) => services.routes(query, signal),
+      ...(services.chem === undefined ? {} : { facts: routeFactsFor(services.chem, ports.store.getState, ports.indexes.current) }),
       showReactionsMaking: (ref) => onReactions({ substanceIds: [ref.id], usedAs: 'product' }),
       openRoute: (routeId) => inspector.ui.inspector.getState().open({ kind: 'route', id: routeId }),
       // Studio only: the seed is made by a lazy module of the editing code, which the Study build never contains

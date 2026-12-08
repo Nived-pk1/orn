@@ -15,7 +15,7 @@ import { PrecursorsView } from '@/features/precursor-explorer/precursors-view';
 
 export type Saved = Partial<Pick<PrecursorsState, 'target' | 'startFrom' | 'maxSteps' | 'onlyListed' | 'onlyInScope' | 'searched'>>;
 
-export function setup(saved: Saved = {}, over: { readonly findRoutes?: PrecursorPorts['findRoutes']; readonly state?: CanonicalState; readonly withSave?: boolean; readonly edition?: 'study' | 'studio' } = {}) {
+export function setup(saved: Saved = {}, over: { readonly findRoutes?: PrecursorPorts['findRoutes']; readonly state?: CanonicalState; readonly withSave?: boolean; readonly edition?: 'study' | 'studio'; readonly facts?: PrecursorPorts['facts'] } = {}) {
   const state = over.state ?? demoState();
   const store = createCanonicalStore({ initial: state, validateInitial: false });
   const rig = navigatorRig(store);
@@ -43,6 +43,7 @@ export function setup(saved: Saved = {}, over: { readonly findRoutes?: Precursor
         asked.push(query);
         return { ok: true, result: searchRoutes(ctx, query) };
       }),
+    ...(over.facts === undefined ? {} : { facts: over.facts }),
     select,
     showReactionsMaking: openMaking,
     ...(over.withSave === true ? { saveAsRoute, openRoute } : {}),

@@ -5,5 +5,5 @@ export type { CarriedMove } from './moves';
 export { rankRoutes } from './rank';
 export type { RouteStepDraft } from './rank';
 export { directStepLines, speciesUseLines } from './direct-judge';
-export { conditionalLimitWords, droppedWords, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
+export { conditionalLimitWords, droppedWords, factNotes, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
 export type { StepWordsAbout } from './words';

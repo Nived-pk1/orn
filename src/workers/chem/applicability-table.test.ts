@@ -15,7 +15,7 @@ function engine(down = false) {
     parse: async (structure) => {
       asked.parse += 1;
       if (down) return { ok: false, reason: 'unavailable', error: 'down' };
-      if (structure.value === '?') return { ok: false, reason: 'invalid', error: 'unreadable' };
+      if (structure.value === '?') return { ok: false, reason: 'invalid', problem: 'unreadable', error: 'unreadable' };
       return { ok: true, facts: { carbonCount: [...structure.value].filter((c) => c === 'C').length } } as never;
     },
     matches: async (probes) => {

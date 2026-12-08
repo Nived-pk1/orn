@@ -75,7 +75,7 @@ describe('a reactant with no carbon is carried only when the student chose it as
   const alkene = species('alkene-a', 'Alkene A');
   const gas = species('gas-a', 'Gas A');
   const alkane = species('alkane-a', 'Alkane A');
-  const saturate = reaction({ slug: 'add', name: 'Addition', participants: [{ ref: sp('alkene-a'), role: 'reactant' }, { ref: sp('gas-a'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('alkane-a') }] }] });
+  const saturate = reaction({ slug: 'add', name: 'Addition', scope: 'specific', participants: [{ ref: sp('alkene-a'), role: 'reactant' }, { ref: sp('gas-a'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('alkane-a') }] }] });
   const ctx = contextOf(stateOf(alkene, gas, alkane, saturate));
   const carbon = { 'spc_alkene-a': 2, 'spc_gas-a': 0, 'spc_alkane-a': 2 };
   const carried = (over: Partial<RouteQuery>) => searchRoutes(ctx, queryOf({ target: sp('alkane-a'), startFrom: undefined, ...over })).routes.map((route) => route.steps[0]?.carriedIn.id).sort();

@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import type { ChangeSet } from '@/core/dataset/contracts';
 import type { RouteQuery, RouteSearchResult } from '@/core/graph';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
+import type { ChemFactsData } from '@/core/applicability';
 import type { CanonicalState, RecordRef } from '@/core/schema';
 import type { ActiveExamStore, ExplorerStore, FamilyStore, PrecursorsStore } from '@/ui/state';
 
@@ -21,6 +22,12 @@ export type SubstanceSearchAnswer = { readonly ok: true; readonly hits: readonly
 export type RoutesAnswer =
   | { readonly ok: true; readonly result: RouteSearchResult }
   | { readonly ok: false; readonly message: string; readonly cancelled?: true };
+
+/** Step 9.3: the chem worker's answers for the data as it is, and what could not be checked, in words. */
+export interface RouteFacts {
+  readonly data: ChemFactsData;
+  readonly notes: readonly string[];
+}
 
 export interface CardArgs {
   readonly reactionId: string;
@@ -55,6 +62,8 @@ export interface PrecursorPorts {
   searchSubstances(text: string): Promise<SubstanceSearchAnswer>;
   /** Route search in the compute worker; cancellable by the signal. */
   findRoutes(query: RouteQuery, signal?: AbortSignal): Promise<RoutesAnswer>;
+  /** Absent: nothing that needs a structure is checked. */
+  facts?(): Promise<RouteFacts>;
   /** Opens the Reactions view filtered to this compound as a Product (the by-product line). */
   showReactionsMaking(ref: RecordRef): void;
   /** Studio only: opens the route editor on a NEW draft filled from a found route (nothing is saved). Absent in Study: no "Save as route" button. */
