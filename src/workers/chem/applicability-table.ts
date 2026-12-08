@@ -3,7 +3,7 @@
  * Answers are kept by structure and pattern, so a changed dataset asks only for what is new. Bounded, in the order asked, cancellable. A
  * pattern the toolkit rejects is a listed problem; an engine that does not answer leaves questions open. Neither ever reads as "no match".
  */
-import { MAX_CHECK_BATCH, type MatchProbe } from '@/chem/checks/contracts';
+import type { MatchProbe } from '@/chem/checks/contracts';
 import type { ChemFactsData, FactNeeds } from '@/core/applicability';
 import type { StructureRep } from '@/core/schema';
 import type { ChemService } from './client';
@@ -23,6 +23,9 @@ export interface FactsAnswer {
   /** Pattern questions over the bound, left open. */
   readonly unasked: number;
 }
+
+/** The worker's `MAX_CHECK_BATCH`, written here so that Study's initial script has nothing new to export; a test holds the two equal. */
+export const FACTS_BATCH = 64;
 
 /** The most pattern questions one dataset may put. */
 export const MAX_PATTERN_QUESTIONS = 20_000;
@@ -61,8 +64,8 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
         else if (!matched.has(`${smarts}\n${keyOf(structure)}`) && !rejected.has(smarts)) questions.push({ key: `${smarts}\n${keyOf(structure)}`, probe: { structure, smarts } });
       }
     }
-    for (let at = 0; at < questions.length && !stopped(); at += MAX_CHECK_BATCH) {
-      const batch = questions.slice(at, at + MAX_CHECK_BATCH);
+    for (let at = 0; at < questions.length && !stopped(); at += FACTS_BATCH) {
+      const batch = questions.slice(at, at + FACTS_BATCH);
       const answer = await engine.matches(batch.map((one) => one.probe));
       if (!answer.ok) {
         unavailable = true;

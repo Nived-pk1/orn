@@ -1,7 +1,8 @@
 /** Step 9.3, design step 3: the job that asks the chem worker. A made-up engine: a "match" is the pattern's text appearing in the SMILES. */
 import { describe, expect, it } from 'vitest';
+import { MAX_CHECK_BATCH } from '@/chem/checks/contracts';
 import type { FactNeeds } from '@/core/applicability';
-import { createFactsTable, type FactsEngine } from './applicability-table';
+import { createFactsTable, FACTS_BATCH, type FactsEngine } from './applicability-table';
 
 const smiles = (value: string) => ({ format: 'smiles' as const, value });
 const needs = (values: readonly string[], patterns: readonly string[]): FactNeeds => ({
@@ -60,6 +61,7 @@ describe('the facts table', () => {
     const table = createFactsTable(fake);
     const values = Array.from({ length: 100 }, (_, i) => 'C'.repeat(i + 1));
     await table(needs(values, ['CC']));
+    expect(FACTS_BATCH).toBe(MAX_CHECK_BATCH);
     expect(asked.batches).toEqual([64, 36]);
     await table(needs([...values, 'CCN'], ['CC']));
     expect(asked.parse).toBe(101);
