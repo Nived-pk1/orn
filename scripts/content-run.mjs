@@ -39,6 +39,8 @@ export async function checkFolder(files, exportBytes) {
     plan = await planContentImport(state, usable, ports);
   }
 
+  const { createBankFacts } = await import('../src/test-support/bank-facts.ts');
+  const facts = plan.after === undefined ? undefined : await createBankFacts()(plan.after);
   const banks = [];
   for (const file of files.filter((f) => /^cases-.*\.json$/.test(f.name))) {
     const cases = CaseFileSchema.safeParse(JSON.parse(file.text));
@@ -47,7 +49,7 @@ export async function checkFolder(files, exportBytes) {
       continue;
     }
     const known = { maxCount: 0, cases: [] };
-    banks.push({ file: file.name, problems: [], before: runBank(state, cases.data, known), after: plan.after === undefined ? undefined : runBank(plan.after, cases.data, known) });
+    banks.push({ file: file.name, problems: [], before: runBank(state, cases.data, known), after: plan.after === undefined ? undefined : runBank(plan.after, cases.data, known), checked: plan.after === undefined ? undefined : runBank(plan.after, cases.data, known, facts.data) });
   }
-  return { ok: true, files, records: records.length, quarantined: parsed.result.quarantined.length, together, alone, usable: plan.commands.length > 0 ? usable.map((f) => f.name) : [], usableRows: plan.commands.length, banks };
+  return { ok: true, files, records: records.length, quarantined: parsed.result.quarantined.length, together, alone, usable: plan.commands.length > 0 ? usable.map((f) => f.name) : [], usableRows: plan.commands.length, banks, facts };
 }

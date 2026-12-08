@@ -5,6 +5,7 @@
  * Pure: no files, no clock; the caller reads the JSON. Chemistry stays in the data and in route search; this only asks and compares.
  */
 import { z } from 'zod';
+import type { ChemFactsData } from '@/core/applicability';
 import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_TRAVERSAL_LIMITS, searchRoutes, type FoundRoute } from '@/core/graph';
 import { fold } from '@/core/text';
 import type { CanonicalState, RecordRef, Reaction } from '@/core/schema';
@@ -99,12 +100,12 @@ function conditionWords(state: CanonicalState, reaction: Reaction, step: FoundRo
 
 const isMarked = (route: FoundRoute): boolean => route.steps.some((s) => s.warnings.length > 0);
 
-export function runCase(state: CanonicalState, c: Case, ctx = contextOf(state)): CaseResult {
+export function runCase(state: CanonicalState, c: Case, ctx = contextOf(state), chemFacts?: ChemFactsData): CaseResult {
   const from = resolve(state, c.from, ['species', 'class'])[0];
   const to = resolve(state, c.to, ['species', 'class'])[0];
   const missing = [from === undefined ? `"${c.from}"` : '', to === undefined ? `"${c.to}"` : '', c.reagent !== undefined && reagentIds(state, c.reagent).size === 0 ? `"${c.reagent}"` : ''].filter((x) => x !== '');
   if (from === undefined || to === undefined || missing.length > 0) return { id: c.id, offering: 'NOT_RUNNABLE', passed: false, detail: `not in the dataset: ${missing.join(', ')}` };
-  const found = searchRoutes(ctx, { target: { kind: to.kind, id: to.id } as never, maxSteps: c.maxSteps ?? 1, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES * 5, startFrom: [{ kind: from.kind, id: from.id } as never], assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS }).routes;
+  const found = searchRoutes(ctx, { target: { kind: to.kind, id: to.id } as never, maxSteps: c.maxSteps ?? 1, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES * 5, startFrom: [{ kind: from.kind, id: from.id } as never], assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS, ...(chemFacts === undefined ? {} : { chemFacts }) }).routes;
   const ids = c.reagent === undefined ? undefined : reagentIds(state, c.reagent);
   const wanted = c.condition?.toLowerCase();
   const matching = found.filter((route) =>
@@ -141,9 +142,9 @@ export interface BankReport {
   readonly unknownKnown: readonly string[];
 }
 
-export function runBank(state: CanonicalState, cases: readonly Case[], known: KnownFailing): BankReport {
+export function runBank(state: CanonicalState, cases: readonly Case[], known: KnownFailing, chemFacts?: ChemFactsData): BankReport {
   const ctx = contextOf(state);
-  const results = cases.map((c) => runCase(state, c, ctx));
+  const results = cases.map((c) => runCase(state, c, ctx, chemFacts));
   const counts: Record<Offering, number> = { CLEAN: 0, MARKED: 0, WRONG: 0, NOT_RUNNABLE: 0 };
   for (const r of results) counts[r.offering] += 1;
   const verdicts: Record<Verdict, number> = { PASS: 0, FAIL: 0, NOT_RUNNABLE: 0 };

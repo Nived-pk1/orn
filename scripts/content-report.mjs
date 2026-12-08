@@ -68,11 +68,16 @@ function bankSection(bank) {
   out.push(`- how the routes are offered now: not offered ${c.CLEAN}, offered only as "not checked" ${c.MARKED}, offered as fine ${c.WRONG}`);
   out.push('- a "must not offer" case also passes when the route is only offered as "not checked": that is why so many pass before any limit exists');
   if (bank.after !== undefined) out.push(`- after importing the files that are clean: ${count(bank.after)}`);
-  out.push('', '| case | now | how offered | why | after the clean files |', '|---|---|---|---|---|');
+  if (bank.checked !== undefined) out.push(`- after importing, with the structure checks (design step 3): ${count(bank.checked)}`);
+  const offered = (r) => `not offered ${r.counts.CLEAN}, only as "not checked" ${r.counts.MARKED}, as fine ${r.counts.WRONG}`;
+  if (bank.after !== undefined) out.push(`- routes asked about, after importing: ${offered(bank.after)}`);
+  if (bank.checked !== undefined) out.push(`- routes asked about, with the structure checks: ${offered(bank.checked)}`);
+  out.push('', '| case | now | how offered | why | after the clean files | with structure checks |', '|---|---|---|---|---|---|');
   const word = (r) => (r.offering === 'NOT_RUNNABLE' ? 'NOT RUNNABLE' : r.passed ? 'PASS' : 'FAIL');
   for (const r of bank.before.results) {
     const later = bank.after?.results.find((x) => x.id === r.id);
-    out.push(`| ${r.id} | ${word(r)} | ${r.offering === 'NOT_RUNNABLE' ? '' : r.offering} | ${r.detail} | ${later === undefined ? '' : word(later)} |`);
+    const checked = bank.checked?.results.find((x) => x.id === r.id);
+    out.push(`| ${r.id} | ${word(r)} | ${r.offering === 'NOT_RUNNABLE' ? '' : r.offering} | ${r.detail} | ${later === undefined ? '' : word(later)} | ${checked === undefined ? '' : word(checked) + (checked.passed || checked.offering === 'NOT_RUNNABLE' ? '' : `: ${checked.detail}`)} |`);
   }
   return out;
 }
@@ -87,8 +92,12 @@ export function reportText(done, { exportFile }) {
     `importable as they stand: ${done.usable.length > 0 ? `${done.usable.join(', ')} (${done.usableRows} records)` : 'none'}`,
     `examples: ${together.examples.length}, of which ${bad.length} do not qualify under the narrowing rule`,
     `limits with a condition (warn only, never hide a route): ${together.conditions.length}`,
-    `limits written as SMARTS (stored, NOT enforced yet): ${smartsLimits(done.files).length}`,
-    ...done.banks.map((b) => (b.before === undefined ? `${b.file}: wrong shape` : `${b.file}: PASS ${b.before.verdicts.PASS}, FAIL ${b.before.verdicts.FAIL}, NOT RUNNABLE ${b.before.verdicts.NOT_RUNNABLE}`)),
+    `limits written as SMARTS (answered by the structure checks of design step 3): ${smartsLimits(done.files).length}; patterns that could not be read: ${done.facts?.problems.length ?? 0}`,
+    ...done.banks.map((b) => {
+      if (b.before === undefined) return `${b.file}: wrong shape`;
+      const triple = (r) => (r === undefined ? '-' : `${r.verdicts.PASS}/${r.verdicts.FAIL}/${r.verdicts.NOT_RUNNABLE}`);
+      return `${b.file} (pass/fail/not runnable): export alone ${triple(b.before)}; with the content ${triple(b.after)}; with the content and structure checks ${triple(b.checked)}`;
+    }),
   ];
   const text = [
     '# Content check report',
@@ -120,7 +129,7 @@ export function reportText(done, { exportFile }) {
     ...together.conditions.map((c) => `- \`${c.limitId}\` on \`${c.reactionId}\`: "${c.condition}"`),
     '',
     '## Limits written as a structure condition (SMARTS)',
-    'They are checked and stored, but nothing answers them until design step 3: until then they neither hide nor warn.',
+    'The structure checks of design step 3 answer them. Until step 3 is live in the app they neither hide nor warn there.',
     ...smartsLimits(done.files).map((l) => `- \`${l.id}\` on \`${l.reactionId}\``),
     '',
     '## Test bank (baseline)',

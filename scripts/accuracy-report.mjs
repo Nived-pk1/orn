@@ -20,9 +20,12 @@ export async function printAccuracy(bytes) {
     .sort()
     .flatMap((name) => CaseFileSchema.parse(JSON.parse(readFileSync(join(dir, name), 'utf8'))));
   const known = KnownFailingSchema.parse(JSON.parse(readFileSync(join(dir, 'known-failing.json'), 'utf8')));
-  const report = runBank(state, cases, known);
+  const { createBankFacts } = await import('../src/test-support/bank-facts.ts');
+  const facts = await createBankFacts()(state);
+  const report = runBank(state, cases, known, facts.data);
   console.log(`quarantined on parse: ${parsed.result.quarantined.length}; records ${records.length}`);
   for (const line of reportLines(report, known)) console.log(line);
+  if (facts.unavailable || facts.problems.length > 0) console.log(`structure checks: ${facts.unavailable ? 'did not run' : 'ran'}; patterns that could not be read: ${facts.problems.length}`);
   if (report.nowPassing.length > 0) console.log(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);
   return { ok: true };
 }

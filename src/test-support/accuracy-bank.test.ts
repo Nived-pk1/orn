@@ -93,3 +93,14 @@ describe('9.2 polish e: PASS or FAIL per case, the state beside it', () => {
     expect(lines.some((l) => /^n\s+NOT RUNNABLE/.test(l))).toBe(true);
   });
 });
+
+describe('the chemistry facts (design step 3) reach the cases', () => {
+  const limited = { ...general, applicability: { limits: [{ id: 'lim_one', participantId: general.participants[0]?.id, when: { smarts: '[X]', match: 'present' }, effect: 'no_reaction', note: 'No.' }] } };
+  const data = stateOf(alkenes, alcohols, ethene, ethanol, propanol, acid, limited as never);
+  const cases = [c({ to: 'Propan-1-ol', expect: 'must_not_offer', strict: true })];
+  const known = { maxCount: 0, cases: [] };
+  it('without them the route is offered as not checked; with them the limit removes it', () => {
+    expect(runBank(data, cases, known).counts.MARKED).toBe(1);
+    expect(runBank(data, cases, known, { carbon: {}, matches: { '[X]': { spc_ethene: true } } }).counts.CLEAN).toBe(1);
+  });
+});
