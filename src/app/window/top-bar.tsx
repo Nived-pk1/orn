@@ -3,6 +3,7 @@
  * brings it (note E8). The file menu's import is the import screen (5.9a); export is 5.9b (File, Export...). Step 5.8 adds Search (the palette), the exam-scope selector and Undo / Redo bound to the store.
  */
 import { useSyncExternalStore } from 'react';
+import { EDITING } from '@/app/edition';
 import { IconButton, Menu, useToasts, type MenuItem, type Toasts } from '@/ui/primitives';
 import { LazyNoticeBell } from './lazy-notice-bell';
 import { useDraftsView, useEditors } from './editors-access';
@@ -19,12 +20,15 @@ export interface FileBinding {
   readonly onExport: () => void;
   /** Opens "About this preview". */
   readonly onAbout: () => void;
+  /** Studio only (step 4a): "Import content (accuracy)...". */
+  readonly onContent?: () => void;
   /** The drafts list (ADR-040): the count the item says and how to open it. Absent: no item. */
   readonly drafts?: { readonly count: number | null; readonly onOpen: () => void };
 }
 
 export const fileItems = (file: FileBinding): readonly MenuItem[] => [
   { id: 'import', label: 'Import a file...', ...(file.reason === undefined ? { onSelect: file.onImport } : { unavailable: file.reason }) },
+  ...(EDITING && file.onContent !== undefined ? [{ id: 'import_content', label: 'Import content (accuracy)...', ...(file.reason === undefined ? { onSelect: file.onContent } : { unavailable: file.reason }) }] : []),
   { id: 'export', label: 'Export...', onSelect: file.onExport },
   { id: 'undo_import', label: 'Undo import', ...(file.undoReason === undefined ? { onSelect: file.onUndo } : { unavailable: file.undoReason }) },
   ...(file.drafts === undefined ? [] : [{ id: 'drafts', label: `Drafts (${file.drafts.count ?? 0})`, onSelect: file.drafts.onOpen }]),
@@ -84,7 +88,7 @@ function History(props: { readonly store: HistoryBinding }) {
 export function useFileWithDrafts(file: FileBinding): FileBinding {
   const editors = useEditors();
   const count = useDraftsView().count;
-  return editors === null ? file : { ...file, drafts: { count, onOpen: editors.openDrafts } };
+  return editors === null ? file : { ...file, drafts: { count, onOpen: editors.openDrafts }, ...(EDITING && editors.importContent !== undefined ? { onContent: editors.importContent } : {}) };
 }
 
 export function TopBar(props: { readonly history?: HistoryBinding; readonly exam: ExamScopeBinding; readonly file: FileBinding }) {

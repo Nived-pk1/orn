@@ -1,0 +1,17 @@
+.body {
+  overflow-wrap: anywhere;
+}
+.headline {
+  font-weight: 600;
+}
+.section {
+  margin-block: var(--space-12);
+}
+.heading {
+  font-size: inherit;
+  margin-block: 0 var(--space-4);
+}
+.list {
+  margin: 0;
+  padding-inline-start: var(--space-24);
+}

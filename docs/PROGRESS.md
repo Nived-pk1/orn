@@ -7748,3 +7748,30 @@ No schema change. ADR-051 addendum 2.
 - Upgrade on a profile saved from the live Study before the deploy: schema 3 to 4, 305 records before and after, `pre_migration` snapshot, "1 data migration step ran at start-up." shown.
 - Studio after the update (owner's second export, schema 4): all 4,969 records equal kind by kind and record by record to the export before; 47 pictures equal.
 - Roll forward only from here (RELEASE.md).
+
+## 9.3 deploy: reviewer record (2026-12-07 night)
+
+Reviewer 2026-12-07 night: 9.3 deploy accepted (Study e5a44640, Studio 5851e535; 4,969 records and 47 pictures equal). Roll forward only. 9.3e answer below. Next: step 4a.
+
+9.3e answer (plan only; written into `docs/reviews/step-9-3e-plan.md`): refused rows (EXCLUDED, OTHER, carbon) are not hidden in the direct list and inspector; they go in their own closed section "Doesn't work for <compound> (n)", with the reason and what happens instead. Route search stays: removed and counted.
+
+## Step 4a, part 1 and 2 (2026-12-08): content checker and reports
+
+- `npm run content:check -- <folder> <export.orn.json>` (`scripts/content-check.mjs`, `content-run.mjs`, `content-report.mjs`): writes `<folder>/CHECK-REPORT.md`, changes nothing else.
+- The checks are `src/io/accuracy/` (pure planner; the Studio importer uses the same one). Format doc rewritten: one file wrapper, plus a bare list of facts.
+- Amendment (CLAUDE.md section 7): new contracts file `src/io/accuracy/contracts.ts`; `core/applicability` exports `unusedByExample` (the narrowing rule's own test, so the report cannot disagree with route search). No schema change.
+- RED first: 18 of 19 planner tests failed against a stub; later 2 more (limit named in the message; no RVW-001 per imported record).
+- Folder as of 2026-12-08 07:43 (the content chat updated the limits files during the session), against the 7 Dec export (4,969 records, 0 quarantined): 110 records clean, 27 problems, all families that exist only in Markdown; importable as they stand: `examples-alcohols.json`, `no-reaction-alcohols.json`; 16 of 32 examples do not qualify; 52 limits have a condition; 34 are SMARTS (not enforced before design step 3).
+- Bank baseline: alcohols 50 / 0 / 0 (PASS / FAIL / NOT RUNNABLE), haloalkanes 42 / 1 / 0 (hal-028). Many pass because a "not checked" route passes "must not offer".
+- `SMARTS-REPORT.md` (RDKit, parent rule) written beside it; 13 patterns parse.
+
+## Step 4a, part 3 and 4 (2026-12-08): the Studio importer
+
+- Studio only, lazy: File → "Import content (accuracy)..." (`src/app/window/accuracy-host.tsx`, `src/features/accuracy-import/`), the same planner as the checker. One envelope, one Undo; nothing is imported while there is a problem. No schema change.
+- Every written record is `review_required` and gets the tag `content-<date>`: without it the new records were lost among about 5,000 in the review queue (seen on the owner's export), and the queue already filters by tag.
+- Amendment (CLAUDE.md section 7): new contracts file `src/features/accuracy-import/contracts.ts`; `EditorsApi.importContent` (optional). Three paths added to `scripts/editor-modules.json`.
+- RED first: the three window tests against empty stubs; the tag test.
+- Browser, Studio build, the owner's 7 Dec export, real chemistry worker, 1280×800 (screenshots opened): four files, "27 problems", no Import button; the two clean files, 46 records, imported, one undo step; no page errors.
+- Sizes before the tag change: Study 342,628 bytes gzip (baseline 342,643), 0 editor modules; Studio 346,663 (was 346,492).
+- `docs/content/HOW_TO_IMPORT.md` written. Study has never had a published dataset (`data/published/` does not exist): said there, nothing published.
+- First full check of this session (part 1 only) FAILED: 2 of 9,509, `phone-precursors-window.test.tsx` "region not found" (Reagents, Syllabus), run 893 s against 639 s on 7 Dec; the file alone passed 9 of 9. Not changed.

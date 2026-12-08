@@ -27,6 +27,8 @@ const QuickEntryHost = /* @__PURE__ */ lazy(() => import('./quick-entry-host').t
 const DeleteHost = /* @__PURE__ */ lazy(() => import('./delete-host').then((m) => ({ default: m.DeleteHost })));
 const TemplateDialog = /* @__PURE__ */ lazy(() => import('./template-dialog').then((m) => ({ default: m.TemplateDialog })));
 
+const AccuracyHost = /* @__PURE__ */ lazy(() => import('./accuracy-host').then((m) => ({ default: m.AccuracyHost })));
+
 const machineTime = /* @__PURE__ */ createLocalTimeFormatter();
 const NO_ENTRIES: EditorsApi['entries'] = [];
 
@@ -67,6 +69,9 @@ export function EditorsController(props: { readonly onApi: (api: EditorsApi) => 
       cancel();
     };
   }, [entries, inspector.timers]);
+  // the content import (step 4a): the files chosen, until its dialog is closed
+  const [content, setContent] = useState<readonly File[] | null>(null);
+  const contentPicker = useRef<HTMLInputElement>(null);
   const reason = editReasonOf(status.mode);
   const removeList = useMemo(() => (removing === null ? [] : [removing]), [removing]);
 
@@ -101,6 +106,7 @@ export function EditorsController(props: { readonly onApi: (api: EditorsApi) => 
   const api = useMemo<EditorsApi>(
     () => ({
       openDrafts: () => setDraftsOpen(true),
+      importContent: () => contentPicker.current?.click(),
       editNames: (ref: RecordRef) => show(services.drafts.open(ref)),
       startFrom: (mode: TemplateMode, ref: RecordRef) => setTemplate({ mode, ref, unsaved: false }),
       startNew: (kind: RecordKind, seed: Readonly<Record<string, unknown>>) => show(services.drafts.open({ kind, blank: true, seed })),
@@ -120,6 +126,24 @@ export function EditorsController(props: { readonly onApi: (api: EditorsApi) => 
   useEffect(() => onApi(api), [api, onApi]);
   return (
     <EditorsContext.Provider value={api}>
+      <input
+        ref={contentPicker}
+        type="file"
+        multiple
+        hidden
+        aria-label="Choose content files"
+        accept=".json,application/json"
+        onChange={(event) => {
+          const files = [...(event.currentTarget.files ?? [])];
+          event.currentTarget.value = '';
+          if (files.length > 0) setContent(files);
+        }}
+      />
+      {content === null ? null : (
+        <Suspense fallback={null}>
+          <AccuracyHost files={content} reason={reason} onClose={() => setContent(null)} />
+        </Suspense>
+      )}
       {draftsOpen ? (
         <Suspense fallback={null}>
           <DraftsDialog

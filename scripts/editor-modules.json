@@ -3,6 +3,9 @@
   "modules": [
     "src/features/workbench/",
     "src/features/review/",
+    "src/features/accuracy-import/",
+    "src/io/accuracy/",
+    "src/app/window/accuracy-host.tsx",
     "src/core/editing/commit.ts",
     "src/core/editing/session.ts",
     "src/core/editing/stored.ts",

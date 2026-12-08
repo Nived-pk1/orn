@@ -6,6 +6,8 @@ import type { NewEntry, QuickEntryRow } from './editor-entries';
 /** What the window offers to open: the drafts list and the names editor. Absent in a window that has none (a test of one part). */
 export interface EditorsApi {
   openDrafts(): void;
+  /** Step 4a: opens the file chooser of "Import content (accuracy)...". */
+  importContent?(): void;
   /** Delete (step 6.8a): shows the impact dialog for this record; Delete is unavailable in a read-only tab. */
   requestDelete?(ref: RecordRef): void;
   /** Opens (or reopens) the names editor of a record. Answers nothing: a refusal is said in a toast. */

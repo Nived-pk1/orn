@@ -54,12 +54,14 @@ const coversByFamily = (ctx: VerdictContext, reaction: Reaction, speciesId: stri
  * Whether an example was run with everything the reaction lists beside the carried compound. One made with one of several reagents, or with
  * one partner of a family, says nothing about what the others give.
  */
-const usedEverything = (reaction: Reaction, participantId: string, taker: Reaction): boolean =>
-  reaction.participants.every((p) => p.id === participantId || p.role === 'spectator' || taker.participants.some((own) => own.ref.id === p.ref.id));
+export const unusedByExample = (reaction: Reaction, participantId: string, taker: Reaction): readonly RecordRef[] =>
+  reaction.participants
+    .filter((p) => p.id !== participantId && p.role !== 'spectator' && !taker.participants.some((own) => own.ref.id === p.ref.id))
+    .map((p) => ({ kind: p.ref.kind, id: p.ref.id }) as RecordRef);
 
 /** Whether the data says this start gives something else. */
 function saysOtherwise(ctx: VerdictContext, reaction: Reaction, participantId: string, takers: readonly Reaction[], targetId: string): boolean {
-  return takers.some((taker) => usedEverything(reaction, participantId, taker) && !coversByFamily(ctx, taker, targetId));
+  return takers.some((taker) => unusedByExample(reaction, participantId, taker).length === 0 && !coversByFamily(ctx, taker, targetId));
 }
 
 export function reactantVerdict(ctx: VerdictContext, reaction: Reaction, participantId: string, speciesId: string): ReactantVerdict {
