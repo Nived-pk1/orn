@@ -2,12 +2,26 @@
  * Step 9.3: the two verdicts on a general reaction used for one compound (docs/reviews/step-9-3-design.md, addendum). Derived, never stored.
  * The REACTANT verdict says whether the reaction fits the compound; the PRODUCT verdict says whether the data states which product it gives.
  */
-import type { CanonicalState, ReactionLimit } from '../schema';
+import type { CanonicalState, ReactionLimit, StructureRep } from '../schema';
 
 /** Answers only the chem worker can give; a missing function or answer means "not checked", never "applies" or "fits". */
 export interface ChemFacts {
   readonly carbonOf?: (speciesId: string) => number | undefined;
   readonly smartsMatch?: (smarts: string, speciesId: string) => boolean | undefined;
+}
+
+/** The same answers as plain data, so that they can travel to the worker that searches. */
+export interface ChemFactsData {
+  /** speciesId to number of carbon atoms. */
+  readonly carbon: Readonly<Record<string, number>>;
+  /** SMARTS to (speciesId to whether it matches). */
+  readonly matches: Readonly<Record<string, Readonly<Record<string, boolean>>>>;
+}
+
+/** The questions a dataset has for the chem worker. */
+export interface FactNeeds {
+  readonly species: readonly { readonly id: string; readonly structure: StructureRep }[];
+  readonly patterns: readonly { readonly smarts: string; readonly speciesIds: readonly string[] }[];
 }
 
 export interface VerdictContext {

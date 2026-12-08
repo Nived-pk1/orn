@@ -4,10 +4,11 @@
  */
 import type { Reaction, ReactionLimit, RecordRef } from '../schema';
 import type { ProductVerdict, ReactantVerdict, VerdictContext } from './contracts';
+import { holdsClass } from './membership';
 
 /** Whether the limit's condition on the compound holds; undefined when nobody can say. */
 function limitMatches(ctx: VerdictContext, limit: ReactionLimit, speciesId: string): boolean | undefined {
-  if ('classId' in limit.when) return ctx.isMember(limit.when.classId, speciesId);
+  if ('classId' in limit.when) return holdsClass(ctx, limit.when.classId, speciesId);
   const present = ctx.facts?.smartsMatch?.(limit.when.smarts, speciesId);
   if (present === undefined) return undefined;
   return limit.when.match === 'present' ? present : !present;

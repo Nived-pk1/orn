@@ -7,6 +7,7 @@
  * `limits.maxNodes` / `maxEdges` as an explored-state budget, `limits.timeBudgetMs` and `limits.signal`.
  * Nothing is cut silently: a clamp or a budget that actually stopped exploration is reported as truncation.
  */
+import { chemFactsOf } from '../../applicability';
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
 import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
 import { judgeRoute } from './applicability';
@@ -93,7 +94,14 @@ interface Budget {
   hiddenEstimate: number;
 }
 
-export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options: SearchRoutesOptions = {}): RouteSearchResult {
+/** A reactant with no carbon (hydrogen, water, oxygen) is carried only when it is the chosen start. Unknown counts change nothing. */
+function carriesNoCarbon(ctx: ProjectionContext, carriedIn: RecordRef, startFrom: readonly SubstanceRef[] | undefined): boolean {
+  if (carriedIn.kind !== 'species' || ctx.chemFacts?.carbonOf?.(carriedIn.id) !== 0) return false;
+  return !(startFrom ?? []).some((start) => start.kind === 'species' && start.id === carriedIn.id);
+}
+
+export function searchRoutes(given: ProjectionContext, query: RouteQuery, options: SearchRoutesOptions = {}): RouteSearchResult {
+  const ctx: ProjectionContext = given.chemFacts !== undefined || query.chemFacts === undefined ? given : { ...given, chemFacts: chemFactsOf(query.chemFacts) };
   const targetRef: RecordRef = { kind: query.target.kind, id: query.target.id };
   const excludeReactionIds = new Set(query.excludeReactionIds ?? []);
   const effectiveMaxSteps = Math.max(0, Math.min(query.maxSteps, query.limits.maxDepth));
@@ -125,7 +133,7 @@ export function searchRoutes(ctx: ProjectionContext, query: RouteQuery, options:
       for (const m of all) if (m.broader) droppedBroader.add(moveKey(m));
       for (const m of beaten) droppedStated.add(moveKey(m));
     }
-    return kept;
+    return kept.filter((m) => !carriesNoCarbon(c, m.carriedIn, query.startFrom));
   };
 
   const found: RouteStepDraft[][] = [];

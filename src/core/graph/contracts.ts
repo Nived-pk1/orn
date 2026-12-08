@@ -23,7 +23,7 @@ import type {
   ViewFilters,
   ViewKey,
 } from '../schema';
-import type { ChemFacts } from '../applicability/contracts';
+import type { ChemFacts, ChemFactsData } from '../applicability/contracts';
 import type { ReadonlyIndexes } from '../indexes/contracts';
 
 export type GraphNodeKind =
@@ -240,6 +240,8 @@ export interface RouteQuery {
   readonly assumption: 'side_inputs_available' | 'only_listed_inputs';
   readonly excludeReactionIds?: readonly ReactionId[];
   readonly limits: TraversalLimits;
+  /** Step 9.3: the chem worker's answers, sent with the search; absent: structure limits and carbon rules are not checked. */
+  readonly chemFacts?: ChemFactsData;
 }
 
 export interface FoundRouteStep {
