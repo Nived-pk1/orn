@@ -7811,3 +7811,14 @@ Open idea for after Phase 9: regiochemistry on outcomes (directing effects); sel
 Reviewer 2026-12-08: 4a accepted (Study 03cd5708, Studio 167389b3). Cause of slow checks: Windows efficiency cores when the terminal is in the background — note it in docs/SONNET_HANDOFF.md §19 with the fix the owner ran. Next: design step 3.
 
 Owner (through the reviewer's prompt): push master after every green commit from now on.
+
+## Step 9.3, design step 3 (2026-12-09): facts in route search, built on a branch, not deployed
+
+- Built and committed on `wip/9.3-step3-2026-12-08`; packet `docs/reviews/step-9-3-step3-packet.md`. Not merged, not deployed. Master stays at 981f9d26.
+- Real-browser check on the production Studio build with the 7 Dec export: three searches, first search 95-96 ms, 0 page errors; route counts equal master's. The content run waits: the importer refuses the 16 files because `limits-haloalkanes.json` repeats the limit ID `lim_dehydrohalogenation-no-beta-h` (my earlier reading of that "1 problem" as `card-changes.json` was wrong).
+- Content checker: warns (listed, not refused) when a limit's condition repeats its card's own condition (owner request, 2026-12-09). None of the files does.
+- Correction: the bank counts in "Step 4a close, part 2" were on the export without the content (see the packet for the counts with the content).
+
+## Amendments (2026-12-09, step 9.3 design step 3)
+
+Contracts changed, no schema change (CLAUDE.md §7): `RouteQuery.chemFacts?: ChemFactsData`; `ChemFactsData` and `FactNeeds` in `core/applicability/contracts.ts`; `PrecursorPorts.facts?()` and `RouteFacts`. Reason: structure-written limits need chem-worker facts, route search runs where RDKit is absent. Additive and optional: a query without facts behaves as before. Recorded in ADR-051 addendum 4 and GRAPH_SEMANTICS §9.

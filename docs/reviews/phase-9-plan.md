@@ -325,3 +325,11 @@ Answered by the reviewer, 2026-12-04 (docs/PROGRESS.md "Step 9.0", reviewer bloc
    else flag.
 10. (Reviewer) Is the 2 × allowance meant for the 50 ms long-task row too (100 ms at stress)? Recommend yes.
 11. (Reviewer) Approve the order (accuracy before the service worker) and the size rule?
+
+## Notes for later (added 2026-12-09, after design step 3)
+
+**Step 4b: the card-changes importer (plan only, nothing built).** Spec: `fable-work/accuracy/card-changes.json` (schema tag `card-changes-1`; not an importer file today, and selecting it blocks the whole content import). It holds 35 changes (a card split into one card per reagent set, or an added card), 21 retired cards, 1 new example, 1 "does not react" fact, 1 limit retarget (`insteadReactionId`), and prerequisites (new classes with SMARTS). Proposed operation: one new importer file kind that is planned like the others (all or nothing, every written record `review_required`, one undo). A split writes the new cards, then points limits and examples at them (the retarget list), and retires the old card (lifecycle, never deleted). The plan shows, per change, what is written, retired and retargeted, and refuses on any dangling reference. Open for the reviewer: whether a retired card keeps its identifier in saved routes and exam mappings.
+
+**Before the first publish to Study.** (1) The "About this preview" wording still calls the chemistry a small demo and must change with the publish. (2) The gate refuses on unverified records (4,949 of 4,969 on the 7 Dec export): the reviewer decides between verifying in batches, or publishing with `--allow-unreviewed N` and the exact count. Proposed verification strategy: verify by chapter, in the order the bank passes (haloalkanes, alcohols, carboxylic acids, aldehydes and ketones, aromatic), a chapter being verified only when its cases all pass and the owner has read its "needs checking" list. Decision pending.
+
+**Content checker.** It now warns (listed, not refused) when a limit's condition repeats the card's own condition; today no file does. A duplicate limit ID within one card is a refusal (found 2026-12-09 in `limits-haloalkanes.json`: `lim_dehydrohalogenation-no-beta-h` twice).
