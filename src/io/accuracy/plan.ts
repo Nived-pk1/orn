@@ -10,6 +10,7 @@ import { LIMITS, type AnyRecord, type CanonicalState, type Reaction, type Record
 import { richTextPlain } from '@/core/text';
 import { collect, type Collected } from './collect';
 import type { ContentFile, ContentPlan, ContentPorts, ContentProblem, ContentRow } from './contracts';
+import { possibleContradictions } from './contradictions';
 import { exampleReports, nameOf } from './examples';
 
 interface Written {
@@ -281,6 +282,7 @@ export async function planContentImport(state: CanonicalState, files: readonly C
     ),
   );
   warnings.push(...repeatedConditions(preview, entries.limits));
+  warnings.push(...possibleContradictions(preview, new Map(writes.map((w) => [w.record.id, w.file] as const))));
   return {
     problems: batch.problems,
     warnings,

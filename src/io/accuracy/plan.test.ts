@@ -197,6 +197,16 @@ describe('what is said', () => {
     expect(repeated.map((w) => w.id)).toEqual(['lim_one']);
     expect(result.commands.length).toBeGreaterThan(0);
   });
+  it('warns, never refuses, when a "does not react" fact contradicts a card that uses the same reagent', async () => {
+    const contradicting = { ...fact('nrf_propene-acid') }; // propene is a stated member of Alkenes, a reactant of the card; Acid is on the card
+    const harmless = { ...fact('nrf_propanol-acid'), reactant: sp('propan-2-ol') }; // Alcohols is not a reactant of the card
+    const result = await plan(file(content({ noReactionFacts: [contradicting, harmless] })));
+    expect(result.problems).toEqual([]);
+    const found = result.warnings.filter((w) => w.message.startsWith('possible contradiction'));
+    expect(found.map((w) => w.message)).toEqual(['possible contradiction: nrf_propene-acid vs rxn_hydration']);
+    expect(found[0]?.id).toBe('nrf_propene-acid');
+    expect(result.commands.length).toBeGreaterThan(0);
+  });
   it('says which examples can count against a wrong product', async () => {
     const result = await plan(file(content({ reactions: [example('with-everything'), example('no-acid', { reagent: false })] })));
     expect(result.examples.map((e) => [e.id, e.qualifies])).toEqual([['rxn_with-everything', true], ['rxn_no-acid', false]]);

@@ -85,6 +85,8 @@ chlorination route. It still confirms its own products. The cure is data, not a 
 - `when`: `{ "classId": … }` or `{ "smarts": …, "match": "present" | "absent" }`. **SMARTS limits are stored but not enforced yet**
   (design step 3): until then they neither hide a route nor warn.
 - `effect`: `no_reaction` (only this one reads "does not react"), `other_reaction`, `other_product`.
+  A `no_reaction_fact` means the pair gives NOTHING under that condition. If something else happens, write an `other_reaction` or `other_product` limit on the card instead.
+  `other_product` only when the card's product family would let a wrong specific product through. If the family already rules it out, write no limit.
 - `condition` (optional text, "at room temperature"): such a limit warns but never hides a route. Do not put a source note there.
 - `"complete": true` beside `limits` ONLY when the list is the whole list.
 - The limits are ADDED to the reaction's list (at most 32). A limit id already used is a problem, so the same file cannot be imported twice.
@@ -117,6 +119,8 @@ chlorination route. It still confirms its own products. The cure is data, not a 
 ```
 
 `reactant` is a species or a class; `reagent` a species, class or reagent.
+
+The checker WARNS (listed, never refused) when a fact's reactant is, or is a stated member of, the reactant of a card that uses the same reagent: "possible contradiction: <fact id> vs <reaction id>". The pair gives nothing according to the fact and something according to the card; one of them is wrong, or the card needs a limit.
 
 ## What the importer changes in what you wrote
 
