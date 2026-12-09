@@ -161,7 +161,7 @@
     "protectedCheckedAt": "2026-12-08",
     "workerVersion": "9189ebf2-081d-420c-93be-c2c28aa00dc1"
   },
-  "nextStep": "Owner imports the content files and runs the iPhone test. Then design step 3 and 9.3e, both waiting for the reviewer.",
+  "nextStep": "Content chat fixes the duplicate limit ID in limits-haloalkanes.json; then re-run the browser check with the content imported. Design step 3 is built on wip/9.3-step3-2026-12-08 (packet docs/reviews/step-9-3-step3-packet.md), not deployed, waits for the reviewer. Then 9.3e.",
   "nextStepTitle": "Steps 9.2 and 9.6 done (2026-12-07): limitations and not-checked words, accuracy bank, written formula for no-carbon species; deployed; waits for the reviewer.",
   "canonicalSchemaVersion": 4,
   "gates": {
