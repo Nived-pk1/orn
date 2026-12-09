@@ -7823,3 +7823,10 @@ Owner (through the reviewer's prompt): push master after every green commit from
 ## Amendments (2026-12-09, step 9.3 design step 3)
 
 Contracts changed, no schema change (CLAUDE.md §7): `RouteQuery.chemFacts?: ChemFactsData`; `ChemFactsData` and `FactNeeds` in `core/applicability/contracts.ts`; `PrecursorPorts.facts?()` and `RouteFacts`. Reason: structure-written limits need chem-worker facts, route search runs where RDKit is absent. Additive and optional: a query without facts behaves as before. Recorded in ADR-051 addendum 4 and GRAPH_SEMANTICS §9.
+
+## Step 9.3, design step 3: reviewer verdict and close (2026-12-09)
+
+Reviewer 2026-12-09: step 3 packet accepted (code of verdict/membership/facts read). Content fixed by notes 12-09 and 09b; IMPORT-LIST 14:27: 16 files, 439 records, 0 problems. Bank with content: alcohols 50/0, aldehydes-ketones 51/4 (need step 4b), aromatic 54/0, carboxylic 51/0, haloalkanes 43/0.
+
+- The skipped test: `tests/integration/family-patterns-report.test.ts`, `describe.skipIf(!on)`: the on-demand CHEM-007 report of step 8.5e (E4). It runs only with `ORN_E4=1` and the owner's input files in `..\fable-work\inputs`; "never in `npm test`" is in its own header. It was added by f658692b (phase-8.5e) and is the same on master 981f9d26; this branch did not add or change it. Approval: described as E4 in the step 8.5e entry above ("E4: ... made by `tests/integration/family-patterns-report.test.ts` with `ORN_E4=1`") and the step was accepted by the reviewer on 2026-11-26 ("accepted (Study 6797fa4a, Studio fa063a3e, c54a598)"); that review does not single out the skip itself.
+- The publish-gate timeout (S7, 5,000 ms under load) is on the flaky list for step 9.10 in `docs/reviews/phase-9-plan.md`; the 5,000 ms is unchanged.
