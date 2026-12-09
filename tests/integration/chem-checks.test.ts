@@ -28,7 +28,7 @@ beforeAll(async () => {
   toolkit = createRdkitToolkit({ load: async () => module });
   checks = createChemChecks(toolkit);
   await toolkit.ready();
-}, 60_000);
+});
 
 /** Every value that crosses the worker port must be a structured-clone-safe plain value. */
 function cloned<T>(value: T): T {
@@ -294,5 +294,5 @@ describe('the wire: the worker refuses only what is malformed', () => {
     expect(answer.results[0]?.status).toMatchObject({ state: 'not_checked', reason: 'unavailable' });
     expect(answer.results[0]?.drafts).toEqual([]);
     expect(answer.results[1]?.status).toEqual({ state: 'checked', notCompared: [] });
-  }, 30_000);
+  });
 });

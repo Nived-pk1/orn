@@ -88,7 +88,7 @@ describe('unpackPackage', () => {
     if (!result.ok) throw new Error(`expected ok: ${result.message}`);
     expect(result.unpacked.packageIssues).toEqual(expect.arrayContaining([expect.objectContaining({ path: 'assets/big.png' })]));
     expect(result.unpacked.assetBytesBySha256.size).toBe(0);
-  }, 20_000);
+  });
 
   it('a file present in the package but not named in the manifest is reported and ignored', async () => {
     const { files } = await validManifest();

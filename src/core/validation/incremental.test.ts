@@ -361,12 +361,12 @@ describe.each([
   it.each([1, 2, 3, 4, 5, 6])('seed %i: 100 random edits, compared after every step', (seed) => {
     const { rules } = walk(seed, 100, byRule);
     expect(rules.size).toBeGreaterThan(5);
-  }, 60_000);
+  });
 
   it('the seeds together exercise a broad set of rules', () => {
     const all = new Set<string>();
     for (const seed of [11, 12, 13, 14]) for (const rule of walk(seed, 100, byRule).rules) all.add(rule);
     const needed = ['REF-001', 'REF-006', 'REF-008', 'SPC-001', 'SPC-006', 'CLS-001', 'HIER-001', 'HIER-003', 'RXN-004', 'RXN-008', 'RXN-013', 'REL-005', 'RTE-002', 'PRS-001', 'RVW-001'];
     expect(needed.filter((rule) => !all.has(rule)), `seen: ${[...all].sort().join(' ')}`).toEqual([]);
-  }, 120_000);
+  });
 });

@@ -48,7 +48,7 @@ describe('real ELK through the layout handlers', () => {
         if (algorithm === 'layered') expect(result.engine).toBe('elk'); // layered never falls back on these shapes
         if (result.engine === 'fallback') expect(result.fallbackReason).toBe('elk_error');
         structuredClone(result);
-      }, 60_000);
+      });
     }
   }
 
@@ -59,7 +59,7 @@ describe('real ELK through the layout handlers', () => {
         expect(JSON.stringify(withoutTiming(await layout(req))), `${algorithm} ${name}`).toBe(JSON.stringify(withoutTiming(await layout(req))));
       }
     }
-  }, 120_000);
+  });
 });
 
 describe('the fallback on the same projections', () => {
@@ -101,5 +101,5 @@ describe('bundled requests (one edge per bundle, never the raw parallel edges)',
       expect(layoutProblems(bundled, await layout(bundled)), name).toEqual([]);
       expect(bundled.edges.length).toBeLessThanOrEqual(projection.edges.length);
     }
-  }, 120_000);
+  });
 });

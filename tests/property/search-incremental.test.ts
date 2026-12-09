@@ -7,7 +7,7 @@
  * another record is only refreshed when one of the dependency rules says so; a missed rule is a stale document here.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { smallParamsArb } from '@/test-support/arbitraries';
 import { makeStore, testContext } from '@/test-support/command-kit';
 import { resolveSearchIntent, searchIntentsArb, type SearchIntent } from '@/test-support/search-edits';
@@ -15,9 +15,8 @@ import { documentsOf, firstDifference, freshEngine, queriesOf, searchRig, type S
 import { fullDocuments, searchStateOf } from '@/test-support/search-state';
 import type { CanonicalState, RecordRef } from '@/core/schema';
 import type { SearchSync } from '@/workers/search/sync';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: Math.max(TIMEOUT_MS, 120_000) });
 
 /**
  * A stand-in for the L4 service (step 5.1b, Q9): the derived formula of a species is a pure function of its structure, learned LATE

@@ -13,7 +13,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 type Point = readonly [number, number];
 type Segment = readonly [Point, Point];

@@ -6,7 +6,7 @@
  * docs/TEST_STRATEGY.md §4.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { CommitResult } from '@/core/commands';
 import { documentToState } from '@/core/dataset';
 import type { CanonicalState } from '@/core/schema';
@@ -16,9 +16,8 @@ import { GENERATOR_SHAPES, generateTier } from '@/test-support/generator';
 import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitraries';
 import { precomputedOf } from '@/test-support/precomputed-kit';
 import { loadFixtureState } from '@/test-support/state-fixture';
-import { freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS, runIntents } from './harness';
 
-vi.setConfig({ testTimeout: Math.max(TIMEOUT_MS, 120_000) });
 
 const BASE = loadFixtureState('minimal-valid');
 const START = 3;

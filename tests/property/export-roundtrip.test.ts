@@ -1,11 +1,11 @@
 /** P-02: export → import → export is byte-identical (INV-19), on generated data and after random edits. */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { deserializeDocument, documentToState, stateToDocument } from '@/core/dataset';
 import type { CanonicalState } from '@/core/schema';
 import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitraries';
 import { loadFixtureState } from '@/test-support/state-fixture';
-import { bytesOf, freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { bytesOf, freshStore, PARAMS, runIntents } from './harness';
 
 const OPTIONS = { exportedAt: '2026-09-21T00:00:00.000Z', exportScope: 'full', generator: { app: 'property', version: '0' } } as const;
 
@@ -21,7 +21,6 @@ function roundTrip(state: CanonicalState): { first: string; second: string } {
   return { first, second };
 }
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 describe('P-02 export → import → export', () => {
   it('holds for both schema fixtures', () => {

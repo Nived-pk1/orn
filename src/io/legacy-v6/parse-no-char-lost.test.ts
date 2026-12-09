@@ -168,7 +168,7 @@ describe('bounded work', () => {
       expect(tiles(input, label.segments)).toBe(true);
       for (const field of FIELDS) expect(tiles(input, parseConditionField(field, input).segments)).toBe(true);
     }
-  }, 30_000);
+  });
 });
 
 describe('toOtherEntries', () => {

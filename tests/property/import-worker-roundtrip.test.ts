@@ -4,7 +4,7 @@
  * worker's findings) -> export in the worker is byte-identical (INV-19), for fixtures and generator shapes, both file formats and both modes.
  * The in-process twin is import-export-roundtrip.test.ts; the initial tier stays there (and in the import bench).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { documentToState } from '@/core/dataset';
 import { emptyRecordTables, type CanonicalState } from '@/core/schema';
 import { planOf, workerDriver, workerImportRig } from '@/test-support/compute-import-kit';
@@ -17,7 +17,6 @@ import { expectReplicaEqualsStore } from '@/test-support/replica-kit';
 import { loadFixtureState } from '@/test-support/state-fixture';
 
 // Resource limit, not an assertion: each case exports, parses, validates (twice: preview and prepare) and applies through a worker.
-vi.setConfig({ testTimeout: 60_000 });
 
 const demo = (() => {
   const result = documentToState(buildDemoDocument());

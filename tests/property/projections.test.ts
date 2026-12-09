@@ -4,7 +4,7 @@
  * vary filters and limits. A projection added to the default registry is covered without editing this file.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createDefaultProjectionRegistry, DEFAULT_TRAVERSAL_LIMITS, type ProjectionRequest } from '@/core/graph';
 import { documentToState } from '@/core/dataset';
 import { hash64 } from '@/core/hash';
@@ -15,9 +15,8 @@ import { GENERATOR_SHAPES, generateTier, type GeneratorShape } from '@/test-supp
 import { buildDemoDocument } from '@/test-support/demo';
 import { checkRegistry, type Violation } from '@/test-support/projection-harness';
 import { loadFixtureState } from '@/test-support/state-fixture';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const registry = createDefaultProjectionRegistry();
 

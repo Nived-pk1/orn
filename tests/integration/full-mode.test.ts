@@ -12,7 +12,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 const FULL_PX = Math.round(28 * FULL_BOND_FACTOR);
 async function draw(value: string, mode: 'full' | 'condensed' | 'skeletal', bondPx = FULL_PX) {

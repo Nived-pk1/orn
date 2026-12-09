@@ -15,6 +15,7 @@ import { spawnChemWorker, spawnLayoutWorker, spawnSearchWorker } from '@/test-su
 import { searchStateOf } from '@/test-support/search-state';
 import { freshEngine } from '@/test-support/search-rig';
 import { createChemService } from '@/workers/chem/client';
+import { hangGuardSpecs } from '@/test-support/loose-specs';
 import { CHEM_SPECS } from '@/workers/chem/specs';
 import { createLayoutService, LAYOUT_SPECS } from '@/workers/layout';
 import { createRpcClient, createWarmUpGate } from '@/workers/rpc';
@@ -22,7 +23,6 @@ import type { ChemWorkerApi, LayoutWorkerApi, RpcPort, SearchWorkerApi, WorkerEv
 import { createSearchService, createSearchSync, SEARCH_SPECS } from '@/workers/search';
 
 /** Starting a thread under tsx takes seconds when the whole suite runs in parallel (the default 5 s is too tight). */
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 const running: { terminate(): void }[] = [];
 afterEach(() => {
   for (const client of running.splice(0)) client.terminate();
@@ -41,7 +41,7 @@ describe('Phase 4 DoD: an induced crash, a restart and a recovery, in a real thr
   it('the chem worker: a thread that exits under parse fails the call, is restarted, the call is retried once and answers from RDKit in the new thread', async () => {
     const rig = crashFirst(spawnChemWorker, 'parse');
     const gate = createWarmUpGate<ChemWorkerApi>();
-    const client = createRpcClient<ChemWorkerApi>({ factory: rig.factory, specs: CHEM_SPECS, options: { onEvent: rig.onEvent, onRestart: gate.onRestart } });
+    const client = createRpcClient<ChemWorkerApi>({ factory: rig.factory, specs: hangGuardSpecs(CHEM_SPECS), options: { onEvent: rig.onEvent, onRestart: gate.onRestart } });
     running.push(client);
     const chem = createChemService(client, gate);
     expect(await chem.parse({ format: 'smiles', value: 'CCO' })).toMatchObject({ ok: true, facts: { formula: 'C2H6O' } });
@@ -50,12 +50,12 @@ describe('Phase 4 DoD: an induced crash, a restart and a recovery, in a real thr
     expect(restarts(rig.events)).toHaveLength(1);
     expect(await chem.parse({ format: 'smiles', value: 'CCN' })).toMatchObject({ ok: true, facts: { formula: 'C2H7N' } });
     expect(rig.threads()).toBe(2); // the new thread keeps serving
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('the layout worker: a thread that exits under layout is restarted, the retried layout is real ELK, the answer is valid and nothing fell back', async () => {
     const rig = crashFirst((crashOn) => spawnLayoutWorker('real', 5_000, crashOn), 'layout');
     const gate = createWarmUpGate<LayoutWorkerApi>();
-    const client = createRpcClient<LayoutWorkerApi>({ factory: rig.factory, specs: LAYOUT_SPECS, options: { onEvent: rig.onEvent, onRestart: gate.onRestart } });
+    const client = createRpcClient<LayoutWorkerApi>({ factory: rig.factory, specs: hangGuardSpecs(LAYOUT_SPECS), options: { onEvent: rig.onEvent, onRestart: gate.onRestart } });
     running.push(client);
     const service = createLayoutService({ client, gate });
     const req = request({ nodes: ['a', 'b', 'c', 'd'], edges: [['a', 'b'], ['b', 'c'], ['c', 'a'], ['a', 'd']] });
@@ -68,11 +68,11 @@ describe('Phase 4 DoD: an induced crash, a restart and a recovery, in a real thr
     expect(restarts(rig.events)).toHaveLength(1);
     const again = await service.layout('view', { ...req, requestId: 'again' });
     expect(again.ok && again.result.engine).toBe('elk');
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('the search worker: a thread that exits under search loses its index (NOT_READY), the next edit finds that out and reloads once, and the answers equal a fresh index', async () => {
     const rig = crashFirst(spawnSearchWorker, 'search');
-    const client = createRpcClient<SearchWorkerApi>({ factory: rig.factory, specs: SEARCH_SPECS, options: { onEvent: rig.onEvent } });
+    const client = createRpcClient<SearchWorkerApi>({ factory: rig.factory, specs: hangGuardSpecs(SEARCH_SPECS), options: { onEvent: rig.onEvent } });
     running.push(client);
     const service = createSearchService({ client });
     const store = makeStore(searchStateOf({ species: 20, classes: 3, reagents: 3, reactions: 14, relationshipsPerReaction: 0.5, topics: 3, shape: 'dense', seed: 4 }));
@@ -102,5 +102,5 @@ describe('Phase 4 DoD: an induced crash, a restart and a recovery, in a real thr
       if (!out.ok) throw new Error(`${text}: ${out.message}`);
       expect(out.value, text).toEqual(expected.search({ text, limit: 10 }));
     }
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

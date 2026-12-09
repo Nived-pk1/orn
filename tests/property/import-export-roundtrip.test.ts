@@ -3,7 +3,7 @@
  * validation → apply through a store) → export is byte-identical (INV-19), for fixtures and generator shapes, both file
  * formats and both import modes. The in-memory half (`export-roundtrip.test.ts`) never went through the importer.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { documentToState } from '@/core/dataset';
 import { emptyRecordTables, type CanonicalState } from '@/core/schema';
 import { IMPORT_LIMITS } from '@/io/contracts';
@@ -15,7 +15,6 @@ import { GENERATOR_SHAPES, generateTier } from '@/test-support/generator';
 import { loadFixtureState } from '@/test-support/state-fixture';
 
 // Resource limit, not an assertion: whole datasets are exported, parsed, validated and applied several times per case.
-vi.setConfig({ testTimeout: 60_000 });
 
 const demo = (() => {
   const result = documentToState(buildDemoDocument());

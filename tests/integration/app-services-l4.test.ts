@@ -118,7 +118,7 @@ describe('the engine could not answer: "check unavailable", never CHEM-001', () 
     expect(chemChecks('CHEM-001', services)).toEqual([]);
     expect(kit.chem.workers.length).toBeGreaterThanOrEqual(2); // each timeout restarted the worker
     expect(services.status.get().workers.chem.state).toBe('ok');
-  }, 30_000);
+  });
 });
 
 describe('checkAll after a reload', () => {

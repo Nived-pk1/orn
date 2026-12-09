@@ -18,7 +18,6 @@ import { createRpcClient, createWarmUpGate, type RpcClient } from '@/workers/rpc
 import type { ChemWorkerApi, WorkerEvent } from '@/workers/rpc/contracts';
 
 /** Starting a thread under tsx takes seconds when the whole suite runs in parallel (the default 5 s is too tight). */
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 const smiles = (value: string): StructureRep => ({ format: 'smiles', value });
 const DRAW = { width: 300, height: 200, showAtomMaps: true } as const;
 
@@ -53,7 +52,7 @@ describe('the chem worker in a real thread', () => {
     expect(drawn.depiction.svg).not.toMatch(/<\?xml|<metadata|rdkit|<!--|xlink|href|script/);
     expect(drawn.depiction.svg).toContain('<path ');
     expect(events).toEqual([]); // nothing restarted, nothing crashed
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a call over the 2 s limit answers `timeout`, terminates the thread, and the next call is served by a NEW thread that loads RDKit again', async () => {
     const { chem, events } = start();
@@ -70,7 +69,7 @@ describe('the chem worker in a real thread', () => {
     expect(await chem.parse(smiles('CCN'))).toMatchObject({ ok: true, facts: { formula: 'C2H7N' } });
     expect(await chem.depict(smiles('CCN'), DRAW)).toMatchObject({ ok: true });
     expect(events.filter((e) => e.type === 'restart')).toHaveLength(1);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a hung depiction is stopped the same way', async () => {
     const { chem, warm } = start();
@@ -78,7 +77,7 @@ describe('the chem worker in a real thread', () => {
     const out = await chem.depict(smiles(HANGS_RDKIT), DRAW, { timeoutMs: 800 });
     expect(out).toMatchObject({ ok: false, reason: 'timeout' });
     expect(await chem.depict(smiles('CCO'), DRAW)).toMatchObject({ ok: true });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a WASM trap inside the thread is `unavailable` (the adapter drops the module), not a restart; the same thread goes on', async () => {
     const { chem, events } = start();
@@ -87,12 +86,12 @@ describe('the chem worker in a real thread', () => {
     expect(out.ok ? '' : out.error).toContain('crashed');
     expect(await chem.parse(smiles('CCO'))).toMatchObject({ ok: true, facts: { formula: 'C2H6O' } });
     expect(events).toEqual([]); // the thread never died: the trap was caught in the adapter
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('an over-long structure is refused before RDKit, in the thread, as `invalid`', async () => {
     const { chem } = start();
     expect(await chem.parse(smiles('C'.repeat(20_001)))).toMatchObject({ ok: false, reason: 'invalid' });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });
 
 describe('the batch checks and the L4 service in a real thread (step 4.3b)', () => {
@@ -110,7 +109,7 @@ describe('the batch checks and the L4 service in a real thread (step 4.3b)', () 
       ['spc_f', 'checked', ['CHEM-003']],
     ]);
     expect(events).toEqual([]);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a batch with a hanging structure: the call times out (thread terminated), the service sends the items one by one, remembers the culprit and never sends it again', async () => {
     const { client, events, gate, warm } = start();
@@ -132,5 +131,5 @@ describe('the batch checks and the L4 service in a real thread (step 4.3b)', () 
     expect(service.stats().calls.checkSpecies).toBe(calls + 1); // the two healthy species only: no third timeout
     expect(events.filter((e) => e.type === 'timeout')).toHaveLength(2);
     service.dispose();
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

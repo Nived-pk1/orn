@@ -3,7 +3,7 @@
  * admitted or reported, a bundle knows its full total (largest 752 at the design tier, dense), a hub explosion is
  * ONE pair of 1,000 / 5,000 arrows with no truncation, and the totals always add up (INV-22).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { DEFAULT_DEGREE_CAP, navigatorProjection, UNCLASSIFIED_HUB_ID, type Projection } from '@/core/graph';
 import { documentToState } from '@/core/dataset';
 import type { CanonicalState } from '@/core/schema';
@@ -12,7 +12,6 @@ import { contextOf, requestOf } from '@/test-support/graph-state';
 import { tierState, withNavigatorAnchors } from '@/test-support/perf-kit';
 import { checkInv26, checkStructure } from '@/test-support/projection-harness';
 
-vi.setConfig({ testTimeout: 120_000 });
 
 interface Scenario {
   readonly projection: Projection;

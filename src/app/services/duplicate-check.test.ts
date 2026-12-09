@@ -22,7 +22,7 @@ beforeAll(async () => {
   await rig.service.flush();
   chem = { checkSpecies: realChemPort(await realChecks()).checkSpecies } as never;
   check = createDuplicateCheck({ state: () => state, indexes: () => indexes, chem, l4: rig.service });
-}, 120_000);
+});
 
 const draft = (over: Partial<Species> & { id?: string }): Species => ({ ...ETHANOL, id: 'spc_new-draft' as never, ...over }) as Species;
 const names = (canonical: string, qualifier?: string) => ({ canonical, common: [], aliases: [], ...(qualifier === undefined ? {} : { qualifier }) });

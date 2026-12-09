@@ -133,7 +133,7 @@ describe('parseImportSource — .orn.json', () => {
     const text = `{"format":"orn.dataset","schemaVersion":1,"records":{"concept":[{"notes":"${'x'.repeat(5 * 1024 * 1024)}"}]}}`;
     const result = await parseImportSource(sourceOf(new TextEncoder().encode(text)), deps);
     expect(result).toMatchObject({ ok: false, code: 'STRING_TOO_LONG' });
-  }, 20_000);
+  });
 
   it('an already-aborted signal returns CANCELLED, with no partial result', async () => {
     const controller = new AbortController();

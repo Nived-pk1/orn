@@ -3,16 +3,15 @@
  * grows it; for any dimension d and option o, the facet count of (d, o) equals the size of the result with d set to {o} (everything else as
  * it is, the exam scope included); the rows are in folded-name then ID order; the answer does not change when asked twice.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { buildReactionFilterInput, filterReactions, type ReactionFilter, type ReactionFilterEntry } from '@/core/graph';
 import { fold } from '@/core/text/normalizer';
 import type { Reaction } from '@/core/schema';
 import { frozenStateOf, smallParamsArb } from '@/test-support/arbitraries';
 import { contextOf } from '@/test-support/graph-state';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 /** A few options chosen by indexes (the same index twice picks it once). */
 const choose = (options: readonly string[], picks: readonly number[]): string[] => (options.length === 0 ? [] : [...new Set(picks.map((pick) => options[pick % options.length] as string))]);

@@ -210,7 +210,7 @@ describe('apply ≡ build (INV-18) — cross-record indexes', () => {
     step((t) => remove(t, 'entity_display', must(Object.keys(t.entity_display)[0])));
     step((t) => remove(t, 'navigator_anchor', must(Object.keys(t.navigator_anchor)[0])));
     expect(ix.revision).toBe(6);
-  }, 30_000); // six edits, each compared with a rebuild and the scan oracle over every ID
+  }); // six edits, each compared with a rebuild and the scan oracle over every ID
 
   it.each([1, 2, 3, 4])('seed %i: 36 random edits, compared with a rebuild after every step and the oracle every third', (seed) => {
     let s = seed >>> 0;
@@ -260,7 +260,7 @@ describe('apply ≡ build (INV-18) — cross-record indexes', () => {
       if (i % 3 === 2) expectMatchesOracle(ix, state, universe);
     }
     expect(effective).toBeGreaterThan(30);
-  }, 60_000); // 36 edits with a full rebuild compared after each; ~4 s alone, far more when suites run in parallel
+  }); // 36 edits with a full rebuild compared after each; ~4 s alone, far more when suites run in parallel
 });
 
 describe('handles', () => {

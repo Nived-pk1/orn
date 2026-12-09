@@ -8,6 +8,7 @@ import { createCanonicalStore } from '@/core/commands';
 import { documentToState } from '@/core/dataset';
 import { navigatorRig } from '@/test-support/navigator-kit';
 import { NavigatorProvider, useNavigatorState } from './navigator-context';
+import { HANG_GUARD_WAIT } from '@/test-support/hang-guard';
 
 afterEach(cleanup);
 const parsed = documentToState(JSON.parse(readFileSync(resolve(process.cwd(), 'tests/fixtures/map-layout/map-layout.orn.json'), 'utf8')));
@@ -36,7 +37,7 @@ describe('NavigatorProvider: the model waits for the map', () => {
         <Probe />
       </NavigatorProvider>,
     );
-    await vi.waitFor(() => expect(view.getByTestId('probe').textContent).toMatch(/^\d+ hubs$/), { timeout: 10_000 });
+    await vi.waitFor(() => expect(view.getByTestId('probe').textContent).toMatch(/^\d+ hubs$/), HANG_GUARD_WAIT);
     expect(rig.layout.requests.length).toBeGreaterThan(0);
 
     // leaving the map does not stop the model: a change of its inputs is still followed
@@ -47,6 +48,6 @@ describe('NavigatorProvider: the model waits for the map', () => {
     );
     const before = rig.indexAsks();
     rig.ui.map.setState({ chainOpen: !rig.ui.map.getState().chainOpen });
-    await vi.waitFor(() => expect(rig.indexAsks()).toBeGreaterThan(before), { timeout: 10_000 });
+    await vi.waitFor(() => expect(rig.indexAsks()).toBeGreaterThan(before), HANG_GUARD_WAIT);
   });
 });

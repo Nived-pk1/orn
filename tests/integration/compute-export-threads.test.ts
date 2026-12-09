@@ -18,7 +18,6 @@ import { createReplicaSync, type ReplicaSync } from '@/workers/compute/sync';
 
 const base = loadFixtureState('maximal-valid');
 /** Starting a thread under tsx takes seconds when the whole suite runs in parallel (the default 5 s is too tight). */
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 const running: ReplicaSync[] = [];
 afterEach(() => {
   for (const sync of running.splice(0)) sync.stop();
@@ -62,7 +61,7 @@ describe('export in a real thread', () => {
       expect(files[`assets/${record.sha256}.png`]).toEqual(bytes);
     }
     expect(new Blob([exported.result.bytes as BlobPart]).size).toBe(exported.result.bytes.length);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('an .orn.json with embedded assets, and a cancel while the thread builds: CANCELLED, then the next export works', async () => {
     const made = await withSyntheticAssets(base, { count: 2, bytesEach: 2_000 });
@@ -83,5 +82,5 @@ describe('export in a real thread', () => {
     const reference = await inProcessExport(made.state, 'orn.json', options, async (assetId) => made.bytes.get(assetId));
     if (!reference.ok) throw new Error(reference.message);
     expect(exported.result.bytes).toEqual(reference.result.bytes);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

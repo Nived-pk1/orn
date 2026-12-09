@@ -3,9 +3,17 @@
  * editor render ONCE in its own `beforeAll`, before the file's hooks and tests, so no `findBy*` wait ever sees the first render of an
  * editor in a busy worker (the cause found in studio step G4). It needs the dialog and layout stubs the window tests use, so it sets them
  * up for the warm-up and puts the originals back afterwards: a test file's own setup is unchanged. It also loads the lazy Reactions and Precursors
- * hosts once (7.2b: `reactions-window` failed twice under a busy machine; alone it opens in 0.47 s before and after the step). No wait is raised anywhere.
+ * hosts once (7.2b: `reactions-window` failed twice under a busy machine; alone it opens in 0.47 s before and after the step). No wait is raised anywhere (the one central wait limit is `hang-guard.ts`).
  */
 import { beforeAll, beforeEach, expect } from 'vitest';
+import { HANG_GUARD_MS } from './hang-guard';
+
+// Every `findBy*` and `waitFor` of the DOM tests waits up to the one central hang guard (default 1 s), so a busy laptop cannot fail a correct test (docs/TEST_STRATEGY.md §1).
+beforeAll(async () => {
+  if (typeof document === 'undefined') return;
+  const { configure } = await import('@testing-library/react');
+  configure({ asyncUtilTimeout: HANG_GUARD_MS });
+});
 
 // The window writes the address after `#` (step 8.4g, G1); a test is a fresh visit, so each one starts without it (a reload keeps it: render twice).
 beforeEach(() => {
@@ -56,4 +64,4 @@ beforeAll(async () => {
     (globalThis as { ResizeObserver?: unknown }).ResizeObserver = saved.observer;
     (Element.prototype as { scrollIntoView?: () => void }).scrollIntoView = saved.scroll;
   }
-}, 60_000);
+});

@@ -36,7 +36,7 @@ beforeAll(async () => {
   // and the picture dialog's first render, which only this file opens
   const rig = appWithPictures();
   fireEvent.click(within(await openEditor(rig)).getByRole('button', { name: 'Add picture' }));
-  await screen.findByRole('dialog', { name: 'Add picture' }, { timeout: 30_000 });
+  await screen.findByRole('dialog', { name: 'Add picture' });
   cleanup();
 });
 beforeEach(() => {

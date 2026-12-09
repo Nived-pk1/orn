@@ -5,7 +5,7 @@
  * tests/integration/persistence-snapshots.test.ts).
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { documentToState } from '@/core/dataset';
 import { DatasetDocumentSchema, type CanonicalState } from '@/core/schema';
 import { buildSnapshot, decodeSnapshot } from '@/persistence/snapshot-codec';
@@ -13,9 +13,8 @@ import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitr
 import { buildDemoDocument } from '@/test-support/demo';
 import { GENERATOR_SHAPES, generateTier } from '@/test-support/generator';
 import { loadFixtureState } from '@/test-support/state-fixture';
-import { freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS, runIntents } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 function roundTrip(state: CanonicalState, revision = 3): void {
   const input = { id: 'snp_x', createdAt: '2026-09-28T10:00:00.000Z', reason: 'manual', state, revision, generator: { app: 'property', version: '0' } } as const;
@@ -49,7 +48,7 @@ describe('snapshot round trip', () => {
     const parsed = documentToState(generateTier('initial', 'dense', 42));
     if (!parsed.ok) throw new Error('duplicate IDs');
     roundTrip(parsed.state);
-  }, 60_000);
+  });
 
   it('holds for small generated datasets of every shape', () => {
     fc.assert(fc.property(smallParamsArb, (params) => roundTrip(frozenStateOf(params))), PARAMS);

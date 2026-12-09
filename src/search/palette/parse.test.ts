@@ -67,9 +67,7 @@ describe('limits are reported, never silent', () => {
 
   it('reads no more than the cap of a huge input', () => {
     const huge = `r: ${'word '.repeat(2_000_000)}`;
-    const began = performance.now();
     const out = parsePalette(huge);
-    expect(performance.now() - began).toBeLessThan(200);
     expect(out).toMatchObject({ mode: 'search', kinds: ['reaction'], truncated: true });
     expect(PALETTE_INPUT_CAP).toBeLessThan(2_000);
   });

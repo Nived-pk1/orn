@@ -54,7 +54,7 @@ describe('step 8.4s, S6 (DA-08): a build that rejects most of the data never emp
     await t.db.records.bulkPut(Array.from({ length: 25 }, (_, n) => badRow(n) as never));
     const { result } = await boot(t);
     expect(result).toMatchObject({ mode: 'read_write', quarantinedCount: 25 });
-  }, 60_000); // a new test with its own limit: it boots 1,500 rows through the full validation
+  }); // a new test with its own limit: it boots 1,500 rows through the full validation
 
   it('one damaged row is quarantined as always', async () => {
     const t = await savedDatabase(base);

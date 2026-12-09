@@ -3,7 +3,7 @@
  * with pictures "Inside the file" can be imported again, up to the asset cap; a one-file export that would pass the JSON cap is
  * refused with words instead of producing a file nothing can read.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { migrationRunner } from '@/core/migrations';
 import type { CanonicalState } from '@/core/schema';
 import { loadFixtureState } from '@/test-support/state-fixture';
@@ -13,7 +13,6 @@ import { buildOrnPackageExport } from './export-package';
 import { sha256Hex } from './hash';
 import { parseImportSource } from './import-source';
 
-vi.setConfig({ testTimeout: 120_000 });
 
 const DEPS = { exportedAt: '2026-11-13T00:00:00.000Z', generator: { app: 'orn-test', version: '1' } };
 

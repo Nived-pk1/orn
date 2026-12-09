@@ -90,7 +90,7 @@ describe('desktop', () => {
     const k = loaded.studio;
     show(k);
     k.fireEvent.click(k.within(k.screen.getByRole('navigation', { name: 'Modes' })).getByText('Review'));
-    const region = await k.screen.findByRole('region', { name: 'Review' }, { timeout: 10_000 });
+    const region = await k.screen.findByRole('region', { name: 'Review' });
     expect(k.within(region).getByRole('heading', { name: 'Review' })).toBeTruthy();
     expect(k.within(region).getByRole('button', { name: 'Select all shown' })).toBeTruthy();
   });

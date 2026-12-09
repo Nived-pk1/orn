@@ -26,7 +26,8 @@ server code, no database and no account system in the app. Everything a visitor 
    JS gzip; since step 8.4s Study must stay at or under 360 kB and Studio at or under 365 kB, and a Study module whose path holds
    `delete-host`, `merge-port`, `quick-entry`, `create-new` or `bulk-` fails the edition check even when `editor-modules.json` forgot it).
    It must pass before anything is deployed.
-3. `npm audit --omit=dev` and report its result in the row's notes (step 8.4s). Dependencies are not changed by the audit step itself:
+3. `npm run check:speed` (the speed budgets: `test:timing`, then `bench:compare`). It waits for a quiet laptop (below 25% CPU for 30 s; it prints "Speed check: waiting for a quiet laptop"), never measures while the laptop is busy, and is never retried; a failed budget is reported to the reviewer, not raised (reviewer amendment, 2026-12-09). Run it at gates and before every deploy. `npm run check` does not run it.
+4. `npm audit --omit=dev` and report its result in the row's notes (step 8.4s). Dependencies are not changed by the audit step itself:
    a finding is reported to the reviewer, who decides.
 
 ## Deploy again

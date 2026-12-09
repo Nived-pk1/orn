@@ -6,7 +6,7 @@
  * shapes at the tiny/initial/design tiers, and after random command sequences through the store (where
  * the roll-up's incremental maintenance, not just its initial build, is exercised).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { navigatorProjection, UNCLASSIFIED_HUB_ID, type ProjectionRequest } from '@/core/graph';
 import { documentToState } from '@/core/dataset';
@@ -19,9 +19,8 @@ import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitr
 import type { CanonicalState } from '@/core/schema';
 import type { ReadonlyIndexes } from '@/core/indexes';
 import { indexEngine } from '@/core/indexes';
-import { freshStore, runIntents, PARAMS, TIMEOUT_MS } from './harness';
+import { freshStore, runIntents, PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const limitsOf = (maxNodes: number, maxEdges: number): ProjectionRequest['limits'] => ({ ...requestOf('navigator').limits, maxNodes, maxEdges });
 const expandedOf = (entries: readonly (readonly [string, 'out' | 'in' | 'both'])[]): ProjectionRequest['expansion'] => ({

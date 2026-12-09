@@ -5,7 +5,7 @@
  * missing bytes and missing references are reported, never thrown. The failure paths are in compute-export-failures.test.ts and
  * the real thread in compute-export-threads.test.ts.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { documentToState } from '@/core/dataset';
 import type { CanonicalState, RecordRef } from '@/core/schema';
 import type { ExportOptions } from '@/io';
@@ -18,7 +18,6 @@ import { loadFixtureState } from '@/test-support/state-fixture';
 import type { ExportFormat } from '@/workers/rpc/contracts';
 
 // Resource limit, not an assertion: every case builds a rig and exports about ten times, twice (worker and in process).
-vi.setConfig({ testTimeout: 60_000 });
 
 const demo = (() => {
   const result = documentToState(buildDemoDocument());

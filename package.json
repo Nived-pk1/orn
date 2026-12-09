@@ -17,7 +17,7 @@
     "deploy:study": "wrangler deploy",
     "deploy:studio": "wrangler deploy -c wrangler.studio.jsonc",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "test": "vitest run",
+    "test": "vitest run --reporter=default --reporter=./scripts/slow-tests-reporter.mjs",
     "test:watch": "vitest",
     "test:property": "vitest run tests/property",
     "test:adversarial": "vitest run tests/adversarial",
@@ -40,7 +40,8 @@
     "check:colours": "node scripts/check-colours.mjs",
     "check:control-chars": "node scripts/check-control-chars.mjs",
     "check:bench-budgets": "node scripts/check-bench-budgets.mjs",
-    "check": "node scripts/print-test-workers.mjs && npm run typecheck && npm run lint && npm run lint:deps && npm run check:size && npm run check:hardcode && npm run check:colours && npm run check:control-chars && npm run check:bench-budgets && npm run test"
+    "check": "node scripts/run-check.mjs",
+    "check:speed": "node scripts/check-speed.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",

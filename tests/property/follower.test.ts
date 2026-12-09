@@ -5,16 +5,15 @@
  * equal a full validation. Also with a full `reload` at random points. docs/TEST_STRATEGY.md §4.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createCanonicalStore, type RemoteChange, type StoreHandle } from '@/core/commands';
 import type { ChangeSet } from '@/core/dataset/contracts';
 import { coreIndexEngine } from '@/core/indexes/engine';
 import type { AnyRecord, CanonicalState } from '@/core/schema';
 import { validator } from '@/core/validation';
 import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitraries';
-import { freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS, runIntents } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const byId = (a: { id: string }, b: { id: string }): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const recordOf = (state: CanonicalState, id: string): AnyRecord | undefined =>

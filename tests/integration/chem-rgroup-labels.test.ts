@@ -15,7 +15,7 @@ beforeAll(async () => {
   const module = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => module });
   await toolkit.ready();
-}, 60_000);
+});
 
 async function draw(label: string | undefined, mode: (typeof STRUCTURE_MODES)[number]): Promise<string> {
   const value = label === undefined ? '*C(=O)O' : `*C(=O)O |$${label};;;$|`;

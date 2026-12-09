@@ -3,14 +3,13 @@
  * Scene's nodes never changes the answer), reaches a family whenever one lies in that direction (and only one that does), never
  * answers the family it started from or a node that is not a family, and Tab through the reading order visits every family once.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { BoxKind, Scene, SceneNode } from '@/render/scene';
 import { familiesOf, firstFamily, lastFamily, neighbourInDirection, readingOrder, stepInReadingOrder } from '@/render/scene';
 import type { Direction } from '@/render/scene';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const DIRECTIONS: readonly Direction[] = ['left', 'right', 'up', 'down'];
 

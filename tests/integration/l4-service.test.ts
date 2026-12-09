@@ -26,7 +26,7 @@ let checks: ChemChecks;
 const services: L4Service[] = [];
 beforeAll(async () => {
   checks = await realChecks();
-}, 60_000);
+});
 afterAll(() => services.forEach((service) => service.dispose()));
 
 /** A real store over `state`, a service attached to it (the store's ChangeSets feed `onChange`), scheduling left to `flush`. */

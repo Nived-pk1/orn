@@ -21,7 +21,7 @@ beforeAll(async () => {
   shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 async function factsOf(value: string) {
   const out = await toolkit.parse(smiles(value));
@@ -94,7 +94,7 @@ describe('the demo dataset through real RDKit', () => {
       checked += 1;
     }
     expect(checked).toBe(withStructure.length - 1);
-  }, 120_000);
+  });
 
   it('the species with the invalid SMILES depicts as `invalid` too, and one with no structure has nothing to parse', async () => {
     const invalid = demo.find((s) => s.id === 'spc_invalid-smiles-demo');
@@ -210,7 +210,7 @@ describe('limits and hostile input (SECURITY §3)', () => {
     expect(atCap).toHaveLength(20_000);
     expect(await toolkit.parse(smiles(atCap))).toMatchObject({ ok: true, facts: { heavyAtomCount: 10_001 } });
     expect(await toolkit.parse(smiles(`${atCap}C`))).toMatchObject({ ok: false, reason: 'invalid' });
-  }, 60_000);
+  });
 
   it('malformed SMILES are `invalid`, not a crash: unclosed ring, unclosed branch, bad valence, junk, empty brackets', async () => {
     for (const value of ['C1CC', 'C1CC(', 'C(C)(C)(C)(C)C', 'not a smiles ((((', '[]', '[[[[', 'C=', '%%%', 'C[C@', '[Xx]']) {
@@ -226,7 +226,7 @@ describe('limits and hostile input (SECURITY §3)', () => {
     expect(out.ok ? '' : out.error).toContain('crashed');
     expect((await fresh.parse(smiles('CCO'))).ok).toBe(true); // a new module was loaded
     expect((await fresh.depict(smiles('CCO'), DRAW)).ok).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe('step 8.7b A: in Skeletal, a species with at most two carbons is drawn Condensed (a bare line means nothing)', () => {

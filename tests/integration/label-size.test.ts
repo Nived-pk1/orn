@@ -11,7 +11,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 /** The tallest glyph of a drawing (an `atom-N` path), in SVG units, by the test's own reader. */
 function glyphHeight(svg: string): number {
@@ -39,7 +39,7 @@ describe('labels are set apart from the bond length (step 8.5e E1)', () => {
     expect(shown).toBeLessThan(LABEL_GLYPH_PX + 0.8);
     expect(bondUnits(svg)).toBeGreaterThan(52); // the geometry is still the fixed scale: only the label moved
     expect(bondUnits(svg)).toBeLessThan(56);
-  }, 30_000);
+  });
 
   it('without bondPx a drawing is as before (glyph follows the bond: about 16 units)', async () => {
     expect(glyphHeight(await draw('CC(=O)O'))).toBeGreaterThan(15);
@@ -74,5 +74,5 @@ describe('nothing of a drawing is outside its canvas (step 8.5e: a label drawn l
       expect(e.x1, `${smiles} at ${px}: right (canvas ${e.w})`).toBeLessThanOrEqual(e.w + 0.5);
       expect(e.y1, `${smiles} at ${px}: bottom (canvas ${e.h})`).toBeLessThanOrEqual(e.h + 0.5);
     }
-  }, 30_000);
+  });
 });
