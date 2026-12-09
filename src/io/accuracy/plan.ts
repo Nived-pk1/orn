@@ -222,6 +222,34 @@ function dryRun(batch: Batch, commands: readonly DomainCommand[], warnings: Cont
   return result.ok ? store.getState() : undefined;
 }
 
+const plainWords = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** A limit whose condition is the card's own condition (a condition variant label, the stage label, or a stage or variant qualifier or text) says nothing about the compound: listed, never refused. */
+function repeatedConditions(preview: CanonicalState, limits: Collected['limits']): ContentProblem[] {
+  const found: ContentProblem[] = [];
+  for (const { file, value } of limits) {
+    const reaction = preview.records.reaction[value.reactionId as never] as Reaction | undefined;
+    if (reaction === undefined) continue;
+    const parameters = [...reaction.stages.map((s) => s.parameters), ...reaction.conditionVariants.map((v) => v.parameters)];
+    const own = new Set(
+      [
+        ...reaction.conditionVariants.map((v) => v.label),
+        ...reaction.stages.flatMap((s) => (s.label === undefined ? [] : [s.label])),
+        ...parameters.flatMap((p) => [...p.other, ...(p.text === undefined ? [] : [p.text])]),
+      ].map(plainWords),
+    );
+    own.delete('');
+    for (const limit of value.applicability.limits) {
+      if (limit.condition === undefined) continue;
+      const text = plainWords(richTextPlain(limit.condition, () => undefined));
+      if (text !== '' && own.has(text)) {
+        found.push({ file, id: limit.id as string, message: "this limit's condition repeats the card's own condition, so it says nothing about the compound: state what is true of the compound, or drop the condition" });
+      }
+    }
+  }
+  return found;
+}
+
 export async function planContentImport(state: CanonicalState, files: readonly ContentFile[], ports: ContentPorts): Promise<ContentPlan> {
   const entries = collect(files);
   const nestedIds = new Set<string>(Object.values(state.records.reaction).flatMap((r) => (r.applicability?.limits ?? []).map((l) => l.id)));
@@ -252,6 +280,7 @@ export async function planContentImport(state: CanonicalState, files: readonly C
       limit.condition === undefined ? [] : [{ file, reactionId: value.reactionId as string, limitId: limit.id as string, condition: richTextPlain(limit.condition, () => undefined) }],
     ),
   );
+  warnings.push(...repeatedConditions(preview, entries.limits));
   return {
     problems: batch.problems,
     warnings,

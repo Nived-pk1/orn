@@ -186,6 +186,17 @@ describe('what is said', () => {
     const result = await plan(file(content({ classes: [newClass], limits: [limits(limit({ condition: 'cold' }))] })));
     expect(result.conditions).toEqual([{ file: 'a.json', reactionId: hydration.id, limitId: 'lim_one', condition: 'cold' }]);
   });
+  it("warns, never refuses, when a limit's condition is the card's own condition", async () => {
+    const variant = { id: 'cvr_hot', label: 'In hot acid', parameters: { solventCharacter: [], activation: [], other: [], parsedFields: [] }, participantIds: [] };
+    const withVariant = { ...hydration, conditionVariants: [variant] } as unknown as Reaction;
+    const state = stateOf(alkenes, alcohols, propene, propanol, water, acid, withVariant);
+    const body = content({ classes: [newClass], limits: [limits(limit({ condition: 'in hot acid.' }), limit({ id: 'lim_two', condition: 'cold' }))] });
+    const result = await planContentImport(state, [file(body)], ports);
+    expect(result.problems).toEqual([]);
+    const repeated = result.warnings.filter((w) => w.message.includes("repeats the card's own condition"));
+    expect(repeated.map((w) => w.id)).toEqual(['lim_one']);
+    expect(result.commands.length).toBeGreaterThan(0);
+  });
   it('says which examples can count against a wrong product', async () => {
     const result = await plan(file(content({ reactions: [example('with-everything'), example('no-acid', { reagent: false })] })));
     expect(result.examples.map((e) => [e.id, e.qualifies])).toEqual([['rxn_with-everything', true], ['rxn_no-acid', false]]);
