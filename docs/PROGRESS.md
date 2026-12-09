@@ -7817,6 +7817,7 @@ Owner (through the reviewer's prompt): push master after every green commit from
 - Built and committed on `wip/9.3-step3-2026-12-08`; packet `docs/reviews/step-9-3-step3-packet.md`. Not merged, not deployed. Master stays at 981f9d26.
 - Real-browser check on the production Studio build with the 7 Dec export: three searches, first search 95-96 ms, 0 page errors; route counts equal master's. The content run waits: the importer refuses the 16 files because `limits-haloalkanes.json` repeats the limit ID `lim_dehydrohalogenation-no-beta-h` (my earlier reading of that "1 problem" as `card-changes.json` was wrong).
 - Content checker: warns (listed, not refused) when a limit's condition repeats its card's own condition (owner request, 2026-12-09). None of the files does.
+- Full check on the branch: first run 1 failure of 9,540 (the S7 publish-gate test timed out at 5,000 ms under load; it passes alone, twice, and the branch does not touch it), second run GREEN: 909 files, 9,539 tests (1 skipped).
 - Correction: the bank counts in "Step 4a close, part 2" were on the export without the content (see the packet for the counts with the content).
 
 ## Amendments (2026-12-09, step 9.3 design step 3)
