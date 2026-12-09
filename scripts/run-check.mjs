@@ -5,9 +5,10 @@ import { startCpuSampler } from './cpu-sampler.mjs';
 
 const STEPS = ['typecheck', 'lint', 'lint:deps', 'check:size', 'check:hardcode', 'check:colours', 'check:control-chars', 'check:bench-budgets', 'test'];
 
+/** `npm run x` as one command string (needs the shell on Windows); a Node script is started directly. */
 const run = (command, args) =>
   new Promise((resolve) => {
-    const child = spawn(command, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    const child = command === 'npm' ? spawn(`npm ${args.join(' ')}`, { stdio: 'inherit', shell: true }) : spawn(command, args, { stdio: 'inherit' });
     child.on('exit', (code) => resolve(code ?? 1));
     child.on('error', () => resolve(1));
   });

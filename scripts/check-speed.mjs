@@ -7,9 +7,10 @@ const THRESHOLD_PCT = 25;
 const QUIET_MS = 30_000;
 const LIGHT_USE_MINUTES = Number(process.env.ORN_SPEED_MINUTES ?? 12);
 
+/** `npm run x` as one command string (needs the shell on Windows); a Node script is started directly. */
 const run = (command, args) =>
   new Promise((resolve) => {
-    const child = spawn(command, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    const child = command === 'npm' ? spawn(`npm ${args.join(' ')}`, { stdio: 'inherit', shell: true }) : spawn(command, args, { stdio: 'inherit' });
     child.on('exit', (code) => resolve(code ?? 1));
     child.on('error', () => resolve(1));
   });
