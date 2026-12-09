@@ -19,7 +19,7 @@ beforeAll(async () => {
   await toolkit.ready();
   const checks = createChemChecks(toolkit);
   engine = { parse: (structure) => toolkit.parse(structure), matches: async (probes) => ({ ok: true, value: await checks.matches(probes) }) };
-}, 60_000);
+});
 
 const withSmiles = <T>(record: T, value: string): T => ({ ...record, structure: { format: 'smiles', value } });
 const halides = chemClass('halide', 'Haloalkanes', 'functional_group');
