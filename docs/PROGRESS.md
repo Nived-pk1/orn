@@ -7838,3 +7838,10 @@ Production Studio build, real workers, fresh Chromium profile: the 7 Dec export 
 - 2-Bromo-2-methylpropane to Nitriles: 0 routes, "No route to Nitriles within 5 steps", with "2 ways were left out: the data says the reaction does not fit the compound going into it" (master with the export alone: 2 routes).
 - Methoxybenzene to Iodomethane (bank alc-038): offered, "1 step from Methoxybenzene: Ethers → Iodomethane, Cleavage of ethers by hydrogen halides, HI, HBr; heat".
 - Route counts: Nitriles 0 and 0; Benzene to Aniline 9 and 9; Methoxybenzene to Iodomethane 6 and 6; Propene to Propan-1-ol 8 then 10 in one run (9/10 and 10/10 in others). Every search ends on "ran out of time" (the app's 12 ms clock): this is the known route answers that differ between runs, step 9.10. Not caused by step 3.
+
+## Step 9.3, design step 3: close PAUSED before the merge (2026-12-09)
+
+Sections 0-4 of the close prompt are done and committed on `wip/9.3-step3-2026-12-08`. Section 5 (merge, deploy) is NOT done: the full check on the branch was red in two runs, nothing else running.
+- Run A (719 s, normal speed): 1 failure of 9,541, the S7 publish-gate test, `Test timed out in 5000ms` (5,281 ms). Alone the test takes 2.15 s and the file passes (three runs).
+- Run B (1,072 s, slow: the throttled-machine signature, [[node-power-throttling]]): 3 failures, all `Test timed out in 5000ms` in unrelated UI tests (`review-grouping.test.tsx` "Clear all filters...", `exam-window.test.tsx`, `phone-reactions-window.test.tsx`).
+- The earlier second run of the day was green (909 files, 9,539 tests, 720 s). No timeout, threshold, retry or skip was changed. Merge and deploy wait for a green run with the terminal window in front.
