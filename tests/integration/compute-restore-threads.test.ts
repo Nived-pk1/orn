@@ -22,7 +22,6 @@ import type { WorkerEvent } from '@/workers/rpc/contracts';
 
 const base = loadFixtureState('maximal-valid');
 /** Starting a thread under tsx takes seconds when the whole suite runs in parallel (the default 5 s is too tight for a restart). */
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 const running: (() => void)[] = [];
 afterEach(() => {
   for (const stop of running.splice(0)) stop();
@@ -63,7 +62,7 @@ describe('boot in a real thread', () => {
     expect(await sync.settled()).toMatchObject({ state: 'in_sync', replicaRevision: 2, reloads: 1 });
     expect(events.some((e) => e.type === 'validation_fallback')).toBe(false);
     expect(started).toBe(1);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });
 
 describe('a snapshot restore in a real thread', () => {
@@ -106,7 +105,7 @@ describe('a snapshot restore in a real thread', () => {
     expect(sortedFindings(answer.value.findings)).toEqual(sortedFindings(store.findings.all()));
     edit();
     expect(await sync.settled()).toMatchObject({ state: 'in_sync', replicaRevision: revisionBefore + 2, reloads: 1 });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a thread that exits while decoding: REJECTED with the reason, nothing changed, the new thread holds the reloaded replica', async () => {
     const persisted = await persistedStore(base);
@@ -132,5 +131,5 @@ describe('a snapshot restore in a real thread', () => {
     expect((await t.adapter.listSnapshots()).map((s) => s.reason)).toEqual(['manual']);
     expect(started).toBe(2);
     expect(await sync.client.validateAll({ revision: before.revision })).toMatchObject({ ok: true, value: { ok: true } });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

@@ -13,7 +13,6 @@ import { spawnLayoutWorker } from '@/test-support/rpc-node-port';
 import { layoutProblems, randomRequest, request } from '@/test-support/layout-kit';
 
 /** Starting a thread under tsx takes seconds when the whole suite runs in parallel (the default 5 s is too tight). */
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 
 const running: RpcClient<LayoutWorkerApi>[] = [];
 afterEach(() => {
@@ -42,7 +41,7 @@ describe('the layout worker in a real thread', () => {
       structuredClone(out.result);
     }
     expect(events).toEqual([]);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a layout that cannot finish: TIMEOUT at the limit, the thread is terminated, a NEW thread answers the fallback (reason `timeout`)', async () => {
     const { service, events, warm } = start('busy', 8_000);
@@ -60,7 +59,7 @@ describe('the layout worker in a real thread', () => {
     expect(service.stats()).toMatchObject({ elk: 0, fallback: { timeout: 1 }, unavailable: 0 });
     // the answer was NOT cached: the next request tries ELK again (and times out again, in the busy thread)
     expect(service.stats().cacheSize).toBe(0);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('ELK that throws inside the worker is `elk_error`: the fallback answers from the same thread, with a note, and the answer is cached', async () => {
     const { service, events } = start('throw');
@@ -70,7 +69,7 @@ describe('the layout worker in a real thread', () => {
     expect(out.result.notes.some((note) => note.includes('ELK failed (ELK blew up (test))'))).toBe(true);
     expect(events).toEqual([]);
     expect((await service.layout('view', small())).ok && (await service.layout('view', small()))).toMatchObject({ ok: true, cached: true });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('a request over the caps or not sorted never reaches the thread: refused as a value', async () => {
     const { service, events } = start();
@@ -79,7 +78,7 @@ describe('the layout worker in a real thread', () => {
     const unsorted = small();
     expect(await service.layout('v', { ...unsorted, nodes: [...unsorted.nodes].reverse() })).toMatchObject({ ok: false, code: 'BAD_REQUEST' });
     expect(events).toEqual([]);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('the worker itself refuses an unsorted request as BAD_REQUEST (a caller that skipped the service)', async () => {
     const { client } = start();
@@ -87,5 +86,5 @@ describe('the layout worker in a real thread', () => {
     expect(await client.layout({ ...base, nodes: [...base.nodes].reverse() })).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
     expect(await client.layoutFallback({ request: { ...base, nodes: [...base.nodes].reverse() }, reason: 'timeout' })).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
     expect(await client.layoutFallback({ request: base, reason: 'because' as never })).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

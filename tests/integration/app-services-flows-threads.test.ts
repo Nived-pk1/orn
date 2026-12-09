@@ -10,7 +10,6 @@ import { withoutBatchIds } from '@/test-support/import-kit';
 import { demoFile, importFile } from '@/test-support/app-flow-kit';
 import { spawnComputeWorker } from '@/test-support/rpc-node-port';
 
-const THREAD_TEST_TIMEOUT_MS = 120_000;
 const booter = createBooter();
 afterEach(() => booter.disposeAll());
 
@@ -39,5 +38,5 @@ describe('the flows over a real compute thread', () => {
     expect(undone).toMatchObject({ ok: true, saved: true });
     expect(services.store.getState()).toEqual(empty);
     expect(threads).toBe(1);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

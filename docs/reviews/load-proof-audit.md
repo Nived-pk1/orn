@@ -6,9 +6,10 @@ Method: syntax-tree scan of `src/` and `tests/` (not `tests/e2e`, not `tests/mea
 ## (a) Per-test timeout overrides
 | Where | Found | Done |
 |---|---|---|
-| Vitest: trailing timeout argument on `it`/`test`/`beforeAll` (`, 60_000)`, 30 s, 120 s, 180 s, 20 s) | 75 | 73 removed. 2 kept in `tests/integration/family-patterns-report.test.ts` (60 s `beforeAll`, 900 s `it`): the opt-in E4 report needs minutes and is not part of the check |
+| Vitest: trailing timeout argument on `it`/`test`/`beforeAll` as a number (`, 60_000)`, 30 s, 120 s, 180 s, 20 s) or a named constant (`THREAD_TEST_TIMEOUT_MS` 60/90/120 s in the nine real-thread files, `HEAVY_TIER_TIMEOUT`) | 104 (75 numbers, 29 constants) | 102 removed. 2 kept in `tests/integration/family-patterns-report.test.ts` (60 s `beforeAll`, 900 s `it`): the opt-in E4 report needs minutes and is not part of the check |
 | Vitest: `vi.setConfig({ testTimeout })` at the top of a file (property tests, long lists, round trips) | 31 | 31 removed (the property `TIMEOUT_MS` is unused now) |
 | Vitest: `{ timeout: N }` on `findBy*`, `waitFor`, `vi.waitFor` (N from 5 s to 30 s) | 18 | 14 removed (central 30 s); 4 `vi.waitFor` use `HANG_GUARD_WAIT` (no global switch exists for them) |
+| Vitest: RPC call limits in `worker-crash-recovery.test.ts` (it ran the app's own `SEARCH_SPECS`, 2 s for a search; load-proof run 1 got `TIMEOUT` instead of `NOT_READY`) | 3 clients | `hangGuardSpecs()` (`src/test-support/loose-specs.ts`) lifts each method to the 30 s hang guard in this crash-recovery test only; the app's limits and the tests of the limits themselves are untouched |
 | Vitest: setup file `beforeAll` 60 s (`window-setup.ts`) | 1 | removed |
 | Vitest: the real-threads project's own `testTimeout` | 1 | removed (central 60 s) |
 | Playwright: `test.setTimeout(...)` | 413 calls in 158 specs | NOT changed (see below) |

@@ -23,8 +23,6 @@ function errorsAt(tier: GeneratorTier, shape: GeneratorShape): { errors: string[
   return { errors, reactions: Object.keys(state.records.reaction).length };
 }
 
-const HEAVY_TIER_TIMEOUT = 120_000;
-
 describe('generator tiers', () => {
   it.each(GENERATOR_SHAPES)('tiny tier, %s', (shape) => {
     const { errors, reactions } = errorsAt('tiny', shape);
@@ -45,7 +43,6 @@ describe('generator tiers', () => {
       expect(errors).toEqual([]);
       expect(reactions).toBe(tierParams('design', shape, 42).reactions);
     },
-    HEAVY_TIER_TIMEOUT,
   );
 
   it.each(GENERATOR_SHAPES)(
@@ -55,7 +52,6 @@ describe('generator tiers', () => {
       expect(errors).toEqual([]);
       expect(reactions).toBe(tierParams('stress', shape, 42).reactions);
     },
-    HEAVY_TIER_TIMEOUT,
   );
 
   it('every tier and every shape was actually run (the sweep itself did not shrink)', () => {

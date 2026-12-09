@@ -15,7 +15,6 @@ import { spawnSearchWorker } from '@/test-support/rpc-node-port';
 import { fullDocuments, searchStateOf } from '@/test-support/search-state';
 import { freshEngine } from '@/test-support/search-rig';
 
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 const running: RpcClient<SearchWorkerApi>[] = [];
 afterEach(() => {
   for (const client of running.splice(0)) client.terminate();
@@ -67,7 +66,7 @@ describe('the search worker in a real thread', () => {
     expect(sync2.stats().loads).toBe(1);
     const again = await second.service.search('palette', { text: 'Hexacosane', limit: 3 });
     expect(again.ok && again.value[0]?.ref.id).toBe(species.id);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 
   it('the serialised index of one thread loads into another and answers the same; search before a load is NOT_READY', async () => {
     const state = searchStateOf(PARAMS);
@@ -84,5 +83,5 @@ describe('the search worker in a real thread', () => {
     }
     expect(await b.service.apply({ fromRevision: 5, revision: 6, upsert: [], remove: [] })).toMatchObject({ ok: true, value: { ok: true, revision: 6 } });
     expect(await b.service.apply({ fromRevision: 5, revision: 7, upsert: [], remove: [] })).toMatchObject({ ok: true, value: { ok: false, code: 'REVISION_MISMATCH', have: 6 } });
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

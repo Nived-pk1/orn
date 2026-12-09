@@ -13,7 +13,6 @@ import { freshDb } from '@/test-support/persistence-kit';
 import { spawnChemWorker, spawnComputeWorker, spawnLayoutWorker, spawnSearchWorker } from '@/test-support/rpc-node-port';
 import { HANG_GUARD_WAIT } from '@/test-support/hang-guard';
 
-const THREAD_TEST_TIMEOUT_MS = 90_000;
 const booter = createBooter();
 afterEach(() => booter.disposeAll());
 
@@ -80,5 +79,5 @@ describe('the engines over real threads', () => {
     expect(second.made).toEqual({ compute: 1, chem: 0, layout: 0, search: 1 });
     const again = await second.services.search.search('palette', { text: 'ethanol', limit: 5 });
     expect(again.ok && again.value.length).toBeGreaterThan(0);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });

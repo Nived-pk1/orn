@@ -10,7 +10,6 @@ import { freshDb } from '@/test-support/persistence-kit';
 import { sortedFindings } from '@/test-support/replica-kit';
 import { spawnComputeWorker } from '@/test-support/rpc-node-port';
 
-const THREAD_TEST_TIMEOUT_MS = 60_000;
 const booter = createBooter();
 afterEach(() => booter.disposeAll());
 
@@ -49,5 +48,5 @@ describe('the app services over a real compute thread', () => {
     if (answer?.ok !== true || !answer.value.ok) throw new Error('the replica did not answer');
     expect(sortedFindings(answer.value.findings)).toEqual(sortedFindings(services.store.findings.all()));
     expect(threads).toBe(1);
-  }, THREAD_TEST_TIMEOUT_MS);
+  });
 });
