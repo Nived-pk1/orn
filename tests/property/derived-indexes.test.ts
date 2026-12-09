@@ -5,7 +5,7 @@
  * rejected commit causes no build and no apply, and a store whose ChangeSets were never read costs nothing until the read.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createDerivedIndexes, type DerivedIndexes } from '@/app/services';
 import { createCanonicalStore, type RemoteChange, type StoreHandle } from '@/core/commands';
 import type { ChangeSet } from '@/core/dataset/contracts';
@@ -13,9 +13,8 @@ import { indexEngine } from '@/core/indexes';
 import type { AnyRecord, CanonicalState } from '@/core/schema';
 import { frozenStateOf, intentArb, resolveIntent, smallParamsArb } from '@/test-support/arbitraries';
 import { derivedSnapshot, idsOf } from '@/test-support/index-snapshot';
-import { freshStore, PARAMS, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const clock = (): { nowMs(): number } => {
   let ms = 0;

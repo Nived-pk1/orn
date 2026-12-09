@@ -13,6 +13,7 @@ import { documentToState } from '@/core/dataset';
 import { navigatorRig } from '@/test-support/navigator-kit';
 import { NavigatorProvider } from './navigator-context';
 import { NavigatorView } from './navigator-view';
+import { HANG_GUARD_WAIT } from '@/test-support/hang-guard';
 
 beforeAll(() => {
   (globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class {
@@ -35,7 +36,7 @@ describe('the navigator view with a lazy canvas', () => {
         <NavigatorView />
       </NavigatorProvider>,
     );
-    expect(await screen.findByRole('group', { name: NAVIGATOR }, { timeout: 20_000 })).toBeTruthy();
+    expect(await screen.findByRole('group', { name: NAVIGATOR })).toBeTruthy();
   });
 
   it('back from a family page, the focus lands on the drawing once the canvas has loaded', async () => {
@@ -46,9 +47,9 @@ describe('the navigator view with a lazy canvas', () => {
         <NavigatorView />
       </NavigatorProvider>,
     );
-    await screen.findByRole('button', { name: /overview/i }, { timeout: 20_000 });
+    await screen.findByRole('button', { name: /overview/i });
     act(() => rig.ui.family.getState().closeFamily());
-    const drawing = await screen.findByRole('group', { name: NAVIGATOR }, { timeout: 20_000 });
-    await vi.waitFor(() => expect(document.activeElement).toBe(drawing), { timeout: 5_000 });
+    const drawing = await screen.findByRole('group', { name: NAVIGATOR });
+    await vi.waitFor(() => expect(document.activeElement).toBe(drawing), HANG_GUARD_WAIT);
   });
 });

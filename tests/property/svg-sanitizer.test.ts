@@ -6,12 +6,11 @@
  * inputs are in tests/adversarial/adv-033-svg-sanitizer.test.ts.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { MAX_SVG_INPUT_CHARS, sanitizeSvg } from '@/chem';
 import { FORBIDDEN_IN_OUTPUT, inertProblems } from '@/test-support/svg-inert';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const FRAGMENTS = [
   '<svg>', '</svg>', '<svg xmlns="http://www.w3.org/2000/svg" width="300px" viewBox="0 0 300 300">', '<g>', '</g>', '<rect/>', '<rect width="5" height="5">', '</rect>',

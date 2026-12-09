@@ -4,7 +4,7 @@
  * virtualised list, so the DOM keeps a handful of rows whatever the length; the row says its place in the whole list.
  */
 import { act, cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { RecordRef } from '@/core/schema';
 import { fakeLayout, inspectorRig, openLevels } from '@/test-support/inspector-kit';
 import { tierState, withNavigatorAnchors } from '@/test-support/perf-kit';
@@ -12,7 +12,6 @@ import { indexEngine } from '@/core/indexes';
 import { Inspector } from './inspector';
 import { loadOtherViews } from './lazy-views';
 
-vi.setConfig({ testTimeout: 120_000 });
 afterEach(cleanup);
 beforeAll(fakeLayout);
 // the kind views are a lazy chunk since step 6.1a: load it once so these tests render a view at once

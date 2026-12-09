@@ -3,16 +3,15 @@
  * right group of the right section (nothing dropped, nothing twice), the value is deterministic, and its size is bounded by the hub's
  * candidates. Checked against the roll-up index read independently here (the candidates are the oracle).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { familyStudy, UNCLASSIFIED_HUB_ID, type FamilySection, type FamilyStudy } from '@/core/graph';
 import type { NavigatorCandidate } from '@/core/indexes/contracts';
 import { frozenStateOf, smallParamsArb } from '@/test-support/arbitraries';
 import { contextOf } from '@/test-support/graph-state';
 import { withNavigatorAnchors } from '@/test-support/perf-kit';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 /** Every (group, reaction, outcome, product) a section shows, one entry per product line of a card outcome. */
 function shown(section: FamilySection): string[] {

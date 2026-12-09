@@ -61,7 +61,7 @@ describe.each([
     expect(stored.revision).toBe(4);
     expect(stored.state).toEqual(b.store()?.getState());
     await b.t.adapter.close();
-  }, 30_000);
+  });
 });
 
 describe('following the writer (fakes)', () => {

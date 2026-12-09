@@ -25,7 +25,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 /** The mode the drawings are asked in; each describe block below sets it. */
 let mode: StructureMode = 'skeletal';
@@ -146,7 +146,7 @@ describe('orientation (A2)', () => {
     console.log(`aldol step 2 tilts: enolate ${tilt(at(3), at(5)).toFixed(1)}, ethanal ${tilt(at(6), at(8)).toFixed(1)} degrees`);
     expect(tilt(at(3), at(5))).toBeLessThanOrEqual(30.5);
     expect(tilt(at(6), at(8))).toBeLessThanOrEqual(30.5);
-  }, 60_000);
+  });
 
   it('the enolate of step 2 is turned the same way as the ethanal it came from in step 1', async () => {
     const one = (await composed(stepNamed('mst_aldol-base-1'))).atoms;
@@ -155,12 +155,12 @@ describe('orientation (A2)', () => {
       const off = turnedBy(direction(one.get(a) as Point, one.get(b) as Point), direction(two.get(a) as Point, two.get(b) as Point));
       expect(off, `${a} to ${b}: ${off.toFixed(1)} degrees`).toBeLessThanOrEqual(30.5);
     }
-  }, 60_000);
+  });
 
   it('the same input gives the same picture', async () => {
     const step = stepNamed('mst_aldol-base-3');
     expect((await composed(step)).out).toEqual((await composed(step)).out);
-  }, 60_000);
+  });
 });
 
 describe('the wins of 8.5g still hold', () => {
@@ -168,7 +168,7 @@ describe('the wins of 8.5g still hold', () => {
     const arrow = (await composed(stepNamed('mst_aldol-base-1'))).out.arrows[0] as CurvedArrow;
     console.log(`aldol step 1 hydroxide arrow: ${dist(arrow.start, arrow.end).toFixed(1)} units`);
     expect(dist(arrow.start, arrow.end)).toBeLessThanOrEqual(75);
-  }, 60_000);
+  });
 
   it('SN2: the attack comes in at 150 degrees or more from the leaving group', async () => {
     const { out, atoms } = await composed(stepNamed('mst_sn2-concerted-1'));
@@ -176,7 +176,7 @@ describe('the wins of 8.5g still hold', () => {
     const angle = turnedBy(direction(carbon, (out.arrows[0] as CurvedArrow).start), direction(carbon, atoms.get(3) as Point));
     console.log(`SN2 attack to leaving group: ${angle.toFixed(1)} degrees`);
     expect(angle).toBeGreaterThanOrEqual(150);
-  }, 60_000);
+  });
 });
 
 describe('arrows keep off their own molecules (A4)', () => {
@@ -184,7 +184,7 @@ describe('arrows keep off their own molecules (A4)', () => {
     const { lines, arrows } = await obstacles(stepNamed('mst_sn2-concerted-1'));
     const tip = (arrows[0] as CurvedArrow).head.tip;
     expect(Math.min(...lines.map((line) => toSegment(tip, line)))).toBeGreaterThanOrEqual(3);
-  }, 60_000);
+  });
 
   // step 8.7b B1: an arrowhead that ends on an atom keeps the gap (3 units; the head stroke and a bond stroke are 2 wide) with its WHOLE head
   it('a head that ends on an atom (a formed bond ends on its atom too) keeps the gap from every bond line', async () => {
@@ -207,7 +207,7 @@ describe('arrows keep off their own molecules (A4)', () => {
     }
     expect(checked).toBeGreaterThanOrEqual(2);
     expect(close).toEqual([]);
-  }, 60_000);
+  });
 
   // step 8.7b B3: a lone pair beside a minus sign keeps 2 px of air at the mechanism standard (a dot is 1.9 units in radius)
   it('lone-pair dots keep at least 2 px from a minus sign', async () => {
@@ -232,7 +232,7 @@ describe('arrows keep off their own molecules (A4)', () => {
     console.log(`${mode} smallest gap, lone-pair dot to minus sign: ${smallest.toFixed(2)} units, ${((smallest * SIZE_RULES.mechanism.standard) / FIXED_SCALE_BOND_UNITS).toFixed(2)} px`);
     expect(checked, 'some dots do sit beside a minus').toBeGreaterThan(0);
     expect(close).toEqual([]);
-  }, 60_000);
+  });
 
   it('there are the demo steps to check', () => {
     expect(drawnSteps.length).toBeGreaterThanOrEqual(7);
@@ -263,7 +263,7 @@ describe('arrows keep off their own molecules (A4)', () => {
         if (near < -1) problems.push(`arrow ${k + 1}: the head is past atom ${target.atom}, on the far side of it`);
       });
       expect(problems).toEqual([]);
-    }, 60_000);
+    });
   }
 });
 
@@ -280,13 +280,13 @@ describe('the written order and the picture just seen (8.5h B2)', () => {
 
   it('aldol step 2 shows enolate + ethanal, as written', async () => {
     expect(await writtenIndexes(stepNamed('mst_aldol-base-2'))).toEqual([0, 1]);
-  }, 60_000);
+  });
 
   for (const { id, step } of drawnSteps) {
     it(`${id}: the species of the before side stay in the written order`, async () => {
       const order = await writtenIndexes(step);
       expect(order).toEqual([...order].sort((a, b) => a - b));
-    }, 60_000);
+    });
   }
 
   it('aldol step 3: the alkoxide is turned like the product of step 2', async () => {
@@ -301,6 +301,6 @@ describe('the written order and the picture just seen (8.5h B2)', () => {
     });
     console.log(`${mode} aldol step 3 alkoxide against the product of step 2: ${worst.toFixed(1)} degrees at most`);
     expect(worst).toBeLessThanOrEqual(30.5);
-  }, 60_000);
+  });
 });
 });

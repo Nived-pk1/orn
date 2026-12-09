@@ -20,7 +20,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 const numbers = (d: string): Point[] => {
   const n = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
@@ -104,5 +104,5 @@ describe('bond lines end clear of subscripted labels (real RDKit)', () => {
     const step = await svgOf({ format: 'smiles', value: '[CH2:1]=[CH2:2]' }, 'condensed', SIZE_RULES.mechanism.standard, true);
     expect(step).toBeDefined();
     expect(intrusions(step as string)).toEqual([]);
-  }, 60_000);
+  });
 });

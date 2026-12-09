@@ -71,7 +71,7 @@ describe('valid layouts, all three algorithms', () => {
       const req = randomRequest({ nodes, edges, seed: 5, selfLoops: 5, parallel: 10, algorithm });
       expect(layoutProblems(req, await run(req)), algorithm).toEqual([]);
     }
-  }, 60_000);
+  });
 
   it('radial and stress spread overlapping results (their rings and edge lengths ignore node sizes) and say so; layered never needs it', async () => {
     const req = randomRequest({ nodes: 60, edges: 120, seed: 8, algorithm: 'radial' });
@@ -239,7 +239,7 @@ describe('determinism: the same request gives byte-identical positions and route
       }),
       { numRuns: 60 },
     );
-  }, 120_000);
+  });
 
   it('the fallback: the same, and always valid, whatever the algorithm asked for', async () => {
     await fc.assert(

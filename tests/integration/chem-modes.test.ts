@@ -15,7 +15,7 @@ beforeAll(async () => {
   const module = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => module });
   await toolkit.ready();
-}, 60_000);
+});
 
 const draw = async (value: string, mode: DepictionOptions['mode']): Promise<string> => {
   const out = await toolkit.depict(smiles(value), { width: 300, height: 200, showAtomMaps: false, ...(mode === undefined ? {} : { mode }) });

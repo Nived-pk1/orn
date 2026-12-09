@@ -4,7 +4,7 @@
  * ADV-027 (the scene part) and ADV-033 (hostile names) run on the demo.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createDefaultProjectionRegistry, navigatorProjection, UNCLASSIFIED_HUB_ID, type Projection, type ProjectionRequest } from '@/core/graph';
 import { documentToState } from '@/core/dataset';
 import { indexEngine } from '@/core/indexes';
@@ -16,9 +16,8 @@ import { GENERATOR_SHAPES, generateTier, type GeneratorShape } from '@/test-supp
 import { contextOf, requestOf } from '@/test-support/graph-state';
 import { withNavigatorAnchors } from '@/test-support/perf-kit';
 import { pipe, portsOf, type Piped } from '@/test-support/scene-kit';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const demoParsed = documentToState(buildDemoDocument());
 if (!demoParsed.ok) throw new Error('the demo does not parse');

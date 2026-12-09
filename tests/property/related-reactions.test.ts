@@ -4,15 +4,14 @@
  * "leads on to" group's STATED entries equal an oracle read straight from the state (a reaction that takes a product of this one,
  * by-products left out, as a reactant by the same species or class).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { MAX_GROUP_ITEMS, RELATED_GROUP_KEYS, relatedReactionsOf } from '@/core/graph';
 import type { Reaction } from '@/core/schema';
 import { frozenStateOf, smallParamsArb } from '@/test-support/arbitraries';
 import { contextOf } from '@/test-support/graph-state';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 describe('relatedReactionsOf', () => {
   it('is ordered, deterministic, bounded and duplicate-free, and its stated leads-on entries match the oracle', () => {

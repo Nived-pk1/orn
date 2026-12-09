@@ -10,7 +10,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 const SPECIES: readonly [string, readonly number[]][] = [
   ['[OH-:1]', [1]],
@@ -29,5 +29,5 @@ describe('atom positions with labels set apart from the bond (8.5e)', () => {
       if (!out.ok) throw new Error(`${smiles}: ${out.error}`);
       expect((out.depiction.atoms ?? []).map((a) => a.map).sort(), `${smiles} at bondPx ${bondPx}`).toEqual([...maps].sort());
     }
-  }, 30_000);
+  });
 });

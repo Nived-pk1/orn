@@ -54,7 +54,7 @@ const reviewOf = (app: ReturnType<typeof open>['app'], id: string): Rev['review'
 describe('the Review page in Studio', () => {
   it('verifies two records in bulk with the injected clock, in ONE step; Undo brings them back', async () => {
     const { app, ids } = open(() => ({}));
-    const region = await k.screen.findByRole('region', { name: 'Review' }, { timeout: 10_000 });
+    const region = await k.screen.findByRole('region', { name: 'Review' });
     expect(await k.within(region).findByText('3 records to review')).toBeTruthy();
     const boxes = k.within(region).getAllByRole('checkbox').filter((box) => (box.getAttribute('aria-label') ?? '').startsWith('Select '));
     k.fireEvent.click(boxes[0] as HTMLElement);
@@ -71,7 +71,7 @@ describe('the Review page in Studio', () => {
 
   it('a record with an ERROR is refused in words; one with a warning asks first; nothing changes before Mark verified', async () => {
     const { app, ids } = open(() => ({ error: 'The formula does not match the structure', warning: 'The charge looks unusual' }));
-    const region = await k.screen.findByRole('region', { name: 'Review' }, { timeout: 10_000 });
+    const region = await k.screen.findByRole('region', { name: 'Review' });
     await k.within(region).findByText('3 records to review');
     k.fireEvent.click(k.within(region).getByRole('button', { name: 'Select all shown' }));
     k.fireEvent.click(k.within(region).getByRole('button', { name: 'Mark verified (3)' }));

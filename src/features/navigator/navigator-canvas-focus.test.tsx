@@ -39,7 +39,7 @@ async function show() {
       <NavigatorCanvas />
     </NavigatorProvider>,
   );
-  const drawing = await screen.findByRole('group', { name: NAVIGATOR }, { timeout: 20_000 });
+  const drawing = await screen.findByRole('group', { name: NAVIGATOR });
   // the toolbar and the overlays inside the map are lazy chunks (step 8.3b, Part 0.1)
   await screen.findByRole('combobox', { name: 'Chapter' });
   await vi_waitFor(() => expect(document.querySelector('[data-map-corner]')).not.toBeNull());
@@ -138,5 +138,5 @@ describe('the map with a focus', () => {
 
 async function vi_waitFor(check: () => void): Promise<void> {
   const { waitFor } = await import('@testing-library/react');
-  await waitFor(check, { timeout: 20_000 });
+  await waitFor(check);
 }

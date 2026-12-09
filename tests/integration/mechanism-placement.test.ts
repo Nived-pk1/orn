@@ -19,7 +19,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 const OPTIONS = { width: 120, height: 80, showAtomMaps: false, fixedScale: true, atomPositions: true } as const;
 function portWith(asked: { value: string; turn: number }[] = []): StepDrawingPort {
@@ -139,7 +139,7 @@ describe('the demo steps are placed as a textbook places them', () => {
     expect(angle).toBeGreaterThanOrEqual(150);
     // the wedged reactant and product are never asked for mirrored
     for (const call of asked.filter((c) => c.value.includes('@'))) expect(call.turn).toBeLessThan(12);
-  }, 60_000);
+  });
 
   it('aldol step 1: the hydroxide arrow is at least 30 % shorter than in the unturned layout', async () => {
     const s = stepOf('mec_aldol-ethanal', 0);
@@ -148,12 +148,12 @@ describe('the demo steps are placed as a textbook places them', () => {
     const now = arrowChord(compose(s, loaded), 0);
     console.log(`aldol step 1 hydroxide arrow, drawing units: ${was.toFixed(1)} -> ${now.toFixed(1)}`);
     expect(now).toBeLessThanOrEqual(0.7 * was);
-  }, 60_000);
+  });
 
   it('the same step gives the same picture twice', async () => {
     const s = stepOf('mec_aldol-ethanal', 1);
     expect(compose(s, await load(s))).toEqual(compose(s, await load(s)));
-  }, 60_000);
+  });
 });
 
 describe('weights and marks (G2)', () => {

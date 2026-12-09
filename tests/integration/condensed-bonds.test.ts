@@ -18,7 +18,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 /** The visible length, in px as shown at `bondPx` per standard bond, of every bond between two labels. */
 async function shown(structure: StructureRep, bondPx: number, positions = false): Promise<number[]> {
@@ -65,7 +65,7 @@ describe('Condensed bonds between two labels (real RDKit, family standard)', () 
       if (least < VISIBLE_PX) short.push(`${least.toFixed(1)} ${structure.value}`);
     }
     expect(short).toEqual([]);
-  }, 60_000);
+  });
   it('the species of every demo mechanism step with movements, at the mechanism standard with atom positions', async () => {
     type Step = { species: { structure?: StructureRep }[]; electronMovements?: unknown[] };
     type Mechanism = { variants: { steps: Step[] }[]; record?: Mechanism };
@@ -74,5 +74,5 @@ describe('Condensed bonds between two labels (real RDKit, family standard)', () 
     const lengths = (await Promise.all(steps.flatMap((s) => s.species.flatMap((x) => (x.structure === undefined ? [] : [shown(x.structure, SIZE_RULES.mechanism.standard, true)]))))).flat();
     expect(lengths.length).toBeGreaterThan(0);
     expect(Math.min(...lengths)).toBeGreaterThanOrEqual(VISIBLE_PX);
-  }, 60_000);
+  });
 });

@@ -5,7 +5,7 @@
  * vacuous: commands that touch a listed kind do change it sometimes, and a mutation that drops a kind from the
  * list is caught (the test names the kind it would have missed).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { navigatorProjection, sameProjection, UNCLASSIFIED_HUB_ID, type Projection, type ProjectionRequest } from '@/core/graph';
 import { indexEngine, type ReadonlyIndexes } from '@/core/indexes';
@@ -15,9 +15,8 @@ import { frozenStateOf, intentArb, smallParamsArb, resolveIntent, type Intent } 
 import { contextOf, requestOf } from '@/test-support/graph-state';
 import { loadFixtureState } from '@/test-support/state-fixture';
 import { withNavigatorAnchors } from '@/test-support/perf-kit';
-import { freshStore, PARAMS, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 const READS = new Set<RecordKind>(navigatorProjection.readsKinds);
 const OUTSIDE = RECORD_KINDS.filter((kind) => !READS.has(kind));

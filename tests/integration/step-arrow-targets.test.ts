@@ -21,7 +21,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 const port: StepDrawingPort = {
   async depict(structure: StructureRep, positions: boolean, turn?: number) {
@@ -131,7 +131,7 @@ describe('every arrow of the demo steps ends on its target (real RDKit)', () => 
         expect(others.length, `${step.id} movement ${k + 1}: the new bond ${key} has exactly one atom the arrow does not start from`).toBe(1);
         assertOnAtom(others[0] as number);
       });
-    }, 30_000);
+    });
   }
 });
 

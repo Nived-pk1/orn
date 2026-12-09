@@ -4,7 +4,7 @@
  * P-08 undo^n / redo^n restore exact states (INV-27). docs/TEST_STRATEGY.md §4.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { referenceEngine } from '@/core/references';
 import { coreIndexEngine } from '@/core/indexes/engine';
 import { indexEngine } from '@/core/indexes/full';
@@ -22,11 +22,10 @@ import {
   type Intent,
 } from '@/test-support/arbitraries';
 import { recordIn, testContext } from '@/test-support/command-kit';
-import { allRecords, bytesOf, danglingReferences, errorFindings, freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { allRecords, bytesOf, danglingReferences, errorFindings, freshStore, PARAMS, runIntents } from './harness';
 
 const deletes = (n: number): Intent[] => Array.from({ length: n }, (_, i) => ({ op: 'delete_cascade', a: i * 7 + 1, b: i * 13 + 5, c: 0 }));
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 describe('P-04 apply_cascade leaves no dangling reference', () => {
   it('after every committed delete, and the oracle agrees with the validator', () => {

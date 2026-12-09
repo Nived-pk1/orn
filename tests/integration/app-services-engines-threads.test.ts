@@ -11,6 +11,7 @@ import { testEnv, worldHolding, type World } from '@/test-support/app-env-kit';
 import { request } from '@/test-support/layout-kit';
 import { freshDb } from '@/test-support/persistence-kit';
 import { spawnChemWorker, spawnComputeWorker, spawnLayoutWorker, spawnSearchWorker } from '@/test-support/rpc-node-port';
+import { HANG_GUARD_WAIT } from '@/test-support/hang-guard';
 
 const THREAD_TEST_TIMEOUT_MS = 90_000;
 const booter = createBooter();
@@ -74,7 +75,7 @@ describe('the engines over real threads', () => {
     await services.dispose();
 
     const second = await bootReal(world);
-    await vi.waitFor(() => expect(second.services.status.get().search.loadedFrom).toBe('warm_cache'), { timeout: 15_000 });
+    await vi.waitFor(() => expect(second.services.status.get().search.loadedFrom).toBe('warm_cache'), HANG_GUARD_WAIT);
     expect(second.services.searchSync()?.stats()).toMatchObject({ loads: 0, adopts: 1 });
     expect(second.made).toEqual({ compute: 1, chem: 0, layout: 0, search: 1 });
     const again = await second.services.search.search('palette', { text: 'ethanol', limit: 5 });

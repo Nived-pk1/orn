@@ -3,12 +3,12 @@
  * command sequences. The IndexedDB variant (save → load with fake-indexeddb) belongs to step 3.5.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { documentToState, stateToDocument } from '@/core/dataset';
 import type { CanonicalState } from '@/core/schema';
 import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitraries';
 import { loadFixtureState } from '@/test-support/state-fixture';
-import { freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS, runIntents } from './harness';
 
 const OPTIONS = { exportedAt: '2026-09-21T00:00:00.000Z', exportScope: 'full', generator: { app: 'property', version: '0' } } as const;
 
@@ -18,7 +18,6 @@ function expectRoundTrip(state: CanonicalState): void {
   expect(back.state).toEqual(state);
 }
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 describe('P-01 state → document → state (in-memory variant)', () => {
   it('holds for both schema fixtures', () => {

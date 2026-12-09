@@ -19,7 +19,7 @@ beforeAll(async () => {
   const shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 const port: StepDrawingPort = {
   async depict(structure: StructureRep, positions: boolean) {
@@ -105,7 +105,7 @@ describe('no dot and no arrow covers a label glyph in any demo step (real RDKit)
         for (const g of glyphsOf(part.svg ?? '')) glyphs.push({ x0: g.x0 + at.x, x1: g.x1 + at.x, y0: g.y0 + at.y, y1: g.y1 + at.y });
       });
       expect(problems(composed.arrows, glyphs, step.id)).toEqual([]);
-    }, 30_000);
+    });
   }
 });
 

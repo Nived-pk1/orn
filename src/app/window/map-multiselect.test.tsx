@@ -149,7 +149,7 @@ describe('Studio: bulk actions on the reactions of the selection', () => {
     k.tap(arrow(k, /^Alcohols to Aldehydes, 2 reactions \(\+ 1 example\)/), { shift: true });
     const n = Number(/\((\d+)\)/.exec(k.screen.getByRole('button', { name: /^Delete \(\d+\)$/ }).textContent ?? '')?.[1]);
     k.fireEvent.click(k.screen.getByRole('button', { name: /^Delete \(\d+\)$/ }));
-    const dialog = await k.screen.findByRole('dialog', { name: `Delete ${n} records?` }, { timeout: 10_000 });
+    const dialog = await k.screen.findByRole('dialog', { name: `Delete ${n} records?` });
     expect(k.within(dialog).getByRole('list', { name: 'Records to delete' }).querySelectorAll('li')).toHaveLength(n);
     expect(k.within(dialog).getByRole('list', { name: 'Blocks the delete' }).textContent).toMatch(/route/);
     expect(k.within(dialog).getByRole('button', { name: 'Delete' }).getAttribute('aria-disabled')).toBe('true');
@@ -168,7 +168,7 @@ describe('Studio: bulk actions on the reactions of the selection', () => {
     const n = Number(/\((\d+)\)/.exec(go.textContent ?? '')?.[1]);
     const before = Object.keys(app.store.getState().records.reaction).length;
     k.fireEvent.click(go);
-    const dialog = await k.screen.findByRole('dialog', { name: `Delete ${n} records?` }, { timeout: 10_000 });
+    const dialog = await k.screen.findByRole('dialog', { name: `Delete ${n} records?` });
     expect(dialog.textContent).toContain('One Undo brings everything back');
     k.fireEvent.click(k.within(dialog).getByRole('button', { name: 'Delete' }));
     expect(Object.keys(app.store.getState().records.reaction)).toHaveLength(before - n);

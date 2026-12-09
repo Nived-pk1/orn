@@ -9,7 +9,7 @@
  * Every ChangeSet the replica receives has been through `structuredClone`, as it would through a worker boundary.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { CommitResult } from '@/core/commands';
 import type { CanonicalState } from '@/core/schema';
 import { frozenStateOf, intentsArb, resolveIntent, smallParamsArb, type Intent } from '@/test-support/arbitraries';
@@ -19,10 +19,9 @@ import { createReplica } from '@/workers/compute/replica';
 import { expectFindingsEqualFull, expectReplicaEqualsStore, followingReplica, loadedReplica, sortedFindings } from '@/test-support/replica-kit';
 import { ADV_012, EDITS, LIKE_WATER, classHubOf, hubOf, stateOf, type Ctx } from '@/test-support/scope-edits';
 import { commit } from '@/test-support/state-fixture';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
 // A resource limit, not an assertion: index and finding comparisons after every step of a walk (see validation-scope.test.ts).
-vi.setConfig({ testTimeout: Math.max(TIMEOUT_MS, 120_000) });
 
 const okOf = (result: CommitResult | null | undefined): boolean => result?.ok === true;
 

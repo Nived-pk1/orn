@@ -5,7 +5,7 @@
  * the limits (nodes, edges), that `hidden` on the nodes adds up to the hidden candidates, and that a bundle never
  * claims fewer arrows than it draws.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { navigatorProjection, UNCLASSIFIED_HUB_ID, type Projection, type ProjectionRequest } from '@/core/graph';
 import { mainProducts, primarySubstrate, reactionFilter } from '@/core/graph/navigator/select';
@@ -13,9 +13,8 @@ import type { CanonicalState } from '@/core/schema';
 import { frozenStateOf, smallParamsArb } from '@/test-support/arbitraries';
 import { contextOf, requestOf } from '@/test-support/graph-state';
 import { withNavigatorAnchors } from '@/test-support/perf-kit';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 /** The candidates (reaction, outcome, main product) that pass the filters: an independent scan of the reactions. */
 function filteredCandidates(state: CanonicalState, request: ProjectionRequest): number {

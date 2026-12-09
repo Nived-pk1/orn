@@ -17,7 +17,7 @@ beforeAll(async () => {
   shared = await loadRdkit();
   toolkit = createRdkitToolkit({ load: async () => shared });
   await toolkit.ready();
-}, 60_000);
+});
 
 interface Drawn {
   readonly cls: string;

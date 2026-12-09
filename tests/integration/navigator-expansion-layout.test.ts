@@ -60,5 +60,5 @@ describe('the demo overview, real ELK in process', () => {
     }
     expect(settledAt).toBeGreaterThan(0);
     model.stop();
-  }, 60_000);
+  });
 });

@@ -6,7 +6,7 @@
  */
 import { CURRENT_SCHEMA_VERSION } from '@/core/schema';
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { documentToState } from '@/core/dataset';
 import type { CanonicalState } from '@/core/schema';
 import { frozenStateOf, intentsArb, smallParamsArb } from '@/test-support/arbitraries';
@@ -14,9 +14,8 @@ import { buildDemoDocument } from '@/test-support/demo';
 import { GENERATOR_SHAPES, generateTier } from '@/test-support/generator';
 import { freshAdapter, loadState, reopen, seedChangeSet, type TestAdapter } from '@/test-support/persistence-kit';
 import { loadFixtureState } from '@/test-support/state-fixture';
-import { freshStore, PARAMS, runIntents, TIMEOUT_MS } from './harness';
+import { freshStore, PARAMS, runIntents } from './harness';
 
-vi.setConfig({ testTimeout: TIMEOUT_MS });
 
 /** Saves `state` into an empty database at `revision`, then reopens the database as a new page would. */
 async function saveAndReload(state: CanonicalState, revision = 1): Promise<{ loaded: Awaited<ReturnType<typeof loadState>>; saved: TestAdapter }> {
@@ -53,7 +52,7 @@ describe('P-01 save → load (IndexedDB variant)', () => {
     const parsed = documentToState(generateTier('initial', 'dense', 42));
     if (!parsed.ok) throw new Error('duplicate IDs');
     await expectRoundTrip(parsed.state);
-  }, 60_000);
+  });
 
   it('holds for small generated datasets of every shape', async () => {
     await fc.assert(fc.asyncProperty(smallParamsArb, async (params) => expectRoundTrip(frozenStateOf(params))), PARAMS);

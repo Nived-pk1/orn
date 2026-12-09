@@ -7,13 +7,12 @@
  * are raw recipes, so hub deletions leave dangling references and other invalid states, on purpose.
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ADV_012, EDITS, LIKE_WATER, classHubOf, hubOf, stateOf, type Ctx } from '@/test-support/scope-edits';
 import { IncrementalRun } from '@/test-support/scope-walk';
-import { PARAMS, TIMEOUT_MS } from './harness';
+import { PARAMS } from './harness';
 
 // A resource limit, not an assertion: the hub walks took longer than 30 s once under v8 coverage (step 3.3).
-vi.setConfig({ testTimeout: Math.max(TIMEOUT_MS, 120_000) });
 
 
 describe('P-11 incremental validation equals full validation on high-referrer hubs (ADR-031)', () => {

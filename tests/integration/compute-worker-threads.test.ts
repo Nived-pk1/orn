@@ -78,7 +78,7 @@ describe('the compute worker in a real thread', () => {
     expect(routes.ok && routes.value.ok && routes.value.result).toEqual(searchRoutes(contextOf(store.getState()), ROUTE));
     const stale = await sync.client.validateAll({ revision: revision + 1 });
     expect(stale.ok && stale.value).toEqual({ ok: false, code: 'REPLICA_STALE', have: revision });
-  }, 60_000);
+  });
 
   it('a crash under an idempotent call: restart, the hook reloads the replica, the call is retried once and answers', async () => {
     const store = demoStore();
@@ -97,7 +97,7 @@ describe('the compute worker in a real thread', () => {
     await sync.settled();
     const again = await sync.client.validateAll({ revision: store.getRevision() });
     expect(again.ok && again.value.ok && sortedFindings(again.value.findings)).toEqual(sortedFindings(store.findings.all()));
-  }, 60_000);
+  });
 
   it('a crash under applyChanges: the replica is reloaded from the store, the apply is not repeated, following goes on', async () => {
     const store = demoStore();
@@ -112,5 +112,5 @@ describe('the compute worker in a real thread', () => {
     expect(events.filter((event) => event.type === 'replica_status').map((event) => (event as { status: string }).status)).toEqual(['reloading', 'in_sync', 'reloading', 'in_sync']);
     const findings = await sync.client.validateAll({ revision: 2 });
     expect(findings.ok && findings.value.ok && sortedFindings(findings.value.findings)).toEqual(sortedFindings(store.findings.all()));
-  }, 60_000);
+  });
 });

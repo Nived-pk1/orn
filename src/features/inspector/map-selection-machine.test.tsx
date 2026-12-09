@@ -173,7 +173,7 @@ describe('the map selection state machine (pure answer)', () => {
     } catch (error) {
       throw new Error(`state machine failed at ${failing}: ${error instanceof Error ? error.message : String(error)}`);
     }
-  }, 120_000);
+  });
 });
 
 const domSubject = (): Subject => {
@@ -213,5 +213,5 @@ describe.each([
         expect(same, `${failing}: expected ${expected}, the DOM shows ${shown}`).toBe(true);
       }
     }
-  }, 180_000);
+  });
 });
