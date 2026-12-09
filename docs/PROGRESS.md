@@ -7845,3 +7845,6 @@ Sections 0-4 of the close prompt are done and committed on `wip/9.3-step3-2026-1
 - Run A (719 s, normal speed): 1 failure of 9,541, the S7 publish-gate test, `Test timed out in 5000ms` (5,281 ms). Alone the test takes 2.15 s and the file passes (three runs).
 - Run B (1,072 s, slow: the throttled-machine signature, [[node-power-throttling]]): 3 failures, all `Test timed out in 5000ms` in unrelated UI tests (`review-grouping.test.tsx` "Clear all filters...", `exam-window.test.tsx`, `phone-reactions-window.test.tsx`).
 - The earlier second run of the day was green (909 files, 9,539 tests, 720 s). No timeout, threshold, retry or skip was changed. Merge and deploy wait for a green run with the terminal window in front.
+
+## Step 9.3, design step 3: reviewer answers (2026-12-09, after the paused close)
+(1) The `ORN_E4` skip in `tests/integration/family-patterns-report.test.ts` is accepted: it is an opt-in report, not a skipped correctness test. (2) S7 (the publish-gate test) is NOT split: it is a hang guard, and the load-proof work covers it.
