@@ -32,7 +32,7 @@ export function RoutePanel(props: {
       <h3 id="route-heading" className={styles.sectionTitle}>
         Find a route
       </h3>
-      <SubstanceSearch label="Start from (optional)" hitName={(title) => `Start from ${title}`} ports={props.ports} skip={chosen} onPick={(ref) => ref.kind !== 'reaction' && (ref.kind === 'species' || ref.kind === 'class') && store.getState().addStart({ kind: ref.kind, id: ref.id })} />
+      <SubstanceSearch reagents label="Start from (optional)" hitName={(title) => `Start from ${title}`} ports={props.ports} skip={chosen} onPick={(ref) => (ref.kind === 'species' || ref.kind === 'class' || ref.kind === 'reagent') && store.getState().addStart({ kind: ref.kind, id: ref.id })} />
       {startFrom.length === 0 ? null : (
         <ul className={styles.chips} aria-label="Starting materials">
           {startFrom.map((one) => {
@@ -48,6 +48,7 @@ export function RoutePanel(props: {
           })}
         </ul>
       )}
+      {onlyListed || !startFrom.some((one) => one.kind === 'reagent') ? null : <p className={styles.muted}>Reagents count only with "Only the listed starting materials" ticked.</p>}
       <div className={styles.options}>
         <label className={styles.field}>
           <span>Up to</span>

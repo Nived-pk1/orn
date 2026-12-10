@@ -85,12 +85,13 @@ export const routeSizeWords = (stepCount: number, startName: string | undefined)
 
 /**
  * Study's closed line over the routes nothing has checked. Step 9.3d: when it holds EVERY route it says why the list looks empty; a bare
- * count is enough only when checked routes stand above it. `start`: the chosen starting compounds in words, if any.
+ * count is enough only when checked routes stand above it. `start`: the chosen starting compounds in words, if any. Step 9.3e says the same
+ * of the general reactions of a compound's families.
  */
-export function foldedRoutesWords(folded: number, listed: number, start: string | undefined): string {
+export function foldedRoutesWords(folded: number, listed: number, start: string | undefined, noun: 'route' | 'reaction' = 'route'): string {
   if (listed > 0) return `Not checked for this compound (${folded})`;
-  const lead = folded === 1 ? 'This route is not' : 'None of these routes is';
-  return `${lead} checked${start === undefined ? '' : ` for ${start}`} yet. Show ${folded === 1 ? '1 unchecked route' : `${folded} unchecked routes`}`;
+  const lead = folded === 1 ? `This ${noun} is not` : `None of these ${noun}s is`;
+  return `${lead} checked${start === undefined ? '' : ` for ${start}`} yet. Show ${folded === 1 ? `1 unchecked ${noun}` : `${folded} unchecked ${noun}s`}`;
 }
 
 const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);

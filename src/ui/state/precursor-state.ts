@@ -14,6 +14,12 @@ export interface SubstanceChoice {
   readonly id: string;
 }
 
+/** What can be listed to start from: a compound or family, or (step 9.3e) a reagent that is at hand. */
+export interface StartChoice {
+  readonly kind: SubstanceKind | 'reagent';
+  readonly id: string;
+}
+
 export const MIN_PRECURSOR_STEPS = 1;
 /** The engine's default (`DEFAULT_ROUTE_MAX_STEPS`, asserted equal in the feature's model test) and the most the view allows. */
 export const DEFAULT_PRECURSOR_STEPS = 5;
@@ -24,13 +30,13 @@ type Choices = Partial<Pick<PrecursorsState, 'target' | 'startFrom' | 'maxSteps'
 
 export interface PrecursorsState {
   readonly target: SubstanceChoice | null;
-  readonly startFrom: readonly SubstanceChoice[];
+  readonly startFrom: readonly StartChoice[];
   readonly maxSteps: number;
   readonly onlyListed: boolean;
   readonly onlyInScope: boolean;
   readonly searched: boolean;
   setTarget(target: SubstanceChoice | null): void;
-  addStart(choice: SubstanceChoice): void;
+  addStart(choice: StartChoice): void;
   removeStart(id: string): void;
   setMaxSteps(steps: number): void;
   setOnlyListed(on: boolean): void;
@@ -73,7 +79,7 @@ export function createPrecursorsStore(initial: Choices = {}): PrecursorsStore {
 
 export interface ParsedPrecursors {
   readonly target: SubstanceChoice | null;
-  readonly startFrom: readonly SubstanceChoice[];
+  readonly startFrom: readonly StartChoice[];
   readonly maxSteps: number;
   readonly onlyListed: boolean;
   readonly onlyInScope: boolean;
@@ -82,8 +88,8 @@ export interface ParsedPrecursors {
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
-const choiceOf = (value: unknown): SubstanceChoice | undefined =>
-  isRecord(value) && (value.kind === 'species' || value.kind === 'class') && typeof value.id === 'string' && value.id !== '' && value.id.length <= MAX_ID_LENGTH ? { kind: value.kind, id: value.id } : undefined;
+const choiceOf = (value: unknown, reagent?: boolean): StartChoice | undefined =>
+  isRecord(value) && (value.kind === 'species' || value.kind === 'class' || (reagent && value.kind === 'reagent')) && typeof value.id === 'string' && value.id !== '' && value.id.length <= MAX_ID_LENGTH ? { kind: value.kind, id: value.id } : undefined;
 
 export function parsePrecursors(raw: unknown): ParsedPrecursors {
   const defaults: ParsedPrecursors = { target: null, startFrom: [], maxSteps: DEFAULT_PRECURSOR_STEPS, onlyListed: false, onlyInScope: false, searched: false, damaged: [] };
@@ -94,12 +100,12 @@ export function parsePrecursors(raw: unknown): ParsedPrecursors {
   if (raw.target !== undefined && raw.target !== null) {
     const choice = choiceOf(raw.target);
     if (choice === undefined) damaged.push('precursors.target');
-    else target = choice;
+    else target = choice as SubstanceChoice;
   }
-  let startFrom: SubstanceChoice[] = [];
+  let startFrom: StartChoice[] = [];
   if (raw.startFrom !== undefined) {
-    const list = Array.isArray(raw.startFrom) && raw.startFrom.length <= MAX_START ? raw.startFrom.map(choiceOf) : undefined;
-    if (list !== undefined && list.every((one): one is SubstanceChoice => one !== undefined)) startFrom = list;
+    const list = Array.isArray(raw.startFrom) && raw.startFrom.length <= MAX_START ? raw.startFrom.map((one) => choiceOf(one, true)) : undefined;
+    if (list !== undefined && list.every((one): one is StartChoice => one !== undefined)) startFrom = list;
     else damaged.push('precursors.startFrom');
   }
   let maxSteps = DEFAULT_PRECURSOR_STEPS;

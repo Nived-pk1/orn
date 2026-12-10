@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import type { RecordRef } from '@/core/schema';
 import { compactEquationOf, directStepLines, exampleLookupOf, foldExamples, quietGroups, reactionCard, type DirectPrecursors, type ProjectionContext } from '@/core/graph';
-import type { ExplorerView, SubstanceChoice } from '@/ui/state';
+import type { ExplorerView, StartChoice } from '@/ui/state';
 import { useStudyChrome } from '@/ui/study-chrome';
 import type { PrecursorPorts } from './contracts';
 import styles from './precursors-view.module.css';
@@ -41,7 +41,7 @@ export function DirectBlock(props: {
   readonly selected: string | null;
   readonly outsideNote: string | undefined;
   /** The chosen starting compounds: a general reaction says what the data knows about the first one in its family (step 9.3c). */
-  readonly startFrom?: readonly SubstanceChoice[];
+  readonly startFrom?: readonly StartChoice[];
 }) {
   const { ports, direct } = props;
   const { exclusiveWord } = useStudyChrome();

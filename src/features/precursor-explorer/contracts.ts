@@ -58,8 +58,8 @@ export interface PrecursorPorts {
     /** The selected reaction, as on the family page. */
     readonly family: FamilyStore;
   };
-  /** Species and classes whose names match the text (Study-safe: the search service). A newer ask supersedes an older one. */
-  searchSubstances(text: string): Promise<SubstanceSearchAnswer>;
+  /** Species and classes (and, asked for, reagents: step 9.3e) whose names match the text (Study-safe: the search service). A newer ask supersedes an older one. */
+  searchSubstances(text: string, options?: { readonly reagents: boolean }): Promise<SubstanceSearchAnswer>;
   /** Route search in the compute worker; cancellable by the signal. */
   findRoutes(query: RouteQuery, signal?: AbortSignal): Promise<RoutesAnswer>;
   /** Absent: nothing that needs a structure is checked. */

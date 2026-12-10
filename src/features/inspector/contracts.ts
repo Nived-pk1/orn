@@ -11,6 +11,7 @@ import type { StructureFactsPort } from '@/render/equation';
 import type { DepictionPort } from '@/render/svg';
 import type { ActiveExamStore, FamilyStore, InspectorStore, MapStore, PanelsStore, SelectionStore } from '@/ui/state';
 import type { SubjectStatus } from '@/workers/chem';
+import type { ChemFactsData } from '@/core/applicability';
 
 /** What an asset's bytes are, as an image address the page may use: a blob URL the caller must give back through `revoke`. */
 export type AssetImage = { readonly ok: true; readonly url: string } | { readonly ok: false; readonly reason: 'missing' | 'unavailable'; readonly message: string };
@@ -37,6 +38,8 @@ export interface InspectorPorts {
   readonly depictions?: DepictionPort;
   /** What the chem worker says about a structure (the textbook equation decides formula or drawing from it). Absent: the facts are unavailable. */
   readonly facts?: StructureFactsPort;
+  /** The chem worker's answers to the questions the dataset's rules ask, and what could not be checked, in words (step 9.3e, additive). Absent: nothing that needs a structure is checked. */
+  ruleFacts?(): Promise<{ readonly data: ChemFactsData; readonly notes: readonly string[] }>;
   /** Asset bytes (step 5.6b, additive). Absent: images are not shown and the view says so. The URL is made and revoked here, never by the view. */
   readonly assets?: {
     open(assetId: string, mediaType: string): Promise<AssetImage>;

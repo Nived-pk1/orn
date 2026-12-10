@@ -56,3 +56,11 @@ describe('parsePrecursors (tolerant)', () => {
     expect(parsePrecursors({ startFrom: many })).toMatchObject({ startFrom: [], damaged: ['precursors.startFrom'] });
   });
 });
+
+describe('step 9.3e: a reagent in the start list survives a reload', () => {
+  it('is kept in startFrom, and is never a target', () => {
+    const reagent = { kind: 'reagent', id: 'rgt_iodic-acid' };
+    expect(parsePrecursors({ startFrom: [reagent], onlyListed: true })).toMatchObject({ startFrom: [reagent], onlyListed: true, damaged: [] });
+    expect(parsePrecursors({ target: reagent })).toMatchObject({ target: null, damaged: ['precursors.target'] });
+  });
+});

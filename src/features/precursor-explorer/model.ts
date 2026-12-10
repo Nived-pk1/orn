@@ -22,18 +22,21 @@ import {
 import { primarySubstrateOf } from '@/core/indexes/navigator-rollup';
 import type { CanonicalState, Reaction, RecordRef, Route } from '@/core/schema';
 import { richTextPlain } from '@/core/text';
-import { DEFAULT_PRECURSOR_STEPS, type PrecursorsState, type SubstanceChoice } from '@/ui/state';
+import { DEFAULT_PRECURSOR_STEPS, type PrecursorsState, type StartChoice, type SubstanceChoice } from '@/ui/state';
 
 export type Choices = Pick<PrecursorsState, 'target' | 'startFrom' | 'maxSteps' | 'onlyListed' | 'onlyInScope'>;
+// `startFrom` may hold reagents (step 9.3e)
 
 /** The ask for the engine. The engine's own limits stay in force; "only the listed" needs a start-from, "only <exam>" excludes outside reactions. */
 export function queryOf(choices: Choices & { readonly target: SubstanceChoice }, outsideIds: readonly string[]): RouteQuery {
   const listed = choices.onlyListed && choices.startFrom.length > 0;
+  // step 9.3e: a listed reagent counts only under "only the listed"; without the box nothing changes
+  const startFrom = listed ? choices.startFrom : choices.startFrom.filter((one) => one.kind !== 'reagent');
   return {
     target: choices.target as RouteQuery['target'],
     maxSteps: choices.maxSteps,
     maxRoutes: DEFAULT_ROUTE_MAX_ROUTES,
-    ...(choices.startFrom.length === 0 ? {} : { startFrom: choices.startFrom as RouteQuery['startFrom'] }),
+    ...(startFrom.length === 0 ? {} : { startFrom: startFrom as RouteQuery['startFrom'] }),
     assumption: listed ? 'only_listed_inputs' : 'side_inputs_available',
     ...(choices.onlyInScope && outsideIds.length > 0 ? { excludeReactionIds: outsideIds as RouteQuery['excludeReactionIds'] } : {}),
     limits: DEFAULT_TRAVERSAL_LIMITS,
@@ -50,7 +53,7 @@ export function outsideReactionIds(state: CanonicalState, scopeOf: ProjectionCon
 
 /** The saved choices without the records that are gone; `dropped` says whether any went (the view tells the user once). */
 export function pruneChoices<T extends Pick<Choices, 'target' | 'startFrom'>>(choices: T, state: CanonicalState): { readonly dropped: boolean; readonly choices: T } {
-  const exists = (one: SubstanceChoice): boolean => (state.records[one.kind] as Readonly<Record<string, unknown>>)[one.id] !== undefined;
+  const exists = (one: StartChoice): boolean => (state.records[one.kind] as Readonly<Record<string, unknown>>)[one.id] !== undefined;
   const target = choices.target !== null && exists(choices.target) ? choices.target : null;
   const startFrom = choices.startFrom.filter(exists);
   const dropped = target !== choices.target || startFrom.length !== choices.startFrom.length;

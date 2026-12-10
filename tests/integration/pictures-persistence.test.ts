@@ -66,6 +66,8 @@ describe('a picture on a mechanism, with real storage', () => {
     const asset = assetsOf(services.store.getState()).find((a) => a.altText === 'Backside attack') as Asset;
     expect(services.assets.held(asset.sha256)).toBeDefined();
     const urls: string[] = [];
+    // step 9.3e: the inspector loads its image reader when first asked; load it while URL is still the real one
+    await import('@/app/window/inspector-lazy');
     vi.stubGlobal('URL', { createObjectURL: (blob: Blob) => (urls.push(String(blob.size)), 'blob:held/1'), revokeObjectURL: () => undefined });
     expect(await port.image(asset.id, 'image/png')).toEqual({ ok: true, url: 'blob:held/1' });
     const inspector = createInspectorPorts(services, { depictions: undefined, facts: undefined, timers: { after: () => () => undefined }, ui: {} } as never, {} as never, {} as never);

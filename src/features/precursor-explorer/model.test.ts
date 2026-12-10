@@ -154,3 +154,17 @@ describe('step 9.2 A1: limits never show a record ID', () => {
     expect(routeViewOf(found as never, lctx).steps[0]?.limitations).toBe('Alcoholic KOH gives the alkene instead (Dehydrohalogenation).');
   });
 });
+
+describe('step 9.3e: reagents in the start list', () => {
+  const start = [{ kind: 'species', id: 'spc_a' }, { kind: 'reagent', id: 'rgt_b' }] as const;
+  const base = { target: { kind: 'species', id: 'spc_t' }, startFrom: start, maxSteps: 2, onlyInScope: false } as const;
+  it('are sent only with the box ticked; without it nothing changes', () => {
+    expect(queryOf({ ...base, onlyListed: true }, []).startFrom).toEqual(start);
+    expect(queryOf({ ...base, onlyListed: false }, []).startFrom).toEqual([start[0]]);
+  });
+  it('a list of reagents alone, box off, is no start list at all', () => {
+    const query = queryOf({ ...base, startFrom: [start[1]], onlyListed: false }, []);
+    expect(query.startFrom).toBeUndefined();
+    expect(query.assumption).toBe('side_inputs_available');
+  });
+});

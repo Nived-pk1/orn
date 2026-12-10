@@ -12,9 +12,10 @@ import { createDescriber, createScopeOf, directPrecursors, droppedWords, noRoute
 import type { RecordRef } from '@/core/schema';
 import { LiveRegion } from '@/ui/primitives';
 import { StructuresChoice } from '@/ui/structures';
-import { asChoice, useScopeOnly, type SubstanceChoice } from '@/ui/state';
+import { asChoice, useScopeOnly, type StartChoice, type SubstanceChoice } from '@/ui/state';
 import type { PrecursorPorts } from './contracts';
 import { DirectBlock } from './direct-block';
+import { FamilyBlock } from './family-block';
 import { outsideReactionIds, pruneChoices, queryOf, routeViewOf, savedMatchOf, savedRoutesFor, type RouteView } from './model';
 import { FoundRoutes } from './found-routes';
 import { RouteCard } from './route-card';
@@ -32,7 +33,7 @@ type Outcome =
   | { readonly kind: 'none' }
   | { readonly kind: 'running' }
   | { readonly kind: 'failed'; readonly message: string }
-  | { readonly kind: 'done'; readonly result: RouteSearchResult; readonly targetName: string; readonly maxSteps: number; readonly startFrom: readonly SubstanceChoice[] };
+  | { readonly kind: 'done'; readonly result: RouteSearchResult; readonly targetName: string; readonly maxSteps: number; readonly startFrom: readonly StartChoice[] };
 
 const reactions = (n: number): string => (n === 1 ? '1 reaction' : `${n} reactions`);
 
@@ -162,7 +163,8 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     return {};
   };
   const found = outcome.kind === 'done' ? outcome.result.routes.map((route) => routeViewOf(route, ctx, outcome.startFrom)) : [];
-  const startName = outcome.kind === 'done' && outcome.startFrom.length > 0 ? outcome.startFrom.map((one) => nameOf(one.kind, one.id)).join(' or ') : undefined;
+  const startCompounds = outcome.kind === 'done' ? outcome.startFrom.filter((one) => one.kind !== 'reagent') : [];
+  const startName = startCompounds.length > 0 ? startCompounds.map((one) => nameOf(one.kind, one.id)).join(' or ') : undefined;
   const resultLine =
     outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeCountWords(outcome.result.routes.length)) : outcome.kind === 'failed' ? outcome.message : '';
   const line = resultLine !== '' ? resultLine : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;
@@ -209,6 +211,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
             </p>
           ))}
           <DirectBlock ports={ports} ctx={ctx} direct={direct} startFrom={startFrom} targetName={targetName} view={view} selected={selected} outsideNote={examName === undefined ? undefined : `outside ${examName}`} />
+          {ports.facts !== undefined && facts === undefined ? null : <FamilyBlock ctx={ctx} target={target} targetName={targetName} startFrom={startFrom} onSelect={ports.select} />}
           <RoutePanel ports={ports} store={store} nameOf={nameOf} hidden={only ? { count: hiddenCount, examName, onShow: () => ports.ui.exam.getState().setMode('everything') } : undefined} running={outcome.kind === 'running'} onSearch={search} onCancel={cancel} />
           {saved.length === 0 ? null : (
             <section className={styles.section} aria-label="Saved routes">

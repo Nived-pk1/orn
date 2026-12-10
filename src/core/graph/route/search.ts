@@ -23,7 +23,8 @@ const refKey = (ref: RecordRef): string => `${ref.kind}:${ref.id}`;
 
 /** Whether `ref` completes a route given `startFrom` ("any source" when undefined), and whether that hop was inferred by class membership (either direction). */
 function completes(ctx: ProjectionContext, ref: RecordRef, startFrom: readonly SubstanceRef[] | undefined): { readonly ok: boolean; readonly inferred: boolean } {
-  if (startFrom === undefined) return { ok: true, inferred: false };
+  // step 9.3e: a listed reagent is a supply, never a compound a route starts from
+  if (startFrom === undefined || startFrom.every((start) => start.kind === 'reagent')) return { ok: true, inferred: false };
   for (const start of startFrom) if (start.kind === ref.kind && start.id === ref.id) return { ok: true, inferred: false };
   for (const start of startFrom) {
     if (start.kind === 'class' && ref.kind === 'species' && ctx.indexes.speciesInClass(start.id, { transitive: true }).some((m) => m.id === ref.id)) {
@@ -43,9 +44,23 @@ export function chosenStartOf(ctx: ProjectionContext, carriedIn: RecordRef, star
   return (startFrom ?? []).find((start) => start.kind === 'species' && members.some((m) => m.id === start.id)) ?? carriedIn;
 }
 
+/**
+ * What each listed thing makes available: itself, and (step 9.3e) the other record of the same substance, a reagent and the compound it is
+ * (`speciesId`, data).
+ */
+function suppliesOf(ctx: ProjectionContext, startFrom: readonly SubstanceRef[]): string[] {
+  const listed = new Set(startFrom.map(refKey));
+  const same = Object.values(ctx.state.records.reagent).flatMap((one) => {
+    if (one.speciesId === undefined) return [];
+    const keys = [`reagent:${one.id}`, `species:${one.speciesId}`];
+    return keys.some((key) => listed.has(key)) ? keys : [];
+  });
+  return [...listed, ...same];
+}
+
 /** Under `only_listed_inputs`, every side input must be a listed starting material or already produced earlier in the (chronological) route; the route's own first substance is always available. */
-function onlyListedInputsHold(steps: readonly RouteStepDraft[], startFrom: readonly SubstanceRef[] | undefined): boolean {
-  const available = new Set<string>((startFrom ?? []).map(refKey));
+function onlyListedInputsHold(steps: readonly RouteStepDraft[], supplies: readonly string[]): boolean {
+  const available = new Set<string>(supplies);
   const first = steps[0];
   if (first !== undefined) available.add(refKey(first.carriedIn));
   for (const step of steps) {
@@ -189,7 +204,8 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
   }
   if (budget.reason === null && depthClamped && frontierOpen) stop('max_depth');
 
-  const valid = query.assumption === 'only_listed_inputs' ? found.filter((steps) => onlyListedInputsHold(steps, query.startFrom)) : found;
+  const supplies = query.assumption === 'only_listed_inputs' ? suppliesOf(ctx, query.startFrom ?? []) : undefined;
+  const valid = supplies === undefined ? found : found.filter((steps) => onlyListedInputsHold(steps, supplies));
 
   return {
     routes: rankRoutes(valid, query.maxRoutes),

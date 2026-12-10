@@ -31,9 +31,9 @@ export function setup(saved: Saved = {}, over: { readonly findRoutes?: Precursor
     store,
     indexes: rig.ports.indexes,
     ui: { precursors, explorer, exam: rig.ui.exam, family: rig.ui.family },
-    searchSubstances: async (text) => ({
+    searchSubstances: async (text, options) => ({
       ok: true,
-      hits: [...Object.values(state.records.species), ...Object.values(state.records.class)]
+      hits: [...Object.values(state.records.species), ...Object.values(state.records.class), ...(options?.reagents === true ? Object.values(state.records.reagent) : [])]
         .map((r) => ({ ref: { kind: r.kind, id: r.id } as never, title: 'names' in r ? r.names.canonical : (r as { name: string }).name }))
         .filter((hit) => hit.title.toLowerCase().includes(text.toLowerCase())),
     }),

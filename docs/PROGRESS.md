@@ -7897,3 +7897,18 @@ Goal: the owner may use the laptop while a run is going; no correctness test fai
 - REVIEWER (10 Dec): the 2 env-gated tests in `tests/integration/card-changes-real.test.ts` (added by b1dba3cd; they run only with `ORN_CONTENT_DIR` and `ORN_EXPORT`) are APPROVED, like the `ORN_E4` report: opt-in real-data tests.
 - Content batches after 4c, against `ORN-export-2026-12-10-b`: c, d (revised) and e 0 problems, banks all pass; `IMPORT-LIST.md` says Ready.
 - OPEN (app, not content): under `only_listed_inputs` a side input that is a reagent record is never met by the Precursors picker (compounds and families only). Seen with methane + I2 + HIO3. Not fixed.
+
+## Step 9.3e: family reactions of a compound; reagents under "only what I listed" (2026-12-10)
+
+- Measured on `ORN-export-2026-12-10-c` (c, d, e in): rows per compound, taking: median 16, max 54; making: median 15, max 50. Time with structure facts: median 0.39 ms, max 3.5 ms. Cap 100 (`MAX_FAMILY_ROWS`); nothing is cut today.
+- New block in the species inspector ("General reactions of its families", both editions) and under the direct list ("General reactions that may make X"). Refused rows in their own closed section "Doesn't work for <compound> (n)" with the reason and a link to what happens instead. Study folds unchecked rows under one counted line; Studio lists them. Every row shows the reaction's arrow line, so it says which halide it gives.
+- Reagents are pickable under "Start from", as their own group. They count only with "Only the listed starting materials" ticked (said in words under the chips). A reagent is a supply, never a starting compound. The start list is saved UI state (IndexedDB), not the address; a reagent id survives a reload (`parsePrecursors` accepts `reagent` in `startFrom` only). Browser history holds only the target.
+- Both blocks wait for the structure facts, so a refused row never shows as working. Study initial: 342,638 B gzip before, 342,643 after (+5 B: the new chunk names in the preload list); the inspector's image loader moved into the same lazy module as the facts to pay for the wrapper. Studio 346,884 before.
+- Content: `card-changes-6.json` 0 problems on export c, all its banks pass: "Batch 10 Dec f" in IMPORT-LIST.md. `card-changes-7.json` was not asked for (with it: 0 problems, ozonolysis 2 of 2).
+- REVIEW REQUIRED: (1) the new rows are class-level, so a family that does not name the halogen still reaches a compound it cannot make ("may make Iodomethane" lists the Lucas tests and other "Haloalkanes" cards, all marked not checked): content, as route search does. (2) Methane + I2 + HIO3 under "only the listed", 5 steps, ends "ran out of time" after finding the one route.
+
+## Amendments (2026-12-10, step 9.3e)
+
+- `features/inspector/contracts.ts`: `InspectorPorts.ruleFacts?()` added (optional). Reason: a refusal that depends on a structure pattern needs the chem worker's answer, and a feature may not import a worker.
+- `features/precursor-explorer/contracts.ts`: `searchSubstances(text, { reagents })` (optional second argument). Reason: reagents are offered under "Start from" only.
+- `ui/state`: `StartChoice` (species, class or reagent) for `startFrom`. No schema change; `RouteQuery` already allowed reagent refs there.

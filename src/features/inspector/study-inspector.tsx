@@ -6,6 +6,7 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import type { AnyRecord, Reaction, RecordRef } from '@/core/schema';
 import { FullEquations } from './equation';
+import { FamilyUsesSection } from './family-uses-section';
 import { useInspectorEnv } from './env';
 import { LinksSection } from './links-section';
 import { NoReactionFacts } from './no-reaction-facts';
@@ -80,6 +81,7 @@ export function StudyInspector(props: StudyInspectorProps) {
       <GoNext actions={props.goNext} onOverflow={setOverflow} />
       <LinksSection familyId={props.refOf.id} links={model.links} />
       <Connected groups={model.connected} />
+      {props.refOf.kind === 'species' ? <FamilyUsesSection speciesId={props.refOf.id} /> : null}
       <Suspense fallback={null}>
         <InChapters refOf={props.refOf} />
       </Suspense>

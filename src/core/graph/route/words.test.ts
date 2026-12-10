@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Truncation } from '../contracts';
 import { MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
-import { conditionalLimitWords, droppedWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
+import { conditionalLimitWords, droppedWords, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
 
 const TRUNCATION_REASONS: readonly Truncation['reason'][] = ['max_nodes', 'max_edges', 'max_depth', 'time_budget', 'aborted'];
 const looksLikeCode = (text: string): boolean => /[a-z]+_[a-z]+|_|[A-Z]{4,}|\bid\b/.test(text);
@@ -121,5 +121,13 @@ describe('step 9.3c: the third product answer and a limit that holds only under 
     expect(conditionalLimitWords('no_reaction', { compound: 'Propene', condition: 'at room temperature', note: 'Too slow.' })).toBe('Limit at room temperature: Propene does not react. Too slow.');
     expect(conditionalLimitWords('other_reaction', { condition: 'on heating', note: 'It eliminates.' })).toBe('Limit on heating: this compound reacts in another way. It eliminates.');
     expect(conditionalLimitWords('other_product', { compound: 'Propene', condition: 'in light', note: 'The chain differs.' })).toBe('Limit in light: Propene gives a different product. The chain differs.');
+  });
+});
+
+describe('step 9.3e: the same fold, said about reactions', () => {
+  it('takes the noun', () => {
+    expect(foldedRoutesWords(2, 0, 'Methane', 'reaction')).toBe('None of these reactions is checked for Methane yet. Show 2 unchecked reactions');
+    expect(foldedRoutesWords(1, 0, undefined, 'reaction')).toBe('This reaction is not checked yet. Show 1 unchecked reaction');
+    expect(foldedRoutesWords(3, 2, 'Methane', 'reaction')).toBe('Not checked for this compound (3)');
   });
 });

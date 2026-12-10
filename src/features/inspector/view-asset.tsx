@@ -39,6 +39,9 @@ export function AssetImageView(props: { readonly asset: Asset }) {
       }
       made = result.url;
       setShown({ state: 'ready', url: result.url });
+    }, () => {
+      // the part of the app that reads the bytes did not load
+      if (!cancelled) setShown({ state: 'none', why: 'No image is shown: part of the app did not load. Check the connection and open the record again.' });
     });
     return () => {
       cancelled = true;

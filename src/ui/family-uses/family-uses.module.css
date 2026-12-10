@@ -1,0 +1,77 @@
+/* General reactions of a compound's families (step 9.3e). Tokens only; no colour literals. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-rule);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-16);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row,
+.refused {
+  min-width: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-8);
+  overflow-wrap: anywhere;
+}
+
+.refused {
+  color: var(--color-ink-2);
+  border-style: dashed;
+}
+
+.name,
+.link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.link {
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.line {
+  margin: 0;
+}
+
+.verdict {
+  margin: 0;
+  font-style: italic;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.fold > summary {
+  cursor: pointer;
+  padding-block: var(--space-8);
+}
+
+.fold > .list {
+  padding-bottom: var(--space-8);
+}

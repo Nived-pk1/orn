@@ -69,7 +69,8 @@ describe('routes not checked for this compound (section 7, Study default)', () =
 
   it('Study: folded under one line with the count, closed by default; the checked route is outside it', async () => {
     await search('study');
-    const summary = screen.getByText('Not checked for this compound (1)');
+    // the general reactions block above folds with the same words: look among the routes
+    const summary = within(screen.getByRole('region', { name: 'Routes found' })).getByText('Not checked for this compound (1)');
     const details = summary.closest('details') as HTMLDetailsElement;
     expect(details.open).toBe(false);
     expect(summary.tagName).toBe('SUMMARY'); // a summary takes focus and opens with Enter or Space without any script of ours

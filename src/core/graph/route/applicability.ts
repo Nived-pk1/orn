@@ -52,7 +52,7 @@ function statedByItself(reaction: Reaction | undefined, step: RouteStepDraft): P
   return given === 'main' ? 'stated' : given === 'no' ? 'not_checked' : given;
 }
 
-export function judgeRoute(ctx: ProjectionContext, steps: readonly RouteStepDraft[], start: RecordRef | undefined): Judged {
+export function judgeRoute(ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>, steps: readonly RouteStepDraft[], start: RecordRef | undefined): Judged {
   const verdicts = verdictContextOf(ctx);
   const out: RouteStepDraft[] = [];
   let given = start;
