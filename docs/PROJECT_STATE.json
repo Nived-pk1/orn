@@ -161,8 +161,8 @@
     "protectedCheckedAt": "2026-12-10",
     "workerVersion": "9189ebf2-081d-420c-93be-c2c28aa00dc1"
   },
-  "nextStep": "Step 4c is live and pushed; waits for the reviewer. Owner: import content batches 10 Dec c, d, e (IMPORT-LIST.md). Open from 4c: the 2 px peek overflow; reagent side inputs under only-listed route search.",
-  "nextStepTitle": "Step 9.3 design step 4c deployed 2026-12-10 (Study 25aa28d9, Studio a771c457); waits for the reviewer.",
+  "nextStep": "Step 9.3e committed locally (93ae3f79), NOT deployed or pushed; close paused 2026-12-10. Resume: full browser tests again, then the two failures (PROGRESS \"9.3e: close PAUSED\"), timing, audit, deploy, push.",
+  "nextStepTitle": "Step 9.3e close paused 2026-12-10; resume with the full browser tests.",
   "canonicalSchemaVersion": 4,
   "gates": {
     "A": {

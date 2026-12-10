@@ -7903,7 +7903,7 @@ Goal: the owner may use the laptop while a run is going; no correctness test fai
 - Measured on `ORN-export-2026-12-10-c` (c, d, e in): rows per compound, taking: median 16, max 54; making: median 15, max 50. Time with structure facts: median 0.39 ms, max 3.5 ms. Cap 100 (`MAX_FAMILY_ROWS`); nothing is cut today.
 - New block in the species inspector ("General reactions of its families", both editions) and under the direct list ("General reactions that may make X"). Refused rows in their own closed section "Doesn't work for <compound> (n)" with the reason and a link to what happens instead. Study folds unchecked rows under one counted line; Studio lists them. Every row shows the reaction's arrow line, so it says which halide it gives.
 - Reagents are pickable under "Start from", as their own group. They count only with "Only the listed starting materials" ticked (said in words under the chips). A reagent is a supply, never a starting compound. The start list is saved UI state (IndexedDB), not the address; a reagent id survives a reload (`parsePrecursors` accepts `reagent` in `startFrom` only). Browser history holds only the target.
-- Both blocks wait for the structure facts, so a refused row never shows as working. Study initial: 342,638 B gzip before, 342,643 after (+5 B: the new chunk names in the preload list); the inspector's image loader moved into the same lazy module as the facts to pay for the wrapper. Studio 346,884 before.
+- Both blocks wait for the structure facts, so a refused row never shows as working. Study initial: 342,638 B gzip before, 342,644 after (+6 B in the final build: the new chunk names in the preload list); the inspector's image loader moved into the same lazy module as the facts to pay for the wrapper. Studio 346,884 before.
 - Content: `card-changes-6.json` 0 problems on export c, all its banks pass: "Batch 10 Dec f" in IMPORT-LIST.md. `card-changes-7.json` was not asked for (with it: 0 problems, ozonolysis 2 of 2).
 - REVIEW REQUIRED: (1) the new rows are class-level, so a family that does not name the halogen still reaches a compound it cannot make ("may make Iodomethane" lists the Lucas tests and other "Haloalkanes" cards, all marked not checked): content, as route search does. (2) Methane + I2 + HIO3 under "only the listed", 5 steps, ends "ran out of time" after finding the one route.
 
@@ -7912,3 +7912,16 @@ Goal: the owner may use the laptop while a run is going; no correctness test fai
 - `features/inspector/contracts.ts`: `InspectorPorts.ruleFacts?()` added (optional). Reason: a refusal that depends on a structure pattern needs the chem worker's answer, and a feature may not import a worker.
 - `features/precursor-explorer/contracts.ts`: `searchSubstances(text, { reagents })` (optional second argument). Reason: reagents are offered under "Start from" only.
 - `ui/state`: `StartChoice` (species, class or reagent) for `startFrom`. No schema change; `RouteQuery` already allowed reagent refs there.
+
+## Step 9.3e: close PAUSED for the night (2026-12-10); not deployed, not pushed
+
+The owner stopped for the night. Code is committed locally (93ae3f79). Live is still step 4c (Study 25aa28d9, Studio a771c457).
+
+- Done: `npm run check` green on 93ae3f79 (921 files, 9,635 tests, 3 skipped); `build:smoke` passed (Study initial 342,644 B gzip, Studio 346,848; lazy: family-uses-view 2,925 B JS + 444 B CSS, route-facts 979, facts 586, inspector-lazy 540); content check and "Batch 10 Dec f".
+- Pixel 7 `phone-inspector.spec.ts:97`: 4a7fdbe3 fails it too (4 of 10, same line), so it predates 9.3e; on the 9.10 flaky list; not changed.
+- Browser tests, 1 worker. Firefox + WebKit, affected specs: 120 tests, 86 passed, 33 skipped, 1 FAILED. Full Chromium: STOPPED after 197 of 573 (187 passed, 9 skipped, 1 FAILED). An earlier 3-worker run of the affected specs was stopped by low memory.
+- FAILED, not yet investigated, no A/B yet:
+  1. Firefox `study-edition.spec.ts:146` (desktop, no editing anywhere): after the double click on Alcohols, `getByRole('region', { name: 'Family page: Alcohols' })` not found in 30 s (line 177).
+  2. Chromium `export-picture.spec.ts:143` (the exported card holds every text run): "Limits:" and the limit's sentence of the ethene hydration card are on screen but not in the picture. 9.3e changes no card or export file, so it may date from 4b/4c; this is not proven.
+- Not run: the rest of Chromium, `test:timing`, `npm audit`, deploys, live specs, push.
+- RESUME (tomorrow's autonomous run): (1) the full browser tests again from the start, 1 worker (affected specs in Firefox and WebKit, then `--project=chromium --project=chromium-serial`); (2) the two failures above, each against 4a7fdbe3; (3) `test:timing`, audit; (4) report, then deploy Study then Studio, live specs (1 worker), records, push. A failure in the full run means no deploy until the reviewer approves (RELEASE.md).
