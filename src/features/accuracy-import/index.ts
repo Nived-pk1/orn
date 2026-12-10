@@ -1,2 +1,2 @@
 export { AccuracyDialog } from './accuracy-dialog';
-export type { AccuracyLine, AccuracyPreview, AccuracyRow, AccuracyState } from './contracts';
+export type { AccuracyCardChange, AccuracyIdMap, AccuracyLine, AccuracyPreview, AccuracyRow, AccuracyState } from './contracts';

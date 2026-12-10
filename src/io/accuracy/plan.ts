@@ -6,63 +6,15 @@
 import { createCanonicalStore } from '@/core/commands/store';
 import type { DomainCommand } from '@/core/commands/contracts';
 import { referenceEngine } from '@/core/references';
-import { LIMITS, type AnyRecord, type CanonicalState, type Reaction, type RecordKind } from '@/core/schema';
+import type { AnyRecord, CanonicalState, Reaction } from '@/core/schema';
 import { richTextPlain } from '@/core/text';
-import { collect, type Collected } from './collect';
+import { add, change, find, general, previewOf, problem, type Batch, type Written } from './batch';
+import { cardOperations, retiredCards } from './card-changes-plan';
+import { collect } from './collect';
+import type { Collected } from './collected';
 import type { ContentFile, ContentPlan, ContentPorts, ContentProblem, ContentRow } from './contracts';
 import { possibleContradictions } from './contradictions';
 import { exampleReports, nameOf } from './examples';
-
-interface Written {
-  readonly file: string;
-  readonly change: 'added' | 'changed';
-  record: AnyRecord;
-  readonly details: string[];
-}
-
-interface Batch {
-  readonly state: CanonicalState;
-  readonly stamp: string;
-  readonly written: Map<string, Written>;
-  readonly problems: ContentProblem[];
-  readonly nestedIds: Set<string>;
-}
-
-/** Every written record carries the day's tag: the review queue filters by it, so the owner finds exactly what an import wrote. */
-const tagged = (batch: Batch, tags: readonly string[]): string[] => [...new Set([...tags, `content-${batch.stamp.slice(0, 10)}`])];
-
-const stored = (state: CanonicalState, kind: RecordKind, id: string): AnyRecord | undefined => (state.records[kind] as Record<string, AnyRecord>)[id];
-const find = (batch: Batch, kind: RecordKind, id: string): AnyRecord | undefined => batch.written.get(id)?.record ?? stored(batch.state, kind, id);
-const problem = (batch: Batch, file: string, id: string, message: string): void => void batch.problems.push({ file, id, message });
-
-/** A new record: the ID must be free; it is imported now, to be reviewed. */
-function add(batch: Batch, file: string, record: AnyRecord, detail: string): void {
-  if (find(batch, record.kind, record.id) !== undefined) return problem(batch, file, record.id, 'this ID is used already');
-  const fresh = record as AnyRecord & { review: { reasons: string[] } };
-  const next = {
-    ...fresh,
-    tags: tagged(batch, (fresh as unknown as { tags: string[] }).tags),
-    provenance: { origin: 'import', createdAt: batch.stamp, updatedAt: batch.stamp },
-    review: { ...fresh.review, status: 'review_required', reasons: fresh.review.reasons.length > 0 ? fresh.review.reasons : [`Imported from ${file}`] },
-  } as unknown as AnyRecord;
-  batch.written.set(record.id, { file, change: 'added', record: next, details: [detail] });
-}
-
-/** A change to a record: its lifecycle stays, its review reasons are kept and added to, and it is to be reviewed again. */
-function change(batch: Batch, file: string, kind: RecordKind, id: string, detail: string, reasons: readonly string[], patch: (record: AnyRecord) => Partial<Record<string, unknown>>): void {
-  const current = find(batch, kind, id) as (AnyRecord & { review: { reasons: string[]; reviewedAt?: string }; provenance: object }) | undefined;
-  if (current === undefined) return problem(batch, file, id, `${kind} ${id} does not exist`);
-  const all = [...new Set([...current.review.reasons, ...reasons, `Accuracy import (${file}): ${detail}`])];
-  if (all.length > LIMITS.reviewReasons) return problem(batch, file, id, `more than ${LIMITS.reviewReasons} review reasons`);
-  const { reviewedAt: _gone, ...review } = current.review as { reviewedAt?: string };
-  const next = { ...current, ...patch(current), tags: tagged(batch, (current as unknown as { tags: string[] }).tags), provenance: { ...current.provenance, updatedAt: batch.stamp }, review: { ...review, status: 'review_required', reasons: all } } as unknown as AnyRecord;
-  const before = batch.written.get(id);
-  if (before === undefined) batch.written.set(id, { file, change: 'changed', record: next, details: [detail] });
-  else {
-    before.record = next;
-    before.details.push(detail);
-  }
-}
 
 const newMeta = (batch: Batch, citations: readonly unknown[] | undefined, reasons: readonly string[] | undefined) => ({
   tags: [],
@@ -110,6 +62,21 @@ async function substances(batch: Batch, entries: Collected, ports: ContentPorts)
     } as unknown as AnyRecord;
     add(batch, file, record, 'new compound');
   }
+  for (const { file, value } of entries.reagents) {
+    const record = {
+      id: value.id,
+      kind: 'reagent',
+      names: { canonical: value.name, common: [], aliases: [] },
+      ...(value.formulaText === undefined ? {} : { formulaText: value.formulaText }),
+      components: [],
+      families: value.families,
+      classIds: value.classIds ?? [],
+      profiles: [],
+      ...(value.description === undefined ? {} : { description: value.description }),
+      ...newMeta(batch, undefined, value.reasons),
+    } as unknown as AnyRecord;
+    add(batch, file, record, 'new reagent');
+  }
 }
 
 function memberships(batch: Batch, entries: Collected): void {
@@ -127,13 +94,6 @@ function memberships(batch: Batch, entries: Collected): void {
       return { classIds: [...new Set([...ids, ...(value.add ?? [])])] };
     });
   }
-}
-
-/** The general reaction an entry is about, or a problem. */
-function general(batch: Batch, file: string, reactionId: string): Reaction | undefined {
-  const reaction = find(batch, 'reaction', reactionId) as Reaction | undefined;
-  if (reaction === undefined) return void problem(batch, file, reactionId, `reaction ${reactionId} does not exist`);
-  return reaction;
 }
 
 async function limits(batch: Batch, entries: Collected, ports: ContentPorts): Promise<void> {
@@ -208,7 +168,7 @@ const rowOf = (after: CanonicalState, { file, change: how, record, details }: Wr
 });
 
 /** The batch tried on a store of its own: what the real commit would refuse or warn about. */
-function dryRun(batch: Batch, commands: readonly DomainCommand[], warnings: ContentProblem[]): CanonicalState | undefined {
+function dryRun(batch: Batch, commands: readonly DomainCommand[]): CanonicalState | undefined {
   if (commands.length === 0) return batch.state;
   const store = createCanonicalStore({ initial: batch.state, validateInitial: false });
   const result = store.dispatch({ label: 'Content check', commands });
@@ -217,10 +177,18 @@ function dryRun(batch: Batch, commands: readonly DomainCommand[], warnings: Cont
     const written = batch.written.get(finding.subject.id);
     // every imported record is to be reviewed: saying so once per record would bury the real warnings
     if (written === undefined || finding.ruleId === 'RVW-001') continue;
-    (finding.severity === 'error' ? batch.problems : warnings).push({ file: written.file, id: finding.subject.id, message: `${finding.ruleId}: ${finding.message}` });
+    (finding.severity === 'error' ? batch.problems : batch.warnings).push({ file: written.file, id: finding.subject.id, message: `${finding.ruleId}: ${finding.message}` });
   }
   if (!result.ok && batch.problems.length === 0) problem(batch, '', 'batch', result.error.message);
-  return result.ok ? store.getState() : undefined;
+  if (!result.ok) return undefined;
+  const after = store.getState();
+  // nothing silent: a delete may take away only what the plan lists
+  for (const [kind, byId] of Object.entries(batch.state.records)) {
+    for (const id of Object.keys(byId)) {
+      if (!(id in after.records[kind as keyof CanonicalState['records']]) && !batch.deleted.has(id)) problem(batch, '', id, 'would be deleted without being listed');
+    }
+  }
+  return after;
 }
 
 const plainWords = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -253,26 +221,30 @@ function repeatedConditions(preview: CanonicalState, limits: Collected['limits']
 
 export async function planContentImport(state: CanonicalState, files: readonly ContentFile[], ports: ContentPorts): Promise<ContentPlan> {
   const entries = collect(files);
-  const nestedIds = new Set<string>(Object.values(state.records.reaction).flatMap((r) => (r.applicability?.limits ?? []).map((l) => l.id)));
-  const batch: Batch = { state, stamp: ports.now(), written: new Map(), problems: entries.problems, nestedIds };
+  // a limit of a card that is being retired goes with it, so a new card may take its ID over
+  const leaving = new Set(retiredCards(entries.cards));
+  const nestedIds = new Set<string>(Object.values(state.records.reaction).flatMap((r) => (leaving.has(r.id) ? [] : (r.applicability?.limits ?? []).map((l) => l.id as string))));
+  const batch: Batch = { state, stamp: ports.now(), written: new Map(), deleted: new Map(), problems: entries.problems, warnings: [], nestedIds };
   await substances(batch, entries, ports);
   for (const { file, value } of entries.reactions) add(batch, file, value, value.instanceOfId === undefined ? 'new reaction' : 'new named example');
   memberships(batch, entries);
   await limits(batch, entries, ports);
   carbon(batch, entries);
   for (const { file, value } of entries.facts) add(batch, file, value, 'new "does not react" fact');
+  const cards = cardOperations(batch, entries.cards, ports.savedIds?.() ?? []);
   references(batch);
 
   const writes = [...batch.written.values()];
-  const commands: DomainCommand[] = writes.map((w) => ({ type: w.change === 'added' ? 'record.create' : 'record.update', record: w.record }));
-  const warnings: ContentProblem[] = [];
+  const deletes = [...batch.deleted.values()];
+  const commands: DomainCommand[] = [
+    ...writes.map((w): DomainCommand => ({ type: w.change === 'added' ? 'record.create' : 'record.update', record: w.record })),
+    ...deletes.map((d): DomainCommand => ({ type: 'record.delete', ref: d.ref, mode: 'apply_cascade' })),
+  ];
   // a batch with a broken reference is not tried: the store would only say the same again
-  const after = batch.problems.length === 0 ? dryRun(batch, commands, warnings) : undefined;
+  const after = batch.problems.length === 0 ? dryRun(batch, commands) : undefined;
 
   // the dataset as the sound entries would leave it, to name records and judge the examples
-  const tables = Object.fromEntries(Object.entries(state.records).map(([kind, byId]) => [kind, { ...byId }])) as unknown as Record<RecordKind, Record<string, AnyRecord>>;
-  for (const { record } of writes) tables[record.kind][record.id] = record;
-  const preview = { meta: state.meta, records: tables } as unknown as CanonicalState;
+  const preview = previewOf(batch);
 
   const clean = batch.problems.length === 0 && after !== undefined;
   const refused = new Set(batch.problems.map((p) => p.id));
@@ -281,15 +253,18 @@ export async function planContentImport(state: CanonicalState, files: readonly C
       limit.condition === undefined ? [] : [{ file, reactionId: value.reactionId as string, limitId: limit.id as string, condition: richTextPlain(limit.condition, () => undefined) }],
     ),
   );
-  warnings.push(...repeatedConditions(preview, entries.limits));
-  warnings.push(...possibleContradictions(preview, new Map(writes.map((w) => [w.record.id, w.file] as const))));
+  batch.warnings.push(...repeatedConditions(preview, entries.limits));
+  batch.warnings.push(...possibleContradictions(preview, new Map(writes.map((w) => [w.record.id, w.file] as const))));
+  const gone = deletes.map((d): ContentRow => ({ file: d.file, kind: d.ref.kind, id: d.ref.id, name: nameOf(state, d.ref), change: 'deleted', detail: d.detail }));
   return {
     problems: batch.problems,
-    warnings,
-    rows: writes.filter((w) => !refused.has(w.record.id)).map((w) => rowOf(preview, w)),
+    warnings: batch.warnings,
+    rows: [...writes.filter((w) => !refused.has(w.record.id)).map((w) => rowOf(preview, w)), ...gone],
     leftOut: entries.leftOut,
     examples: exampleReports(preview, entries.reactions),
     conditions,
+    cardChanges: cards.reports,
+    idMap: cards.idMap,
     commands: clean ? commands : [],
     ...(clean ? { after } : {}),
   };

@@ -3,7 +3,7 @@
  * what was done. While there is a problem there is no Import button: nothing is imported partly.
  */
 import { Button, Dialog } from '@/ui/primitives';
-import type { AccuracyLine, AccuracyPreview, AccuracyState } from './contracts';
+import type { AccuracyCardChange, AccuracyIdMap, AccuracyLine, AccuracyPreview, AccuracyRow, AccuracyState } from './contracts';
 import styles from './accuracy.module.css';
 
 /** The most lines one list renders; the rest is counted, never dropped in silence. */
@@ -30,23 +30,49 @@ function List<T>(props: { readonly title: string; readonly items: readonly T[]; 
 
 const lineOf = (one: AccuracyLine): string => `${one.file}: ${one.id}: ${one.message}`;
 
+const PARTS = [['written', 'Written'], ['moved', 'Moved'], ['copied', 'Copied'], ['deleted', 'Deleted'], ['handWork', 'By hand']] as const;
+const VERB: Record<AccuracyRow['change'], string> = { added: 'Added', changed: 'Changed', deleted: 'Deleted' };
+
+function CardChanges(props: { readonly changes: readonly AccuracyCardChange[] }) {
+  return (
+    <>
+      {props.changes.map((one) => (
+        <section key={`${one.file} ${one.id}`} className={styles.section}>
+          <h3 className={styles.heading}>
+            {one.id} ({one.op})
+          </h3>
+          <ul className={styles.list} aria-label={`${one.id} (${one.op})`}>
+            {PARTS.flatMap(([key, word]) => (one[key].length === 0 ? [] : [<li key={key}>{`${word}: ${one[key].join('; ')}`}</li>]))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+const IdMap = (props: { readonly map: readonly AccuracyIdMap[] }) => <List title="Old card to new cards" items={props.map} line={(one) => `${one.old} → ${one.news.join(', ')}`} />;
+
+function headline(preview: AccuracyPreview): string {
+  if (preview.problems.length > 0) return `Nothing can be imported: ${plural(preview.problems.length, 'problem')} in ${plural(preview.files, 'file')}.`;
+  if (preview.rows.length === 0) return 'These files hold nothing to import.';
+  const count = (change: AccuracyRow['change']) => preview.rows.filter((row) => row.change === change).length;
+  const [added, changed, deleted] = [count('added'), count('changed'), count('deleted')];
+  if (deleted === 0) return `${plural(added, 'record')} would be added and ${changed} changed. Each will wait for review.`;
+  return `${plural(added, 'record')} would be added, ${changed} changed and ${deleted} deleted. Each one added or changed will wait for review.`;
+}
+
 function Preview(props: { readonly preview: AccuracyPreview; readonly message: string | undefined; readonly reason: string | undefined }) {
   const { preview } = props;
-  const added = preview.rows.filter((row) => row.change === 'added').length;
   const weak = preview.examples.filter((example) => !example.qualifies);
   return (
     <>
-      <p className={styles.headline}>
-        {preview.problems.length > 0
-          ? `Nothing can be imported: ${plural(preview.problems.length, 'problem')} in ${plural(preview.files, 'file')}.`
-          : preview.rows.length === 0
-            ? 'These files hold nothing to import.'
-            : `${plural(added, 'record')} would be added and ${preview.rows.length - added} changed. Each will wait for review.`}
-      </p>
+      <p className={styles.headline}>{headline(preview)}</p>
       {props.reason === undefined ? null : <p role="alert">{props.reason}</p>}
       {props.message === undefined ? null : <p role="alert">{props.message}</p>}
       <List title="Problems" items={preview.problems} line={lineOf} />
-      <List title="Would be added or changed" items={preview.problems.length > 0 ? [] : preview.rows} line={(row) => `${row.change === 'added' ? 'Added' : 'Changed'}: ${row.name} (${row.id}): ${row.detail}`} />
+      {preview.problems.length > 0 ? null : <CardChanges changes={preview.cardChanges ?? []} />}
+      {preview.problems.length > 0 ? null : <IdMap map={preview.idMap ?? []} />}
+      <List title="Would be added or changed" items={preview.problems.length > 0 ? [] : preview.rows} line={(row) => `${VERB[row.change]}: ${row.name} (${row.id}): ${row.detail}`} />
       <List title="Warnings" items={preview.warnings} line={lineOf} />
       <List title="Examples that cannot count against a wrong product" items={weak} line={(example) => `${example.name} (${example.id}): ${example.why}`} />
       <List title="Files left out" items={preview.leftOut} line={(one) => `${one.file}: ${one.why}`} />
@@ -79,9 +105,12 @@ export function AccuracyDialog(props: { readonly state: AccuracyState; /** Why i
         {state.phase === 'reading' ? <p role="status">Checking the files. Nothing has been changed.</p> : null}
         {state.phase === 'failed' ? <p role="alert">{state.message}</p> : null}
         {state.phase === 'done' ? (
-          <p role="status">
-            Imported {plural(state.count, 'record')}. Each waits in the review queue. Undo removes all of it, until the page is reloaded.
-          </p>
+          <>
+            <p role="status">
+              Imported {plural(state.count, 'record')}. Each waits in the review queue. Undo removes all of it, until the page is reloaded.
+            </p>
+            <IdMap map={state.idMap ?? []} />
+          </>
         ) : null}
         {state.phase === 'preview' ? <Preview preview={state.preview} message={state.message} reason={reason} /> : null}
       </div>

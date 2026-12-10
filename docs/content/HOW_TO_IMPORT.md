@@ -19,6 +19,21 @@ All of this is in **Studio**: https://reaction-navigator-studio.organic-reaction
 
 New families arrive as drafts, so the preview shows many warnings "This published record refers to 1 draft record". They do not block.
 
+### Card changes (`card-changes.json`): import it on its own
+
+Do this after the 16 files are in (they are).
+
+1. **File → Export…**, keep the file.
+2. Ask Claude Code to check `card-changes.json` against that file. Import only when the check says 0 problems.
+3. **File → Import content (accuracy)…**, choose **only** `card-changes.json`.
+4. Read the preview: for each change it lists what is written, moved, copied, deleted, and what is left **By hand**. "Old card to new cards"
+   shows which cards replace each deleted one. If it says "Nothing can be imported", press **Cancel** and give the content chat the list.
+5. A card you have **starred** cannot be deleted: open it, remove the star, and choose the file again.
+6. Press **Import … records**. One press of **Undo** removes the whole import (until the page is reloaded).
+7. Do the "By hand" lines in Studio, then review as below.
+
+It also does what used to be hand fixes D and E.
+
 ## 2. Read the review queue and approve
 
 1. Left menu: **Review**.
@@ -64,7 +79,7 @@ against what is now in the app.
 
 # Fixes to make by hand in Studio
 
-The importer only adds. These are changes it cannot make. To open a record: press **Ctrl+K**, type its name, press Enter, then **Edit** in the
+The importer cannot make these changes. (D and E are gone: the card-changes import does them.) To open a record: press **Ctrl+K**, type its name, press Enter, then **Edit** in the
 right-hand panel. **Save** when done.
 
 ## A. The two tert-butyl alcohol records (names swapped)
@@ -87,28 +102,6 @@ Keep **2-Methylpropan-2-ol**. Remove the other, which is wrongly named **Methylp
 
 In **Dehydration of alcohols to alkenes**: Edit → participant **Sulfuric acid** → **Edit** → Role: **catalyst** → Save.
 In **Dehydration of alcohols to ethers**: the same for **Sulfuric acid** and for **Alumina**.
-
-## D. Ether cleavage by HX: an aryl ether gives a phenol, not an alcohol
-
-Open **Cleavage of ethers by hydrogen halides** → Edit. Press **Add outcome**; in "Find a product" add **Haloalkanes** (role Main) and
-**Phenols** (role Coproduct). Save.
-
-## E. Conditions that decide the product (from `fixes.md` section 1)
-
-For each: open the reaction → Edit → **Add variant** → type the words as the label → Save.
-
-| Reaction (its ID) | Condition to type | Mark |
-|---|---|---|
-| `rxn_haloalkane-cyanide` | Ethanolic KCN or NaCN, heat | LIKELY |
-| `rxn_haloalkane-hydrolysis` | Aqueous KOH, warm | SURE |
-| `rxn_haloalkane-silver-oxide-water` | Moist Ag₂O, warm | LIKELY |
-| `rxn_haloalkane-polyhalogenation` | Cl₂, UV light; excess Cl₂ gives CCl₄ | SURE |
-| `rxn_swarts` | Heat with AgF, Hg₂F₂, CoF₂ or SbF₃ | SURE |
-| `rxn_grignard-protonolysis` | Dry ether, then the proton source | SURE |
-| `rxn_amine-alkylation` | Excess R–X gives the quaternary salt; excess amine mainly the secondary amine | LIKELY |
-| `rxn_corey-house` | Dry ether, low temperature | CHECK |
-| `rxn_haloalkane-silver-carboxylate` | Warm, inert solvent | CHECK |
-| `rxn_alpha-omega-dihalide-zinc`, `rxn_gem-dihalide-zinc` | Zn, heat | LIKELY |
 
 ## F. Formulas written in the wrong order, or missing
 

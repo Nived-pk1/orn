@@ -21,6 +21,22 @@ function shapeNotes(file) {
 
 const line = (p) => `- \`${p.id}\`: ${p.message}`;
 
+const PARTS = [['written', 'written'], ['moved', 'moved'], ['copied', 'copied'], ['deleted', 'deleted'], ['handWork', 'by hand']];
+
+/** A card-changes file: what each change would do (as far as its sound entries go), and the old card to new cards map. */
+function cardSection(plan) {
+  if (plan.cardChanges.length === 0) return [];
+  const count = (key) => plan.cardChanges.reduce((n, one) => n + one[key].length, 0);
+  return [
+    '',
+    `Card changes: written ${count('written')}, moved ${count('moved')}, copied ${count('copied')}, deleted ${count('deleted')}, by hand ${count('handWork')}${plan.problems.length > 0 ? ' (REFUSED as it stands: this is what the sound entries would do)' : ''}`,
+    ...plan.cardChanges.flatMap((one) => [`- ${one.id} (${one.op})`, ...PARTS.filter(([key]) => one[key].length > 0).map(([key, word]) => `  - ${word}: ${one[key].join('; ')}`)]),
+    '',
+    `Old card to new cards (${plan.idMap.length}):`,
+    ...plan.idMap.map((one) => `- \`${one.old}\` → ${one.news.map((id) => `\`${id}\``).join(', ')}`),
+  ];
+}
+
 function fileSection(done, file) {
   const { plan } = done.alone.find((a) => a.file === file.name);
   const out = [`### ${file.name}`, ...shapeNotes(file).map((n) => `- ${n}`)];
@@ -32,7 +48,9 @@ function fileSection(done, file) {
   if (only.length > 0) out.push('', `Problems only when this file is imported without the others: ${only.length}`, ...only.map(line));
   const warnings = done.together.warnings.concat(plan.warnings).filter((p, i, all) => p.file === file.name && all.findIndex((q) => q.id === p.id && q.message === p.message) === i);
   if (warnings.length > 0) out.push('', `Warnings (they do not block): ${warnings.length}`, ...warnings.map(line));
-  return out;
+  const frozen = done.frozen.filter((p) => p.file === file.name);
+  if (frozen.length > 0) out.push('', `Frozen-file warnings (an imported file is not edited): ${frozen.length}`, ...frozen.map(line));
+  return [...out, ...cardSection(plan)];
 }
 
 /** Limits written as a structure condition: kept, but nothing answers them until design step 3. */
@@ -90,6 +108,7 @@ export function reportText(done, { exportFile }) {
     `files: ${done.files.length} (${together.leftOut.length} test-case files left out of the import)`,
     `with every content file chosen: ${together.rows.length} records clean, ${together.problems.length} problem(s), ${together.warnings.length} warning(s)`,
     `importable as they stand: ${done.usable.length > 0 ? `${done.usable.join(', ')} (${done.usableRows} records)` : 'none'}`,
+    `frozen-file warnings: ${done.frozen.length}`,
     `examples: ${together.examples.length}, of which ${bad.length} do not qualify under the narrowing rule`,
     `limits with a condition (warn only, never hide a route): ${together.conditions.length}`,
     `limits written as SMARTS (answered by the structure checks of design step 3): ${smartsLimits(done.files).length}; patterns that could not be read: ${done.facts?.problems.length ?? 0}`,

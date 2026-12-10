@@ -12,8 +12,9 @@ import { useApp } from './context';
 
 const NO_ENGINE = 'the structure engine is not available, so it cannot be checked';
 
-function portsOf(chem: WindowServices['chem'] | undefined, now: () => number): ContentPorts {
+function portsOf(chem: WindowServices['chem'] | undefined, now: () => number, savedIds: () => readonly string[]): ContentPorts {
   return {
+    savedIds,
     now: () => new Date(now()).toISOString(),
     async parseSmiles(smiles) {
       if (chem === undefined) return { ok: false, error: NO_ENGINE };
@@ -37,7 +38,7 @@ function portsOf(chem: WindowServices['chem'] | undefined, now: () => number): C
 const read = async (file: File): Promise<ContentFile> => ({ name: file.name, text: file.size > MAX_CONTENT_FILE_BYTES ? ' '.repeat(MAX_CONTENT_FILE_BYTES + 1) : await file.text() });
 
 export function AccuracyHost(props: { readonly files: readonly File[]; readonly reason: string | undefined; readonly onClose: () => void }) {
-  const { services, nowMs } = useApp();
+  const { services, nowMs, mine } = useApp();
   const [state, setState] = useState<AccuracyState>({ phase: 'reading' });
   const made = useRef<{ readonly plan: ContentPlan; readonly revision: number } | null>(null);
   const { files } = props;
@@ -46,24 +47,25 @@ export function AccuracyHost(props: { readonly files: readonly File[]; readonly 
     let live = true;
     setState({ phase: 'reading' });
     const revision = services.store.getRevision();
-    void Promise.all(files.map(read))
-      .then((texts) => planContentImport(services.store.getState(), texts, portsOf(services.chem, nowMs ?? (() => 0))))
+    // a starred record may not be deleted by a card change, so the stars are loaded before the plan
+    void Promise.all([Promise.all(files.map(read)), mine?.load()])
+      .then(([texts]) => planContentImport(services.store.getState(), texts, portsOf(services.chem, nowMs ?? (() => 0), () => (mine?.records()?.starred() ?? []).map((ref) => ref.id))))
       .then((plan) => {
         if (!live) return;
         made.current = { plan, revision };
-        setState({ phase: 'preview', preview: { files: files.length, rows: plan.rows, problems: plan.problems, warnings: plan.warnings, leftOut: plan.leftOut, conditional: plan.conditions.length, examples: plan.examples } });
+        setState({ phase: 'preview', preview: { files: files.length, rows: plan.rows, problems: plan.problems, warnings: plan.warnings, leftOut: plan.leftOut, conditional: plan.conditions.length, examples: plan.examples, cardChanges: plan.cardChanges, idMap: plan.idMap } });
       })
       .catch((error: unknown) => {
         if (live) setState({ phase: 'failed', message: `The files could not be checked (${error instanceof Error ? error.message : String(error)}). Nothing was changed.` });
       });
     return () => void (live = false);
-  }, [files, services, nowMs]);
+  }, [files, services, nowMs, mine]);
 
   const run = (): void => {
     const current = made.current;
     if (current === null || current.plan.commands.length === 0 || state.phase !== 'preview') return;
     const result = services.store.dispatch({ label: `import content from ${files.length} file${files.length === 1 ? '' : 's'}`, commands: current.plan.commands, expectedRevision: current.revision });
-    if (result.ok) setState({ phase: 'done', count: current.plan.rows.length });
+    if (result.ok) setState({ phase: 'done', count: current.plan.rows.length, idMap: current.plan.idMap });
     else {
       const why = result.error.code === 'STALE_REVISION' ? 'the data changed since this preview was made; close it and choose the files again' : result.error.message;
       setState({ ...state, message: `Nothing was imported: ${why}.` });

@@ -3,7 +3,7 @@ import { unusedByExample } from '@/core/applicability';
 import { indexEngine } from '@/core/indexes';
 import type { CanonicalState, ClassId, Reaction, RecordRef } from '@/core/schema';
 import type { ExampleReport } from './contracts';
-import type { Entry } from './collect';
+import type { Entry } from './collected';
 
 export function nameOf(state: CanonicalState, ref: RecordRef): string {
   const record = (state.records[ref.kind] as Record<string, { name?: string; names?: { canonical: string } }>)[ref.id];

@@ -1,7 +1,10 @@
 /** Step 4a, first pass: every file read and every entry checked against its shape. Nothing here looks at the dataset. */
 import type { z } from 'zod';
 import { NoReactionFactSchema, ReactionSchema, type NoReactionFact, type Reaction } from '@/core/schema';
-import { MAX_CONTENT_FILE_BYTES, MAX_CONTENT_FILES, type ContentFile, type ContentPlan, type ContentProblem } from './contracts';
+import { collectCardChanges } from './card-changes-collect';
+import { CARD_CHANGES_VERSION } from './card-changes-shapes';
+import type { Collected, Entry } from './collected';
+import { MAX_CONTENT_FILE_BYTES, MAX_CONTENT_FILES, type ContentFile } from './contracts';
 import {
   CarbonEntrySchema,
   ClassEntrySchema,
@@ -13,23 +16,6 @@ import {
   SpeciesEntrySchema,
   type ContentEnvelope,
 } from './shapes';
-
-export interface Entry<T> {
-  readonly file: string;
-  readonly value: T;
-}
-
-export interface Collected {
-  readonly classes: Entry<z.infer<typeof ClassEntrySchema>>[];
-  readonly species: Entry<z.infer<typeof SpeciesEntrySchema>>[];
-  readonly memberships: Entry<z.infer<typeof MembershipEntrySchema>>[];
-  readonly reactions: Entry<Reaction>[];
-  readonly limits: Entry<z.infer<typeof LimitsEntrySchema>>[];
-  readonly carbonChange: Entry<z.infer<typeof CarbonEntrySchema>>[];
-  readonly facts: Entry<NoReactionFact>[];
-  readonly problems: ContentProblem[];
-  readonly leftOut: ContentPlan['leftOut'][number][];
-}
 
 const idOf = (value: unknown, fallback: string): string => {
   const entry = value as { id?: unknown; reactionId?: unknown; speciesId?: unknown } | null;
@@ -55,6 +41,7 @@ function envelopeOf(out: Collected, file: ContentFile): ContentEnvelope | undefi
   } catch (error) {
     return fail(`not JSON (${error instanceof Error ? error.message : String(error)})`);
   }
+  if ((value as { schemaVersion?: unknown } | null)?.schemaVersion === CARD_CHANGES_VERSION) return void collectCardChanges(out, file.name, value);
   if (looksLikeCases(value)) return void out.leftOut.push({ file: file.name, why: 'test cases: run with the accuracy bank, not imported' });
   if (Array.isArray(value)) return { schemaVersion: 4, noReactionFacts: value };
   const parsed = ContentEnvelopeSchema.safeParse(value);
@@ -62,7 +49,7 @@ function envelopeOf(out: Collected, file: ContentFile): ContentEnvelope | undefi
 }
 
 export function collect(files: readonly ContentFile[]): Collected {
-  const out: Collected = { classes: [], species: [], memberships: [], reactions: [], limits: [], carbonChange: [], facts: [], problems: [], leftOut: [] };
+  const out: Collected = { classes: [], species: [], memberships: [], reactions: [], limits: [], carbonChange: [], facts: [], reagents: [], cards: [], problems: [], leftOut: [] };
   if (files.length > MAX_CONTENT_FILES) {
     out.problems.push({ file: '', id: 'files', message: `at most ${MAX_CONTENT_FILES} files at once; ${files.length} were chosen` });
     return out;

@@ -128,7 +128,50 @@ Every written record becomes `review_required` (whatever the file says) and gets
 queue filters by. A new record has origin `import` and the time of the import. New families and
 compounds are `draft`.
 
+## 8. Card changes (`card-changes-1`; step 4b)
+
+A second kind of file, for what the shapes above cannot do: split a card, add cards with their limits, move examples, retarget a limit, add
+condition variants. Same menu, same preview, all or nothing, one Undo. Every written or changed record becomes `review_required`.
+
+```json
+{ "schemaVersion": "card-changes-1", "note": "…",
+  "prerequisites": { "newClasses": [], "memberships": [], "newSpecies": [], "newReagents": [] },
+  "changes": [], "newExamples": [], "noReactionFacts": [], "limitRetargets": [], "retiredCards": [], "droppedLimits": [] }
+```
+
+- **Prerequisites** are written first. A new family may have `"parentIds": []` and `"smarts": null`. A reagent is
+  `{ "id": "rgt_…", "name", "formulaText"?, "families": [], "classIds"?, "description"?, "reasons"? }`.
+- **`"op": "split"`**: `id`, `oldCardId`, `retireOldCard`, `newCards` (whole reaction records), `movedExamples`
+  (`{ exampleId, toCardId, note? }`, only to this change's new cards), `limits` (section 5), `carbonChange` (section 6),
+  `droppedLimits` (`{ limitId, why }`), `note`.
+- **`"op": "add"`**: the same without `oldCardId`. `newCards` may be empty, and `movedExamples` may then give an example an existing general card.
+- **`"op": "add-variants"`**: `{ id, op, reactionId, variants: [whole condition variants, ids `cvr_…`], reasons?, note? }`. The reasons are
+  added to the card's review reasons.
+- **`limitRetargets`**: `{ file?, reactionId, limitId, "field": "insteadReactionId", from, to }`. The limit may be in this file or in the app;
+  `from` must be what it points at now.
+- **`retiredCards`**, when written, must be exactly the cards the splits retire.
+- Words only, read by nobody: `note`, `inventedFields`, `notSplit`, `alcoholSplitsNotDone`, `parentlessNotMoved`, `prerequisites.alsoNeeded`.
+- Any other key is a problem, named with its path.
+
+**Retiring a card** (`"retireOldCard": true`) DELETES it (there is no "retired" state). Before that:
+- its exam relevance and topic mappings are copied to EVERY new card of the change, then the originals are deleted;
+- anything else that still names it **refuses the import**, naming the record: an example not moved, a limit elsewhere not retargeted, a
+  relationship, caveat, route, picture or scheme, a `[[id]]` text link in any note (also in a new card), or a starred record;
+- a limit of the old card that no new card has (same ID, or the ID with a suffix) is a warning, unless `droppedLimits` names it.
+
+An ID in the file that exists already is a problem, except what is moved, retargeted or given variants, and a limit ID taken over from a card
+that this same file retires. Order of writing: prerequisites, new cards, limits, moves and retargets, copies, variants, deletions.
+
+The preview and `CHECK-REPORT.md` list, per change, what is written, moved, copied, deleted and left to do by hand, and the map from each old
+card to its new ones.
+
+## 9. An imported file is frozen
+
+A content file that has been imported is not edited again. Later changes go through `card-changes.json` or a new file. The checker WARNS when
+the export holds some entries of a file and others differ, or are missing (a hand fix made in Studio shows here too).
+
 ## What it cannot do
 
-Merge two records, delete anything, change an existing reaction's roles, products or conditions, or rename. Those are fixes made by hand in
-Studio (`HOW_TO_IMPORT.md`).
+Merge two records, delete anything but the cards a split retires (and their copied exam relevance and topic mappings), change an existing
+reaction's roles, products or conditions beyond added variants, edit notes or text links, or rename. Those are fixes made by hand in Studio
+(`HOW_TO_IMPORT.md`).

@@ -22,6 +22,25 @@ export interface ContentPorts {
   now(): string;
   parseSmiles(smiles: string): Promise<SmilesAnswer>;
   checkSmarts(smarts: string): Promise<SmartsAnswer>;
+  /** The records the reader keeps (starred): a card change may not delete one. Absent where there is no reader (the checker). */
+  savedIds?(): readonly string[];
+}
+
+/** What one card change of a `card-changes-1` file does, in words. */
+export interface CardChangeReport {
+  readonly file: string;
+  readonly id: string;
+  readonly op: string;
+  readonly written: readonly string[];
+  readonly moved: readonly string[];
+  readonly copied: readonly string[];
+  readonly deleted: readonly string[];
+  readonly handWork: readonly string[];
+}
+
+export interface IdMapEntry {
+  readonly old: string;
+  readonly news: readonly string[];
 }
 
 export interface ContentProblem {
@@ -36,7 +55,7 @@ export interface ContentRow {
   readonly kind: RecordKind;
   readonly id: string;
   readonly name: string;
-  readonly change: 'added' | 'changed';
+  readonly change: 'added' | 'changed' | 'deleted';
   /** What changes, in words. */
   readonly detail: string;
 }
@@ -69,6 +88,9 @@ export interface ContentPlan {
   readonly leftOut: readonly { readonly file: string; readonly why: string }[];
   readonly examples: readonly ExampleReport[];
   readonly conditions: readonly ConditionReport[];
+  readonly cardChanges: readonly CardChangeReport[];
+  /** Retired card to the cards that replace it. */
+  readonly idMap: readonly IdMapEntry[];
   /** One atomic batch; empty while there is any problem. */
   readonly commands: readonly DomainCommand[];
   /** The dataset as it would be; absent while there is any problem. */

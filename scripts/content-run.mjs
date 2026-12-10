@@ -2,7 +2,7 @@
 export async function checkFolder(files, exportBytes) {
   const { migrationRunner } = await import('../src/core/migrations/index.ts');
   const { parseImportSource } = await import('../src/io/index.ts');
-  const { planContentImport } = await import('../src/io/accuracy/index.ts');
+  const { planContentImport, frozenWarnings } = await import('../src/io/accuracy/index.ts');
   const { createRdkitToolkit, loadRdkit } = await import('../src/chem/index.ts');
   const { stateOfRecords } = await import('../src/test-support/legacy-map-kit.ts');
   const { CaseFileSchema, runBank } = await import('../src/test-support/accuracy-bank.ts');
@@ -51,5 +51,5 @@ export async function checkFolder(files, exportBytes) {
     const known = { maxCount: 0, cases: [] };
     banks.push({ file: file.name, problems: [], before: runBank(state, cases.data, known), after: plan.after === undefined ? undefined : runBank(plan.after, cases.data, known), checked: plan.after === undefined ? undefined : runBank(plan.after, cases.data, known, facts.data) });
   }
-  return { ok: true, files, records: records.length, quarantined: parsed.result.quarantined.length, together, alone, usable: plan.commands.length > 0 ? usable.map((f) => f.name) : [], usableRows: plan.commands.length, banks, facts };
+  return { ok: true, frozen: frozenWarnings(state, files), files, records: records.length, quarantined: parsed.result.quarantined.length, together, alone, usable: plan.commands.length > 0 ? usable.map((f) => f.name) : [], usableRows: plan.commands.length, banks, facts };
 }
