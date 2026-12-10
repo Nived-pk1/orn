@@ -36,6 +36,8 @@ export interface CardChangeReport {
   readonly copied: readonly string[];
   readonly deleted: readonly string[];
   readonly handWork: readonly string[];
+  /** Text links to a retired card replaced by links to its new cards, one line per record. */
+  readonly links: readonly string[];
 }
 
 export interface IdMapEntry {

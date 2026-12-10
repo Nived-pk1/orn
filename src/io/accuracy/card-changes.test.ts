@@ -160,9 +160,26 @@ describe('anything else that still refers to the old card refuses', () => {
   it('a saved (starred) record', async () => {
     expect(await messages(doc(), base, { savedIds: () => ['rxn_old'] })).toContain('starred');
   });
-  it('a text link', async () => {
-    const linked = { ...general('linked'), studyNotes: 'See [[rxn_old]].' } as unknown as AnyRecord;
-    expect(await messages(doc(), plus(linked))).toContain('rxn_linked');
+});
+
+describe('text links to a retired card', () => {
+  const linked = { ...general('linked'), studyNotes: 'See [[rxn_old]], or [[rxn_old|the old one]]. Not [[rxn_other]].' } as unknown as AnyRecord;
+
+  it('become links to every new card, listed, and the record waits for review', async () => {
+    const result = await plan(doc(), plus(linked));
+    expect(result.problems).toEqual([]);
+    const after = reactionOf(result.after as CanonicalState, 'rxn_linked') as Reaction;
+    expect(after.studyNotes).toBe('See [[rxn_new-a]], [[rxn_new-b]], or [[rxn_new-a|the old one]], [[rxn_new-b|the old one]]. Not [[rxn_other]].');
+    expect(after.review.status).toBe('review_required');
+    expect(result.cardChanges[0]?.links).toEqual(['rxn_linked: rxn_old to rxn_new-a, rxn_new-b (2 links)']);
+    expect(result.rows.find((r) => r.id === 'rxn_linked')?.change).toBe('changed');
+  });
+  it('in a new card of the file too', async () => {
+    const card = { ...cardB, studyNotes: 'Was [[rxn_old]].' };
+    const result = await plan(doc({ changes: [split({ newCards: [cardA, card] })] }));
+    expect(result.problems).toEqual([]);
+    expect(reactionOf(result.after as CanonicalState, 'rxn_new-b')?.studyNotes).toBe('Was [[rxn_new-a]], [[rxn_new-b]].');
+    expect(result.cardChanges[0]?.links).toEqual(['rxn_new-b: rxn_old to rxn_new-a, rxn_new-b (1 link)']);
   });
 });
 

@@ -2,7 +2,7 @@
  * Step 4b: what only a `card-changes-1` file does, after its records are in the batch: examples move, limits are retargeted, exam relevance
  * and topic mappings are copied, condition variants are added, and a retired card is deleted once nothing at all refers to it.
  */
-import { countRecordRichTextLinks, referenceEngine } from '@/core/references';
+import { countRecordRichTextLinks, expandRecordRichTextLinks, referenceEngine } from '@/core/references';
 import type { AnyRecord, Reaction } from '@/core/schema';
 import { add, change, find, previewOf, problem, type Batch } from './batch';
 import type { CardChange, CardWork } from './collected';
@@ -14,12 +14,13 @@ interface Report extends CardChangeReport {
   readonly copied: string[];
   readonly deleted: string[];
   readonly handWork: string[];
+  readonly links: string[];
 }
 
 const COPIED_KINDS = ['exam_relevance', 'topic_mapping'] as const;
 type Copied = AnyRecord & { target: { kind: string; id: string }; review: { reasons: string[]; reviewedAt?: string } };
 
-const reportOf = (file: string, id: string, op: string): Report => ({ file, id, op, written: [], moved: [], copied: [], deleted: [], handWork: [] });
+const reportOf = (file: string, id: string, op: string): Report => ({ file, id, op, written: [], moved: [], copied: [], deleted: [], handWork: [], links: [] });
 
 export const retiredCards = (work: readonly CardWork[]): string[] => work.flatMap((one) => one.changes.flatMap((c) => (c.retire && c.oldCardId !== undefined ? [c.oldCardId] : [])));
 
@@ -116,6 +117,34 @@ function oldLimits(batch: Batch, file: string, card: CardChange, droppedByFile: 
   }
 }
 
+interface Retiring {
+  readonly file: string;
+  readonly change: string;
+  readonly news: readonly string[];
+  readonly report: Report;
+}
+
+/** A text link to a retired card becomes a link to every new card of its change, in the app's notes and in the file's alike; each is listed. */
+function relink(batch: Batch, retiring: ReadonlyMap<string, Retiring>): void {
+  const map = new Map([...retiring].map(([old, one]) => [old, one.news] as const));
+  for (const table of Object.values(previewOf(batch).records)) {
+    for (const record of Object.values(table) as AnyRecord[]) {
+      // a record with no review fields cannot wait for review: its link is left, and refuses below
+      if (map.has(record.id) || !('review' in record)) continue;
+      const result = expandRecordRichTextLinks(record, map);
+      if (result.found.length === 0) continue;
+      const olds = [...new Set(result.found)];
+      const file = (retiring.get(olds[0] as string) as Retiring).file;
+      change(batch, file, record.kind, record.id, `text links to ${olds.join(', ')} now point at the new cards`, [], () => result.record as unknown as Record<string, unknown>);
+      for (const old of olds) {
+        const one = retiring.get(old) as Retiring;
+        const count = result.found.filter((id) => id === old).length;
+        one.report.links.push(`${record.id}: ${old} to ${one.news.join(', ')} (${count} link${count === 1 ? '' : 's'})`);
+      }
+    }
+  }
+}
+
 /** Anything left that names a retired card refuses the change, naming the record: nothing may dangle. */
 function dangling(batch: Batch, from: ReadonlyMap<string, { file: string; change: string }>, saved: readonly string[]): void {
   const ids = new Set(from.keys());
@@ -146,7 +175,7 @@ function dangling(batch: Batch, from: ReadonlyMap<string, { file: string; change
 export function cardOperations(batch: Batch, work: readonly CardWork[], saved: readonly string[]): { reports: CardChangeReport[]; idMap: IdMapEntry[] } {
   const reports: Report[] = [];
   const idMap: IdMapEntry[] = [];
-  const retiring = new Map<string, { file: string; change: string }>();
+  const retiring = new Map<string, Retiring>();
   const used = new Set<string>(Object.values(batch.state.records.reaction).flatMap((r) => r.conditionVariants.map((v) => v.id as string)));
   const written = (ids: readonly string[]) => ids.filter((id) => batch.written.get(id)?.change === 'added');
 
@@ -172,7 +201,7 @@ export function cardOperations(batch: Batch, work: readonly CardWork[], saved: r
         problem(batch, file, card.oldCardId, `${card.id} splits it, but it does not exist`);
         continue;
       }
-      retiring.set(card.oldCardId, { file, change: card.id });
+      retiring.set(card.oldCardId, { file, change: card.id, news: card.newIds, report });
       idMap.push({ old: card.oldCardId, news: card.newIds });
       copies(batch, file, card, report);
       oldLimits(batch, file, card, one.dropped, report);
@@ -193,6 +222,9 @@ export function cardOperations(batch: Batch, work: readonly CardWork[], saved: r
       report.deleted.push(card.oldCardId);
     }
   }
-  if (retiring.size > 0) dangling(batch, retiring, saved);
+  if (retiring.size > 0) {
+    relink(batch, retiring);
+    dangling(batch, retiring, saved);
+  }
   return { reports, idMap };
 }

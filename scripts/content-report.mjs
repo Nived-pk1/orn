@@ -21,7 +21,7 @@ function shapeNotes(file) {
 
 const line = (p) => `- \`${p.id}\`: ${p.message}`;
 
-const PARTS = [['written', 'written'], ['moved', 'moved'], ['copied', 'copied'], ['deleted', 'deleted'], ['handWork', 'by hand']];
+const PARTS = [['written', 'written'], ['moved', 'moved'], ['copied', 'copied'], ['deleted', 'deleted'], ['handWork', 'by hand'], ['links', 'text links replaced']];
 
 /** A card-changes file: what each change would do (as far as its sound entries go), and the old card to new cards map. */
 function cardSection(plan) {
@@ -29,7 +29,7 @@ function cardSection(plan) {
   const count = (key) => plan.cardChanges.reduce((n, one) => n + one[key].length, 0);
   return [
     '',
-    `Card changes: written ${count('written')}, moved ${count('moved')}, copied ${count('copied')}, deleted ${count('deleted')}, by hand ${count('handWork')}${plan.problems.length > 0 ? ' (REFUSED as it stands: this is what the sound entries would do)' : ''}`,
+    `Card changes: written ${count('written')}, moved ${count('moved')}, copied ${count('copied')}, deleted ${count('deleted')}, by hand ${count('handWork')}, records with replaced text links ${count('links')}${plan.problems.length > 0 ? ' (REFUSED as it stands: this is what the sound entries would do)' : ''}`,
     ...plan.cardChanges.flatMap((one) => [`- ${one.id} (${one.op})`, ...PARTS.filter(([key]) => one[key].length > 0).map(([key, word]) => `  - ${word}: ${one[key].join('; ')}`)]),
     '',
     `Old card to new cards (${plan.idMap.length}):`,

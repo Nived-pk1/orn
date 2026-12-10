@@ -23,6 +23,7 @@ export interface AccuracyCardChange {
   readonly copied: readonly string[];
   readonly deleted: readonly string[];
   readonly handWork: readonly string[];
+  readonly links: readonly string[];
 }
 
 export interface AccuracyIdMap {

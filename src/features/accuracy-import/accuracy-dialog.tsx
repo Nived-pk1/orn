@@ -30,7 +30,7 @@ function List<T>(props: { readonly title: string; readonly items: readonly T[]; 
 
 const lineOf = (one: AccuracyLine): string => `${one.file}: ${one.id}: ${one.message}`;
 
-const PARTS = [['written', 'Written'], ['moved', 'Moved'], ['copied', 'Copied'], ['deleted', 'Deleted'], ['handWork', 'By hand']] as const;
+const PARTS = [['written', 'Written'], ['moved', 'Moved'], ['copied', 'Copied'], ['deleted', 'Deleted'], ['handWork', 'By hand'], ['links', 'Text links']] as const;
 const VERB: Record<AccuracyRow['change'], string> = { added: 'Added', changed: 'Changed', deleted: 'Deleted' };
 
 function CardChanges(props: { readonly changes: readonly AccuracyCardChange[] }) {

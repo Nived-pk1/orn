@@ -132,7 +132,7 @@ worker because the owner's rule is broken today, and a cache makes a wrong build
 | 9.7 | Service worker and "new version" notice (A2), item 4 | A2 proof list | initial +1 kB at most; sw.js ≤ 4 kB | high: stale clients | yes, alone |
 | 9.8 | Diagnostics A: the view, findings, quarantine | component, e2e | lazy +6 kB | low | yes |
 | 9.9 | Diagnostics B: snapshots, storage, performance marks | e2e per action, marks overhead bench | lazy +6 kB | medium: deletes files | yes |
-| 9.10 | Speed and map fixes chosen from 9.1 (and items 1, 2; and the 9.3d notes: route answers that differ between runs, the Pixel 7 empty map: step-9-3-steps-3-4-plan.md); the reviewer picks the list | re-measure | may fall (lazy levers) | medium | yes |
+| 9.10 | Speed and map fixes chosen from 9.1 (and items 1, 2; and the 9.3d notes: route answers that differ between runs, the Pixel 7 empty map: step-9-3-steps-3-4-plan.md); the reviewer picks the list. Also (reviewer, 10 Dec): replace `bench:compare` at release with an A/B run (last deployed commit and the new commit back to back in one session; fail only if the new one is >20% worse than the old) | re-measure | may fall (lazy levers) | medium | yes |
 | 9.10b | Exam versions 2027 (G8): content first, then JEE Main and JEE Advanced versions with exclusions marked | one scope test per exam | data only | low; waits for content | with the data |
 | 9.11 | Close: items 5, 210, full e2e in three engines, A1-A3 line by line, packet | full run | report | low | yes if clean |
 
@@ -329,6 +329,8 @@ Answered by the reviewer, 2026-12-04 (docs/PROGRESS.md "Step 9.0", reviewer bloc
 ## Notes for later (added 2026-12-09, after design step 3)
 
 **Step 4b: the card-changes importer (plan only, nothing built).** Spec: `fable-work/accuracy/card-changes.json` (schema tag `card-changes-1`; not an importer file today, and selecting it blocks the whole content import). It holds 35 changes (a card split into one card per reagent set, or an added card), 21 retired cards, 1 new example, 1 "does not react" fact, 1 limit retarget (`insteadReactionId`), and prerequisites (new classes with SMARTS). Proposed operation: one new importer file kind that is planned like the others (all or nothing, every written record `review_required`, one undo). A split writes the new cards, then points limits and examples at them (the retarget list), and retires the old card (lifecycle, never deleted). The plan shows, per change, what is written, retired and retargeted, and refuses on any dangling reference. Open for the reviewer: whether a retired card keeps its identifier in saved routes and exam mappings.
+
+**Step 4b, built 2026-12-10.** As described in ADR-051 addendum 5 and `docs/content/ACCURACY_IMPORT_FORMAT.md` §8; it deletes the old card after moving every referrer (there is no retired lifecycle).
 
 **Before the first publish to Study.** (1) The "About this preview" wording still calls the chemistry a small demo and must change with the publish. (2) The gate refuses on unverified records (4,949 of 4,969 on the 7 Dec export): the reviewer decides between verifying in batches, or publishing with `--allow-unreviewed N` and the exact count. Proposed verification strategy: verify by chapter, in the order the bank passes (haloalkanes, alcohols, carboxylic acids, aldehydes and ketones, aromatic), a chapter being verified only when its cases all pass and the owner has read its "needs checking" list. Decision pending.
 

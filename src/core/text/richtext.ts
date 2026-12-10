@@ -255,6 +255,29 @@ export function rewriteRichTextLinks(source: string, mapId: (id: string) => stri
   return { text: rewritten === 0 ? source : text + source.slice(at), rewritten };
 }
 
+/**
+ * Replaces every link whose ID `mapIds` answers for with one link per answered ID, "[[a]], [[b]]", each keeping the label. Only what the
+ * parser treats as a link changes. `found` holds the replaced ID once per link.
+ */
+export function expandRichTextLinks(source: string, mapIds: (id: string) => readonly string[] | undefined): { readonly text: string; readonly found: readonly string[] } {
+  const ctx: Context = { budget: BUDGET_BASE + BUDGET_PER_CHAR * source.length, toOriginal: identity, spans: [] };
+  parseWithContext(source, ctx);
+  let text = '';
+  let at = 0;
+  const found: string[] = [];
+  for (const span of [...(ctx.spans ?? [])].sort((x, y) => x.idStart - y.idStart)) {
+    const next = mapIds(span.id);
+    if (next === undefined || next.length === 0) continue;
+    const labelAt = span.idStart + span.id.length;
+    const close = source.indexOf(']]', labelAt);
+    const label = source.slice(labelAt, close);
+    text += source.slice(at, span.idStart - 2) + next.map((id) => `[[${id}${label}]]`).join(', ');
+    at = close + 2;
+    found.push(span.id);
+  }
+  return { text: found.length === 0 ? source : text + source.slice(at), found };
+}
+
 function collectLinks(nodes: readonly RichNode[], into: Map<string, RecordRef>): void {
   for (const node of nodes) {
     if (node.type === 'link') {

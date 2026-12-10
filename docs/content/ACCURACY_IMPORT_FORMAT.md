@@ -156,7 +156,9 @@ condition variants. Same menu, same preview, all or nothing, one Undo. Every wri
 **Retiring a card** (`"retireOldCard": true`) DELETES it (there is no "retired" state). Before that:
 - its exam relevance and topic mappings are copied to EVERY new card of the change, then the originals are deleted;
 - anything else that still names it **refuses the import**, naming the record: an example not moved, a limit elsewhere not retargeted, a
-  relationship, caveat, route, picture or scheme, a `[[id]]` text link in any note (also in a new card), or a starred record;
+  relationship, caveat, route, picture or scheme, or a starred record;
+- a `[[id]]` text link to the old card, in a note already in the app or in a new card of the file, is NOT a refusal: it is replaced by a link
+  to every new card of the change (`[[a]], [[b]]`, a label kept on each), listed in the preview, and the record becomes `review_required`;
 - a limit of the old card that no new card has (same ID, or the ID with a suffix) is a warning, unless `droppedLimits` names it.
 
 An ID in the file that exists already is a problem, except what is moved, retargeted or given variants, and a limit ID taken over from a card
@@ -173,5 +175,5 @@ the export holds some entries of a file and others differ, or are missing (a han
 ## What it cannot do
 
 Merge two records, delete anything but the cards a split retires (and their copied exam relevance and topic mappings), change an existing
-reaction's roles, products or conditions beyond added variants, edit notes or text links, or rename. Those are fixes made by hand in Studio
+reaction's roles, products or conditions beyond added variants, edit notes (beyond replacing the text links to a retired card), or rename. Those are fixes made by hand in Studio
 (`HOW_TO_IMPORT.md`).

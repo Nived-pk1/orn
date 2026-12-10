@@ -17,7 +17,7 @@ const preview: AccuracyPreview = {
   leftOut: [],
   conditional: 0,
   examples: [],
-  cardChanges: [{ file: 'c.json', id: 'chg-001', op: 'split', written: ['rxn_new'], moved: ['rxn_ex to rxn_new'], copied: ['erl_x to rxn_new'], deleted: ['rxn_old'], handWork: ['rxn_ex: fix roles'] }],
+  cardChanges: [{ file: 'c.json', id: 'chg-001', op: 'split', written: ['rxn_new'], moved: ['rxn_ex to rxn_new'], copied: ['erl_x to rxn_new'], deleted: ['rxn_old'], handWork: ['rxn_ex: fix roles'], links: ['cpt_x: rxn_old to rxn_new (1 link)'] }],
   idMap: [{ old: 'rxn_old', news: ['rxn_new'] }],
 };
 
@@ -38,7 +38,7 @@ describe('the card changes in the preview', () => {
   it('lists each change and the old to new map', () => {
     render(<AccuracyDialog state={{ phase: 'preview', preview }} reason={undefined} onImport={noop} onClose={noop} />);
     const change = screen.getByRole('list', { name: 'chg-001 (split)' });
-    for (const text of ['Written: rxn_new', 'Moved: rxn_ex to rxn_new', 'Copied: erl_x to rxn_new', 'Deleted: rxn_old', 'By hand: rxn_ex: fix roles']) {
+    for (const text of ['Written: rxn_new', 'Moved: rxn_ex to rxn_new', 'Copied: erl_x to rxn_new', 'Deleted: rxn_old', 'By hand: rxn_ex: fix roles', 'Text links: cpt_x: rxn_old to rxn_new (1 link)']) {
       expect(within(change).getByText(text)).toBeDefined();
     }
     expect(within(screen.getByRole('list', { name: 'Old card to new cards' })).getByText('rxn_old → rxn_new')).toBeDefined();
