@@ -3,7 +3,7 @@
   "stateFileVersion": 1,
   "lastUpdated": "2026-12-10",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (step 4b merged and deployed 2026-12-10; waits for the reviewer)",
+  "currentPhaseStatus": "in progress (step 4c merged and deployed 2026-12-10; waits for the reviewer)",
   "completedPhases": [
     0,
     1,
@@ -145,24 +145,24 @@
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-10",
-    "commit": "0fc8a582",
-    "version": "5198308b-8a54-4dcc-b58e-d66c325729eb",
-    "liveSpecs": "2026-12-10 (9.3 4b), 1 worker each: Chromium 45 passed, 11 skipped; WebKit 44 passed, 12 skipped; 0 failed"
+    "commit": "0843214e",
+    "version": "25aa28d9-4a22-47a3-81cb-cbf138524a7d",
+    "liveSpecs": "2026-12-10 (9.3 4c): WebKit 1 worker 44 passed, 12 skipped; Chromium third run 45 passed, 11 skipped (runs 1 and 2: one failure each, see PROGRESS)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-10",
-    "version": "af0b6c2e-2b6f-4e5f-b446-c7420bf31055",
+    "version": "a771c457-a366-4d55-a8a2-dd1af56d74af",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "0fc8a582",
+    "commit": "0843214e",
     "protectedCheckedAt": "2026-12-10",
     "workerVersion": "9189ebf2-081d-420c-93be-c2c28aa00dc1"
   },
-  "nextStep": "Step 4b (card-changes importer) is live and pushed; waits for the reviewer. Content chat: three card faults left (fable-work/accuracy/CARD-CHANGES-FAULTS.md), then the owner imports card-changes.json alone, then the amines batch. Next code step: 4c (Studio limit editors), the reviewer writes that prompt.",
-  "nextStepTitle": "Step 9.3 design step 4b deployed 2026-12-10 (Study 5198308b, Studio af0b6c2e); waits for the reviewer.",
+  "nextStep": "Step 4c is live and pushed; waits for the reviewer. Content chat: hc-011 and hc-012 (fable-work/accuracy/CARD-CHANGES-FAULTS.md). Owner: import Batch 10 Dec b and c. Open from 4c: the 2 px peek overflow.",
+  "nextStepTitle": "Step 9.3 design step 4c deployed 2026-12-10 (Study 25aa28d9, Studio a771c457); waits for the reviewer.",
   "canonicalSchemaVersion": 4,
   "gates": {
     "A": {
