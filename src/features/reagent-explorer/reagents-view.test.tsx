@@ -226,3 +226,17 @@ describe('a reagent page (D2, D3)', () => {
     void reagents;
   });
 });
+
+describe('does not react (step 4c, G6)', () => {
+  it('says the reason on the reagent page, and nothing when there is no fact', () => {
+    const species1 = base.find((r) => r.id === 'spc_subs') as AnyRecord & { provenance: unknown; review: unknown };
+    const fact = { id: 'nrf_koh-subs', kind: 'no_reaction_fact', reactant: { kind: 'species', id: 'spc_subs' }, reagent: { kind: 'reagent', id: 'rgt_koh' }, reason: 'Too crowded.', tags: [], citations: [], provenance: species1.provenance, review: species1.review } as unknown as AnyRecord;
+    const { reagents } = show(stateOf(...base, fact));
+    act(() => reagents.getState().open('rgt_koh'));
+    const region = screen.getByRole('region', { name: 'Does not react' });
+    expect(region.textContent).toContain('Substrate');
+    expect(region.textContent).toContain('Does not react: Too crowded.');
+    act(() => reagents.getState().open('rgt_pcc'));
+    expect(screen.queryByRole('region', { name: 'Does not react' })).toBeNull();
+  });
+});

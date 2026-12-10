@@ -5,7 +5,10 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { WindowServices } from './context';
-import { LIMITS } from '@/core/schema';
+import { factNeedsOf } from '@/core/applicability';
+import { indexEngine } from '@/core/indexes';
+import { LIMITS, type CanonicalState, type ClassId } from '@/core/schema';
+import { createFactsTable } from '@/workers/chem/applicability-table';
 import { AccuracyDialog, type AccuracyState } from '@/features/accuracy-import';
 import { MAX_CONTENT_FILE_BYTES, planContentImport, type ContentFile, type ContentPlan, type ContentPorts } from '@/io/accuracy';
 import { useApp } from './context';
@@ -13,8 +16,17 @@ import { useApp } from './context';
 const NO_ENGINE = 'the structure engine is not available, so it cannot be checked';
 
 function portsOf(chem: WindowServices['chem'] | undefined, now: () => number, savedIds: () => readonly string[]): ContentPorts {
+  const facts = chem === undefined ? undefined : createFactsTable(chem);
   return {
     savedIds,
+    ...(facts === undefined
+      ? {}
+      : {
+          async chemFacts(state: CanonicalState) {
+            const lookup = indexEngine.build(state);
+            return (await facts(factNeedsOf(state, (id) => lookup.speciesInClass(id as ClassId, { transitive: true }).map((member) => member.id)))).data;
+          },
+        }),
     now: () => new Date(now()).toISOString(),
     async parseSmiles(smiles) {
       if (chem === undefined) return { ok: false, error: NO_ENGINE };

@@ -8,6 +8,7 @@ import type { AnyRecord, Reaction, RecordRef } from '@/core/schema';
 import { FullEquations } from './equation';
 import { useInspectorEnv } from './env';
 import { LinksSection } from './links-section';
+import { NoReactionFacts } from './no-reaction-facts';
 import { studyInspectorModel } from './model/study-model';
 import { StudyHero } from './study-hero';
 import { Chips, Connected, Disclosure, GoNext, Lead, WatchOuts, type GoNextAction } from './study-parts';
@@ -75,6 +76,7 @@ export function StudyInspector(props: StudyInspectorProps) {
       {model.lead === undefined ? null : <Lead source={model.lead.source} />}
       <Chips chips={model.facts} />
       <WatchOuts items={model.watchOut} />
+      <NoReactionFacts target={props.refOf} />
       <GoNext actions={props.goNext} onOverflow={setOverflow} />
       <LinksSection familyId={props.refOf.id} links={model.links} />
       <Connected groups={model.connected} />

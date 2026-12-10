@@ -135,9 +135,9 @@ function brokenGate(): Gate {
 }
 
 describe('Phase 6 DoD: no authoring path writes invalid data to the canonical store', () => {
-  it('there is an editor for every kind the New menu offers; only the source kind has no demo record to start from (its drafts start blank)', () => {
+  it('there is an editor for every kind the New menu offers; only the source and does-not-react kinds have no demo record to start from (their drafts start blank)', () => {
     expect(KINDS.length).toBeGreaterThanOrEqual(17);
-    expect(KINDS.filter((kind) => recordsOf(kind).length === 0)).toEqual(['reference']);
+    expect(KINDS.filter((kind) => recordsOf(kind).length === 0)).toEqual(['reference', 'no_reaction_fact']);
   });
 
   describe.each(KINDS)('editor kind %s', (kind) => {

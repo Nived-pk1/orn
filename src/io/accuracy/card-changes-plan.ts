@@ -29,7 +29,11 @@ function moves(batch: Batch, file: string, card: CardChange, report: Report): vo
     const example = find(batch, 'reaction', exampleId) as Reaction | undefined;
     if (example === undefined) problem(batch, file, exampleId, `${card.id} moves it, but it does not exist`);
     // a split hands its examples to its own new cards; an add may also give a parentless example an existing general card
-    else if (card.retire && !card.newIds.includes(toCardId)) problem(batch, file, exampleId, `${card.id} moves it to ${toCardId}, which is not one of its new cards`);
+    else if (toCardId === null) {
+      const was = example.instanceOfId === undefined ? '' : ` (was ${example.instanceOfId})`;
+      change(batch, file, 'reaction', exampleId, `no longer an example of a general card${was}`, [], () => ({ instanceOfId: undefined }));
+      report.moved.push(`${exampleId} to no general card${was}`);
+    } else if (card.retire && !card.newIds.includes(toCardId)) problem(batch, file, exampleId, `${card.id} moves it to ${toCardId}, which is not one of its new cards`);
     else if (find(batch, 'reaction', toCardId) === undefined) problem(batch, file, exampleId, `${card.id} moves it to ${toCardId}, which does not exist`);
     else {
       const from = example.instanceOfId;
@@ -184,7 +188,7 @@ export function cardOperations(batch: Batch, work: readonly CardWork[], saved: r
     const own = one.changes.map((card) => ({ card, report: reportOf(file, card.id, card.op) }));
     if (one.prerequisiteIds.length > 0) reports.push({ ...reportOf(file, 'prerequisites', 'before the changes'), written: written(one.prerequisiteIds) });
     reports.push(...own.map(({ report }) => report));
-    if (one.extraIds.length > 0) reports.push({ ...reportOf(file, 'new examples and facts', 'as in other content files'), written: written(one.extraIds) });
+    if (one.extraIds.length > 0) reports.push({ ...reportOf(file, 'new examples, facts and records', 'as in other content files'), written: written(one.extraIds) });
 
     for (const { card, report } of own) {
       report.written.push(...written(card.newIds), ...card.limitIds);

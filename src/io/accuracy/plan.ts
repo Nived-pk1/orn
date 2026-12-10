@@ -5,6 +5,7 @@
  */
 import { createCanonicalStore } from '@/core/commands/store';
 import type { DomainCommand } from '@/core/commands/contracts';
+import { REPEATED_CONDITION_WARNING, repeatsOwnCondition } from '@/core/editing/limit-warnings';
 import { referenceEngine } from '@/core/references';
 import type { AnyRecord, CanonicalState, Reaction } from '@/core/schema';
 import { richTextPlain } from '@/core/text';
@@ -143,6 +144,14 @@ function carbon(batch: Batch, entries: Collected): void {
   }
 }
 
+/** Exam relevance and topic mappings a card-changes file brings for its own cards; that the target exists is checked with every reference. */
+function curriculum(batch: Batch, entries: Collected): void {
+  for (const { file, value } of entries.curriculum) {
+    if (value.target.kind !== 'reaction' && value.target.kind !== 'class') problem(batch, file, value.id, `newRecords may only be about a card or a family, not a ${value.target.kind}`);
+    else add(batch, file, value, value.kind === 'exam_relevance' ? 'new exam relevance' : 'new topic placement');
+  }
+}
+
 /** Every ID a written record names must exist, in the dataset or in this batch. */
 function references(batch: Batch): void {
   for (const { file, record } of batch.written.values()) {
@@ -191,32 +200,12 @@ function dryRun(batch: Batch, commands: readonly DomainCommand[]): CanonicalStat
   return after;
 }
 
-const plainWords = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-
-/** A limit whose condition is the card's own condition (a condition variant label, the stage label, or a stage or variant qualifier or text) says nothing about the compound: listed, never refused. */
+/** A limit whose condition is the card's own condition says nothing about the compound: listed, never refused. */
 function repeatedConditions(preview: CanonicalState, limits: Collected['limits']): ContentProblem[] {
-  const found: ContentProblem[] = [];
-  for (const { file, value } of limits) {
+  return limits.flatMap(({ file, value }) => {
     const reaction = preview.records.reaction[value.reactionId as never] as Reaction | undefined;
-    if (reaction === undefined) continue;
-    const parameters = [...reaction.stages.map((s) => s.parameters), ...reaction.conditionVariants.map((v) => v.parameters)];
-    const own = new Set(
-      [
-        ...reaction.conditionVariants.map((v) => v.label),
-        ...reaction.stages.flatMap((s) => (s.label === undefined ? [] : [s.label])),
-        ...parameters.flatMap((p) => [...p.other, ...(p.text === undefined ? [] : [p.text])]),
-      ].map(plainWords),
-    );
-    own.delete('');
-    for (const limit of value.applicability.limits) {
-      if (limit.condition === undefined) continue;
-      const text = plainWords(richTextPlain(limit.condition, () => undefined));
-      if (text !== '' && own.has(text)) {
-        found.push({ file, id: limit.id as string, message: "this limit's condition repeats the card's own condition, so it says nothing about the compound: state what is true of the compound, or drop the condition" });
-      }
-    }
-  }
-  return found;
+    return value.applicability.limits.flatMap((limit) => (repeatsOwnCondition(reaction, limit.condition) ? [{ file, id: limit.id as string, message: REPEATED_CONDITION_WARNING }] : []));
+  });
 }
 
 export async function planContentImport(state: CanonicalState, files: readonly ContentFile[], ports: ContentPorts): Promise<ContentPlan> {
@@ -231,6 +220,7 @@ export async function planContentImport(state: CanonicalState, files: readonly C
   await limits(batch, entries, ports);
   carbon(batch, entries);
   for (const { file, value } of entries.facts) add(batch, file, value, 'new "does not react" fact');
+  curriculum(batch, entries);
   const cards = cardOperations(batch, entries.cards, ports.savedIds?.() ?? []);
   references(batch);
 
@@ -254,7 +244,9 @@ export async function planContentImport(state: CanonicalState, files: readonly C
     ),
   );
   batch.warnings.push(...repeatedConditions(preview, entries.limits));
-  batch.warnings.push(...possibleContradictions(preview, new Map(writes.map((w) => [w.record.id, w.file] as const))));
+  // pattern limits can only be judged with the chemistry engine's answers; without them such a pair is still listed
+  const facts = entries.problems.length === 0 ? await ports.chemFacts?.(preview) : undefined;
+  batch.warnings.push(...possibleContradictions(preview, new Map(writes.map((w) => [w.record.id, w.file] as const)), facts));
   const gone = deletes.map((d): ContentRow => ({ file: d.file, kind: d.ref.kind, id: d.ref.id, name: nameOf(state, d.ref), change: 'deleted', detail: d.detail }));
   return {
     problems: batch.problems,

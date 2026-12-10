@@ -4,6 +4,7 @@
  * The file shape: docs/content/ACCURACY_IMPORT_FORMAT.md.
  */
 import type { DomainCommand } from '@/core/commands/contracts';
+import type { ChemFactsData } from '@/core/applicability';
 import type { CanonicalState, RecordKind } from '@/core/schema';
 
 export const MAX_CONTENT_FILES = 32;
@@ -24,6 +25,8 @@ export interface ContentPorts {
   checkSmarts(smarts: string): Promise<SmartsAnswer>;
   /** The records the reader keeps (starred): a card change may not delete one. Absent where there is no reader (the checker). */
   savedIds?(): readonly string[];
+  /** The structure answers for a dataset's pattern limits, so a pair they exclude is not warned about. Absent: not asked. */
+  chemFacts?(state: CanonicalState): Promise<ChemFactsData>;
 }
 
 /** What one card change of a `card-changes-1` file does, in words. */

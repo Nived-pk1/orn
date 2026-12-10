@@ -4,6 +4,7 @@
  * is a problem, and the entry is still checked without it, so one run says everything that is wrong.
  */
 import type { z } from 'zod';
+import { ExamRelevanceSchema, TopicMappingSchema } from '@/core/schema/curriculum';
 import { NoReactionFactSchema, ReactionSchema, type NoReactionFact, type Reaction } from '@/core/schema';
 import type { CardChange, CardWork, Collected, Entry } from './collected';
 import { AddSchema, AddVariantsSchema, CardEnvelopeSchema, DroppedSchema, PrerequisiteClassSchema, ReagentEntrySchema, RetargetSchema, SplitSchema } from './card-changes-shapes';
@@ -94,8 +95,19 @@ export function collectCardChanges(out: Collected, file: string, value: unknown)
   }
   const examples = each(out, file, 'newExamples', ReactionSchema as z.ZodType<Reaction>, envelope.newExamples);
   const facts = each(out, file, 'noReactionFacts', NoReactionFactSchema as z.ZodType<NoReactionFact>, envelope.noReactionFacts);
+  const curriculum = (envelope.newRecords ?? []).flatMap((value, index) => {
+    const at = `newRecords[${index}]`;
+    const kind = (value as { kind?: unknown } | null)?.kind;
+    const schema = kind === 'exam_relevance' ? ExamRelevanceSchema : kind === 'topic_mapping' ? TopicMappingSchema : undefined;
+    if (schema === undefined) {
+      out.problems.push({ file, id: idOf(value, at), message: `${at}.kind: "exam_relevance" or "topic_mapping" expected` });
+      return [];
+    }
+    return read(out, file, idOf(value, at), at, schema as unknown as typeof ExamRelevanceSchema, value) ?? [];
+  });
   into(out.reactions, file, examples);
   into(out.facts, file, facts);
+  into(out.curriculum, file, curriculum);
 
   const work: CardWork = {
     file,
@@ -104,7 +116,7 @@ export function collectCardChanges(out: Collected, file: string, value: unknown)
     dropped: each(out, file, 'droppedLimits', DroppedSchema, envelope.droppedLimits).map((one) => one.limitId as string),
     ...(envelope.retiredCards === undefined ? {} : { retiredCards: envelope.retiredCards }),
     prerequisiteIds: [...classes, ...species, ...reagents].map((one) => one.id as string),
-    extraIds: [...examples, ...facts].map((one) => one.id as string),
+    extraIds: [...examples, ...facts, ...curriculum].map((one) => one.id as string),
   };
   out.cards.push(work);
 }

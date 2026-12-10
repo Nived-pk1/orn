@@ -55,6 +55,14 @@ export const CURRICULUM_TARGET_KINDS: readonly string[] = [...TARGET_KINDS, 'rel
 export function curriculumTitleWords(kind: string, draft: unknown, picker: RecordPickerPort | undefined): string | undefined {
   const target = refField(draft, 'target');
   const nameOfTarget = (): string | undefined => (target === undefined ? undefined : shortName(picker?.describe(target.kind as PickKind, target.id)?.name ?? target.id));
+  if (kind === 'no_reaction_fact') {
+    const end = (field: string): string | undefined => {
+      const ref = refField(draft, field);
+      return ref === undefined ? undefined : shortName(picker?.describe(ref.kind as PickKind, ref.id)?.name ?? ref.id);
+    };
+    const [reactant, reagent] = [end('reactant'), end('reagent')];
+    return reactant === undefined || reagent === undefined ? undefined : `${reactant} does not react with ${reagent}`;
+  }
   if (kind === 'topic_mapping') {
     const topicId = textField(draft, 'topicId');
     const name = nameOfTarget();

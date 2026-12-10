@@ -77,6 +77,44 @@ against what is now in the app.
 
 ---
 
+# Small corrections by hand: limits, carbon change, "does not react"
+
+You no longer need a new import file for these. Every save can be taken back with **Undo**.
+
+## Add a limit
+
+1. Press **Ctrl+K**, type the general card's name, press Enter, then **Edit** in the right-hand panel.
+2. Open the section **Limits and carbon change** and press **Add a limit**.
+3. **Reactant of the limit**: the reactant it is about.
+4. **When**: "The compound is in a family" (type the family's name, press **Add**), or "The structure has a pattern" (type the SMARTS and
+   choose present or absent; the app says if it cannot read the pattern).
+5. **Effect**: No reaction, Other product, or Other reaction (then find the other card).
+6. **Condition**: leave it **empty** for a hard rule (routes are left out). Any text makes it a warning only. If the app says the condition
+   repeats the card's own condition, empty it.
+7. **Note**: the reason, in words a student reads. Under **Source**, find the book and press **Add**; **Edit** on that line gives the page.
+8. **Save**.
+
+## Remove or change a limit
+
+1. Open the card, **Edit**, section **Limits and carbon change**.
+2. On the limit's line press **Edit** to change it, or **Remove** to delete it.
+3. **Save**.
+
+## Carbon change
+
+Same section, below the limits: **Add a carbon change**, choose **From** (reactant) and **To** (product), type the carbons gained (negative:
+lost) or tick **Unknown**, then **Save**.
+
+## "Does not react"
+
+Press **Ctrl+K**, type `New does-not-react fact`, press Enter (also: the button on the Workbench, and in a reagent's editor under **Does not
+react**). Choose the substance, the reagent, a condition if there is one, the reason and the source, then **Save**. Use it only when NOTHING
+happens; if something else happens, write a limit instead.
+
+A file you imported before will now differ from your export in the entries you changed: the check says so ("frozen file"), which is expected.
+
+---
+
 # Fixes to make by hand in Studio
 
 The importer cannot make these changes. (D and E are gone: the card-changes import does them.) To open a record: press **Ctrl+K**, type its name, press Enter, then **Edit** in the

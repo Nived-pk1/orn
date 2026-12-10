@@ -6,6 +6,7 @@
  * No chemistry.
  */
 import { createCurriculumPort } from './curriculum-picker-port';
+import { factPort } from './fact-picker-port';
 import type { ParentKind, PickKind, RecordChoice, RecordPickerPort } from '@/features/workbench';
 import { hierarchyParentGuard, reagentComponentGuard } from '@/core/editing';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
@@ -61,6 +62,7 @@ export function createRecordPicker(deps: RecordPickerDeps): RecordPickerPort {
   );
   return {
     ...curriculum,
+    ...factPort(deps.state, nameOf),
     describe,
     async search(kinds, text) {
       const answer = await deps.search(`${PICKER_CHANNEL}:${kinds.join(',')}`, { text, kinds: [...kinds], limit: 10 });

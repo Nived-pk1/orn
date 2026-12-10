@@ -49,7 +49,7 @@ function envelopeOf(out: Collected, file: ContentFile): ContentEnvelope | undefi
 }
 
 export function collect(files: readonly ContentFile[]): Collected {
-  const out: Collected = { classes: [], species: [], memberships: [], reactions: [], limits: [], carbonChange: [], facts: [], reagents: [], cards: [], problems: [], leftOut: [] };
+  const out: Collected = { classes: [], species: [], memberships: [], reactions: [], limits: [], carbonChange: [], facts: [], curriculum: [], reagents: [], cards: [], problems: [], leftOut: [] };
   if (files.length > MAX_CONTENT_FILES) {
     out.problems.push({ file: '', id: 'files', message: `at most ${MAX_CONTENT_FILES} files at once; ${files.length} were chosen` });
     return out;

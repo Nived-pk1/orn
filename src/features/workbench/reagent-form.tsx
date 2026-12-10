@@ -5,6 +5,8 @@
  */
 import { NamesSection } from './names-section';
 import { ProfilesSection } from './reagent-profiles';
+import { ReagentFactsSection } from './reagent-facts';
+import type { RecordKind } from '@/core/schema';
 import { FamiliesSection, ReagentClassesSection, ReagentIdentitySection } from './reagent-sections';
 import { SharedFieldsSection } from './shared-bundle';
 import type { RecordPickerPort } from './record-picker-contracts';
@@ -17,6 +19,8 @@ import styles from './editor.module.css';
 export interface ReagentFormProps extends SectionProps {
   readonly picker?: RecordPickerPort;
   readonly newId: (prefix: string) => string;
+  readonly saved?: boolean | undefined;
+  readonly startNew?: ((kind: RecordKind, seed: Readonly<Record<string, unknown>>) => void) | undefined;
 }
 
 export function ReagentForm(props: ReagentFormProps) {
@@ -40,6 +44,9 @@ export function ReagentForm(props: ReagentFormProps) {
       </SectionFrame>
       <SectionFrame id="profiles" title="Profiles">
         <ProfilesSection {...common} newId={props.newId} />
+      </SectionFrame>
+      <SectionFrame id="no-reaction" title="Does not react" initiallyOpen={false}>
+        <ReagentFactsSection draft={props.draft} saved={props.saved === true} picker={props.picker} startNew={props.startNew} />
       </SectionFrame>
       <SectionFrame id="review" title="Review" initiallyOpen={open}>
         <ReviewSection {...common} />

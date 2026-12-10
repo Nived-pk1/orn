@@ -102,6 +102,10 @@ export function blankDraft(kind: RecordKind, ctx: CommandContext): Record<string
     // the exam, the year and the status have no empty value (ABSENT until chosen, L1 refuses Save); no units yet
     return { kind: 'exam_version', id: ctx.newId(RECORD_ID_PREFIX.exam_version), label: '', units: [], ...startMeta(ctx.now()) };
   }
+  if (kind === 'no_reaction_fact') {
+    // a "does not react" fact (step 4c): the substance and the reagent have no empty value (ABSENT until chosen); the reason starts empty
+    return { kind: 'no_reaction_fact', id: ctx.newId(RECORD_ID_PREFIX.no_reaction_fact), reason: '', ...startMeta(ctx.now()) };
+  }
   if (kind === 'named_reaction') {
     return { kind: 'named_reaction', id: ctx.newId(RECORD_ID_PREFIX.named_reaction), name: '', aliases: [], parentIds: [], conceptIds: [], prerequisiteConceptIds: [], ...startMeta(ctx.now()) };
   }

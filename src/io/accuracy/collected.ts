@@ -1,6 +1,6 @@
 /** What the first pass over the content files gathers; apart so the two readers (`collect.ts`, `card-changes-collect.ts`) both import it. */
 import type { z } from 'zod';
-import type { ConditionVariant, NoReactionFact, Reaction } from '@/core/schema';
+import type { ConditionVariant, ExamRelevance, NoReactionFact, Reaction, TopicMapping } from '@/core/schema';
 import type { ReagentEntrySchema, RetargetSchema } from './card-changes-shapes';
 import type { ContentPlan, ContentProblem } from './contracts';
 import type { CarbonEntrySchema, ClassEntrySchema, LimitsEntrySchema, MembershipEntrySchema, SpeciesEntrySchema } from './shapes';
@@ -18,7 +18,7 @@ export interface CardChange {
   /** The old card is deleted once nothing refers to it. */
   readonly retire: boolean;
   readonly newIds: readonly string[];
-  readonly moved: readonly { readonly exampleId: string; readonly toCardId: string; readonly note?: string | undefined }[];
+  readonly moved: readonly { readonly exampleId: string; readonly toCardId: string | null; readonly note?: string | undefined }[];
   readonly limitIds: readonly string[];
   readonly dropped: readonly string[];
   readonly variants?: { readonly reactionId: string; readonly list: readonly ConditionVariant[]; readonly reasons: readonly string[] };
@@ -43,6 +43,7 @@ export interface Collected {
   readonly limits: Entry<z.infer<typeof LimitsEntrySchema>>[];
   readonly carbonChange: Entry<z.infer<typeof CarbonEntrySchema>>[];
   readonly facts: Entry<NoReactionFact>[];
+  readonly curriculum: Entry<ExamRelevance | TopicMapping>[];
   readonly reagents: Entry<z.infer<typeof ReagentEntrySchema>>[];
   readonly cards: CardWork[];
   readonly problems: ContentProblem[];

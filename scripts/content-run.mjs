@@ -13,7 +13,10 @@ export async function checkFolder(files, exportBytes) {
   const state = stateOfRecords(records);
 
   const toolkit = createRdkitToolkit({ load: loadRdkit });
+  const { createBankFacts } = await import('../src/test-support/bank-facts.ts');
+  const bankFacts = createBankFacts();
   const ports = {
+    chemFacts: async (value) => (await bankFacts(value)).data,
     now: () => new Date().toISOString(),
     parseSmiles: async (value) => {
       const answer = await toolkit.parse({ format: 'smiles', value });
@@ -39,8 +42,7 @@ export async function checkFolder(files, exportBytes) {
     plan = await planContentImport(state, usable, ports);
   }
 
-  const { createBankFacts } = await import('../src/test-support/bank-facts.ts');
-  const facts = plan.after === undefined ? undefined : await createBankFacts()(plan.after);
+  const facts = plan.after === undefined ? undefined : await bankFacts(plan.after);
   const banks = [];
   for (const file of files.filter((f) => /^cases-.*\.json$/.test(f.name))) {
     const cases = CaseFileSchema.safeParse(JSON.parse(file.text));

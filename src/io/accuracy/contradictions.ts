@@ -1,9 +1,13 @@
 /**
  * Step 9.3 close: a "does not react" fact says the pair gives NOTHING under its condition. A card that uses the same reagent with a reactant the
  * fact covers (the same substance, or a stated member of the card's reactant family) says the opposite. That is listed, never refused: the owner
- * decides which of the two is wrong. Only pairs where the fact or the card is part of the batch are listed.
+ * decides which of the two is wrong. Only pairs where the fact or the card is part of the batch are listed, and only pairs a student could
+ * really see: a pair the card's own limits exclude (the same verdict as route search) is left out.
  */
-import type { CanonicalState, NoReactionFact, Reaction } from '@/core/schema';
+import { chemFactsOf, reactantVerdict, type ChemFactsData, type VerdictContext } from '@/core/applicability';
+import { verdictContextOf } from '@/core/graph/route/applicability';
+import { indexEngine } from '@/core/indexes';
+import type { CanonicalState, ClassId, NoReactionFact, Reaction } from '@/core/schema';
 import type { ContentProblem } from './contracts';
 
 interface Ref {
@@ -13,7 +17,24 @@ interface Ref {
 
 const MAX_ANCESTOR_STEPS = 256;
 
-export function possibleContradictions(preview: CanonicalState, fileOf: ReadonlyMap<string, string>): ContentProblem[] {
+/** Whether the card's limits exclude every compound the fact is about, on every participant it covers. A family with no member excludes nothing. */
+function excludedByLimits(verdicts: VerdictContext, members: (classId: string) => readonly string[], fact: Ref, reaction: Reaction, participantIds: readonly string[]): boolean {
+  const compounds = fact.kind === 'species' ? [fact.id] : fact.kind === 'class' ? members(fact.id) : [];
+  return compounds.length > 0 && participantIds.every((participant) => compounds.every((compound) => reactantVerdict(verdicts, reaction, participant, compound).verdict === 'excluded'));
+}
+
+export function possibleContradictions(preview: CanonicalState, fileOf: ReadonlyMap<string, string>, data?: ChemFactsData): ContentProblem[] {
+  let made: { readonly verdicts: VerdictContext; readonly members: (classId: string) => readonly string[] } | undefined;
+  // built only when a pair is found
+  const judge = () => {
+    if (made !== undefined) return made;
+    const indexes = indexEngine.build(preview);
+    made = {
+      verdicts: verdictContextOf({ state: preview, indexes, ...(data === undefined ? {} : { chemFacts: chemFactsOf(data) }) }),
+      members: (classId) => indexes.speciesInClass(classId as ClassId, { transitive: true }).map((member) => member.id),
+    };
+    return made;
+  };
   const classes = preview.records.class as Record<string, { parentIds: readonly string[] } | undefined>;
   const speciesTable = preview.records.species as Record<string, { classIds: readonly string[] } | undefined>;
   const up = new Map<string, Set<string>>();
@@ -50,7 +71,9 @@ export function possibleContradictions(preview: CanonicalState, fileOf: Readonly
       if (file === undefined) continue;
       const reactants = reaction.participants.filter((p) => p.role === 'reactant' && covers(fact.reactant, p.ref));
       const sameReagent = reaction.participants.some((p) => !reactants.includes(p) && p.ref.kind === fact.reagent.kind && p.ref.id === fact.reagent.id);
-      if (reactants.length > 0 && sameReagent) found.push({ file, id: fact.id, message: `possible contradiction: ${fact.id} vs ${reaction.id}` });
+      if (reactants.length === 0 || !sameReagent) continue;
+      const { verdicts, members } = judge();
+      if (!excludedByLimits(verdicts, members, fact.reactant, reaction, reactants.map((p) => p.id))) found.push({ file, id: fact.id, message: `possible contradiction: ${fact.id} vs ${reaction.id}` });
     }
   }
   return found.sort((a, b) => (a.message < b.message ? -1 : a.message > b.message ? 1 : 0));

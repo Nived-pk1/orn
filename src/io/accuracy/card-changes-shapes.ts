@@ -20,6 +20,8 @@ export const CardEnvelopeSchema = z.strictObject({
   prerequisites: z.strictObject({ newClasses: list, memberships: list, newSpecies: list, newReagents: list, alsoNeeded: z.string().optional() }).optional(),
   changes: list,
   newExamples: list,
+  /** Exam relevance and topic mappings for the file's own new cards (step 4c). */
+  newRecords: list,
   noReactionFacts: list,
   limitRetargets: list,
   retiredCards: z.array(ReactionIdSchema).max(1000).optional(),
@@ -46,7 +48,8 @@ export const ReagentEntrySchema = z.strictObject({
   reasons,
 });
 
-const moved = z.strictObject({ exampleId: ReactionIdSchema, toCardId: ReactionIdSchema, note: z.string().optional() });
+/** `toCardId: null` makes the example parentless (step 4c). */
+const moved = z.strictObject({ exampleId: ReactionIdSchema, toCardId: ReactionIdSchema.nullable(), note: z.string().optional() });
 export const DroppedSchema = z.strictObject({ limitId: LimitIdSchema, why: z.string().min(1) });
 const cardLists = {
   id: z.string().min(1),

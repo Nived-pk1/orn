@@ -52,7 +52,10 @@ export function change(batch: Batch, file: string, kind: RecordKind, id: string,
   const all = [...new Set([...current.review.reasons, ...reasons, `Accuracy import (${file}): ${detail}`])];
   if (all.length > LIMITS.reviewReasons) return problem(batch, file, id, `more than ${LIMITS.reviewReasons} review reasons`);
   const { reviewedAt: _gone, ...review } = current.review as { reviewedAt?: string };
-  const next = { ...current, ...patch(current), tags: tagged(batch, (current as unknown as { tags: string[] }).tags), provenance: { ...current.provenance, updatedAt: batch.stamp }, review: { ...review, status: 'review_required', reasons: all } } as unknown as AnyRecord;
+  const patched: Record<string, unknown> = { ...current, ...patch(current) };
+  // a field patched to undefined is removed, not stored as undefined
+  for (const key of Object.keys(patched)) if (patched[key] === undefined) Reflect.deleteProperty(patched, key);
+  const next = { ...patched, tags: tagged(batch, (current as unknown as { tags: string[] }).tags), provenance: { ...current.provenance, updatedAt: batch.stamp }, review: { ...review, status: 'review_required', reasons: all } } as unknown as AnyRecord;
   const before = batch.written.get(id);
   if (before === undefined) batch.written.set(id, { file, change: 'changed', record: next, details: [detail] });
   else {

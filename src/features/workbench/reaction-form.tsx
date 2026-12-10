@@ -10,6 +10,8 @@ import type { MechanismLinksPort } from './mechanism-contracts';
 import { OutcomesSection } from './reaction-outcomes';
 import { VariantsSection } from './reaction-variants';
 import { ReactionLinksSection } from './reaction-links';
+import { LimitsSection } from './limits-section';
+import type { StructurePort } from './structure-contracts';
 import { ClassificationSection } from './classification-section';
 import { SharedFieldsSection } from './shared-bundle';
 import type { RecordPickerPort } from './record-picker-contracts';
@@ -23,6 +25,9 @@ export interface ReactionFormProps extends SectionProps {
   readonly picker?: RecordPickerPort;
   readonly newId: (prefix: string) => string;
   readonly links?: MechanismLinksPort | undefined;
+  /** The SMARTS check of a limit's pattern; absent: not checked. */
+  readonly structure?: StructurePort | undefined;
+  readonly timers: { after(ms: number, run: () => void): () => void };
 }
 
 export function ReactionForm(props: ReactionFormProps) {
@@ -47,6 +52,9 @@ export function ReactionForm(props: ReactionFormProps) {
       </SectionFrame>
       <SectionFrame id="outcomes" title="Outcomes" initiallyOpen={open}>
         <OutcomesSection {...common} {...picker} links={props.links} newId={props.newId} />
+      </SectionFrame>
+      <SectionFrame id="limits" title="Limits and carbon change" initiallyOpen={false}>
+        <LimitsSection {...common} {...picker} newId={props.newId} structure={props.structure} timers={props.timers} />
       </SectionFrame>
       <SectionFrame id="mechanism-links" title="Mechanism links" initiallyOpen={open}>
         <MechanismLinksSection {...common} {...picker} />

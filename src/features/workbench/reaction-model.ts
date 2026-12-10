@@ -102,6 +102,8 @@ export const REACTION_FIELD_LABELS: Readonly<Record<string, string>> = {
   participants: 'Participants',
   stages: 'Stages',
   conditionVariants: 'Condition variants',
+  applicability: 'Limits',
+  carbonChange: 'Carbon change',
   outcomes: 'Outcomes',
   intermediates: 'Intermediates',
   reversibility: 'Reversibility',

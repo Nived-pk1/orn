@@ -69,6 +69,10 @@ export interface RecordPickerPort {
   parentRefusal?(owner: string, candidate: string, kind?: ParentKind): string | undefined;
   /** The relationships this record is an end of (stored ones only), in words ("commonly confused with <other>"; "requires <other>" from the far end of a directed one), in ID order and bounded. */
   relationshipsOf?(ref: { readonly kind: string; readonly id: string }): readonly { readonly id: string; readonly words: string }[];
+  /** The "does not react" facts that name this reagent (step 4c), in words, in ID order and bounded. */
+  factsOfReagent?(reagentId: string): readonly CurriculumLine[];
+  /** The cards that say the pair of this fact draft gives something (the importer's "possible contradiction"); empty while the pair is not chosen. */
+  factWarnings?(draft: unknown): readonly string[];
   /** The reactions that name this named reaction or transformation (derived from the reactions' links), once each, in ID order; "Used by". */
   usedBy?(kind: 'named_reaction' | 'transformation', id: string): readonly RecordChoice[];
   /** Why `candidate` cannot be a component of reagent `owner` (a reagent built from the owner would close a cycle); undefined when it can. */

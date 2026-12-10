@@ -29,7 +29,7 @@ type SmartsState =
   | { readonly state: 'invalid'; readonly message: string }
   | { readonly state: 'unanswered'; readonly message: string };
 
-function useSmartsCheck(smarts: string, port: StructurePort | undefined, timers: Timers): SmartsState {
+export function useSmartsCheck(smarts: string, port: StructurePort | undefined, timers: Timers): SmartsState {
   const [state, setState] = useState<SmartsState>({ state: 'idle' });
   const version = useRef(0);
   useEffect(() => {
@@ -52,7 +52,7 @@ function useSmartsCheck(smarts: string, port: StructurePort | undefined, timers:
 
 const bad = (props: SectionProps, path: string): true | undefined => (props.invalid?.has(path) === true ? true : undefined);
 
-function SmartsNote(props: { readonly state: SmartsState }) {
+export function SmartsNote(props: { readonly state: SmartsState }) {
   const { state } = props;
   if (state.state === 'checking') return <p className={styles.hint} role="status">Checking the pattern...</p>;
   if (state.state === 'ok') return <p className={styles.hint} role="status">The chemistry engine can read this pattern.</p>;

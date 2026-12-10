@@ -18,6 +18,7 @@ import { ClassForm } from './class-form';
 import { ConceptForm } from './concept-form';
 import { NamedReactionForm } from './named-reaction-form';
 import { NamesSection } from './names-section';
+import { NoReactionForm } from './no-reaction-form';
 import { TransformationForm } from './transformation-form';
 import { MechanismForm } from './mechanism-form';
 import type { MechanismLinksPort } from './mechanism-contracts';
@@ -67,21 +68,22 @@ function KindForm(props: RecordFormProps) {
   if (kind === 'relationship') return <RelationshipForm {...rest} />;
   if (kind === 'caveat') return <CaveatForm {...rest} />;
   if (kind === 'route') return <RouteForm {...rest} newId={newId} />;
+  if (kind === 'no_reaction_fact') return <NoReactionForm {...rest} />;
   if (kind === 'concept') return <ConceptForm {...rest} />;
   if (kind === 'named_reaction') return <NamedReactionForm {...rest} openRecord={openRecord} />;
   if (kind === 'transformation') return <TransformationForm {...rest} openRecord={openRecord} />;
   if (kind === 'species') return <SpeciesForm {...rest} suggestions={suggestions} />;
   if (kind === 'class') return <ClassForm {...rest} saved={saved} startNew={startNew} editRecord={editRecord} />;
   if (kind === 'reference') return <SourceForm draft={rest.draft} onEdit={rest.onEdit} picker={rest.picker} {...(rest.invalid === undefined ? {} : { invalid: rest.invalid })} {...(rest.unavailable === undefined ? {} : { unavailable: rest.unavailable })} {...(rest.phone === undefined ? {} : { phone: rest.phone })} />;
-  if (kind === 'reaction') return <ReactionForm draft={rest.draft} onEdit={rest.onEdit} newId={newId} links={links} recordPictures={recordPictures} {...(rest.invalid === undefined ? {} : { invalid: rest.invalid })} {...(rest.unavailable === undefined ? {} : { unavailable: rest.unavailable })} {...(rest.phone === undefined ? {} : { phone: rest.phone })} {...(rest.picker === undefined ? {} : { picker: rest.picker })} />;
+  if (kind === 'reaction') return <ReactionForm draft={rest.draft} onEdit={rest.onEdit} structure={rest.structure} timers={rest.timers} newId={newId} links={links} recordPictures={recordPictures} {...(rest.invalid === undefined ? {} : { invalid: rest.invalid })} {...(rest.unavailable === undefined ? {} : { unavailable: rest.unavailable })} {...(rest.phone === undefined ? {} : { phone: rest.phone })} {...(rest.picker === undefined ? {} : { picker: rest.picker })} />;
   if (kind === 'mechanism') return <MechanismForm draft={rest.draft} onEdit={rest.onEdit} newId={newId} links={links} pictures={pictures} saved={saved} picker={rest.picker} structure={rest.structure} timers={rest.timers} {...(rest.invalid === undefined ? {} : { invalid: rest.invalid })} {...(rest.unavailable === undefined ? {} : { unavailable: rest.unavailable })} {...(rest.phone === undefined ? {} : { phone: rest.phone })} />;
-  if (kind === 'reagent') return <ReagentForm draft={rest.draft} onEdit={rest.onEdit} newId={newId} recordPictures={recordPictures} {...(rest.invalid === undefined ? {} : { invalid: rest.invalid })} {...(rest.unavailable === undefined ? {} : { unavailable: rest.unavailable })} {...(rest.phone === undefined ? {} : { phone: rest.phone })} {...(rest.picker === undefined ? {} : { picker: rest.picker })} />;
+  if (kind === 'reagent') return <ReagentForm draft={rest.draft} onEdit={rest.onEdit} newId={newId} saved={saved} startNew={startNew} recordPictures={recordPictures} {...(rest.invalid === undefined ? {} : { invalid: rest.invalid })} {...(rest.unavailable === undefined ? {} : { unavailable: rest.unavailable })} {...(rest.phone === undefined ? {} : { phone: rest.phone })} {...(rest.picker === undefined ? {} : { picker: rest.picker })} />;
   const { draft, onEdit, invalid, unavailable, phone } = props;
   return <NamesSection draft={draft} onEdit={onEdit} phone={phone} {...(invalid === undefined ? {} : { invalid })} {...(unavailable === undefined ? {} : { unavailable })} />;
 }
 
 /** Kinds that can be an end of a relationship: their editor ends with the read-only "Relationships" list (step 6.6b part 4). */
-const NO_RELATIONSHIPS: readonly RecordKind[] = ['relationship', 'reference', 'topic', 'topic_mapping', 'exam_relevance', 'navigator_anchor', 'exam', 'exam_version'];
+const NO_RELATIONSHIPS: readonly RecordKind[] = ['no_reaction_fact', 'relationship', 'reference', 'topic', 'topic_mapping', 'exam_relevance', 'navigator_anchor', 'exam', 'exam_version'];
 
 export function RecordForm(props: RecordFormProps) {
   const id = (props.draft as { id?: unknown } | null)?.id;

@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
 import { createScopeOf } from '@/core/graph';
+import { factsAbout } from '@/core/applicability/facts-about';
 import { reagentUsage } from '@/core/reagents';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
 import type { CanonicalState, RecordRef } from '@/core/schema';
@@ -28,6 +29,7 @@ export function ReagentPage(props: { readonly ports: ReagentsPorts; readonly sta
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [reagentId]);
   const usage = useMemo(() => reagentUsage(state, indexes, reagentId), [state, indexes, reagentId]);
+  const facts = useMemo(() => factsAbout(state, indexes, { kind: 'reagent', id: reagentId }), [state, indexes, reagentId]);
   const scopeOf = useMemo(() => (active === null ? undefined : createScopeOf(indexes, active.examId, active.examVersionId)), [indexes, active]);
   const examName = active === null ? undefined : (state.records.exam[active.examId]?.name ?? active.examId);
   const outsideOf = (reactionId: string): string | undefined => (examName !== undefined && scopeOf?.({ kind: 'reaction', id: reactionId } as RecordRef) === 'outside' ? `outside ${examName}` : undefined);
@@ -106,6 +108,20 @@ export function ReagentPage(props: { readonly ports: ReagentsPorts; readonly sta
           </button>
         )}
       </div>
+      {facts.length === 0 ? null : (
+        <section aria-label="Does not react" className={styles.facts}>
+          <h3>Does not react</h3>
+          <ul>
+            {facts.map(({ fact, other }) => (
+              <li key={fact.id}>
+                {link(other)}
+                <div>{ports.renderRichText(`Does not react: ${fact.reason}`)}</div>
+                {fact.condition === undefined ? null : <div className={styles.muted}>{ports.renderRichText(fact.condition)}</div>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <p className={styles.muted}>{usesLine(usage.total)}</p>
       {usage.sections.map((section) => (
         <ProfileSection key={section.profileId ?? 'none'} ports={ports} section={section} scope={{ outsideOf, onlyInScope, examName, onShowAll: () => ports.ui.exam.getState().setMode('everything') }} selected={inspector === null ? null : inspector.id} />

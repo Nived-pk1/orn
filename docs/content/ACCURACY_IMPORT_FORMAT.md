@@ -122,6 +122,8 @@ chlorination route. It still confirms its own products. The cure is data, not a 
 
 The checker WARNS (listed, never refused) when a fact's reactant is, or is a stated member of, the reactant of a card that uses the same reagent: "possible contradiction: <fact id> vs <reaction id>". The pair gives nothing according to the fact and something according to the card; one of them is wrong, or the card needs a limit.
 
+A pair the card's own limits already exclude is NOT listed (the same verdict as route search, so only pairs a student could really see are left). A family fact is left out only when every member of the family is excluded. A limit with a `condition` only warns, so its pair is still listed.
+
 ## What the importer changes in what you wrote
 
 Every written record becomes `review_required` (whatever the file says) and gets the tag `content-<date of the import>`, which the review
@@ -136,15 +138,19 @@ condition variants. Same menu, same preview, all or nothing, one Undo. Every wri
 ```json
 { "schemaVersion": "card-changes-1", "note": "…",
   "prerequisites": { "newClasses": [], "memberships": [], "newSpecies": [], "newReagents": [] },
-  "changes": [], "newExamples": [], "noReactionFacts": [], "limitRetargets": [], "retiredCards": [], "droppedLimits": [] }
+  "changes": [], "newExamples": [], "noReactionFacts": [], "newRecords": [], "limitRetargets": [], "retiredCards": [], "droppedLimits": [] }
 ```
 
 - **Prerequisites** are written first. A new family may have `"parentIds": []` and `"smarts": null`. A reagent is
   `{ "id": "rgt_…", "name", "formulaText"?, "families": [], "classIds"?, "description"?, "reasons"? }`.
 - **`"op": "split"`**: `id`, `oldCardId`, `retireOldCard`, `newCards` (whole reaction records), `movedExamples`
-  (`{ exampleId, toCardId, note? }`, only to this change's new cards), `limits` (section 5), `carbonChange` (section 6),
+  (`{ exampleId, toCardId, note? }`, only to this change's new cards, or `"toCardId": null`), `limits` (section 5), `carbonChange` (section 6),
   `droppedLimits` (`{ limitId, why }`), `note`.
 - **`"op": "add"`**: the same without `oldCardId`. `newCards` may be empty, and `movedExamples` may then give an example an existing general card.
+- **`"toCardId": null`** (any change) makes the example parentless: its `instanceOfId` is cleared. The preview lists it as "to no general card".
+- **`newRecords`**: complete `exam_relevance` and `topic_mapping` records, written as the export writes them, for the file's own new cards. Each
+  `target` must be a card or a family (`reaction` or `class`) that is in the file or in the app; anything else is refused. They are written
+  `review_required`. No other kind of record is accepted here.
 - **`"op": "add-variants"`**: `{ id, op, reactionId, variants: [whole condition variants, ids `cvr_…`], reasons?, note? }`. The reasons are
   added to the card's review reasons.
 - **`limitRetargets`**: `{ file?, reactionId, limitId, "field": "insteadReactionId", from, to }`. The limit may be in this file or in the app;

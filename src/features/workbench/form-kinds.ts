@@ -17,6 +17,8 @@ import { REAGENT_FIELD_LABELS } from './reagent-model';
 import { SOURCE_FIELD_LABELS } from './source-model';
 import { SPECIES_FIELD_LABELS } from './species-model';
 
+const NO_REACTION_FIELD_LABELS: Readonly<Record<string, string>> = { reactant: 'Substance that does not react', reagent: 'Reagent', condition: 'Condition', reason: 'Reason', citations: 'Source' };
+
 const LABELS: Partial<Readonly<Record<RecordKind, Readonly<Record<string, string>>>>> = {
   species: SPECIES_FIELD_LABELS,
   class: CLASS_FIELD_LABELS,
@@ -30,6 +32,7 @@ const LABELS: Partial<Readonly<Record<RecordKind, Readonly<Record<string, string
   relationship: RELATIONSHIP_FIELD_LABELS,
   caveat: CAVEAT_FIELD_LABELS,
   route: ROUTE_FIELD_LABELS,
+  no_reaction_fact: NO_REACTION_FIELD_LABELS,
   topic: TOPIC_FIELD_LABELS,
   topic_mapping: MAPPING_FIELD_LABELS,
   exam_relevance: RELEVANCE_FIELD_LABELS,
@@ -39,11 +42,11 @@ const LABELS: Partial<Readonly<Record<RecordKind, Readonly<Record<string, string
 };
 
 /** Kinds whose editor is a full form (Names and more). */
-export const FULL_FORM_KINDS: readonly RecordKind[] = ['species', 'class', 'reagent', 'reaction', 'mechanism', 'reference', 'concept', 'named_reaction', 'transformation', 'relationship', 'caveat', 'route', 'topic', 'topic_mapping', 'exam_relevance', 'navigator_anchor', 'exam', 'exam_version'];
+export const FULL_FORM_KINDS: readonly RecordKind[] = ['species', 'class', 'reagent', 'reaction', 'mechanism', 'no_reaction_fact', 'reference', 'concept', 'named_reaction', 'transformation', 'relationship', 'caveat', 'route', 'topic', 'topic_mapping', 'exam_relevance', 'navigator_anchor', 'exam', 'exam_version'];
 
 export const hasFullForm = (kind: RecordKind): boolean => FULL_FORM_KINDS.includes(kind);
 
-const KIND_WORDS: Partial<Readonly<Record<RecordKind, string>>> = { reference: 'source', navigator_anchor: 'map family' };
+const KIND_WORDS: Partial<Readonly<Record<RecordKind, string>>> = { reference: 'source', navigator_anchor: 'map family', no_reaction_fact: 'does-not-react fact' };
 
 /** The kind in words, for a title ("New source", "New named reaction") and for the history label "Edit <kind words> <record name>". */
 export const kindWords = (kind: RecordKind): string => KIND_WORDS[kind] ?? kind.replace(/_/g, ' ');
