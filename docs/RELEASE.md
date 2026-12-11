@@ -48,8 +48,10 @@ server code, no database and no account system in the app. Everything a visitor 
    version (`npx wrangler rollback`), and report.
 4. Check Studio, EVERY time (see "Access" below): an unauthenticated request must NOT get the app.
 5. Every row close deploys BOTH editions, Study first, then Studio, and re-runs the live Access check (below) after EACH Studio deploy.
-   Record both Worker versions in `docs/PROJECT_STATE.json` (`releasePreview` for Study, `studioPreview` for Studio). Any failure in the
-   full e2e run means NO deploy until the reviewer approves, even after a fix.
+   Record both Worker versions in `docs/PROJECT_STATE.json` (`releasePreview` for Study, `studioPreview` for Studio). **A failure in the full e2e run blocks the deploy**
+   (step 9.5c, reviewer, 11 Dec) UNLESS it is proven pre-existing (3 or more runs on the new commit and on the deployed commit, with the
+   identical message) AND is on the 9.10 flaky list (`docs/reviews/phase-9-plan.md`) with its log line. A failure that is not proven needs the
+   reviewer's (or the owner's) written approval, recorded in PROGRESS.
    **E2E policy (from step 8.3, to keep runs short):** each row closes with the AFFECTED specs in all 3 engines plus ONE full Chromium run (the Studio build, then study-edition, study-explorers and live-valid on the Study build). The full 3-engine run happens once, at the Phase 8 close (row 8.7).
 
 Never rename either Worker (`name` in the config file) and never change a URL: a new name is a new site at a new address, and the old address
