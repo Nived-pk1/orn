@@ -278,5 +278,5 @@ export interface RouteSearchResult {
   readonly explored: number;
   readonly truncation: Truncation | null;
   /** Step 9.2: moves left out of the search and counted (never silent): a reaction that makes a broader family than the one walked, and an inferred class move beaten by a stated card from the same start. */
-  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number; readonly halogen?: number; readonly attacked?: number };
+  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number; readonly element?: number; readonly attacked?: number };
 }

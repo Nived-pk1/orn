@@ -77,7 +77,7 @@ describe('the facts table', () => {
 });
 
 describe('what step 9.5 asks of a structure', () => {
-  it('gives the halogens of the formula and the carbon of one ion of a salt', async () => {
+  it('gives the elements (not C, H or O) of the formula and the carbon of one ion of a salt', async () => {
     const answers: Record<string, { formula: string; canonicalSmiles: string; carbonCount: number }> = {
       salt: { formula: 'C4H6CaO4', canonicalSmiles: 'CC(=O)[O-].CC(=O)[O-].[Ca+2]', carbonCount: 4 },
       halide: { formula: 'CH2BrCl', canonicalSmiles: 'ClCBr', carbonCount: 1 },
@@ -89,7 +89,7 @@ describe('what step 9.5 asks of a structure', () => {
     });
     const species = Object.keys(answers).map((value) => ({ id: value, structure: { format: 'smiles' as const, value } }));
     const { data } = await table({ species, patterns: [] });
-    expect(data.halogens).toEqual({ salt: '', halide: 'Cl Br', mixed: 'Cl' });
+    expect(data.elements).toEqual({ salt: 'Ca', halide: 'Br Cl', mixed: 'Cl' });
     expect(data.ionCarbon).toEqual({ salt: 2 });
   });
 });

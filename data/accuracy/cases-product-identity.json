@@ -90,5 +90,40 @@
    "book": "Reviewer audit",
    "page": "AUDIT-2026-12-10"
   }
+ },
+ {
+  "id": "idn-009",
+  "from": "Ethanoic acid",
+  "reagent": "Sodium hydroxide",
+  "to": "Calcium ethanoate",
+  "expect": "must_not_offer",
+  "strict": true,
+  "source": {
+   "book": "Reviewer step 9.5c",
+   "page": "ORN_SONNET_9.5c_PROMPT"
+  }
+ },
+ {
+  "id": "idn-011",
+  "from": "Benzene",
+  "reagent": "Nitrating mixture",
+  "to": "Nitrobenzene",
+  "expect": "must_offer",
+  "source": {
+   "book": "Reviewer step 9.5c",
+   "page": "ORN_SONNET_9.5c_PROMPT"
+  }
+ },
+ {
+  "id": "idn-012",
+  "from": "Benzene",
+  "reagent": "Chlorine",
+  "to": "Nitrobenzene",
+  "expect": "must_not_offer",
+  "strict": true,
+  "source": {
+   "book": "Reviewer step 9.5c",
+   "page": "ORN_SONNET_9.5c_PROMPT"
+  }
  }
 ]

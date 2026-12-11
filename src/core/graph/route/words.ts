@@ -62,9 +62,9 @@ export function alsoReactsWords(also: { readonly agent: string; readonly group: 
   return `${also.agent} also reacts with the ${group.charAt(0).toLowerCase()}${group.slice(1)} group.`;
 }
 
-/** Step 9.5 A: the words for a target whose halogen no reagent supplies. */
-export function halogenWords(halogens: readonly string[], target: string): string {
-  return `These reagents can’t supply the ${halogens.join(' and ')} in ${target}.`;
+/** Step 9.5 A: the words for a target with an element no reagent supplies, by its symbol. */
+export function elementWords(elements: readonly string[], target: string): string {
+  return `These reagents can’t supply the ${elements.join(' and ')} in ${target}.`;
 }
 
 /** Why a listed general reaction cannot be used for this compound (the card stays; route search leaves such a way out and counts it). */
@@ -111,7 +111,7 @@ export function foldedRoutesWords(folded: number, listed: number, start: string 
 const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);
 
 /** Step 9.2 A3, A4: what route search left out and why, in words (nothing silent). Empty when nothing was left out. */
-export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number; readonly halogen?: number; readonly attacked?: number } | undefined): readonly string[] {
+export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number; readonly element?: number; readonly attacked?: number } | undefined): readonly string[] {
   if (dropped === undefined) return [];
   return [
     ...(dropped.broader === 0 ? [] : [`${ways(dropped.broader)} left out: ${dropped.broader === 1 ? 'it makes' : 'they make'} a broader family than the one asked for.`]),
@@ -119,7 +119,7 @@ export function droppedWords(dropped: { readonly broader: number; readonly state
     ...((dropped.excluded ?? 0) === 0 ? [] : [`${ways(dropped.excluded ?? 0)} left out: the data says the reaction does not fit the compound going into it.`]),
     ...((dropped.statedOther ?? 0) === 0 ? [] : [`${ways(dropped.statedOther ?? 0)} left out: the data says ${dropped.statedOther === 1 ? 'it gives' : 'they give'} a different product from the compound going into ${dropped.statedOther === 1 ? 'it' : 'them'}.`]),
     ...((dropped.carbon ?? 0) === 0 ? [] : [`${ways(dropped.carbon ?? 0)} left out: the carbon count cannot give the compound asked for.`]),
-    ...((dropped.halogen ?? 0) === 0 ? [] : [`${ways(dropped.halogen ?? 0)} left out: the halogen in the target cannot come from the reagents.`]),
+    ...((dropped.element ?? 0) === 0 ? [] : [`${ways(dropped.element ?? 0)} left out: an element of the target cannot come from the reagents.`]),
     ...((dropped.attacked ?? 0) === 0 ? [] : [`${ways(dropped.attacked ?? 0)} left out: the reagent would also react with another group the target still has.`]),
   ];
 }

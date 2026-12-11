@@ -9,8 +9,8 @@ export interface ChemFacts {
   readonly carbonOf?: (speciesId: string) => number | undefined;
   /** Step 9.5 C: for a salt of two or more identical organic ions, the carbon atoms of one of them. */
   readonly ionCarbonOf?: (speciesId: string) => number | undefined;
-  /** Step 9.5: the halogens in the compound's formula, as "Cl" or "Cl Br"; empty string: none. */
-  readonly halogensOf?: (speciesId: string) => string | undefined;
+  /** Step 9.5: the elements of the compound's formula other than C, H and O, as "Cl" or "Br Ca"; empty string: none. */
+  readonly elementsOf?: (speciesId: string) => string | undefined;
   readonly smartsMatch?: (smarts: string, speciesId: string) => boolean | undefined;
 }
 
@@ -20,8 +20,8 @@ export interface ChemFactsData {
   readonly carbon: Readonly<Record<string, number>>;
   /** Step 9.5 C: speciesId to the carbon of one organic ion (see `ChemFacts.ionCarbonOf`). */
   readonly ionCarbon?: Readonly<Record<string, number>>;
-  /** Step 9.5: speciesId to its halogens (see `ChemFacts.halogensOf`). */
-  readonly halogens?: Readonly<Record<string, string>>;
+  /** Step 9.5: speciesId to its elements (see `ChemFacts.elementsOf`). */
+  readonly elements?: Readonly<Record<string, string>>;
   /** SMARTS to (speciesId to whether it matches). */
   readonly matches: Readonly<Record<string, Readonly<Record<string, boolean>>>>;
 }

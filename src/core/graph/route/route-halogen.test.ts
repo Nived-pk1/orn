@@ -21,7 +21,7 @@ const withSocl2 = (extra: { ref: ReturnType<typeof sp>; role: 'reagent' | 'solve
   reaction({ slug: 'socl2', name: 'Thionyl chloride on alcohols', scope: 'generic', participants: [{ ref: cl('alcohol'), role: 'reactant' }, { ref: sp('thionyl'), role: 'reagent' }, ...extra], outcomes: [{ sel: 'major', products: [{ ref: cl('halide') }] }] });
 
 const halogens: Record<string, string> = { spc_ethanol: '', spc_iodoethane: 'I', spc_chloroethane: 'Cl', spc_thionyl: 'Cl', spc_hbr: 'Br' };
-const facts: ChemFactsData = { carbon: {}, matches: {}, halogens };
+const facts: ChemFactsData = { carbon: {}, matches: {}, elements: halogens };
 const build = (...general: Reaction[]) => contextOf(stateOf(alcohols, halides, ethanol, iodo, chloro, thionyl, hbr, mystery, ...general));
 const search = (general: Reaction, to: string, chemFacts: ChemFactsData = facts) =>
   searchRoutes(build(general), { target: sp(to), startFrom: [sp('ethanol')], maxSteps: 1, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES, assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS, chemFacts });
@@ -30,8 +30,8 @@ describe('the halogen of the product comes from the start or the reagents', () =
   it('drops thionyl chloride to iodoethane, counts it and says why', () => {
     const result = search(withSocl2(), 'iodoethane');
     expect(result.routes).toEqual([]);
-    expect(result.dropped?.halogen).toBe(1);
-    expect(droppedWords(result.dropped).join(' ')).toContain('the halogen in the target cannot come from the reagents');
+    expect(result.dropped?.element).toBe(1);
+    expect(droppedWords(result.dropped).join(' ')).toContain('an element of the target cannot come from the reagents');
   });
   it('keeps thionyl chloride to chloroethane', () => {
     expect(search(withSocl2(), 'chloroethane').routes).toHaveLength(1);
@@ -62,7 +62,7 @@ describe('the halogen of the product comes from the start or the reagents', () =
     expect(search(clOnly, 'chloroethane').routes).toHaveLength(1);
   });
   it('refuses the family row of what a compound may make, in words', () => {
-    const uses = familyMakes({ ...build(withSocl2()), chemFacts: { halogensOf: (id) => halogens[id] } }, sp('iodoethane'), [sp('ethanol')]);
+    const uses = familyMakes({ ...build(withSocl2()), chemFacts: { elementsOf: (id) => halogens[id] } }, sp('iodoethane'), [sp('ethanol')]);
     expect(uses.rows).toEqual([]);
     expect(uses.refused.map((row) => row.reason)).toEqual(['These reagents can’t supply the I in Iodoethane.']);
   });

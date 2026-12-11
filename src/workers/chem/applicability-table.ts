@@ -4,7 +4,7 @@
  * pattern the toolkit rejects is a listed problem; an engine that does not answer leaves questions open. Neither ever reads as "no match".
  */
 import type { MatchProbe } from '@/chem/checks/contracts';
-import { halogensIn, type ChemFactsData, type FactNeeds } from '@/core/applicability';
+import { elementsIn, type ChemFactsData, type FactNeeds } from '@/core/applicability';
 import type { StructureRep } from '@/core/schema';
 import type { ChemService } from './client';
 
@@ -43,7 +43,7 @@ function carbonPerIon(smiles: string | undefined, total: number | undefined): nu
 export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal?: AbortSignal) => Promise<FactsAnswer> {
   /** null: the structure cannot be read, so there is no answer and no reason to ask again. */
   const carbons = new Map<string, number | null>();
-  const halogens = new Map<string, string>();
+  const elements = new Map<string, string>();
   const perIon = new Map<string, number>();
   const matched = new Map<string, boolean | null>();
   const rejected = new Map<string, string>();
@@ -62,7 +62,7 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
       const answer = await engine.parse(structure);
       if (answer.ok) {
         carbons.set(key, answer.facts.carbonCount ?? null);
-        if (answer.facts.formula !== undefined) halogens.set(key, halogensIn(answer.facts.formula));
+        if (answer.facts.formula !== undefined) elements.set(key, elementsIn(answer.facts.formula));
         const ion = carbonPerIon(answer.facts.canonicalSmiles, answer.facts.carbonCount);
         if (ion !== undefined) perIon.set(key, ion);
       }
@@ -98,13 +98,13 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
     }
 
     const carbon: Record<string, number> = {};
-    const halogen: Record<string, string> = {};
+    const element: Record<string, string> = {};
     const ionCarbon: Record<string, number> = {};
     for (const { id, structure } of needs.species) {
       const count = carbons.get(keyOf(structure));
       if (typeof count === 'number') carbon[id] = count;
-      const symbols = halogens.get(keyOf(structure));
-      if (symbols !== undefined) halogen[id] = symbols;
+      const symbols = elements.get(keyOf(structure));
+      if (symbols !== undefined) element[id] = symbols;
       const ion = perIon.get(keyOf(structure));
       if (ion !== undefined) ionCarbon[id] = ion;
     }
@@ -122,6 +122,6 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
         if (typeof answer === 'boolean') (matches[smarts] ??= {})[id] = answer;
       }
     }
-    return { data: { carbon, ionCarbon, halogens: halogen, matches }, problems, unavailable, unasked };
+    return { data: { carbon, ionCarbon, elements: element, matches }, problems, unavailable, unasked };
   };
 }

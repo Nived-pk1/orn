@@ -10,7 +10,7 @@ import { createDescriber } from '../family/describe';
 import { judgeRoute, verdictContextOf } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 import type { RouteStepDraft } from './rank';
-import { alsoReactsWords, conditionalLimitWords, halogenWords, refusalWords, stepWarningWords } from './words';
+import { alsoReactsWords, conditionalLimitWords, elementWords, refusalWords, stepWarningWords } from './words';
 
 type Data = Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>;
 
@@ -40,7 +40,7 @@ export function directStepLines(ctx: ProjectionContext, reactionId: string, targ
     const step = { reactionId: reaction.id, outcomeId: outcome.id, conditionVariantIds: [], carriedIn: { kind: ref.kind, id: ref.id }, carriedOut: target, sideInputs: [], warnings: [CLASS_LEVEL_MATCH_WARNING], selectivity: outcome.selectivity, lifecycle: reaction.review.lifecycle };
     const judged = judgeRoute(ctx, [step], compound);
     if (!judged.ok) {
-      if (judged.why === 'halogen') return [halogenWords(judged.halogens ?? [], nameOf(target))];
+      if (judged.why === 'element') return [elementWords(judged.elements ?? [], nameOf(target))];
       if (judged.why === 'attacked') return judged.attacked === undefined ? [] : [alsoReactsWords({ agent: nameOf(judged.attacked.agent), group: nameOf({ kind: 'class', id: judged.attacked.group }) })];
       return [refusalWords(judged.why, nameOf(compound), judged.note === undefined ? undefined : names(ctx).plain(judged.note))];
     }

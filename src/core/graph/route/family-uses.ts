@@ -12,7 +12,7 @@ import { createDescriber } from '../family/describe';
 import { judgeRoute, verdictContextOf, type Refusal } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 import type { RouteStepDraft } from './rank';
-import { alsoReactsWords, conditionalLimitWords, halogenWords, refusalWords, stepWarningWords, type StepWordsAbout } from './words';
+import { alsoReactsWords, conditionalLimitWords, elementWords, refusalWords, stepWarningWords, type StepWordsAbout } from './words';
 
 /** Step 9.3e: measured on the export of 10 December, the most rows one compound has is 54 (taking) and 50 (making). */
 export const MAX_FAMILY_ROWS = 100;
@@ -75,7 +75,7 @@ function judging(ctx: Data) {
   const plain = (text: Parameters<typeof richTextPlain>[0]): string => richTextPlain(text, (ref) => describer.describe(ref)?.name);
   const verdicts = verdictContextOf(ctx);
 
-  const refused = (reaction: Reaction, participant: Participant, compound: RecordRef, why: Refusal, halogen?: string): Judged => {
+  const refused = (reaction: Reaction, participant: Participant, compound: RecordRef, why: Refusal, said?: string): Judged => {
     const verdict = why === 'excluded' ? reactantVerdict(verdicts, reaction, participant.id, compound.id) : undefined;
     const limit = verdict?.verdict === 'excluded' ? verdict.limit : undefined;
     const instead = limit?.insteadReactionId === undefined ? undefined : ctx.state.records.reaction[limit.insteadReactionId];
@@ -84,7 +84,7 @@ function judging(ctx: Data) {
         reactionId: reaction.id,
         name: reaction.name,
         compound: nameOf(compound),
-        reason: why === 'halogen' || why === 'attacked' ? (halogen as string) : refusalWords(why, nameOf(compound), limit === undefined ? undefined : plain(limit.note)),
+        reason: why === 'element' || why === 'attacked' ? (said as string) : refusalWords(why, nameOf(compound), limit === undefined ? undefined : plain(limit.note)),
         ...(instead === undefined ? {} : { instead: { reactionId: instead.id, name: instead.name } }),
       },
     };
@@ -102,7 +102,7 @@ function judging(ctx: Data) {
     if (best === undefined) {
       const first = answers[0]?.judged;
       if (first !== undefined && !first.ok && first.why === 'attacked' && first.attacked !== undefined) return refused(reaction, participant, compound, 'attacked', alsoReactsWords({ agent: nameOf(first.attacked.agent), group: nameOf({ kind: 'class', id: first.attacked.group }) }));
-      if (first !== undefined && !first.ok && first.why === 'halogen') return refused(reaction, participant, compound, 'halogen', halogenWords(first.halogens ?? [], nameOf((answers[0] as (typeof answers)[number]).target)));
+      if (first !== undefined && !first.ok && first.why === 'element') return refused(reaction, participant, compound, 'element', elementWords(first.elements ?? [], nameOf((answers[0] as (typeof answers)[number]).target)));
       return refused(reaction, participant, compound, first === undefined || first.ok ? 'excluded' : first.why);
     }
     const about: StepWordsAbout = {
