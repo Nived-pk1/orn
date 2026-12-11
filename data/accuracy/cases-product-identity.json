@@ -1,0 +1,94 @@
+[
+ {
+  "id": "idn-001",
+  "from": "Ethanol",
+  "reagent": "Thionyl chloride",
+  "to": "Iodoethane",
+  "expect": "must_not_offer",
+  "strict": true,
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-002",
+  "from": "Ethanol",
+  "reagent": "Thionyl chloride",
+  "to": "Chloroethane",
+  "expect": "must_offer",
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-003",
+  "from": "Propene",
+  "reagent": "Hydrogen bromide",
+  "to": "1-Chloropropane",
+  "expect": "must_not_offer",
+  "strict": true,
+  "condition": "anti-Markovnikov",
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-004",
+  "from": "Benzenediazonium chloride",
+  "reagent": "Potassium iodide",
+  "to": "Bromobenzene",
+  "expect": "must_not_offer",
+  "strict": true,
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-005",
+  "from": "Ethanol",
+  "reagent": "Hydrochloric acid",
+  "to": "Chloroethane",
+  "expect": "must_offer",
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-006",
+  "from": "Ethanoic acid",
+  "reagent": "Phosphorus pentachloride",
+  "to": "Ethanoyl chloride",
+  "expect": "must_offer",
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-007",
+  "from": "Diethyl ether",
+  "reagent": "Hydrogen bromide",
+  "to": "Bromoethane",
+  "expect": "must_offer",
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ },
+ {
+  "id": "idn-008",
+  "from": "Ethanoic acid",
+  "reagent": "Calcium oxide",
+  "to": "Calcium ethanoate",
+  "expect": "must_offer",
+  "source": {
+   "book": "Reviewer audit",
+   "page": "AUDIT-2026-12-10"
+  }
+ }
+]

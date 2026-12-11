@@ -138,6 +138,7 @@ function aboutStep(step: FoundRoute['steps'][number], given: RecordRef, nameOf: 
     ...(compound === undefined ? {} : { compound: nameOf(compound) }),
     product: nameOf(step.carriedOut),
     ...(step.alongside === undefined ? {} : { alongside: step.alongside.map(nameOf).join(' and ') }),
+    ...(step.alsoReacts === undefined ? {} : { alsoReacts: { agent: nameOf(step.alsoReacts.agent), group: nameOf({ kind: 'class', id: step.alsoReacts.group } as RecordRef) } }),
   };
 }
 

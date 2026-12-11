@@ -160,7 +160,7 @@
     "commit": "a8540e08",
     "protectedCheckedAt": "2026-12-11"
   },
-  "nextStep": "Step 9.3e deployed 2026-12-11, awaiting review. Next: step 9.5 (built on wip/9.5-2026-12-11, needs a green check, then merge and deploy).",
+  "nextStep": "Step 9.3e deployed 2026-12-11. Step 9.5 committed on master with a green check; affected browser tests and deploy next.",
   "nextStepTitle": "Step 9.5: check, merge and deploy.",
   "canonicalSchemaVersion": 4,
   "gates": {

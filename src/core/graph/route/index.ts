@@ -7,5 +7,5 @@ export type { RouteStepDraft } from './rank';
 export { directStepLines, speciesUseLines } from './direct-judge';
 export { familyMakes, familyTakes, MAX_FAMILY_ROWS } from './family-uses';
 export type { FamilyRow, FamilyUses, RefusedFamilyRow } from './family-uses';
-export { conditionalLimitWords, droppedWords, factNotes, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
+export { alsoReactsWords, conditionalLimitWords, droppedWords, halogenWords, factNotes, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';
 export type { StepWordsAbout } from './words';

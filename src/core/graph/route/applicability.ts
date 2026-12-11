@@ -3,7 +3,7 @@
  * something else, or whose carbon count cannot give its product, removes the route (counted, never silent). A step is plain fact only when
  * the reaction fits the compound AND the data states the product; every other answer keeps words of its own.
  */
-import { givenAs, mainBeside, productVerdict, reactantVerdict, takersOf, type ProductVerdict, type ReactantVerdict, type VerdictContext } from '../../applicability';
+import { givenAs, mainBeside, missingHalogens, otherGroupAttack, productVerdict, reactantVerdict, takersOf, type ProductVerdict, type ReactantVerdict, type VerdictContext } from '../../applicability';
 import type { ClassId, Reaction, ReactionLimit, RecordRef, SpeciesId } from '../../schema';
 import type { ProjectionContext } from '../contracts';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
@@ -13,9 +13,13 @@ export const PRODUCT_NOT_CHECKED_WARNING = 'reactant fits, product not stated';
 export const MINOR_PRODUCT_WARNING = 'target given only as a minor product';
 export const COPRODUCT_WARNING = 'target given alongside the main product';
 export const BYPRODUCT_WARNING = 'target given only as a by-product';
+export const ALSO_REACTS_WARNING = 'reagent attacks a second group of the compound';
 const ROLE_WARNINGS: Partial<Record<ProductVerdict, string>> = { minor: MINOR_PRODUCT_WARNING, coproduct: COPRODUCT_WARNING, byproduct: BYPRODUCT_WARNING };
 
-export type Judged = { readonly ok: true; readonly steps: RouteStepDraft[] } | { readonly ok: false; readonly why: 'excluded' | 'statedOther' | 'carbon'; readonly stepKey: string; readonly note?: ReactionLimit['note'] };
+export type Refusal = 'excluded' | 'statedOther' | 'carbon' | 'halogen' | 'attacked';
+export type Judged =
+  | { readonly ok: true; readonly steps: RouteStepDraft[] }
+  | { readonly ok: false; readonly why: Refusal; readonly stepKey: string; readonly note?: ReactionLimit['note']; readonly halogens?: readonly string[]; readonly attacked?: { readonly agent: RecordRef; readonly group: ClassId } };
 
 export const verdictContextOf = (ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>): VerdictContext => ({
   state: ctx.state,
@@ -61,6 +65,10 @@ export function judgeRoute(ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'c
     given = step.carriedOut;
     const reaction = ctx.state.records.reaction[step.reactionId];
     const participant = reaction?.participants.find((p) => p.role === 'reactant' && p.ref.id === step.carriedIn.id);
+    if (compound !== undefined && reaction !== undefined && participant !== undefined) {
+      const halogens = missingHalogens(verdicts, reaction, participant.id, step.conditionVariantIds, compound, step.carriedOut);
+      if (halogens.length > 0) return { ok: false, why: 'halogen', stepKey: `${reaction.id}|${compound.id}|${step.carriedOut.id}`, halogens };
+    }
     if (compound === undefined || reaction === undefined || reaction.scope !== 'generic' || participant === undefined) {
       const beside = reaction === undefined ? [] : mainBeside([reaction], step.carriedOut.id);
       out.push(marked(step, undefined, statedByItself(reaction, step), beside));
@@ -72,7 +80,11 @@ export function judgeRoute(ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'c
     const product = step.carriedOut.kind === 'species' ? productVerdict(verdicts, reaction, participant.id, compound.id, step.carriedOut.id) : 'not_checked';
     if (product === 'other') return { ok: false, why: 'statedOther', stepKey };
     if (product === 'refused') return { ok: false, why: 'carbon', stepKey };
-    out.push(marked(step, reactant, product, mainBeside(takersOf(verdicts, reaction, participant.id, compound.id), step.carriedOut.id)));
+    // a product the data itself states is not second-guessed
+    const attack = product === 'stated' ? undefined : otherGroupAttack(verdicts, reaction, participant.id, step.conditionVariantIds, compound.id, step.carriedOut.kind === 'species' ? step.carriedOut.id : undefined);
+    if (attack?.refuse === true) return { ok: false, why: 'attacked', stepKey, attacked: { agent: attack.agent, group: attack.group } };
+    const shown = marked(step, reactant, product, mainBeside(takersOf(verdicts, reaction, participant.id, compound.id), step.carriedOut.id));
+    out.push(attack === undefined ? shown : { ...shown, warnings: [...shown.warnings, ALSO_REACTS_WARNING], alsoReacts: { agent: attack.agent, group: attack.group } });
   }
   return { ok: true, steps: out };
 }

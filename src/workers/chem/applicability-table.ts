@@ -4,7 +4,7 @@
  * pattern the toolkit rejects is a listed problem; an engine that does not answer leaves questions open. Neither ever reads as "no match".
  */
 import type { MatchProbe } from '@/chem/checks/contracts';
-import type { ChemFactsData, FactNeeds } from '@/core/applicability';
+import { halogensIn, type ChemFactsData, type FactNeeds } from '@/core/applicability';
 import type { StructureRep } from '@/core/schema';
 import type { ChemService } from './client';
 
@@ -30,9 +30,21 @@ export const FACTS_BATCH = 64;
 /** The most pattern questions one dataset may put. */
 export const MAX_PATTERN_QUESTIONS = 20_000;
 
+/** Whether a component of a SMILES has a carbon atom (bracket atoms of other elements and chlorine are set aside first). */
+const hasCarbon = (part: string): boolean => /[Cc]/.test(part.replace(/\[\d*(?![Cc](?![a-z]))[^\]]*\]/g, '').replace(/Cl/g, ''));
+
+/** The carbon of one organic ion, when the structure holds two or more identical carbon-bearing parts and nothing else with carbon. */
+function carbonPerIon(smiles: string | undefined, total: number | undefined): number | undefined {
+  const parts = smiles?.split('.').filter(hasCarbon) ?? [];
+  if (total === undefined || parts.length < 2 || new Set(parts).size !== 1 || total % parts.length !== 0) return undefined;
+  return total / parts.length;
+}
+
 export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal?: AbortSignal) => Promise<FactsAnswer> {
   /** null: the structure cannot be read, so there is no answer and no reason to ask again. */
   const carbons = new Map<string, number | null>();
+  const halogens = new Map<string, string>();
+  const perIon = new Map<string, number>();
   const matched = new Map<string, boolean | null>();
   const rejected = new Map<string, string>();
   const keyOf = (structure: StructureRep): string => `${structure.format}\n${structure.value}`;
@@ -48,7 +60,12 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
       const key = keyOf(structure);
       if (carbons.has(key)) continue;
       const answer = await engine.parse(structure);
-      if (answer.ok) carbons.set(key, answer.facts.carbonCount ?? null);
+      if (answer.ok) {
+        carbons.set(key, answer.facts.carbonCount ?? null);
+        if (answer.facts.formula !== undefined) halogens.set(key, halogensIn(answer.facts.formula));
+        const ion = carbonPerIon(answer.facts.canonicalSmiles, answer.facts.carbonCount);
+        if (ion !== undefined) perIon.set(key, ion);
+      }
       else if (answer.reason === 'invalid') carbons.set(key, null);
       else unavailable = true;
     }
@@ -81,9 +98,15 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
     }
 
     const carbon: Record<string, number> = {};
+    const halogen: Record<string, string> = {};
+    const ionCarbon: Record<string, number> = {};
     for (const { id, structure } of needs.species) {
       const count = carbons.get(keyOf(structure));
       if (typeof count === 'number') carbon[id] = count;
+      const symbols = halogens.get(keyOf(structure));
+      if (symbols !== undefined) halogen[id] = symbols;
+      const ion = perIon.get(keyOf(structure));
+      if (ion !== undefined) ionCarbon[id] = ion;
     }
     const matches: Record<string, Record<string, boolean>> = {};
     const problems: SmartsProblem[] = [];
@@ -99,6 +122,6 @@ export function createFactsTable(engine: FactsEngine): (needs: FactNeeds, signal
         if (typeof answer === 'boolean') (matches[smarts] ??= {})[id] = answer;
       }
     }
-    return { data: { carbon, matches }, problems, unavailable, unasked };
+    return { data: { carbon, ionCarbon, halogens: halogen, matches }, problems, unavailable, unasked };
   };
 }

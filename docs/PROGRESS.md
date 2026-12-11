@@ -7932,3 +7932,17 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - Before the deploy: `npm run check` green on a8540e08 (921 files, 9,635 tests, 3 skipped); `build:smoke` passed (Study initial 342.63 kB gzip, Studio 346.86); `test:timing` 15 of 15; bench half skipped (reviewer, 10 Dec); `npm audit --omit=dev`: 0 (with the dev tools: 16, of which 1 critical, `cross-spawn`).
 - Browser tests, 1 worker, one engine at a time: Chromium 529 passed, 3 failed, 41 skipped; Firefox 436 passed, 2 failed, 135 skipped; WebKit 483 passed, 3 failed, 87 skipped. `export-picture.spec.ts:143` and `r-labels.spec.ts:12` fail the same way on the previous deployed commit 0843214e; `phone-inspector.spec.ts:97` is on the 9.10 list. The Firefox `study-edition` failure of 10 Dec did not return.
 - `inspector-authors.spec.ts:9` (WebKit, serious colour contrast on one button) failed once in the full run, then passed 35 times or more on both a8540e08 and 0843214e, alone and after its neighbouring files; not proven pre-existing. The reviewer approved the deploy on 2026-12-11. Added to the 9.10 list.
+## Step 9.5: product identity and the rest of the molecule (2026-12-11)
+
+- A. Halogen conservation (`core/applicability/halogen.ts`): the target's halogens must come from the compound going in or a participant of the variant used; unknown composition stays NOT CHECKED. Judged in `judgeRoute`, so route search, direct lists and family rows agree.
+- Answer on `outcome.conditionVariantIds`: route search does NOT pick an outcome by the reagent. It narrows variants by the CARRIED participant only; side reagents of all variants are listed. So a reagent filter or "only what I listed" does not choose the bromide outcome for HBr.
+- B. A named example replaces its general card only for the alternatives it names (`route/example-alternatives.ts`). Of the audit's 36 examples, 29 now show their card for their own product; before, 0. The other 7: the remaining alternatives cannot give that product (6), or differ only in the catalyst (chlorobenzene chlorination).
+- C. A salt of identical organic ions is counted whole and per ion (compare per ion OR total, whichever fits). 28 cards change from "refused" to "not checked" for the calcium salts (calcium ethanoate, propanoate, methanoate).
+- D. `core/applicability/other-groups.ts`: rule in docs/GRAPH_SEMANTICS.md §9. On export 10-c: 297 of 7,960 (family card, compound) uses carry the flag; 2 are refused. No new structure questions are asked (14,000 would have added 241 memberships nothing states).
+- E. 189 of 335 general cards are reached by a bank case, 146 are not: docs/reviews/BANK-COVERAGE.md.
+- Bank (13 files, 427 cases, export 10-c): the 376 chapter cases are the same before and after (the 2 ozonolysis cases fail on this export, they need card-changes-7); haloalkanes on the repository's file 40 pass, 3 known failing; 8 new identity cases pass (3 failed before: idn-001, 003, 006).
+
+## Amendments (2026-12-11, step 9.5)
+
+- `core/applicability/contracts.ts`: `ChemFacts.halogensOf?`, `ionCarbonOf?`; `ChemFactsData.halogens?`, `ionCarbon?` (all optional). Reason: parts A and C need the chem worker's answers.
+- `core/graph/contracts.ts`: `FoundRouteStep.alsoReacts?`; `RouteSearchResult.dropped.halogen?`, `attacked?`. Reason: parts A and D must be said, not silent. No schema change.

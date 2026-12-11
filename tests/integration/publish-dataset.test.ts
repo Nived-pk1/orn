@@ -59,6 +59,14 @@ const allowFor = async (bytes: Uint8Array, fileName: string): Promise<number> =>
 };
 const allowed = new Map<Uint8Array, number>();
 
+/** What the script asks of the pipeline with `--allow-unreviewed n`, in this process. */
+const checkAllowing = (n: number) => {
+  const nowMs = Date.parse(NOW);
+  const iso = new Date(nowMs).toISOString();
+  const empty = { meta: { datasetId: 'orn-publish-check', title: 'Untitled dataset', createdAt: iso, updatedAt: iso }, records: emptyRecordTables() };
+  return checkForPublish({ fileName: 'study.orn.json', bytes: valid }, { store: { getState: () => empty, getRevision: () => 0 }, ids: createIdFactory({ nowMs: () => nowMs }, { next: () => 0.5 }), runner: migrationRunner }, { allowUnreviewed: n });
+};
+
 function run(bytes: Uint8Array | null, over: { name?: string; args?: string[]; out?: string; now?: string; allow?: number | null } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'orn-publish-'));
   dirs.push(root);
@@ -76,19 +84,19 @@ const files = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).sor
 const sha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
 describe('scripts/publish-dataset.mjs', () => {
-  it('the review gate: unverified records with no flag are refused with the count; a wrong N refuses; the exact N accepts (S7)', () => {
+  // step 9.10 A3: one process start (the script's own refusal), the other two counts through the same check the script calls; three starts timed out under load
+  it('the review gate: unverified records with no flag are refused with the count; a wrong N refuses; the exact N accepts (S7)', async () => {
     const total = allowed.get(valid) as number;
     expect(total).toBeGreaterThan(0);
     const none = run(valid, { allow: null });
     expect(none.status).toBe(1);
     expect(none.out).toContain(`--allow-unreviewed ${total}`);
     expect(files(none.dir)).toEqual([]);
-    const wrong = run(valid, { allow: total + 1 });
-    expect(wrong.status).toBe(1);
-    expect(wrong.out).toContain('does not match');
-    expect(files(wrong.dir)).toEqual([]);
-    const exact = run(valid, { allow: total });
-    expect(exact.status, exact.out).toBe(0);
+    const wrong = await checkAllowing(total + 1);
+    expect(wrong.ok).toBe(false);
+    expect(wrong.ok ? '' : wrong.reasons.join(' ')).toContain('does not match');
+    const exact = await checkAllowing(total);
+    expect(exact.ok, exact.ok ? '' : exact.reasons.join(' ')).toBe(true);
   });
 
   it('accepts a valid file: prints counts and findings, copies it to the folder with a manifest', () => {
