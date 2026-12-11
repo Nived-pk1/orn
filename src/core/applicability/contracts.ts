@@ -7,6 +7,10 @@ import type { CanonicalState, ReactionLimit, StructureRep } from '../schema';
 /** Answers only the chem worker can give; a missing function or answer means "not checked", never "applies" or "fits". */
 export interface ChemFacts {
   readonly carbonOf?: (speciesId: string) => number | undefined;
+  /** Step 9.5 C: for a salt of two or more identical organic ions, the carbon atoms of one of them. */
+  readonly ionCarbonOf?: (speciesId: string) => number | undefined;
+  /** Step 9.5: the halogens in the compound's formula, as "Cl" or "Cl Br"; empty string: none. */
+  readonly halogensOf?: (speciesId: string) => string | undefined;
   readonly smartsMatch?: (smarts: string, speciesId: string) => boolean | undefined;
 }
 
@@ -14,6 +18,10 @@ export interface ChemFacts {
 export interface ChemFactsData {
   /** speciesId to number of carbon atoms. */
   readonly carbon: Readonly<Record<string, number>>;
+  /** Step 9.5 C: speciesId to the carbon of one organic ion (see `ChemFacts.ionCarbonOf`). */
+  readonly ionCarbon?: Readonly<Record<string, number>>;
+  /** Step 9.5: speciesId to its halogens (see `ChemFacts.halogensOf`). */
+  readonly halogens?: Readonly<Record<string, string>>;
   /** SMARTS to (speciesId to whether it matches). */
   readonly matches: Readonly<Record<string, Readonly<Record<string, boolean>>>>;
 }

@@ -45,6 +45,7 @@ function routeKey(steps: readonly FoundRouteStep[]): string {
 }
 
 const worstSelectivity = (steps: readonly RouteStepDraft[]): number => steps.reduce((worst, s) => Math.max(worst, SELECTIVITY_RANK[s.selectivity]), 0);
+const attackedCount = (steps: readonly FoundRouteStep[]): number => steps.filter((s) => s.alsoReacts !== undefined).length;
 const inferredCount = (steps: readonly FoundRouteStep[]): number => steps.filter((s) => s.warnings.length > 0).length;
 const draftReactionCount = (steps: readonly RouteStepDraft[]): number => steps.filter((s) => s.lifecycle === 'draft').length;
 
@@ -52,6 +53,8 @@ function compareRoutes(a: readonly RouteStepDraft[], b: readonly RouteStepDraft[
   if (a.length !== b.length) return a.length - b.length;
   const bySelectivity = worstSelectivity(a) - worstSelectivity(b);
   if (bySelectivity !== 0) return bySelectivity;
+  const byAttack = attackedCount(a) - attackedCount(b);
+  if (byAttack !== 0) return byAttack;
   const byInferred = inferredCount(a) - inferredCount(b);
   if (byInferred !== 0) return byInferred;
   const byLifecycle = draftReactionCount(a) - draftReactionCount(b);
@@ -74,6 +77,7 @@ const toPublicStep = (s: RouteStepDraft): FoundRouteStep => ({
   ...(s.matchedThrough === undefined ? {} : { matchedThrough: s.matchedThrough }),
   ...(s.alongside === undefined ? {} : { alongside: s.alongside }),
   ...(s.productNotChecked === undefined ? {} : { productNotChecked: s.productNotChecked }),
+  ...(s.alsoReacts === undefined ? {} : { alsoReacts: s.alsoReacts }),
   ...(s.conditionalLimit === undefined ? {} : { conditionalLimit: s.conditionalLimit }),
 });
 

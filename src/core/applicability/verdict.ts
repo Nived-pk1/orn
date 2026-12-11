@@ -88,13 +88,15 @@ export function reactantVerdict(ctx: VerdictContext, reaction: Reaction, partici
 
 /** Whether the carbon change stated for this reactant rules the target out. */
 function carbonRefuses(ctx: VerdictContext, reaction: Reaction, participantId: string, startId: string, targetId: string): boolean {
-  const before = ctx.facts?.carbonOf?.(startId);
-  const after = ctx.facts?.carbonOf?.(targetId);
-  if (before === undefined || after === undefined) return false;
+  // step 9.5 C: a salt of identical organic ions is counted whole and per ion; either may be what the card states
+  const counts = (id: string): number[] => [ctx.facts?.carbonOf?.(id), ctx.facts?.ionCarbonOf?.(id)].filter((n): n is number => n !== undefined);
+  const befores = ctx.facts?.carbonOf?.(startId) === undefined ? [] : counts(startId);
+  const afters = ctx.facts?.carbonOf?.(targetId) === undefined ? [] : counts(targetId);
+  if (befores.length === 0 || afters.length === 0) return false;
   const products = reaction.outcomes.flatMap((o) => o.products).filter((p) => p.role === 'main' && (p.ref.id === targetId || (p.ref.kind === 'class' && ctx.isMember(p.ref.id, targetId))));
   const deltas = products.map((p) => reaction.carbonChange?.find((c) => c.reactantParticipantId === participantId && c.productId === p.id)?.delta);
   // refused only when EVERY way this reaction could give the target states a number, and none of the numbers fits
-  return deltas.length > 0 && deltas.every((delta) => typeof delta === 'number' && delta !== after - before);
+  return deltas.length > 0 && deltas.every((delta) => typeof delta === 'number' && !afters.some((after) => befores.some((before) => delta === after - before)));
 }
 
 export function productVerdict(ctx: VerdictContext, reaction: Reaction, participantId: string, startId: string, targetId: string): ProductVerdict {

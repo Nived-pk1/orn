@@ -4,11 +4,11 @@
  */
 import type { LimitEffect } from '../../schema';
 import type { Truncation } from '../contracts';
-import { BYPRODUCT_WARNING, COPRODUCT_WARNING, MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
+import { ALSO_REACTS_WARNING, BYPRODUCT_WARNING, COPRODUCT_WARNING, MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
 
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
-export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING, COPRODUCT_WARNING, BYPRODUCT_WARNING];
+export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING, COPRODUCT_WARNING, BYPRODUCT_WARNING, ALSO_REACTS_WARNING];
 
 /** What a class-level step is written for, and the compound it is being asked about; every part is a record's name, and may be absent. */
 export interface StepWordsAbout {
@@ -22,6 +22,8 @@ export interface StepWordsAbout {
   readonly product?: string;
   /** The main product made beside it, when it is only a coproduct. */
   readonly alongside?: string;
+  /** Step 9.5 D: what also reacts, and the family of the compound it reacts with. */
+  readonly alsoReacts?: { readonly agent: string; readonly group: string };
 }
 
 function classLevelWords(about: StepWordsAbout): string {
@@ -38,6 +40,7 @@ const WARNING_WORDS: Readonly<Record<string, (about: StepWordsAbout) => string>>
   [MINOR_PRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} only as a minor product.`,
   [COPRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} alongside ${about.alongside ?? 'another product'}.`,
   [BYPRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} only as a by-product.`,
+  [ALSO_REACTS_WARNING]: (about) => (about.alsoReacts === undefined ? 'The reagent also reacts with another group here.' : alsoReactsWords(about.alsoReacts)),
 };
 
 const LIMIT_EFFECT_WORDS: Readonly<Record<LimitEffect, string>> = { no_reaction: 'does not react', other_reaction: 'reacts in another way', other_product: 'gives a different product' };
@@ -51,6 +54,17 @@ const UNKNOWN_WARNING_WORDS = 'Check this step before relying on it.';
 
 export function stepWarningWords(warning: string, about: StepWordsAbout = {}): string {
   return WARNING_WORDS[warning]?.(about) ?? UNKNOWN_WARNING_WORDS;
+}
+
+/** Step 9.5 D: the family named in the singular, as a group of the compound. */
+export function alsoReactsWords(also: { readonly agent: string; readonly group: string }): string {
+  const group = also.group.replace(/s$/, '');
+  return `${also.agent} also reacts with the ${group.charAt(0).toLowerCase()}${group.slice(1)} group.`;
+}
+
+/** Step 9.5 A: the words for a target whose halogen no reagent supplies. */
+export function halogenWords(halogens: readonly string[], target: string): string {
+  return `These reagents can’t supply the ${halogens.join(' and ')} in ${target}.`;
 }
 
 /** Why a listed general reaction cannot be used for this compound (the card stays; route search leaves such a way out and counts it). */
@@ -97,7 +111,7 @@ export function foldedRoutesWords(folded: number, listed: number, start: string 
 const ways = (n: number): string => (n === 1 ? '1 way was' : `${n} ways were`);
 
 /** Step 9.2 A3, A4: what route search left out and why, in words (nothing silent). Empty when nothing was left out. */
-export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number } | undefined): readonly string[] {
+export function droppedWords(dropped: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number; readonly halogen?: number; readonly attacked?: number } | undefined): readonly string[] {
   if (dropped === undefined) return [];
   return [
     ...(dropped.broader === 0 ? [] : [`${ways(dropped.broader)} left out: ${dropped.broader === 1 ? 'it makes' : 'they make'} a broader family than the one asked for.`]),
@@ -105,6 +119,8 @@ export function droppedWords(dropped: { readonly broader: number; readonly state
     ...((dropped.excluded ?? 0) === 0 ? [] : [`${ways(dropped.excluded ?? 0)} left out: the data says the reaction does not fit the compound going into it.`]),
     ...((dropped.statedOther ?? 0) === 0 ? [] : [`${ways(dropped.statedOther ?? 0)} left out: the data says ${dropped.statedOther === 1 ? 'it gives' : 'they give'} a different product from the compound going into ${dropped.statedOther === 1 ? 'it' : 'them'}.`]),
     ...((dropped.carbon ?? 0) === 0 ? [] : [`${ways(dropped.carbon ?? 0)} left out: the carbon count cannot give the compound asked for.`]),
+    ...((dropped.halogen ?? 0) === 0 ? [] : [`${ways(dropped.halogen ?? 0)} left out: the halogen in the target cannot come from the reagents.`]),
+    ...((dropped.attacked ?? 0) === 0 ? [] : [`${ways(dropped.attacked ?? 0)} left out: the reagent would also react with another group the target still has.`]),
   ];
 }
 

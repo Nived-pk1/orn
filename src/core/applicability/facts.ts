@@ -10,6 +10,8 @@ const own = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined 
 export function chemFactsOf(data: ChemFactsData): ChemFacts {
   return {
     carbonOf: (speciesId) => own(data.carbon, speciesId),
+    ionCarbonOf: (speciesId) => (data.ionCarbon === undefined ? undefined : own(data.ionCarbon, speciesId)),
+    halogensOf: (speciesId) => (data.halogens === undefined ? undefined : own(data.halogens, speciesId)),
     smartsMatch: (smarts, speciesId) => {
       const answers = own(data.matches, smarts);
       return answers === undefined ? undefined : own(answers, speciesId);

@@ -24,6 +24,7 @@ import type {
   ViewKey,
 } from '../schema';
 import type { ChemFacts, ChemFactsData } from '../applicability/contracts';
+import type { ClassId } from '../schema';
 import type { ReadonlyIndexes } from '../indexes/contracts';
 
 export type GraphNodeKind =
@@ -259,6 +260,8 @@ export interface FoundRouteStep {
   readonly alongside?: readonly RecordRef[];
   /** Step 9.3: nothing states which product this step gives from the compound going into it. */
   readonly productNotChecked?: true;
+  /** Step 9.5 D: another family of the compound that every reagent of the step also reacts with; ranked below clean steps. */
+  readonly alsoReacts?: { readonly agent: RecordRef; readonly group: ClassId };
   /** Step 9.3: a limit that matches the compound but holds only under its stated condition; shown with the step. */
   readonly conditionalLimit?: Pick<ReactionLimit, 'effect' | 'condition' | 'note'>;
 }
@@ -275,5 +278,5 @@ export interface RouteSearchResult {
   readonly explored: number;
   readonly truncation: Truncation | null;
   /** Step 9.2: moves left out of the search and counted (never silent): a reaction that makes a broader family than the one walked, and an inferred class move beaten by a stated card from the same start. */
-  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number };
+  readonly dropped?: { readonly broader: number; readonly stated: number; readonly excluded?: number; readonly statedOther?: number; readonly carbon?: number; readonly halogen?: number; readonly attacked?: number };
 }

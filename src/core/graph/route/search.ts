@@ -11,6 +11,7 @@ import { chemFactsOf } from '../../applicability';
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
 import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
 import { judgeRoute } from './applicability';
+import { leftByExamples } from './example-alternatives';
 import { backwardMovesInto as allMovesInto, CLASS_LEVEL_MATCH_WARNING, type CarriedMove } from './moves';
 import { draftStep, rankRoutes, selectivityRank, type RouteStepDraft } from './rank';
 
@@ -85,8 +86,9 @@ function foldOutcomeRows(moves: readonly CarriedMove[]): CarriedMove[] {
 }
 
 /**
- * Step 9.2 A4 (rule b): an inferred class move is not offered when a stated card from the same start makes the same step: the stated reaction
- * instantiates the general one (`instanceOfId`), or both take the same other participants (the same reagent profile).
+ * Step 9.2 A4 (rule b): an inferred class move gives way to a stated card from the same start that makes the same step. A named example of the
+ * general reaction (`instanceOfId`) replaces it only for the alternatives it names (step 9.5 B); a stated card with the same other participants
+ * (the same reagent profile) replaces it whole.
  */
 function statedBeatsInferred(ctx: ProjectionContext, moves: readonly CarriedMove[], startFrom: readonly SubstanceRef[] | undefined): { readonly kept: CarriedMove[]; readonly beaten: CarriedMove[] } {
   const kept: CarriedMove[] = [];
@@ -94,10 +96,12 @@ function statedBeatsInferred(ctx: ProjectionContext, moves: readonly CarriedMove
   const startSpecies = (startFrom ?? []).filter((s) => s.kind === 'species');
   for (const move of moves) {
     const fromStart = move.inferred && move.carriedIn.kind === 'class' ? startSpecies.filter((s) => ctx.indexes.speciesInClass(move.carriedIn.id as ClassId, { transitive: true }).some((m) => m.id === s.id)) : [];
-    const beatenByStated = fromStart.some((s) =>
-      moves.some((other) => !other.inferred && other.carriedIn.kind === 'species' && other.carriedIn.id === s.id && refKey(other.carriedOut) === refKey(move.carriedOut) && (other.reaction.instanceOfId === move.reaction.id || (sideKey(other) !== '' && sideKey(other) === sideKey(move)))),
-    );
-    (beatenByStated ? beaten : kept).push(move);
+    const stated = moves.filter((other) => !other.inferred && other.carriedIn.kind === 'species' && fromStart.some((s) => s.id === other.carriedIn.id) && refKey(other.carriedOut) === refKey(move.carriedOut));
+    const examples = stated.filter((other) => other.reaction.instanceOfId === move.reaction.id).map((other) => other.reaction);
+    const sameProfile = stated.some((other) => other.reaction.instanceOfId !== move.reaction.id && sideKey(other) !== '' && sideKey(other) === sideKey(move));
+    const left = sameProfile ? null : examples.length > 0 ? leftByExamples(ctx, move, examples) : move;
+    if (left === null) beaten.push(move);
+    else kept.push(left);
   }
   return { kept, beaten };
 }
@@ -138,7 +142,7 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
 
   const droppedBroader = new Set<string>();
   const droppedStated = new Set<string>();
-  const droppedByData = { excluded: new Set<string>(), statedOther: new Set<string>(), carbon: new Set<string>() };
+  const droppedByData = { excluded: new Set<string>(), statedOther: new Set<string>(), carbon: new Set<string>(), halogen: new Set<string>(), attacked: new Set<string>() };
   /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
   const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
     const all = allMovesInto(c, ref, exclude);
@@ -217,6 +221,8 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
       ...(droppedByData.excluded.size === 0 ? {} : { excluded: droppedByData.excluded.size }),
       ...(droppedByData.statedOther.size === 0 ? {} : { statedOther: droppedByData.statedOther.size }),
       ...(droppedByData.carbon.size === 0 ? {} : { carbon: droppedByData.carbon.size }),
+      ...(droppedByData.halogen.size === 0 ? {} : { halogen: droppedByData.halogen.size }),
+      ...(droppedByData.attacked.size === 0 ? {} : { attacked: droppedByData.attacked.size }),
     },
   };
 }
