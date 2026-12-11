@@ -8,6 +8,7 @@ import { contextOf } from '@/test-support/graph-state';
 import { manualTimers } from '@/test-support/navigator-kit';
 import { studyChrome, StudyChromeProvider } from '@/ui/study-chrome';
 import { FamilyEnvContext, type FamilyEnv } from './family-env';
+import { CardSheet } from './export/card-sheet';
 import { FamilyCardView } from './family-card';
 
 afterEach(cleanup);
@@ -37,5 +38,17 @@ describe('limitations on a card', () => {
   it('no limitations, no line', () => {
     const { limitations: _unused, ...without } = { ...base, limitations: 'x' };
     expect(show(without as FamilyCard).querySelector('[data-limitations]')).toBeNull();
+  });
+});
+
+describe('limitations on the picture of a card (step 9.5c B)', () => {
+  it('has the same "Limits:" line and sentence as the card on screen', () => {
+    const env: FamilyEnv = { describe: () => undefined, keyOf: () => undefined, manager: undefined, timers: manualTimers(), layout: 'desktop', exporting: true };
+    const { container } = render(
+      <FamilyEnvContext.Provider value={env}>
+        <CardSheet card={{ ...base, limitations: 'Fails for tertiary halides: elimination is major.' }} />
+      </FamilyEnvContext.Provider>,
+    );
+    expect(container.querySelector('[data-limitations]')?.textContent).toBe('Limits: Fails for tertiary halides: elimination is major.');
   });
 });
