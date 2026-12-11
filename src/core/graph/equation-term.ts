@@ -4,6 +4,7 @@
  * chem facts, so the screen only lays out what it is told (no chemistry in components). The rule (reviewer, 2026-10-17):
  *   - a species that has an entered formula AND whose structure has no carbon atom (H2O, HBr, LiOH, H2SO4), or at most one carbon and at
  *     most 3 heavy atoms (CH3OH, CO2, HCN, CH3MgBr): the formula as text. Reason: a molecule the card draws must not turn into text below;
+ *   - a structure with an attachment point (R, R', X, Ar) is drawn whatever its size (step 9.5c);
  *   - any other species with a structure (ethanol, for one): its drawing (its formula, else its name, if the drawing fails);
  *   - a species without a structure: its entered formula, else its name only;
  *   - a class: its generic structure drawn, else its generic formula as text, else its name;
@@ -52,6 +53,27 @@ export const writtenFormulaRule = (speciesKind: string | undefined, carbonCount:
 const formulaOf = (substance: TermSubstance): FormulaRepresentation | undefined =>
   substance.formula === undefined ? undefined : { kind: 'formula', text: substance.formula, ...(substance.charge === undefined ? {} : { charge: substance.charge }) };
 
+/** Step 9.5c C: the atom symbols a molfile uses for an attachment point. "Ar" there is argon, not an aryl label. */
+const ATTACHMENT_SYMBOL = /^(\*|R#?\d*|X|A|Q)$/;
+
+/** The atom symbols of a molfile, V2000 (fixed columns) or V3000 (the atom block). */
+function molfileSymbols(value: string): readonly string[] {
+  const lines = value.split(/\r?\n/);
+  const first = lines.findIndex((line) => line.startsWith('M  V30 BEGIN ATOM'));
+  if (first === -1) return lines.slice(4, 4 + (Number.parseInt(lines[3]?.slice(0, 3) ?? '', 10) || 0)).map((line) => line.slice(31, 34).trim());
+  const last = lines.findIndex((line) => line.startsWith('M  V30 END ATOM'));
+  return lines.slice(first + 1, last === -1 ? lines.length : last).map((line) => line.split(/\s+/)[3] ?? '');
+}
+
+/**
+ * Step 9.5c C: whether the structure holds an attachment point (the atom behind an R, R', X or Ar label): `*` in the SMILES itself (not in the
+ * CXSMILES extension after it), or an attachment atom in a molfile. Read from the structure only, never from a name.
+ */
+export function hasAttachmentPoint(structure: StructureRep): boolean {
+  if (structure.format === 'molfile') return molfileSymbols(structure.value).some((symbol) => ATTACHMENT_SYMBOL.test(symbol));
+  return (structure.value.trim().split(/\s/)[0] ?? '').includes('*');
+}
+
 export function termRepresentationOf(substance: TermSubstance, facts: FactsInput): TermRepresentation {
   const formula = formulaOf(substance);
   const fallback = formula ?? ({ kind: 'name' } as const);
@@ -63,7 +85,7 @@ export function termRepresentationOf(substance: TermSubstance, facts: FactsInput
   }
   if (structure === undefined) return formula ?? { kind: 'name' };
   // a species (or the species of a reagent) with a structure
-  if (formula === undefined) return { kind: 'drawing', structure, fallback };
+  if (formula === undefined || hasAttachmentPoint(structure)) return { kind: 'drawing', structure, fallback };
   if (facts.state === 'pending') return { kind: 'pending' };
   if (facts.state === 'unavailable') return formula;
   const { carbonCount, heavyAtomCount } = facts;
@@ -74,5 +96,5 @@ export function termRepresentationOf(substance: TermSubstance, facts: FactsInput
 
 /** Whether the rule needs the chem facts for this substance (a species with both a structure and a formula): the screen asks only then. */
 export function needsFacts(substance: TermSubstance): boolean {
-  return substance.kind !== 'class' && substance.kind !== 'missing' && substance.structure !== undefined && substance.formula !== undefined;
+  return substance.kind !== 'class' && substance.kind !== 'missing' && substance.structure !== undefined && substance.formula !== undefined && !hasAttachmentPoint(substance.structure);
 }

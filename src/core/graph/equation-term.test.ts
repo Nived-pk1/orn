@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { StructureRep } from '../schema';
-import { termRepresentationOf, type FactsInput, type TermSubstance } from './equation-term';
+import { needsFacts, termRepresentationOf, type FactsInput, type TermSubstance } from './equation-term';
 
 const smiles = (value: string): StructureRep => ({ format: 'smiles', value });
 const ready = (heavyAtomCount: number | undefined, carbonCount: number | undefined): FactsInput => ({
@@ -129,5 +129,33 @@ describe('step 9.6: a salt with at most one carbon is its written formula', () =
   it('a salt with one carbon and NO written formula keeps its drawing (the finding says so in Studio)', () => {
     const salt = species({ name: 'Sodium methanoate', speciesKind: 'salt', structure: smiles('[Na+].[O-]C=O') });
     expect(termRepresentationOf(salt, ready(4, 1)).kind).toBe('drawing');
+  });
+});
+
+describe('step 9.5c C: a structure with an attachment point is always drawn', () => {
+  const molfileWith = (symbol: string): StructureRep => ({
+    format: 'molfile',
+    value: `\n  test\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 C   0  0\n    1.0000    0.0000    0.0000 ${symbol.padEnd(3)} 0  0\n  1  2  1  0\nM  END\n`,
+  });
+  const labelled: readonly (readonly [string, StructureRep])[] = [
+    ["R' (CXSMILES)", { format: 'cxsmiles', value: "*C=O |$R';;$|" }],
+    ['X and Ar (CXSMILES)', { format: 'cxsmiles', value: '*C(*)O |$X;;Ar$|' }],
+    ['a bare * in SMILES', smiles('*CO')],
+    ['R# in a molfile', molfileWith('R#')],
+    ['* in a molfile', molfileWith('*')],
+  ];
+  it.each(labelled)('%s: drawn, with the formula only as the fallback, without waiting for any fact', (_words, structure) => {
+    const term = species({ structure, formula: 'RCHO' });
+    for (const facts of [{ state: 'pending' } as const, { state: 'unavailable' } as const, ready(3, 1), ready(1, 0)]) {
+      expect(termRepresentationOf(term, facts)).toEqual({ kind: 'drawing', structure, fallback: { kind: 'formula', text: 'RCHO' } });
+    }
+    expect(needsFacts(term)).toBe(false);
+  });
+  it('a salt of one carbon with an attachment point is drawn too', () => {
+    expect(termRepresentationOf(species({ speciesKind: 'salt', structure: smiles('*[O-].[Na+]'), formula: 'RONa' }), ready(2, 1)).kind).toBe('drawing');
+  });
+  it('without one, the small-molecule rule is unchanged (also for argon, and a * only in the CXSMILES extension)', () => {
+    expect(termRepresentationOf(species({ structure: molfileWith('Ar'), formula: 'CAr' }), ready(2, 1)).kind).toBe('formula');
+    expect(termRepresentationOf(species({ structure: { format: 'cxsmiles', value: 'CO |$_AV:*;$|' }, formula: 'CH3OH' }), ready(2, 1)).kind).toBe('formula');
   });
 });
