@@ -7946,3 +7946,11 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 
 - `core/applicability/contracts.ts`: `ChemFacts.halogensOf?`, `ionCarbonOf?`; `ChemFactsData.halogens?`, `ionCarbon?` (all optional). Reason: parts A and C need the chem worker's answers.
 - `core/graph/contracts.ts`: `FoundRouteStep.alsoReacts?`; `RouteSearchResult.dropped.halogen?`, `attacked?`. Reason: parts A and D must be said, not silent. No schema change.
+
+## Step 9.5: deployed (2026-12-11)
+
+- DEPLOYED from db88b11b: Study 815c6962-78ad-4353-907c-d01a01230806, Studio e0102a06-2341-42df-b910-457acd61e0f4. Studio unauthenticated: 302 to the cloudflareaccess.com sign-in; Study: 200. Live specs on Study, 1 worker: Chromium 45 passed, 11 skipped; WebKit 44 passed, 12 skipped.
+- Checks on db88b11b: `npm run check` green (925 files, 9,658 tests, 3 skipped); `test:timing` 15 of 15; bench half skipped (reviewer, 10 Dec); `build:smoke` passed (Study initial 342.62 kB gzip, no growth; Studio 346.86); `npm audit --omit=dev`: 0.
+- Affected browser tests, 25 spec files, 1 worker, three engines: 231 passed, 38 skipped, 7 failed: `export-picture.spec.ts:143` and `r-labels.spec.ts:12` in each engine (pre-existing), and WebKit `inspector-authors.spec.ts:9` (on the 9.10 list since 9.3e; same message). That one then passed 3 of 3 together with `family.spec.ts` on both a8540e08 and db88b11b.
+- Parts A to E went in as ONE commit, not one per part (the session was interrupted; the prompt asked for one per part).
+- 9.10 Part A: item 3 first half done (the S7 publish test starts one process). Not done: the memory guard (item 5) and the 2 px phone title (item 3).

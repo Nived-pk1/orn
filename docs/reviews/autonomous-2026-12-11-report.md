@@ -1,5 +1,12 @@
 AUTONOMOUS RUN 2026-12-11 (closed 13:00 IST, after the 12:28 deadline)
 
+EVENING: 9.5 DEPLOYED
+- db88b11b: Study 815c6962, Studio e0102a06, pushed. Live specs: Chromium 45, WebKit 44, 0
+  failed. Access check: Studio 302, Study 200. Check 9,658 passed. Study initial 342.62 kB.
+- Affected specs, 3 engines: 231 passed, 7 failed (export-picture, r-labels: pre-existing;
+  inspector-authors on WebKit: on the 9.10 list).
+- Not done: 9.10 memory guard and 2 px phone title.
+
 CONTINUED THE SAME AFTERNOON (the owner asked; no watchdog)
 - 9.3e finished. Full browser tests again, 1 worker: Chromium 529 passed 3 failed; Firefox 436
   passed 2 failed; WebKit 483 passed 3 failed. test:timing 15/15, build:smoke passed (Study
