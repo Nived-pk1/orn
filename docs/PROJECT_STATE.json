@@ -1,9 +1,9 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-11",
+  "lastUpdated": "2026-12-12",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (steps 9.3e and 9.5 deployed 2026-12-11; waits for the reviewer)",
+  "currentPhaseStatus": "in progress (steps 9.3e and 9.5 deployed 2026-12-11, 9.5c 2026-12-12; waits for the reviewer)",
   "completedPhases": [
     0,
     1,
@@ -144,21 +144,21 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-11",
-    "commit": "db88b11b",
-    "version": "815c6962-78ad-4353-907c-d01a01230806",
-    "liveSpecs": "2026-12-11 (9.5): Chromium 45 passed, 11 skipped; WebKit 44 passed, 12 skipped (1 worker)"
+    "deployedAt": "2026-12-12",
+    "commit": "174d5c18",
+    "version": "1656267c-6798-4f81-95b3-996266f8aaf1",
+    "liveSpecs": "2026-12-12 (9.5c): Chromium 45 passed, 12 skipped; WebKit 44 passed, 12 skipped (1 worker); study dataset loaded once, Precursors for Iodoethane lists a route"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-11",
-    "version": "e0102a06-2341-42df-b910-457acd61e0f4",
+    "deployedAt": "2026-12-12",
+    "version": "8b32fcf3-934a-41ac-bfe4-ae0d33ce3621",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "db88b11b",
-    "protectedCheckedAt": "2026-12-11"
+    "commit": "174d5c18",
+    "protectedCheckedAt": "2026-12-12"
   },
   "nextStep": "Steps 9.3e and 9.5 deployed 2026-12-11, awaiting review. Next: step 9.10 (memory guard, phone title overflow, the failing specs on the flaky list).",
   "nextStepTitle": "Step 9.10.",
