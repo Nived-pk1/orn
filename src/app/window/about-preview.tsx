@@ -10,7 +10,7 @@ const OWNER = 'Ponap';
 
 export const ABOUT_TEXT =
   'Organic chemistry reactions, mechanisms and syllabus scopes for board and entrance exams. ' +
-  'Preview version. The chemistry here is a small demo and has NOT been checked by an expert yet - please do not study from it. ' +
+  'Preview version. Made by a student for exam revision. The chemistry has NOT been checked by an expert yet and may contain mistakes: check anything important against your textbook, and tell the person who shared this link if something looks wrong. ' +
   'Everything you do stays on this device: nothing is sent anywhere, there are no accounts and no tracking. ' +
   `Your data lives in this browser only; use File > Export to keep a copy. © 2026 ${OWNER}. All rights reserved.`;
 
