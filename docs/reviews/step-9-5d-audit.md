@@ -42,3 +42,15 @@ helpers) and drops one; it asks for Node >= 22.19 (the project says >= 22; the o
 not in `allowScripts` (it was not before either).
 
 No package of the shipped app changed: in the lockfile every changed or added entry is a development one.
+
+## Proof (12 Dec)
+
+- `npm run check` (ORN_TEST_WORKERS=2) green on 9426f0f1: 926 files, 9,672 tests, 3 skipped (the 9.5c counts).
+- `test:timing` 15 of 15.
+- `content:check` on one copy of the content folder with the 12 Dec export: the report is identical on the old and the new toolchain.
+- `build:smoke` against the builds deployed at 9.5c: Study 22,247,055 bytes both, Studio 12,682,927 both. With hashed file names
+  normalised, one file differs in each edition: the About version string (the commit hash, same length).
+- Browser tests, 1 worker, one engine at a time. Chromium 518 passed, 14 failed, 41 skipped; the 14 were one race in the test helper
+  `loadDemoData` (added in 9.5c, 5598cfb8), the same 14 on the old toolchain; fixed in bdc1aec7, the 7 files then 45 of 45.
+  Firefox 434 passed, 4 failed, 135 skipped. WebKit 485 passed, 1 failed, 87 skipped. The 5 left are intermittent (next section).
+  No full Chromium run was repeated after the helper fix.

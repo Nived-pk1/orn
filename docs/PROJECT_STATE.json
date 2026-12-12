@@ -3,7 +3,7 @@
   "stateFileVersion": 1,
   "lastUpdated": "2026-12-12",
   "currentPhase": 9,
-  "currentPhaseStatus": "in progress (steps 9.3e and 9.5 deployed 2026-12-11, 9.5c 2026-12-12; waits for the reviewer)",
+  "currentPhaseStatus": "in progress (9.5d: tools updated and the 12 Dec data published in the repo, NOT deployed: waits for approval of 5 unproven browser failures)",
   "completedPhases": [
     0,
     1,
