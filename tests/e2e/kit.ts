@@ -106,11 +106,12 @@ export async function openPhoneApp(page: Page): Promise<void> {
  */
 export async function loadDemoData(page: Page, how: 'click' | 'tap' = 'click'): Promise<void> {
   const button = page.getByRole('button', { name: 'Load demo dataset' });
+  // count() does not wait: first let the screen offer one of the two (step 9.5d; 14 map specs read it before the first draw)
+  await expect(button.or(page.getByRole('button', { name: 'Load the study dataset' }))).toBeVisible();
   if ((await button.count()) > 0) {
     await (how === 'tap' ? button.tap() : button.click());
     return;
   }
-  await expect(page.getByRole('button', { name: 'Load the study dataset' })).toBeVisible();
   await chooseFile(page, { name: 'demo.orn.json', mimeType: 'application/json', buffer: readFileSync(resolve(process.cwd(), 'data/seed/demo.orn.json')) });
   await expectPreview(page);
   await page.getByRole('dialog', { name: 'Import summary' }).getByRole('button', { name: 'Confirm' }).click();
