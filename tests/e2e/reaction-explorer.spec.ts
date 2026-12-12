@@ -20,6 +20,7 @@ import {
   expectPreview,
   generatedFileWithAnchors,
   loadDemo,
+  loadDemoData,
   openApp,
   openPhoneApp,
   watch,
@@ -255,7 +256,7 @@ test.describe('a long list', () => {
 async function phoneWalk(page: Page, device: string): Promise<void> {
   const seen = await watch(page);
   await openPhoneApp(page);
-  await page.getByRole('button', { name: 'Load demo dataset' }).tap();
+  await loadDemoData(page, 'tap');
   await leaveChapters(page);
   await expect(page.getByRole('region', { name: 'Families' })).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Home' });

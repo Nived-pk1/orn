@@ -8,7 +8,7 @@
  */
 import { devices, type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { axeProblems, expectClean, openPhoneApp, watch, exampleCard, leaveChapters } from './kit';
+import { axeProblems, expectClean, openPhoneApp, watch, exampleCard, leaveChapters, loadDemoData } from './kit';
 
 const { defaultBrowserType: _ios, ...IPHONE } = devices['iPhone 14'];
 const { defaultBrowserType: _pixel, ...PIXEL } = devices['Pixel 7'];
@@ -45,7 +45,7 @@ async function expectArrowLayout(card: ReturnType<Page['locator']>, viewport: nu
 async function walk(page: Page, device: string): Promise<void> {
   const seen = await watch(page);
   await openPhoneApp(page);
-  await page.getByRole('button', { name: 'Load demo dataset' }).tap();
+  await loadDemoData(page, 'tap');
   await leaveChapters(page);
   await expect(page.getByRole('region', { name: 'Families' })).toBeVisible();
   await page.getByRole('button', { name: /^Alcohols/ }).tap();

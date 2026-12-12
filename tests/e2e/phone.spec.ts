@@ -12,7 +12,7 @@ import { devices, type CDPSession, type Page } from '@playwright/test';
 import { bringIntoView } from './pan-kit';
 import { expect, test } from './fixtures';
 import { layoutProblems } from './layout-guard';
-import { axeProblems, expectClean, openPhoneApp, watch, exampleCard, leaveChapters, expectDemoLoaded, LIVE } from './kit';
+import { axeProblems, expectClean, openPhoneApp, watch, exampleCard, leaveChapters, expectDemoLoaded, LIVE, loadDemoData } from './kit';
 
 const NAVIGATOR = /^Navigator: \d+ hubs?, \d+ arrows?$/;
 /** FIT_FLOOR of src/render/viewport/transform.ts (LOD 1 entry with hysteresis, 0.35 x 1.05, plus 0.01): the smallest scale a phone map reaches. */
@@ -130,7 +130,7 @@ async function walk(page: Page, device: string, pinching: boolean): Promise<void
   await expect(page.getByRole('dialog', { name: 'About this preview' })).toBeHidden();
 
   // the demo: the phone opens on the Families tab (cards), with no status line and no toolbar
-  await page.getByRole('button', { name: 'Load demo dataset' }).tap();
+  await loadDemoData(page, 'tap');
   await expectDemoLoaded(page);
   await leaveChapters(page); // Study opens on the Chapters tab (7.3b); Studio on Families
   await expect(page.getByRole('region', { name: 'Families' })).toBeVisible();
@@ -250,7 +250,7 @@ async function walk(page: Page, device: string, pinching: boolean): Promise<void
 async function remembered(page: Page, device: string): Promise<void> {
   const seen = await watch(page);
   await openPhoneApp(page);
-  await page.getByRole('button', { name: 'Load demo dataset' }).tap();
+  await loadDemoData(page, 'tap');
   await leaveChapters(page);
   await expect(page.getByRole('region', { name: 'Families' })).toBeVisible();
   await tabs(page).getByRole('button', { name: 'Map' }).tap();

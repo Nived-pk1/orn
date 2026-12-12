@@ -3,9 +3,9 @@
  * specs: console errors, uncaught page errors, `securitypolicyviolation` events, and any request that leaves the origin (E3, E10).
  * Data enters only through the real import (E15): the generator runs in Node and the file is uploaded.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { documentToState, serializeDocument, stateToDocument } from '@/core/dataset';
@@ -99,8 +99,27 @@ export async function openPhoneApp(page: Page): Promise<void> {
   await expect(page.getByRole('region', { name: 'First run' })).toBeVisible();
 }
 
+/**
+ * The demo, however the site offers it. A site that ships a published dataset (Study since step 9.5c) has no "Load demo dataset" button: the
+ * specs written for the demo then import the committed demo file as the visitor's own data, which gives the same records (stale-helper fix
+ * under RELEASE.md, "Live-spec failures"). Nothing a spec asserts is weakened.
+ */
+export async function loadDemoData(page: Page, how: 'click' | 'tap' = 'click'): Promise<void> {
+  const button = page.getByRole('button', { name: 'Load demo dataset' });
+  if ((await button.count()) > 0) {
+    await (how === 'tap' ? button.tap() : button.click());
+    return;
+  }
+  await expect(page.getByRole('button', { name: 'Load the study dataset' })).toBeVisible();
+  await chooseFile(page, { name: 'demo.orn.json', mimeType: 'application/json', buffer: readFileSync(resolve(process.cwd(), 'data/seed/demo.orn.json')) });
+  await expectPreview(page);
+  await page.getByRole('dialog', { name: 'Import summary' }).getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByText(/^Imported \d+ records from /)).toBeVisible({ timeout: 60_000 });
+  await answerExamCard(page);
+}
+
 export async function loadDemo(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Load demo dataset' }).click();
+  await loadDemoData(page);
   await expectDemoLoaded(page);
   await leaveChapters(page);
 }
