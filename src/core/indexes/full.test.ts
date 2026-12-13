@@ -116,6 +116,28 @@ describe('cross-record indexes agree with a scan of the state', () => {
   });
 });
 
+describe('a family\'s members are worked out once per index handle (step 9.10, item 1: route search asks thousands of times)', () => {
+  const hub = must(Object.values(demo.records.class).find((c) => indexEngine.build(demo).descendantsOf('class', c.id).length > 0));
+
+  it('the same handle answers the same list again, one for each mode', () => {
+    const ix = indexEngine.build(demo);
+    expect(ix.speciesInClass(hub.id, { transitive: true })).toBe(ix.speciesInClass(hub.id, { transitive: true }));
+    expect(ix.speciesInClass(hub.id, { transitive: false })).toBe(ix.speciesInClass(hub.id, { transitive: false }));
+    expect(ids(ix.speciesInClass(hub.id, { transitive: true })).length).toBeGreaterThan(ids(ix.speciesInClass(hub.id, { transitive: false })).length);
+  });
+
+  it('a new handle after an edit answers from the edited records', () => {
+    const ix = indexEngine.build(demo);
+    const member = must(ix.speciesInClass(hub.id, { transitive: true })[0]);
+    const out = commit(demo, ix.revision + 1, (t) => {
+      (t.species[member.id] as { classIds: string[] }).classIds = [];
+    });
+    const next = indexEngine.apply(ix, out.changes, out.after);
+    expect(ids(next.speciesInClass(hub.id, { transitive: true }))).not.toContain(member.id);
+    expect(() => ix.speciesInClass(hub.id, { transitive: true })).toThrow(/Stale/);
+  });
+});
+
 describe('ADV-051 same compound twice in one reaction — participations part', () => {
   const RXN = 'rxn_ethanol-to-ethanal-pcc';
   const ETHANOL = refOf('species', 'spc_ethanol');

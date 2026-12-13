@@ -89,6 +89,8 @@ function refUnion(lists: Iterable<readonly RecordRef[]>): RecordRef[] {
 
 class FullHandle implements ReadonlyIndexes {
   private readonly generation: number;
+  /** Family members already worked out. A handle answers for one revision (an apply makes a new one), so nothing here goes out of date. */
+  private readonly members = new Map<string, readonly RecordRef[]>();
 
   constructor(
     private readonly core: CoreIndexes,
@@ -172,8 +174,14 @@ class FullHandle implements ReadonlyIndexes {
   }
   speciesInClass(id: ClassId, opts: { readonly transitive: boolean }): readonly RecordRef[] {
     const t = this.tables;
-    const ids = opts.transitive ? [id, ...this.descendantsOf('class', id)] : [id];
-    return refUnion(ids.map((one) => t.speciesByClass.get(one)));
+    const key = `${opts.transitive ? '+' : '-'}${id}`;
+    let found = this.members.get(key);
+    if (found === undefined) {
+      const ids = opts.transitive ? [id, ...this.descendantsOf('class', id)] : [id];
+      found = refUnion(ids.map((one) => t.speciesByClass.get(one)));
+      this.members.set(key, found);
+    }
+    return found;
   }
   recordsInTopic(id: TopicId, opts: { readonly transitive: boolean }): readonly RecordRef[] {
     const t = this.tables;

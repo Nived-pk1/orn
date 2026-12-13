@@ -143,16 +143,23 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
   const droppedBroader = new Set<string>();
   const droppedStated = new Set<string>();
   const droppedByData = { excluded: new Set<string>(), statedOther: new Set<string>(), carbon: new Set<string>(), element: new Set<string>(), attacked: new Set<string>() };
+  /** What can make a substance is the same at every depth, so one search works it out once (the excluded reactions and the start do not change). */
+  const workedOut = new Map<string, { readonly usable: CarriedMove[]; readonly broader: readonly CarriedMove[]; readonly beaten: readonly CarriedMove[] }>();
   /** The moves route search may use: broader-family moves and moves beaten by a stated card are left out and counted by key (a move is met in several passes). */
   const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
-    const all = allMovesInto(c, ref, exclude);
-    const { kept, beaten } = statedBeatsInferred(c, foldOutcomeRows(all.filter((m) => !m.broader)), query.startFrom);
+    let known = workedOut.get(refKey(ref));
+    if (known === undefined) {
+      const all = allMovesInto(c, ref, exclude);
+      const { kept, beaten } = statedBeatsInferred(c, foldOutcomeRows(all.filter((m) => !m.broader)), query.startFrom);
+      known = { usable: kept.filter((m) => !carriesNoCarbon(c, m.carriedIn, query.startFrom)), broader: all.filter((m) => m.broader), beaten };
+      workedOut.set(refKey(ref), known);
+    }
     // only moves the search could have offered are counted: asking "is there a longer route?" at the last step is not an offer
     if (count) {
-      for (const m of all) if (m.broader) droppedBroader.add(moveKey(m));
-      for (const m of beaten) droppedStated.add(moveKey(m));
+      for (const m of known.broader) droppedBroader.add(moveKey(m));
+      for (const m of known.beaten) droppedStated.add(moveKey(m));
     }
-    return kept.filter((m) => !carriesNoCarbon(c, m.carriedIn, query.startFrom));
+    return known.usable;
   };
 
   const found: RouteStepDraft[][] = [];

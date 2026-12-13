@@ -64,17 +64,31 @@ function printWhenDrawn(looks: number, calm: number): void {
 }
 
 function listen(): () => void {
-  // `beforeprint` is the last moment before the page is taken, from the menu and from window.print() alike
-  const before = (): void => {
+  // Between `beforeprint` and `afterprint` only `afterprint` ends it: the media's "not print" of an earlier printout can arrive late, inside the
+  // next one, and the page would be taken back to the screen list just as it is captured (step 9.10).
+  let announced = false;
+  const start = (): void => {
     set(true);
     say();
   };
-  const after = (): void => {
+  const end = (): void => {
     unsay();
     set(false);
   };
+  // `beforeprint` is the last moment before the page is taken, from the menu and from window.print() alike
+  const before = (): void => {
+    announced = true;
+    start();
+  };
+  const after = (): void => {
+    announced = false;
+    end();
+  };
   const media = window.matchMedia?.('print');
-  const change = (event: { readonly matches: boolean }): void => (event.matches ? before() : after());
+  const change = (event: { readonly matches: boolean }): void => {
+    if (event.matches) start();
+    else if (!announced) end();
+  };
   const key = (event: KeyboardEvent): void => {
     if (event.key.toLowerCase() !== 'p' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
     event.preventDefault();

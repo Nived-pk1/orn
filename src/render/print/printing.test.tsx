@@ -44,6 +44,24 @@ describe('printing (step 8.6 B)', () => {
     expect(media.count()).toBe(0);
   });
 
+  // step 9.10: Chromium can hand over the "not print any more" of one printout after the next one has said `beforeprint`
+  it('a late "not print" from the print media does not end a printing that the print events started', () => {
+    const media = fakePrintMedia();
+    const seen: string[] = [];
+    const stop = watchPrint(() => seen.push('on'), () => seen.push('off'));
+    window.dispatchEvent(new Event('beforeprint'));
+    media.set(false);
+    expect(seen).toEqual(['on']);
+    media.set(true);
+    window.dispatchEvent(new Event('afterprint'));
+    expect(seen).toEqual(['on', 'off']);
+    // with no print events (a print emulation), the media alone still starts and ends it
+    media.set(true);
+    media.set(false);
+    expect(seen).toEqual(['on', 'off', 'on', 'off']);
+    stop();
+  });
+
   it('the hook is true only while printing, at once (the page is taken right after the event)', () => {
     fakePrintMedia();
     const view = renderHook(() => usePrinting());
