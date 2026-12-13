@@ -5,7 +5,7 @@
  * step 2.11) for a stable p99 instead of vitest bench's default ~10-30 samples.
  */
 import { bench, describe } from 'vitest';
-import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_ROUTE_MAX_STEPS, DEFAULT_TRAVERSAL_LIMITS, searchRoutes, type RouteQuery } from '@/core/graph';
+import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_ROUTE_MAX_STEPS, DEFAULT_ROUTE_LIMITS, searchRoutes, type RouteQuery } from '@/core/graph';
 import type { SpeciesId } from '@/core/schema';
 import { contextOf } from '@/test-support/graph-state';
 import { buildIndexes, FAST_BENCH_OPTIONS, mostReferencedSpecies, tierState } from '@/test-support/perf-kit';
@@ -21,7 +21,7 @@ for (const shape of ['dense', 'chain'] as const) {
       maxSteps: DEFAULT_ROUTE_MAX_STEPS,
       maxRoutes: DEFAULT_ROUTE_MAX_ROUTES,
       assumption: 'side_inputs_available',
-      limits: DEFAULT_TRAVERSAL_LIMITS,
+      limits: DEFAULT_ROUTE_LIMITS,
     };
 
     bench(

@@ -3,7 +3,7 @@
  * stored one, and dropping saved choices that name nothing any more.
  */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROUTE_MAX_STEPS, DEFAULT_TRAVERSAL_LIMITS, searchRoutes } from '@/core/graph';
+import { DEFAULT_ROUTE_LIMITS, DEFAULT_ROUTE_MAX_STEPS, DEFAULT_TRAVERSAL_LIMITS, searchRoutes } from '@/core/graph';
 import { DEFAULT_PRECURSOR_STEPS } from '@/ui/state';
 import { demoState } from '@/test-support/app-boot-kit';
 import { chemClass, cl, contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
@@ -16,9 +16,9 @@ describe('queryOf', () => {
   it('the view\'s default steps are the engine\'s default', () => {
     expect(DEFAULT_PRECURSOR_STEPS).toBe(DEFAULT_ROUTE_MAX_STEPS);
   });
-  it('is the choices as the engine asks: target, steps, start-from, the engine\'s own limits', () => {
+  it('is the choices as the engine asks: target, steps, start-from, the route search\'s limits', () => {
     const query = queryOf(choices, []);
-    expect(query).toMatchObject({ target: choices.target, startFrom: choices.startFrom, maxSteps: 3, assumption: 'side_inputs_available', limits: DEFAULT_TRAVERSAL_LIMITS });
+    expect(query).toMatchObject({ target: choices.target, startFrom: choices.startFrom, maxSteps: 3, assumption: 'side_inputs_available', limits: DEFAULT_ROUTE_LIMITS });
     expect(query.excludeReactionIds).toBeUndefined();
   });
   it('"only the listed" is the engine\'s only_listed_inputs, and only with a start-from', () => {
@@ -29,6 +29,24 @@ describe('queryOf', () => {
   it('outside reactions are excluded through the engine when "only <exam version>" is on', () => {
     expect(queryOf({ ...choices, onlyInScope: true }, ['rxn_a', 'rxn_b']).excludeReactionIds).toEqual(['rxn_a', 'rxn_b']);
     expect(queryOf(choices, ['rxn_a']).excludeReactionIds).toBeUndefined();
+  });
+});
+
+describe('the same search gives the same answer (step 9.10, item 1)', () => {
+  /** A clock that moves `step` ms every time it is read: a slow machine, the same every run. */
+  const clockOf = (step: number): (() => number) => {
+    let at = 0;
+    return () => (at += step);
+  };
+  const answer = (step: number) => searchRoutes(ctx, queryOf({ ...choices, startFrom: [] }, []), { now: clockOf(step) });
+
+  it('a slow machine gets the same routes as a fast one: the node budget decides, not the clock', () => {
+    const fast = answer(0);
+    expect(fast.routes.length).toBeGreaterThan(0);
+    expect(answer(20)).toEqual(fast);
+  });
+  it('the time cap stays as a safety stop, and it is said', () => {
+    expect(answer(60_000).truncation?.reason).toBe('time_budget');
   });
 });
 

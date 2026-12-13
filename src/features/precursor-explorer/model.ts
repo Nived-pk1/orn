@@ -9,7 +9,7 @@ import {
   conditionalLimitWords,
   createDescriber,
   DEFAULT_ROUTE_MAX_ROUTES,
-  DEFAULT_TRAVERSAL_LIMITS,
+  DEFAULT_ROUTE_LIMITS,
   reactionCard,
   routeSizeWords,
   stepWarningWords,
@@ -39,7 +39,7 @@ export function queryOf(choices: Choices & { readonly target: SubstanceChoice },
     ...(startFrom.length === 0 ? {} : { startFrom: startFrom as RouteQuery['startFrom'] }),
     assumption: listed ? 'only_listed_inputs' : 'side_inputs_available',
     ...(choices.onlyInScope && outsideIds.length > 0 ? { excludeReactionIds: outsideIds as RouteQuery['excludeReactionIds'] } : {}),
-    limits: DEFAULT_TRAVERSAL_LIMITS,
+    limits: DEFAULT_ROUTE_LIMITS,
   };
 }
 

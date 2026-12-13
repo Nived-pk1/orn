@@ -174,6 +174,18 @@ export interface TraversalLimits {
   readonly signal?: AbortSignal;
 }
 
+/**
+ * Route search's own limits (step 9.10, item 1): the NODE budget decides, so the same search gives the same routes on every machine.
+ * The time budget is only a safety cap, said in words when hit, and stays under the worker call's 5,000 ms timeout.
+ * Measured 2026-12-13: the slowest named search on the real data needs under 10,000 states (267 ms on the laptop).
+ */
+export const DEFAULT_ROUTE_LIMITS: TraversalLimits = {
+  maxDepth: 12,
+  maxNodes: 10_000,
+  maxEdges: 20_000,
+  timeBudgetMs: 3_000,
+};
+
 /** Neighbours shown per node per direction before a "+N more" overflow node appears (GRAPH_SEMANTICS.md §11). */
 export const DEFAULT_DEGREE_CAP = 12;
 
