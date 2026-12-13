@@ -6,7 +6,7 @@
  */
 import { devices, expect, type Page } from '@playwright/test';
 import { test } from './fixtures';
-import { axeProblems, chooseFile, expectClean, expectPreview, openPhoneApp, watch } from './kit';
+import { axeProblems, chooseFile, expectClean, expectPreview, leaveChapters, openPhoneApp, watch } from './kit';
 import { shotsDir } from './editor-kit';
 import { CHAPTER_A, chaptersDemo } from './chapters-kit';
 
@@ -22,6 +22,8 @@ async function walk(page: Page, device: string, page2: boolean): Promise<void> {
   await chooseFile(page, chaptersDemo());
   await expectPreview(page);
   await page.getByRole('dialog', { name: 'Import summary' }).getByRole('button', { name: 'Confirm' }).tap();
+  // step 9.10: on a site that ships real data (Study) the imported data opens on Chapters; go on to Families, as the other live specs do
+  await leaveChapters(page);
   await expect(page.getByRole('region', { name: 'Families' })).toBeVisible({ timeout: 90_000 });
 
   // the five tabs: in this order, 44 px or more, inside the screen
