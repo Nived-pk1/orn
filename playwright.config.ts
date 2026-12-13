@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { chooseWorkers, freeBytes } from './scripts/memory-guard.mjs';
 
 /**
  * End-to-end tests (step 5.1d, notes E10, E15). They ALWAYS run against the PRODUCTION build served by `vite preview`: the
@@ -22,7 +23,11 @@ const REUSE = process.env.ORN_REUSE_SERVERS === '1';
  * `npm run e2e` (scripts/run-e2e.mjs) runs the parallel projects first, then the serial ones: a serial project never shares the machine with another test.
  * Each test still has its own context (WebKit: a pooled one that is emptied between tests, tests/e2e/fixtures.ts), so no test depends on another.
  */
-const WORKERS = Number(process.env.ORN_E2E_WORKERS ?? '3');
+// Step 9.10: under 6 GB free the run takes one worker (scripts/memory-guard.mjs). Said once, by the main process. `--workers` on the command
+// line still wins over this: leave it out.
+const GUARD = chooseWorkers({ freeBytes: freeBytes(), asked: Number(process.env.ORN_E2E_WORKERS ?? '3') });
+if (process.env.TEST_WORKER_INDEX === undefined) console.log(GUARD.words);
+const WORKERS = GUARD.workers;
 const SERIAL_SPECS = ['**/fluid-feel.spec.ts', '**/map-motion.spec.ts', '**/apply-progress.spec.ts', '**/lifecycle.spec.ts', '**/durability.spec.ts', '**/layout-guard.spec.ts', '**/navigator.spec.ts', '**/depiction-surface.spec.ts'];
 const REVIEW_SPECS = ['**/compare-*.spec.ts', '**/step-t-shots.spec.ts', '**/step-8-5-shots.spec.ts', '**/step-8-5b-shots.spec.ts', '**/step-8-5c-shots.spec.ts', '**/step-8-5g-shots.spec.ts', '**/step-8-5gb-shots.spec.ts', '**/step-8-5h-shots.spec.ts', '**/step-9-3e-shots.spec.ts'];
 /** The Gate D authoring spec belongs to the project "gate-d" alone. */
