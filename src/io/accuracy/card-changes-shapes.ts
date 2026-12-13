@@ -4,7 +4,8 @@
  */
 import { z } from 'zod';
 import { ClassIdSchema, LimitIdSchema, ReactionIdSchema, ReagentIdSchema } from '@/core/schema/ids';
-import { ConditionVariantSchema, REAGENT_FAMILIES } from '@/core/schema';
+import { ConditionVariantSchema, REAGENT_FAMILIES, RecordRefSchema, RELATIONSHIP_TYPES, REVERSE_KINDS, RichTextSchema } from '@/core/schema';
+import { RelationshipIdSchema } from '@/core/schema/ids';
 import { ClassEntrySchema } from './shapes';
 
 export const CARD_CHANGES_VERSION = 'card-changes-1';
@@ -24,6 +25,8 @@ export const CardEnvelopeSchema = z.strictObject({
   newRecords: list,
   noReactionFacts: list,
   limitRetargets: list,
+  relationshipRetargets: list,
+  newRelationships: list,
   retiredCards: z.array(ReactionIdSchema).max(1000).optional(),
   notSplit: z.record(z.string(), z.string()).optional(),
   alcoholSplitsNotDone: z.string().optional(),
@@ -80,4 +83,23 @@ export const RetargetSchema = z.strictObject({
   field: z.literal('insteadReactionId'),
   from: ReactionIdSchema,
   to: ReactionIdSchema,
+});
+
+/** Step 9.5e: moves an existing relationship's end(s) to another record, before old cards are retired. */
+export const RelationshipRetargetSchema = z.strictObject({
+  relationshipId: RelationshipIdSchema,
+  from: z.string().min(1).optional(),
+  to: z.string().min(1).optional(),
+  reasons,
+});
+
+export const NewRelationshipSchema = z.strictObject({
+  id: RelationshipIdSchema,
+  type: z.enum(RELATIONSHIP_TYPES),
+  from: RecordRefSchema,
+  to: RecordRefSchema,
+  /** Only for reverse_of, where the store's own rule asks for it. */
+  reverseKind: z.enum(REVERSE_KINDS).optional(),
+  note: RichTextSchema.optional(),
+  reasons,
 });

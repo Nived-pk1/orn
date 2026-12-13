@@ -1,7 +1,7 @@
 /** What the first pass over the content files gathers; apart so the two readers (`collect.ts`, `card-changes-collect.ts`) both import it. */
 import type { z } from 'zod';
 import type { ConditionVariant, ExamRelevance, NoReactionFact, Reaction, TopicMapping } from '@/core/schema';
-import type { ReagentEntrySchema, RetargetSchema } from './card-changes-shapes';
+import type { NewRelationshipSchema, ReagentEntrySchema, RelationshipRetargetSchema, RetargetSchema } from './card-changes-shapes';
 import type { ContentPlan, ContentProblem } from './contracts';
 import type { CarbonEntrySchema, ClassEntrySchema, LimitsEntrySchema, MembershipEntrySchema, SpeciesEntrySchema } from './shapes';
 
@@ -29,6 +29,8 @@ export interface CardWork {
   readonly changes: readonly CardChange[];
   readonly retargets: readonly z.infer<typeof RetargetSchema>[];
   readonly retiredCards?: readonly string[];
+  readonly relationshipRetargets: readonly z.infer<typeof RelationshipRetargetSchema>[];
+  readonly newRelationships: readonly z.infer<typeof NewRelationshipSchema>[];
   /** droppedLimits written for the whole file. */
   readonly dropped: readonly string[];
   readonly prerequisiteIds: readonly string[];

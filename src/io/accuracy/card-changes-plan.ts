@@ -6,6 +6,7 @@ import { countRecordRichTextLinks, expandRecordRichTextLinks, referenceEngine } 
 import type { AnyRecord, Reaction } from '@/core/schema';
 import { add, change, find, previewOf, problem, type Batch } from './batch';
 import type { CardChange, CardWork } from './collected';
+import { relationshipChanges } from './relationship-changes';
 import type { CardChangeReport, IdMapEntry } from './contracts';
 
 interface Report extends CardChangeReport {
@@ -177,7 +178,7 @@ function dangling(batch: Batch, from: ReadonlyMap<string, { file: string; change
 
 /** Everything in the order of ruling 8: moves and retargets, then copies, then variants, then deletions. */
 export function cardOperations(batch: Batch, work: readonly CardWork[], saved: readonly string[]): { reports: CardChangeReport[]; idMap: IdMapEntry[] } {
-  const reports: Report[] = [];
+  const reports: CardChangeReport[] = [];
   const idMap: IdMapEntry[] = [];
   const retiring = new Map<string, Retiring>();
   const used = new Set<string>(Object.values(batch.state.records.reaction).flatMap((r) => r.conditionVariants.map((v) => v.id as string)));
@@ -199,6 +200,8 @@ export function cardOperations(batch: Batch, work: readonly CardWork[], saved: r
       reports.push(report);
       retargets(batch, one, report);
     }
+    // before any old card is retired: an end that stays on it would refuse the file
+    reports.push(...relationshipChanges(batch, one));
     for (const { card, report } of own) {
       if (!card.retire || card.oldCardId === undefined) continue;
       if (batch.state.records.reaction[card.oldCardId as never] === undefined) {

@@ -138,7 +138,8 @@ condition variants. Same menu, same preview, all or nothing, one Undo. Every wri
 ```json
 { "schemaVersion": "card-changes-1", "note": "…",
   "prerequisites": { "newClasses": [], "memberships": [], "newSpecies": [], "newReagents": [] },
-  "changes": [], "newExamples": [], "noReactionFacts": [], "newRecords": [], "limitRetargets": [], "retiredCards": [], "droppedLimits": [] }
+  "changes": [], "newExamples": [], "noReactionFacts": [], "newRecords": [], "limitRetargets": [], "retiredCards": [], "droppedLimits": [],
+  "relationshipRetargets": [], "newRelationships": [] }
 ```
 
 - **Prerequisites** are written first. A new family may have `"parentIds": []` and `"smarts": null`. A reagent is
@@ -155,6 +156,14 @@ condition variants. Same menu, same preview, all or nothing, one Undo. Every wri
   added to the card's review reasons.
 - **`limitRetargets`**: `{ file?, reactionId, limitId, "field": "insteadReactionId", from, to }`. The limit may be in this file or in the app;
   `from` must be what it points at now.
+- **`relationshipRetargets`** (step 9.5e): `{ relationshipId, from?, to?, reasons }`. Moves an existing relationship's end(s) to another
+  record (`from` and `to` are record ids; give one or both), in the same import and BEFORE old cards are retired. The type, note, tags,
+  citations and review status of the relationship stay as they are. The reasons are shown in the preview and are not stored.
+- **`newRelationships`** (step 9.5e): `{ id, type, from: { kind, id }, to: { kind, id }, note?, reverseKind?, reasons }`, written
+  `review_required` like every imported record. `reverseKind` belongs to `reverse_of` only, which needs it.
+- Both go through the app's own relationship rules: an end kind the type does not allow (REL-001), a self-link (REL-002), a missing or
+  unwanted reverse kind (REL-004) and a cycle of an acyclic type (REL-005) refuse the whole file; a duplicate (REL-003) or a microscopic
+  reverse of an irreversible reaction (REL-006) is a warning, as in the app. One Undo takes them back with everything else.
 - **`retiredCards`**, when written, must be exactly the cards the splits retire.
 - Words only, read by nobody: `note`, `inventedFields`, `notSplit`, `alcoholSplitsNotDone`, `parentlessNotMoved`, `prerequisites.alsoNeeded`.
 - Any other key is a problem, named with its path.
@@ -168,7 +177,7 @@ condition variants. Same menu, same preview, all or nothing, one Undo. Every wri
 - a limit of the old card that no new card has (same ID, or the ID with a suffix) is a warning, unless `droppedLimits` names it.
 
 An ID in the file that exists already is a problem, except what is moved, retargeted or given variants, and a limit ID taken over from a card
-that this same file retires. Order of writing: prerequisites, new cards, limits, moves and retargets, copies, variants, deletions.
+that this same file retires. Order of writing: prerequisites, new cards, limits, moves and retargets (limits, then relationships), new relationships, copies, variants, deletions.
 
 The preview and `CHECK-REPORT.md` list, per change, what is written, moved, copied, deleted and left to do by hand, and the map from each old
 card to its new ones.

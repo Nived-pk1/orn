@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import { ExamRelevanceSchema, TopicMappingSchema } from '@/core/schema/curriculum';
 import { NoReactionFactSchema, ReactionSchema, type NoReactionFact, type Reaction } from '@/core/schema';
 import type { CardChange, CardWork, Collected, Entry } from './collected';
-import { AddSchema, AddVariantsSchema, CardEnvelopeSchema, DroppedSchema, PrerequisiteClassSchema, ReagentEntrySchema, RetargetSchema, SplitSchema } from './card-changes-shapes';
+import { AddSchema, AddVariantsSchema, CardEnvelopeSchema, DroppedSchema, PrerequisiteClassSchema, ReagentEntrySchema, RetargetSchema, SplitSchema, NewRelationshipSchema, RelationshipRetargetSchema } from './card-changes-shapes';
 import { CarbonEntrySchema, LimitsEntrySchema, MembershipEntrySchema, SpeciesEntrySchema } from './shapes';
 
 type Path = readonly PropertyKey[];
@@ -113,6 +113,8 @@ export function collectCardChanges(out: Collected, file: string, value: unknown)
     file,
     changes,
     retargets: each(out, file, 'limitRetargets', RetargetSchema, envelope.limitRetargets),
+    relationshipRetargets: each(out, file, 'relationshipRetargets', RelationshipRetargetSchema, envelope.relationshipRetargets),
+    newRelationships: each(out, file, 'newRelationships', NewRelationshipSchema, envelope.newRelationships),
     dropped: each(out, file, 'droppedLimits', DroppedSchema, envelope.droppedLimits).map((one) => one.limitId as string),
     ...(envelope.retiredCards === undefined ? {} : { retiredCards: envelope.retiredCards }),
     prerequisiteIds: [...classes, ...species, ...reagents].map((one) => one.id as string),
