@@ -8,6 +8,7 @@
 //   3. The report is for this edition.
 //   4. Both: the initial JS (the scripts and preloads index.html names) in gzip kB is reported; Study must be at most
 //      346 kB and Studio at most 350 kB (step 8.4m, R2: the measured size + 10 kB, rounded up; scripts/check-build.mjs keeps the same two lines).
+//   5. Study (step 9.10): the initial file holds none of FIRST_SCREEN_FREE, code the first screen does not draw.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -18,6 +19,14 @@ const EDITOR_MODULES = JSON.parse(readFileSync(new URL('./editor-modules.json', 
 const STUDY_LINE_KB = 346;
 const STUDIO_LINE_KB = 350;
 const MAX_LISTED = 6;
+/** Step 9.10: the family card and the textbook equation are drawn only after the first screen; their modules stay in lazy chunks. */
+const FIRST_SCREEN_FREE = [
+  'src/core/graph/equation-term.ts',
+  'src/features/navigator/family-card.tsx',
+  'src/features/navigator/group-scheme.tsx',
+  'src/render/equation/equation-scheme.tsx',
+  'src/render/equation/term-view.tsx',
+];
 
 /**
  * Step 8.4s (S7; audit SE-01): names that mark an editor module even when nobody listed its path in editor-modules.json. A Study module whose
@@ -30,11 +39,17 @@ const deniedBy = (id) => (NAME_OK.has(id) ? undefined : DENY_PATTERNS.find((patt
 
 const isEditorModule = (id) => EDITOR_MODULES.some((entry) => (entry.endsWith('/') ? id.startsWith(entry) : id === entry));
 
-function initialGzipKb(dist) {
+/** The .js files index.html loads at start; undefined with no index.html. */
+function initialFiles(dist) {
   const index = join(dist, 'index.html');
   if (!existsSync(index)) return undefined;
   const html = readFileSync(index, 'utf8');
-  const names = [...html.matchAll(/<(?:script|link)\s[^>]*(?:src|href)="\/?([^"]+\.js)"/gi)].map((match) => match[1]);
+  return [...html.matchAll(/<(?:script|link)\s[^>]*(?:src|href)="\/?([^"]+\.js)"/gi)].map((match) => match[1]);
+}
+
+function initialGzipKb(dist) {
+  const names = initialFiles(dist);
+  if (names === undefined) return undefined;
   return names.reduce((sum, name) => sum + (existsSync(join(dist, name)) ? gzipSync(readFileSync(join(dist, name))).length : 0), 0) / 1000;
 }
 
@@ -75,6 +90,10 @@ function main() {
           const pattern = deniedBy(id);
           if (pattern !== undefined) fail(chunk.file, `module ${id} is in the Study build and its name has "${pattern}" (an editor name; list it in editor-modules.json, or give the reason in NAME_OK)`);
         }
+      }
+      const first = new Set(initialFiles(dist) ?? []);
+      for (const chunk of edition === 'study' ? report.chunks.filter((one) => first.has(one.file)) : []) {
+        for (const id of (chunk.modules ?? []).filter((module) => FIRST_SCREEN_FREE.includes(module))) fail(chunk.file, `module ${id} is in the initial file; the first screen does not draw it`);
       }
       if (edition === 'studio' && editorModules === 0) fail('studio', 'no editor module in the build (the report or the build is the wrong one)');
       notes.push(`${edition}: ${report.chunks.length} chunks, ${editorModules} editor module(s)`);

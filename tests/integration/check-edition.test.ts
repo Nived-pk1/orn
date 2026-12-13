@@ -84,6 +84,15 @@ describe('scripts/check-edition.mjs', () => {
     expect(run('studio', [...studioChunks, forgotten]).status).toBe(0);
   });
 
+  it('FAILS an initial file that holds the family card or the equation code, and passes them in a lazy chunk (step 9.10)', () => {
+    const deferred = ['src/features/navigator/family-card.tsx', 'src/core/graph/equation-term.ts'];
+    const eager = run('study', [{ file: 'assets/index-a1.js', isEntry: true, modules: [...APP, ...deferred] }]);
+    expect(eager.status).toBe(1);
+    expect(eager.out).toContain('src/core/graph/equation-term.ts is in the initial file');
+    expect(eager.out).toContain('src/features/navigator/family-card.tsx is in the initial file');
+    expect(run('study', [...studyChunks, { file: 'assets/family-card-d1.js', modules: deferred }]).status).toBe(0);
+  });
+
   it('FAILS a Study build with an editor module in a lazy chunk (names the module and the chunk)', () => {
     const { status, out } = run('study', [...studyChunks, { file: 'assets/editor-session-c1.js', modules: EDITORS }]);
     expect(status).toBe(1);

@@ -138,10 +138,17 @@ function datasetModule(): Plugin {
   };
 }
 
+/**
+ * Step 9.10: the modules of the features and of render only declare things, so a module nobody uses from a chunk is not put into it just
+ * because an index file names it. Without this the family card and the equation code sat in the initial file (13 kB gzip) although the first
+ * screen never draws them: scripts/check-edition.mjs rule 5.
+ */
+const isDeclarationsOnly = (id: string): boolean => /\/src\/(features|render)\/.*\.tsx?$/.test(slashed(id));
+
 export default defineConfig({
   define: { __ORN_VERSION__: JSON.stringify(packageVersion), __ORN_COMMIT__: JSON.stringify(shortCommit()), __ORN_EDITION__: JSON.stringify(edition) },
   plugins: [react(), contentSecurityPolicy(), datasetModule(), moduleReport(true)],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   worker: { format: 'es', rollupOptions: { output: workerOutput }, plugins: () => [moduleReport(false)] },
-  build: { target: 'es2022', sourcemap: false, outDir, rollupOptions: { treeshake: { moduleSideEffects: (id) => !(edition === 'study' && isEditorModule(id)) } } },
+  build: { target: 'es2022', sourcemap: false, outDir, rollupOptions: { treeshake: { moduleSideEffects: (id) => !(edition === 'study' && isEditorModule(id)) && !isDeclarationsOnly(id) } } },
 });
