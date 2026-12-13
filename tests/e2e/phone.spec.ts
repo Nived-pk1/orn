@@ -155,7 +155,14 @@ async function walk(page: Page, device: string, pinching: boolean): Promise<void
   await expect(page.getByRole('toolbar', { name: 'Canvas tools' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Fit' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'Legend' })).toBeInViewport({ ratio: 1 });
-  const first = await scaleOf(page);
+  // the view can still be settling when the names first show (seen on the live site): read it once it stands still (step 9.10)
+  let held = 0;
+  await expect.poll(async () => {
+    const before = held;
+    held = await scaleOf(page);
+    return held - before;
+  }, { message: 'the first view stands still', intervals: [500] }).toBe(0);
+  const first = held;
   expect(first, 'the first view is the name floor on a phone').toBeGreaterThanOrEqual(FIT_FLOOR - 0.001);
   if (pinching) {
     const cdp = await page.context().newCDPSession(page);
