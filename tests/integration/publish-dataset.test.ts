@@ -67,13 +67,24 @@ const checkAllowing = (n: number) => {
   return checkForPublish({ fileName: 'study.orn.json', bytes: valid }, { store: { getState: () => empty, getRevision: () => 0 }, ids: createIdFactory({ nowMs: () => nowMs }, { next: () => 0.5 }), runner: migrationRunner }, { allowUnreviewed: n });
 };
 
-function run(bytes: Uint8Array | null, over: { name?: string; args?: string[]; out?: string; now?: string; allow?: number | null } = {}) {
+/** Step 9.10: a case folder of the test's own. The repository's cases ask about the real data, which the demo does not hold. */
+const caseFolder = (cases: readonly object[]): string => {
+  const dir = mkdtempSync(join(tmpdir(), 'orn-cases-'));
+  dirs.push(dir);
+  writeFileSync(join(dir, 'cases-test.json'), JSON.stringify(cases));
+  writeFileSync(join(dir, 'known-failing.json'), JSON.stringify({ maxCount: 0, cases: [] }));
+  return dir;
+};
+/** Real names of the demo: one route the demo does offer. */
+const offered = { id: 'tst-001', from: 'Ethanol', to: 'Ethanal', source: { book: 'test', page: '1' }, note: 'test' };
+
+function run(bytes: Uint8Array | null, over: { name?: string; args?: string[]; out?: string; now?: string; allow?: number | null; cases?: string | null } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'orn-publish-'));
   dirs.push(root);
   const file = join(root, over.name ?? 'study.orn.json');
   if (bytes !== null) writeFileSync(file, bytes);
   const out = over.out ?? join(root, 'published');
-  const result = spawnSync(process.execPath, [SCRIPT, ...(over.args ?? [file, ...allowArgs(bytes, over.allow)])], { encoding: 'utf8', env: { ...process.env, ORN_NOW: over.now ?? NOW, ORN_PUBLISH_DIR: out } });
+  const result = spawnSync(process.execPath, [SCRIPT, ...(over.args ?? [file, ...allowArgs(bytes, over.allow)])], { encoding: 'utf8', env: { ...process.env, ORN_NOW: over.now ?? NOW, ORN_PUBLISH_DIR: out, ...(over.cases === null ? {} : { ORN_CASES_DIR: over.cases ?? caseFolder([{ ...offered, expect: 'must_offer' }]) }) } });
   return { status: result.status, out: result.stdout + result.stderr, dir: out, file };
 }
 const allowArgs = (bytes: Uint8Array | null, allow: number | null | undefined): string[] => {
@@ -104,7 +115,7 @@ describe('scripts/publish-dataset.mjs', () => {
     expect(status, out).toBe(0);
     expect(out).toContain('publish: accepted');
     // the accuracy bank's results are printed with the verdict (step 9.2, G9)
-    expect(out).toContain('accuracy bank (printed only, nothing is refused):');
+    expect(out).toContain('accuracy bank:');
     expect(out).toMatch(/quarantined on parse: \d+; records \d+/);
     expect(out).toMatch(/species\s+\d+/);
     expect(files(dir)).toEqual(['dataset.orn.json', 'manifest.json']);
@@ -182,6 +193,31 @@ describe('scripts/publish-dataset.mjs', () => {
     const none = run(valid, { args: [] });
     expect(none.status).toBe(2);
     expect(none.out).toContain('usage: npm run publish:dataset -- <file>');
+  });
+
+  it('REFUSES when a must_not_offer case fails: the case is named and nothing is written (step 9.10)', () => {
+    const { status, out, dir } = run(valid, { cases: caseFolder([{ ...offered, expect: 'must_not_offer' }]) });
+    expect(status, out).toBe(1);
+    expect(out).toContain('publish: refused');
+    expect(out).toContain('tst-001');
+    expect(files(dir)).toEqual([]);
+  });
+
+  it('REFUSES when a case cannot run; a failing must_offer case is printed and refuses nothing', () => {
+    const unrunnable = run(valid, { cases: caseFolder([{ ...offered, id: 'tst-002', from: 'No Such Compound', expect: 'must_offer' }]) });
+    expect(unrunnable.status, unrunnable.out).toBe(1);
+    expect(unrunnable.out).toContain('tst-002');
+    expect(files(unrunnable.dir)).toEqual([]);
+    const missed = run(valid, { cases: caseFolder([{ ...offered, id: 'tst-003', from: 'Ethanal', to: 'Ethanol', reagent: 'PCC', expect: 'must_offer' }]) });
+    expect(missed.status, missed.out).toBe(0);
+    expect(missed.out).toContain('tst-003');
+  });
+
+  it("without ORN_CASES_DIR the repository's cases are checked, so the demo (which lacks their compounds) is refused", () => {
+    const { status, out, dir } = run(valid, { cases: null });
+    expect(status, out).toBe(1);
+    expect(out).toContain('cannot run');
+    expect(files(dir)).toEqual([]);
   });
 
   it('a refusal leaves a previously published dataset exactly as it was', () => {

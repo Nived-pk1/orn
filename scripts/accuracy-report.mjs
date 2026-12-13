@@ -1,11 +1,23 @@
-// The accuracy bank on one dataset's bytes (step 9.2 B4), printed: used by `npm run accuracy` and by publishing, which runs it in its own
-// process (step 9.3c: a second Node start meant a second TypeScript compile on every accepted publish). The caller has registered tsx.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// The accuracy bank on one dataset's bytes (step 9.2 B4): used by `npm run accuracy` and by publishing, which runs it in its own process
+// (step 9.3c: a second Node start meant a second TypeScript compile on every accepted publish). The caller has registered tsx.
+// Step 9.10: publishing refuses on what `blockers` names, so the bank is run BEFORE anything is written.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Prints the results. `{ ok: false, message }` when the dataset cannot be parsed. */
-export async function printAccuracy(bytes) {
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+/** ORN_CASES_DIR alone when it is set (the tests); else the repository's cases and, where it is there, the content chat's chapter cases. */
+export function caseFolders(env = process.env) {
+  if (env.ORN_CASES_DIR !== undefined) return [resolve(env.ORN_CASES_DIR)];
+  return [join(root, 'data', 'accuracy'), resolve(root, '..', 'fable-work', 'accuracy')].filter((dir) => existsSync(dir));
+}
+
+/**
+ * Runs every `cases-*.json` of the folders. `{ ok: false, message }` when the dataset cannot be parsed. `lines` is what to print; `blockers`
+ * names each case that refuses a publish: a `must_not_offer` case that failed, or any case that cannot run.
+ */
+export async function runAccuracy(bytes, folders = caseFolders()) {
   const { migrationRunner } = await import('../src/core/migrations/index.ts');
   const { parseImportSource } = await import('../src/io/index.ts');
   const { stateOfRecords } = await import('../src/test-support/legacy-map-kit.ts');
@@ -14,18 +26,38 @@ export async function printAccuracy(bytes) {
   if (!parsed.ok) return { ok: false, message: parsed.message };
   const records = Object.values(parsed.result.records).flat();
   const state = stateOfRecords(records);
-  const dir = join(fileURLToPath(new URL('..', import.meta.url)), 'data', 'accuracy');
-  const cases = readdirSync(dir)
-    .filter((name) => /^cases-.*\.json$/.test(name))
-    .sort()
-    .flatMap((name) => CaseFileSchema.parse(JSON.parse(readFileSync(join(dir, name), 'utf8'))));
-  const known = KnownFailingSchema.parse(JSON.parse(readFileSync(join(dir, 'known-failing.json'), 'utf8')));
+  const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+  const lines = [];
+  const cases = [];
+  const known = { maxCount: 0, cases: [] };
+  for (const dir of folders) {
+    const names = readdirSync(dir).filter((name) => /^cases-.*\.json$/.test(name)).sort();
+    lines.push(`case files: ${names.length} in ${dir}`);
+    for (const name of names) cases.push(...CaseFileSchema.parse(read(dir, name)));
+    if (existsSync(join(dir, 'known-failing.json'))) {
+      const list = KnownFailingSchema.parse(read(dir, 'known-failing.json'));
+      known.maxCount += list.maxCount;
+      known.cases.push(...list.cases);
+    }
+  }
   const { createBankFacts } = await import('../src/test-support/bank-facts.ts');
   const facts = await createBankFacts()(state);
   const report = runBank(state, cases, known, facts.data);
-  console.log(`quarantined on parse: ${parsed.result.quarantined.length}; records ${records.length}`);
-  for (const line of reportLines(report, known)) console.log(line);
-  if (facts.unavailable || facts.problems.length > 0) console.log(`structure checks: ${facts.unavailable ? 'did not run' : 'ran'}; patterns that could not be read: ${facts.problems.length}`);
-  if (report.nowPassing.length > 0) console.log(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);
+  lines.push(`quarantined on parse: ${parsed.result.quarantined.length}; records ${records.length}`, ...reportLines(report, known));
+  if (facts.unavailable || facts.problems.length > 0) lines.push(`structure checks: ${facts.unavailable ? 'did not run' : 'ran'}; patterns that could not be read: ${facts.problems.length}`);
+  if (report.nowPassing.length > 0) lines.push(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);
+  // the results are in the order of the cases, so an ID used in two folders still reads its own expectation
+  const blockers = report.results.flatMap((result, index) => {
+    if (result.offering === 'NOT_RUNNABLE') return [`${result.id} cannot run (${result.detail})`];
+    return cases[index].expect === 'must_not_offer' && !result.passed ? [`${result.id} must not be offered: ${result.detail}`] : [];
+  });
+  return { ok: true, lines, blockers };
+}
+
+/** Prints the results (`npm run accuracy`). */
+export async function printAccuracy(bytes) {
+  const done = await runAccuracy(bytes);
+  if (!done.ok) return done;
+  for (const line of done.lines) console.log(line);
   return { ok: true };
 }

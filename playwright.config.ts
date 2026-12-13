@@ -34,7 +34,8 @@ const REVIEW_SPECS = ['**/compare-*.spec.ts', '**/step-t-shots.spec.ts', '**/ste
 const GATE_D_SPEC = '**/author-demo-all.spec.ts';
 
 const FIXTURE_DIR = 'test-results/e2e-published';
-const studyEnv = { ORN_PUBLISH_DIR: FIXTURE_DIR, ORN_PUBLISHED_DIR: FIXTURE_DIR, ORN_OUT_DIR: 'dist-study-e2e', ORN_NOW: '2026-10-21T09:30:00.000Z' };
+// step 9.10: the small fixture holds none of the bank's compounds, so its publish is checked against a folder with no case file
+const studyEnv = { ORN_CASES_DIR: 'tests/e2e/no-cases', ORN_PUBLISH_DIR: FIXTURE_DIR, ORN_PUBLISHED_DIR: FIXTURE_DIR, ORN_OUT_DIR: 'dist-study-e2e', ORN_NOW: '2026-10-21T09:30:00.000Z' };
 
 export default defineConfig({
   testDir: 'tests/e2e',

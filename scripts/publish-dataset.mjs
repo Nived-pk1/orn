@@ -6,13 +6,15 @@
 // INJECTED clock (ORN_NOW, an ISO time; the wall clock only when it is not set), the record counts. Nothing is written on a refusal.
 // Step 8.4s: it counts the records whose review status is not `verified`, per kind, prints that every time and refuses while it is above 0
 // unless run with --allow-unreviewed N where N is the EXACT count (a wrong N refuses too).
+// Step 9.10: the accuracy bank runs BEFORE anything is written and REFUSES when a must_not_offer case fails or a case cannot run. It reads
+// data/accuracy/ and, where it is there, the content chat's ../fable-work/accuracy/ (ORN_CASES_DIR names another folder instead).
 // ORN_PUBLISH_DIR changes the folder (the tests use a temporary one). Exit: 0 accepted, 1 refused, 2 usage.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'tsx/esm/api';
-import { printAccuracy } from './accuracy-report.mjs';
+import { runAccuracy } from './accuracy-report.mjs';
 
 const USAGE = 'usage: npm run publish:dataset -- <file> [--allow-unreviewed N]';
 const args = process.argv.slice(2);
@@ -97,6 +99,20 @@ printFindings(verdict.findings);
 console.log(`pictures stored with the file: ${verdict.assets.toStore}`);
 printUnreviewed(verdict.unreviewed, console.log);
 
+console.log('accuracy bank:');
+let bank;
+try {
+  bank = await runAccuracy(bytes);
+} catch (error) {
+  bank = { ok: false, message: error instanceof Error ? error.message : String(error) };
+}
+if (bank.ok) for (const line of bank.lines) console.log(line);
+if (!bank.ok || bank.blockers.length > 0) {
+  console.error(`publish: refused ${file}`);
+  for (const reason of bank.ok ? bank.blockers : [`the accuracy bank cannot run: ${bank.message}`]) console.error(`  - ${reason}`);
+  process.exit(1);
+}
+
 const dir = resolve(process.env.ORN_PUBLISH_DIR ?? join(root, 'data', 'published'));
 const sha256 = createHash('sha256').update(bytes).digest('hex');
 const manifest = manifestOf(verdict, bytes, sha256, iso); // pure and tested in process (tests/integration/publish-dataset.test.ts)
@@ -109,13 +125,4 @@ writeFileSync(join(dir, 'manifest.json.tmp'), `${JSON.stringify(manifest, null, 
 renameSync(join(dir, `${name}.tmp`), join(dir, name));
 renameSync(join(dir, 'manifest.json.tmp'), join(dir, 'manifest.json'));
 if (existsSync(join(dir, other))) rmSync(join(dir, other));
-// Step 9.2 (plan G9): the accuracy bank PRINTS its results on this dataset and refuses nothing (the gate starts to refuse in 9.3)
-console.log('accuracy bank (printed only, nothing is refused):');
-// a bank that cannot run is printed and refuses nothing: the dataset is already published at this line
-try {
-  const done = await printAccuracy(bytes);
-  if (!done.ok) console.error(`accuracy: ${done.message}`);
-} catch (error) {
-  console.error(`accuracy: ${error instanceof Error ? error.message : String(error)}`);
-}
 console.log(`publish: accepted ${file} -> ${join(dir, name)} (sha256 ${sha256})`);

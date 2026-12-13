@@ -95,7 +95,10 @@ The Study site ships ONE dataset: the published one if there is one, else the bu
 2. `npm run publish:dataset -- <file>`. It runs the SAME import pipeline in Node (parse, envelope, L1-L3 validation, assets with magic bytes
    and SHA-256), refuses on any L1 ERROR or any rejected asset or a missing file, prints the counts and the findings, then copies the file to
    `data/published/` (`dataset.orn.json` or `dataset.ornpkg`) with `manifest.json` (`sha256`, `publishedAt`, record counts). A refusal writes nothing
-   and leaves the previous dataset as it was. `ORN_NOW` (an ISO time) sets the published time for a repeatable manifest.
+   and leaves the previous dataset as it was.
+   **Accuracy gate (step 9.10):** before anything is written the bank runs on the file, from `data/accuracy/` and, when it is there,
+   `../fable-work/accuracy/` (the content chat's chapter cases). It **refuses** when a `must_not_offer` case fails or any case cannot run,
+   and names each one; a failing `must_offer` case is printed only. `ORN_CASES_DIR` names another folder instead. `ORN_NOW` (an ISO time) sets the published time for a repeatable manifest.
    **Review gate (step 8.4s):** every run counts the records whose review status is not `verified`, per kind, and prints the count. It
    refuses while the count is above 0, unless it is run with `--allow-unreviewed N` where N is the EXACT count printed (a wrong N refuses
    too, so an old command line cannot let new unreviewed records through). Verify the chemistry in Studio first; use the flag only on purpose.
