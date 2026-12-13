@@ -27,6 +27,10 @@ server code, no database and no account system in the app. Everything a visitor 
    `delete-host`, `merge-port`, `quick-entry`, `create-new` or `bulk-` fails the edition check even when `editor-modules.json` forgot it).
    It must pass before anything is deployed.
 3. `npm run check:speed` (the speed budgets: `test:timing`, then `bench:compare`). It waits for a quiet laptop (below 25% CPU for 30 s; it prints "Speed check: waiting for a quiet laptop"), never measures while the laptop is busy, and is never retried; a failed budget is reported to the reviewer, not raised (reviewer amendment, 2026-12-09). Run it at gates and before every deploy. `npm run check` does not run it.
+   **At a release, the A/B benchmark replaces `bench:compare` (step 9.10, decided 10 Dec):** `npm run test:timing`, then
+   `npm run bench:ab -- <deployed commit> HEAD` (`--runs 3` when a result is close). It measures both commits back to back in one session,
+   each from a git worktree outside the repo that uses this repo's `node_modules` (it stops if a commit's `package-lock.json` differs), and
+   fails only if the new one is more than 20% worse on an entry. Run it on a quiet laptop.
 4. `npm audit --omit=dev` and report its result in the row's notes (step 8.4s). Dependencies are not changed by the audit step itself:
    a finding is reported to the reviewer, who decides.
 

@@ -31,6 +31,7 @@
     "bench": "node scripts/run-bench-cli.mjs",
     "bench:baseline": "node scripts/generate-baseline.mjs",
     "bench:compare": "node scripts/bench-compare.mjs",
+    "bench:ab": "node scripts/bench-ab.mjs",
     "e2e": "node scripts/run-e2e.mjs",
     "e2e:gate-d": "node scripts/run-gate-d.mjs",
     "lint": "eslint .",
