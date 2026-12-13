@@ -1,7 +1,7 @@
 {
   "format": "orn.dataset",
   "schemaVersion": 4,
-  "exportedAt": "2026-12-12T07:53:19.544Z",
+  "exportedAt": "2026-12-13T08:34:38.949Z",
   "exportScope": "full",
   "generator": {
     "app": "organic-reaction-navigator",
@@ -8596,11 +8596,13 @@
         "formula": "C6H4Cl2",
         "classIds": [
           "cls_haloarenes",
-          "cls_substituted-benzenes"
+          "cls_substituted-benzenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -8611,7 +8613,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -8619,7 +8621,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes"
+            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -8998,11 +9002,13 @@
         "formula": "C6H4Cl2",
         "classIds": [
           "cls_haloarenes",
-          "cls_substituted-benzenes"
+          "cls_substituted-benzenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -9013,7 +9019,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -9021,7 +9027,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes"
+            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -9638,11 +9646,13 @@
         "formula": "C6H3ClN2O4",
         "classIds": [
           "cls_haloarenes",
-          "cls_deactivated-arenes"
+          "cls_deactivated-arenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -9653,7 +9663,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -9661,7 +9671,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_deactivated-arenes"
+            "Accuracy import (classes-aromatic.json): added to cls_deactivated-arenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -9683,11 +9695,13 @@
         "formula": "C7H7Cl",
         "classIds": [
           "cls_haloarenes",
-          "cls_substituted-benzenes"
+          "cls_substituted-benzenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -9698,7 +9712,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -9706,7 +9720,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes"
+            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -9777,11 +9793,13 @@
         "formula": "C6H4ClNO2",
         "classIds": [
           "cls_haloarenes",
-          "cls_deactivated-arenes"
+          "cls_deactivated-arenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -9792,7 +9810,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -9800,7 +9818,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_deactivated-arenes"
+            "Accuracy import (classes-aromatic.json): added to cls_deactivated-arenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -9821,23 +9841,27 @@
         "classIds": [
           "cls_haloarenes",
           "cls_nitroarenes",
-          "cls_deactivated-arenes"
+          "cls_deactivated-arenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [],
         "provenance": {
           "origin": "import",
           "createdAt": "2026-12-09T09:27:57.797Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "draft",
           "status": "review_required",
           "reasons": [
-            "SURE"
+            "SURE",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -9859,11 +9883,13 @@
         "formula": "C7H7Cl",
         "classIds": [
           "cls_haloarenes",
-          "cls_substituted-benzenes"
+          "cls_substituted-benzenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -9874,7 +9900,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -9882,7 +9908,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes"
+            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -9904,11 +9932,13 @@
         "formula": "C6H4ClNO2",
         "classIds": [
           "cls_haloarenes",
-          "cls_deactivated-arenes"
+          "cls_deactivated-arenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -9919,7 +9949,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -9927,7 +9957,9 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: compound added for the haloalkane cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_deactivated-arenes"
+            "Accuracy import (classes-aromatic.json): added to cls_deactivated-arenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -19531,25 +19563,29 @@
         "formula": "C6H5Cl",
         "classIds": [
           "cls_haloarenes",
-          "cls_substituted-benzenes"
+          "cls_substituted-benzenes",
+          "cls_aryl-chlorides"
         ],
         "aromaticity": "aromatic",
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [],
         "provenance": {
           "origin": "seed",
           "createdAt": "2026-09-26T00:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes"
+            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -24591,10 +24627,13 @@
         },
         "formula": "C6Cl6",
         "classIds": [
-          "cls_haloarenes"
+          "cls_haloarenes",
+          "cls_aryl-chlorides"
         ],
         "properties": [],
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_ncert-chemistry-11-hydrocarbons",
@@ -24604,13 +24643,15 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-03T09:00:00.000Z",
-          "updatedAt": "2026-11-03T09:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Hydrocarbons and aromatic (batch 3): compound added by Claude as an example for the cards; check the name and structure."
+            "Hydrocarbons and aromatic (batch 3): compound added by Claude as an example for the cards; check the name and structure.",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-chlorides"
           ]
         }
       },
@@ -25319,12 +25360,14 @@
         "formula": "C6H5I",
         "classIds": [
           "cls_haloarenes",
-          "cls_substituted-benzenes"
+          "cls_substituted-benzenes",
+          "cls_aryl-iodides"
         ],
         "aromaticity": "aromatic",
         "properties": [],
         "tags": [
-          "content-2026-12-09"
+          "content-2026-12-09",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -25335,7 +25378,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-12-09T09:27:57.797Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -25343,7 +25386,9 @@
           "reasons": [
             "Amines batch 1: compound added by Claude for the Amines cards; check the name and structure.",
             "SURE",
-            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes"
+            "Accuracy import (classes-aromatic.json): added to cls_substituted-benzenes",
+            "SURE - halogen read from the structure",
+            "Accuracy import (card-changes-9.json): added to cls_aryl-iodides"
           ]
         }
       },
@@ -38121,6 +38166,40 @@
         }
       },
       {
+        "id": "cls_aryl-chlorides",
+        "kind": "class",
+        "names": {
+          "canonical": "Aryl chlorides (chloroarenes)",
+          "common": [],
+          "aliases": []
+        },
+        "classKind": "compound_class",
+        "parentIds": [
+          "cls_haloarenes"
+        ],
+        "generic": {
+          "smarts": "c[Cl]"
+        },
+        "exampleSpeciesIds": [],
+        "description": "Haloarenes whose halogen is chlorine.",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "SURE - definition; NCERT haloalkanes and haloarenes names the haloarenes by halogen"
+          ]
+        }
+      },
+      {
         "id": "cls_aryl-fluorides",
         "kind": "class",
         "names": {
@@ -38145,6 +38224,40 @@
           "origin": "import",
           "createdAt": "2026-12-12T07:52:50.156Z",
           "updatedAt": "2026-12-12T07:52:50.156Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "SURE - definition"
+          ]
+        }
+      },
+      {
+        "id": "cls_aryl-iodides",
+        "kind": "class",
+        "names": {
+          "canonical": "Aryl iodides (iodoarenes)",
+          "common": [],
+          "aliases": []
+        },
+        "classKind": "compound_class",
+        "parentIds": [
+          "cls_haloarenes"
+        ],
+        "generic": {
+          "smarts": "c[I]"
+        },
+        "exampleSpeciesIds": [],
+        "description": "Haloarenes whose halogen is iodine.",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "draft",
@@ -43861,6 +43974,39 @@
           "status": "review_required",
           "reasons": [
             "Hydrocarbons and aromatic (batch 3): reagent added by Claude; check the name and families."
+          ]
+        }
+      },
+      {
+        "id": "rgt_hydrogen-peroxide-workup",
+        "kind": "reagent",
+        "names": {
+          "canonical": "Hydrogen peroxide (oxidative work-up)",
+          "common": [],
+          "aliases": []
+        },
+        "components": [],
+        "formulaText": "H₂O₂",
+        "families": [
+          "oxidant"
+        ],
+        "classIds": [],
+        "profiles": [],
+        "description": "Used after ozone to cleave the ozonide oxidatively: aldehyde fragments become carboxylic acids, ketone fragments stay.",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:33:46.755Z",
+          "updatedAt": "2026-12-13T08:33:46.755Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "SURE - Allen hydrocarbons PDF p.46 (illustration 30) and p.60"
           ]
         }
       },
@@ -75803,6 +75949,162 @@
         }
       },
       {
+        "id": "rxn_alkene-ozonolysis-oxidative",
+        "kind": "reaction",
+        "name": "Ozonolysis of alkenes, oxidative work-up (H₂O₂)",
+        "aliases": [],
+        "scope": "generic",
+        "purposes": [
+          "degradation",
+          "synthesis"
+        ],
+        "namedReactionIds": [],
+        "transformationIds": [
+          "trf_alkene-to-acid-ketone"
+        ],
+        "reactionTypes": [
+          {
+            "conceptId": "cpt_oxidation",
+            "certainty": "definite"
+          }
+        ],
+        "mechanismClasses": [],
+        "participants": [
+          {
+            "id": "prt_alkene-ozonolysis-oxidative-1",
+            "ref": {
+              "kind": "class",
+              "id": "cls_alkenes"
+            },
+            "role": "reactant",
+            "isPrimarySubstrate": true,
+            "originalText": "alkene"
+          },
+          {
+            "id": "prt_alkene-ozonolysis-oxidative-2",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_ozone"
+            },
+            "role": "reagent",
+            "originalText": "O₃"
+          },
+          {
+            "id": "prt_alkene-ozonolysis-oxidative-3",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_hydrogen-peroxide-workup"
+            },
+            "role": "workup_reagent",
+            "originalText": "H₂O₂"
+          }
+        ],
+        "stages": [
+          {
+            "id": "stg_alkene-ozonolysis-oxidative-1",
+            "kind": "reaction",
+            "participantIds": [
+              "prt_alkene-ozonolysis-oxidative-1",
+              "prt_alkene-ozonolysis-oxidative-2",
+              "prt_alkene-ozonolysis-oxidative-3"
+            ],
+            "parameters": {
+              "solventCharacter": [],
+              "activation": [],
+              "other": [],
+              "parsedFields": []
+            }
+          }
+        ],
+        "conditionVariants": [],
+        "outcomes": [
+          {
+            "id": "out_alkene-ozonolysis-oxidative-1",
+            "label": "Carboxylic acids and ketones",
+            "conditionVariantIds": [],
+            "selectivity": "major",
+            "products": [
+              {
+                "id": "pdt_alkene-ozonolysis-oxidative-1-1",
+                "ref": {
+                  "kind": "class",
+                  "id": "cls_carboxylic-acids"
+                },
+                "role": "main",
+                "originalText": "R–COOH (from each =CHR carbon)"
+              },
+              {
+                "id": "pdt_alkene-ozonolysis-oxidative-1-2",
+                "ref": {
+                  "kind": "class",
+                  "id": "cls_ketones"
+                },
+                "role": "main",
+                "originalText": "R₂C=O (from each =CR₂ carbon)"
+              },
+              {
+                "id": "pdt_alkene-ozonolysis-oxidative-1-3",
+                "ref": {
+                  "kind": "species",
+                  "id": "spc_carbon-dioxide"
+                },
+                "role": "byproduct"
+              }
+            ],
+            "conceptIds": []
+          }
+        ],
+        "intermediates": [],
+        "mechanismIds": [],
+        "reversibility": {
+          "kind": "irreversible"
+        },
+        "generalizedEquation": "R–CH=CR′₂ + O₃, then H₂O₂ → R–COOH + R′₂C=O  (=CH₂ → CO₂)",
+        "conceptIds": [],
+        "prerequisiteConceptIds": [],
+        "limitations": "Gives acids from =CHR carbons and ketones from =CR₂ carbons; a terminal =CH₂ carbon is lost as CO₂. The cleavage fragments are different molecules, so carbon count is not fixed (carbon change 'unknown').",
+        "carbonChange": [
+          {
+            "reactantParticipantId": "prt_alkene-ozonolysis-oxidative-1",
+            "productId": "pdt_alkene-ozonolysis-oxidative-1-1",
+            "delta": "unknown"
+          },
+          {
+            "reactantParticipantId": "prt_alkene-ozonolysis-oxidative-1",
+            "productId": "pdt_alkene-ozonolysis-oxidative-1-2",
+            "delta": "unknown"
+          }
+        ],
+        "difficulty": 3,
+        "studyNotes": "**Oxidative work-up.** The ozonide is the same as in [[rxn_alkene-ozonolysis]], but it is cleaved with **H₂O₂** instead of Zn/H₂O or (CH₃)₂S. H₂O₂ is an oxidant, so any aldehyde fragment is oxidised on to the **carboxylic acid**; a ketone fragment is not oxidised and stays a ketone.\n- each =CHR carbon → R–COOH\n- each =CR₂ carbon → R₂C=O\n- a terminal =CH₂ carbon → methanal, which is oxidised on to methanoic acid and then CO₂ (the usual exam answer is CO₂)\nExample: but-2-ene → 2 ethanoic acid; cyclohexene → hexanedioic acid (one molecule, because the ring opens).\nThe book's worked example (illustration 30) gives a ketone plus an acid for an alkene with one =CHR and one =CR₂ carbon when H₂O₂ is used,. The alkyne version of the same idea is on [[rxn_alkyne-ozonolysis]] (water work-up forms H₂O₂ and gives acids; zinc destroys the H₂O₂).\nNCERT describes only the Zn/H₂O (reductive) work-up, so this card is Allen-level.",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [
+          {
+            "referenceId": "ref_allen-hydrocarbons",
+            "locator": "PDF p. 46 (illustration 30 b, d)"
+          },
+          {
+            "referenceId": "ref_allen-hydrocarbons",
+            "locator": "PDF p. 60 (alkynes: H₂O₂ oxidises, Zn prevents it)"
+          }
+        ],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:33:46.755Z",
+          "updatedAt": "2026-12-13T08:33:46.755Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "card-changes-7.json: oxidative ozonolysis (leftover 2, reviewer request 10 Dec). LIKELY - Allen hydrocarbons PDF p.46, illustration 30 (b) and (d), shows H₂O₂ work-up giving acids; the rule 'aldehyde fragment → acid, ketone stays' and the CO₂ from =CH₂ are the standard reading of that page and of p.60 for alkynes, but no page states them for alkenes in words. The study note on methanal → CO₂ is not on the cited pages.",
+            "Accuracy import (card-changes-7.json): carbon change stated"
+          ]
+        }
+      },
+      {
         "id": "rxn_alkene-polymerisation",
         "kind": "reaction",
         "name": "Addition polymerisation of alkenes",
@@ -88307,6 +88609,195 @@
         }
       },
       {
+        "id": "rxn_arene-formylation-gattermann",
+        "kind": "reaction",
+        "name": "Gattermann formylation of arenes (HCN, HCl, AlCl₃)",
+        "aliases": [],
+        "scope": "generic",
+        "purposes": [
+          "synthesis"
+        ],
+        "namedReactionIds": [
+          "nrx_gattermann-formylation"
+        ],
+        "transformationIds": [
+          "trf_arene-to-aldehyde"
+        ],
+        "reactionTypes": [
+          {
+            "conceptId": "cpt_electrophilic-aromatic-substitution",
+            "certainty": "definite"
+          }
+        ],
+        "mechanismClasses": [
+          {
+            "conceptId": "cpt_sear-mechanism",
+            "certainty": "definite"
+          }
+        ],
+        "participants": [
+          {
+            "id": "prt_arene-formylation-gattermann-1",
+            "ref": {
+              "kind": "class",
+              "id": "cls_arenes"
+            },
+            "role": "reactant",
+            "isPrimarySubstrate": true,
+            "originalText": "C₆H₆"
+          },
+          {
+            "id": "prt_arene-formylation-gattermann-2",
+            "ref": {
+              "kind": "species",
+              "id": "spc_hydrogen-cyanide"
+            },
+            "role": "reactant",
+            "originalText": "HCN"
+          },
+          {
+            "id": "prt_arene-formylation-gattermann-3",
+            "ref": {
+              "kind": "species",
+              "id": "spc_hydrogen-chloride"
+            },
+            "role": "reactant",
+            "originalText": "HCl"
+          },
+          {
+            "id": "prt_arene-formylation-gattermann-4",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_aluminium-chloride"
+            },
+            "role": "catalyst",
+            "quantity": {
+              "qualifier": "catalytic"
+            },
+            "originalText": "AlCl₃"
+          }
+        ],
+        "stages": [
+          {
+            "id": "stg_arene-formylation-gattermann-1",
+            "kind": "reaction",
+            "participantIds": [
+              "prt_arene-formylation-gattermann-1",
+              "prt_arene-formylation-gattermann-2",
+              "prt_arene-formylation-gattermann-3",
+              "prt_arene-formylation-gattermann-4"
+            ],
+            "parameters": {
+              "solventCharacter": [],
+              "anhydrous": true,
+              "activation": [],
+              "other": [],
+              "parsedFields": []
+            }
+          }
+        ],
+        "conditionVariants": [],
+        "outcomes": [
+          {
+            "id": "out_arene-formylation-gattermann-1",
+            "conditionVariantIds": [],
+            "selectivity": "major",
+            "products": [
+              {
+                "id": "pdt_arene-formylation-gattermann-1-1",
+                "ref": {
+                  "kind": "class",
+                  "id": "cls_aromatic-aldehydes"
+                },
+                "role": "main"
+              }
+            ],
+            "conceptIds": []
+          }
+        ],
+        "intermediates": [],
+        "mechanismIds": [],
+        "reversibility": {
+          "kind": "irreversible"
+        },
+        "generalizedEquation": "C₆H₆ + HCN + HCl → C₆H₅CHO (after hydrolysis of the imine salt)",
+        "conceptIds": [],
+        "prerequisiteConceptIds": [],
+        "applicability": {
+          "limits": [
+            {
+              "id": "lim_gattermann-deactivated",
+              "participantId": "prt_arene-formylation-gattermann-1",
+              "when": {
+                "classId": "cls_deactivated-arenes"
+              },
+              "effect": "no_reaction",
+              "note": "Formylation does not work on a deactivated ring: the ring must not carry a –m group (–NO2, –CN, –COOH, –COOR, –SO3H, –CHO, –COR, –NR3+). So nitrobenzene, benzoic acid, benzaldehyde and acetophenone are not formylated.",
+              "source": [
+                {
+                  "referenceId": "ref_allen-aromatic-compounds",
+                  "locator": "PDF p.16"
+                }
+              ]
+            },
+            {
+              "id": "lim_gattermann-aromatic-amine",
+              "participantId": "prt_arene-formylation-gattermann-1",
+              "when": {
+                "classId": "cls_aromatic-amines"
+              },
+              "effect": "no_reaction",
+              "note": "The nitrogen lone pair bonds to AlCl3, giving a positively charged group that deactivates the ring, so aniline and other aromatic amines are not formylated by CO, HCl and AlCl3 (the same reason Friedel–Crafts fails for –NH2, –NHR, –NR2).",
+              "source": [
+                {
+                  "referenceId": "ref_allen-aromatic-compounds",
+                  "locator": "PDF pp.13-14"
+                }
+              ]
+            }
+          ]
+        },
+        "carbonChange": [
+          {
+            "reactantParticipantId": "prt_arene-formylation-gattermann-1",
+            "productId": "pdt_arene-formylation-gattermann-1-1",
+            "delta": 1
+          }
+        ],
+        "difficulty": 3,
+        "studyNotes": "HCN + HCl + AlCl₃ gives an iminium-type electrophile (H–C⁺=NH) that attacks the ring; the imine formed is hydrolysed to the aldehyde on work-up with water. Same type of change as Gattermann–Koch, but HCN replaces CO. Deactivated rings (–M groups) are not formylated (ALLEN).",
+        "tags": [
+          "content-2026-12-10",
+          "content-2026-12-13"
+        ],
+        "citations": [
+          {
+            "referenceId": "ref_allen-aromatic-compounds",
+            "locator": "PDF pp. 15–16, 19"
+          },
+          {
+            "referenceId": "ref_allen-aldehydes-ketones",
+            "locator": "p. 13"
+          }
+        ],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:02.000Z",
+          "updatedAt": "2026-12-13T08:34:02.000Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "card-changes-10.json: new general card so the Gattermann examples (benzene, phenol) have a parent; copied from the Gattermann–Koch card with HCN in place of CO. LIKELY - the two example records cite Allen aromatic pp.15-16, 19 and aldehydes p.13; the content chat could not open the aldehydes book, so CHECK the pages.",
+            "lim_gattermann-deactivated: SURE - Allen aromatic PDF p.16 (same page as the Gattermann–Koch limit).",
+            "lim_gattermann-aromatic-amine: LIKELY - same Lewis-acid reason as Friedel–Crafts (Allen aromatic PDF pp.13-14).",
+            "The phenol limit of the Gattermann–Koch card is NOT copied: the phenol example in the data (rxn_phenol-gattermann) uses these reagents. CHECK.",
+            "Accuracy import (card-changes-10.json): carbon change stated"
+          ]
+        }
+      },
+      {
         "id": "rxn_arene-formylation-gattermann-koch",
         "kind": "reaction",
         "name": "Gattermann–Koch formylation of arenes (CO, HCl, AlCl3)",
@@ -92279,6 +92770,7 @@
         "name": "Addition of chlorine to benzene (sunlight)",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_arene-chlorine-addition",
         "purposes": [
           "synthesis"
         ],
@@ -92365,7 +92857,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 3,
         "studyNotes": "ALLEN says benzene adds halogen, the maximum being **six** atoms, and that **in the absence of sunlight** (with a Lewis acid) it substitutes instead. NCERT gives the reaction: **under UV light three Cl₂ molecules add to benzene to give benzene hexachloride, C₆H₆Cl₆ (BHC, also called gammaxane)** (the equation shows 500 K). It is a radical addition ([[cpt_radical-addition]]); several stereoisomers exist and the structure is not specified here.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-aromatic-compounds",
@@ -92379,14 +92873,15 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-03T09:00:00.000Z",
-          "updatedAt": "2026-11-03T09:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
             "Hydrocarbons and aromatic (batch 3): reaction written by Claude from the sources cited; check the participants, conditions and products.",
-            "Hydrocarbons and aromatic (batch 3): conditions now follow the NCERT equation (UV light, 500 K); check them."
+            "Hydrocarbons and aromatic (batch 3): conditions now follow the NCERT equation (UV light, 500 K); check them.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_arene-chlorine-addition"
           ]
         }
       },
@@ -93178,6 +93673,7 @@
         "name": "Gattermann formylation of benzene",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_arene-formylation-gattermann",
         "purposes": [
           "synthesis"
         ],
@@ -93311,7 +93807,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 3,
         "studyNotes": "HCN + HCl gives the **aldiminium ion** [H–C=N⁺H–H] Cl⁻, which is the electrophile; the ring attacks it and an aldimine (C₆H₅CH=NH) forms, hydrolysed by water to the aldehyde (ALLEN draws NH₃ leaving). A Lewis acid (AlCl₃ or ZnCl₂) is normally added (not shown in ALLEN). Deactivated rings do not react. **Note:** in ALLEN's flow-chart of ethylbenzene reactions (p. 19) HCN/HCl is labelled 'o,p-cyano products'; the formylation card above (p. 15) gives –CHO, which is what this card follows.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-aromatic-compounds",
@@ -93325,14 +93823,15 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-03T09:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
             "Hydrocarbons and aromatic (batch 3): reaction written by Claude from the sources cited; check the participants, conditions and products.",
-            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen Aldehyde & Ketone module citation added (card content unchanged)."
+            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen Aldehyde & Ketone module citation added (card content unchanged).",
+            "Accuracy import (card-changes-10.json): now an example of rxn_arene-formylation-gattermann"
           ]
         }
       },
@@ -96145,7 +96644,7 @@
         "name": "Benzenediazonium chloride to iodobenzene",
         "aliases": [],
         "scope": "specific",
-        "instanceOfId": "rxn_benzenediazonium-iodide",
+        "instanceOfId": "rxn_benzenediazonium-iodide-aryl-iodide",
         "purposes": [
           "synthesis"
         ],
@@ -96237,7 +96736,8 @@
         "conceptIds": [],
         "prerequisiteConceptIds": [],
         "tags": [
-          "content-2026-12-10"
+          "content-2026-12-10",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -96252,13 +96752,14 @@
         "provenance": {
           "origin": "import",
           "createdAt": "2026-12-10T11:11:24.477Z",
-          "updatedAt": "2026-12-10T11:11:24.477Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "draft",
           "status": "review_required",
           "reasons": [
-            "SURE"
+            "SURE",
+            "Accuracy import (card-changes-9.json): now an example of rxn_benzenediazonium-iodide-aryl-iodide (was rxn_benzenediazonium-iodide)"
           ]
         }
       },
@@ -96842,9 +97343,9 @@
         }
       },
       {
-        "id": "rxn_benzenediazonium-gattermann",
+        "id": "rxn_benzenediazonium-gattermann-aryl-bromide",
         "kind": "reaction",
-        "name": "Gattermann reaction: Cl or Br from copper powder",
+        "name": "Gattermann reaction: Br from copper powder and HBr",
         "aliases": [],
         "scope": "generic",
         "purposes": [
@@ -96865,7 +97366,7 @@
         "mechanismClasses": [],
         "participants": [
           {
-            "id": "prt_benzenediazonium-gattermann-1",
+            "id": "prt_benzenediazonium-gattermann-aryl-bromide-1",
             "ref": {
               "kind": "class",
               "id": "cls_diazonium-salts"
@@ -96874,7 +97375,7 @@
             "isPrimarySubstrate": true
           },
           {
-            "id": "prt_benzenediazonium-gattermann-2",
+            "id": "prt_benzenediazonium-gattermann-aryl-bromide-2",
             "ref": {
               "kind": "species",
               "id": "spc_copper"
@@ -96883,15 +97384,7 @@
             "phase": "s"
           },
           {
-            "id": "prt_benzenediazonium-gattermann-3",
-            "ref": {
-              "kind": "reagent",
-              "id": "rgt_hydrogen-chloride"
-            },
-            "role": "reagent"
-          },
-          {
-            "id": "prt_benzenediazonium-gattermann-4",
+            "id": "prt_benzenediazonium-gattermann-aryl-bromide-4",
             "ref": {
               "kind": "reagent",
               "id": "rgt_hydrogen-bromide"
@@ -96901,13 +97394,12 @@
         ],
         "stages": [
           {
-            "id": "stg_benzenediazonium-gattermann-1",
+            "id": "stg_benzenediazonium-gattermann-aryl-bromide-1",
             "kind": "reaction",
             "participantIds": [
-              "prt_benzenediazonium-gattermann-1",
-              "prt_benzenediazonium-gattermann-2",
-              "prt_benzenediazonium-gattermann-3",
-              "prt_benzenediazonium-gattermann-4"
+              "prt_benzenediazonium-gattermann-aryl-bromide-1",
+              "prt_benzenediazonium-gattermann-aryl-bromide-2",
+              "prt_benzenediazonium-gattermann-aryl-bromide-4"
             ],
             "parameters": {
               "medium": "acidic",
@@ -96920,82 +97412,24 @@
             }
           }
         ],
-        "conditionVariants": [
-          {
-            "id": "cvr_benzenediazonium-gattermann-cl",
-            "label": "Cu with HCl",
-            "parameters": {
-              "solventCharacter": [],
-              "activation": [],
-              "other": [],
-              "parsedFields": []
-            },
-            "participantIds": [
-              "prt_benzenediazonium-gattermann-3"
-            ]
-          },
-          {
-            "id": "cvr_benzenediazonium-gattermann-br",
-            "label": "Cu with HBr",
-            "parameters": {
-              "solventCharacter": [],
-              "activation": [],
-              "other": [],
-              "parsedFields": []
-            },
-            "participantIds": [
-              "prt_benzenediazonium-gattermann-4"
-            ]
-          }
-        ],
+        "conditionVariants": [],
         "outcomes": [
           {
-            "id": "out_benzenediazonium-gattermann-1",
-            "conditionVariantIds": [
-              "cvr_benzenediazonium-gattermann-cl"
-            ],
+            "id": "out_benzenediazonium-gattermann-aryl-bromide-2",
+            "conditionVariantIds": [],
             "selectivity": "major",
             "products": [
               {
-                "id": "pdt_benzenediazonium-gattermann-1-1",
+                "id": "pdt_benzenediazonium-gattermann-aryl-bromide-2-1",
                 "ref": {
                   "kind": "class",
-                  "id": "cls_haloarenes"
-                },
-                "role": "main",
-                "originalText": "Ar–Cl"
-              },
-              {
-                "id": "pdt_benzenediazonium-gattermann-1-2",
-                "ref": {
-                  "kind": "species",
-                  "id": "spc_nitrogen"
-                },
-                "role": "coproduct",
-                "phase": "g"
-              }
-            ],
-            "rationale": "Aryl chloride, Ar–Cl.",
-            "conceptIds": []
-          },
-          {
-            "id": "out_benzenediazonium-gattermann-2",
-            "conditionVariantIds": [
-              "cvr_benzenediazonium-gattermann-br"
-            ],
-            "selectivity": "major",
-            "products": [
-              {
-                "id": "pdt_benzenediazonium-gattermann-2-1",
-                "ref": {
-                  "kind": "class",
-                  "id": "cls_haloarenes"
+                  "id": "cls_aryl-bromides"
                 },
                 "role": "main",
                 "originalText": "Ar–Br"
               },
               {
-                "id": "pdt_benzenediazonium-gattermann-2-2",
+                "id": "pdt_benzenediazonium-gattermann-aryl-bromide-2-2",
                 "ref": {
                   "kind": "species",
                   "id": "spc_nitrogen"
@@ -97013,27 +97447,23 @@
         "reversibility": {
           "kind": "irreversible"
         },
-        "generalizedEquation": "Ar–N₂⁺X⁻ + Cu/HCl → Ar–Cl + N₂ + CuX (Cu/HBr gives Ar–Br)",
+        "generalizedEquation": "Ar–N₂⁺X⁻ + Cu/HBr → Ar–Br + N₂",
         "conceptIds": [
           "cpt_diazonium-replacement"
         ],
         "prerequisiteConceptIds": [],
         "carbonChange": [
           {
-            "reactantParticipantId": "prt_benzenediazonium-gattermann-1",
-            "productId": "pdt_benzenediazonium-gattermann-1-1",
-            "delta": 0
-          },
-          {
-            "reactantParticipantId": "prt_benzenediazonium-gattermann-1",
-            "productId": "pdt_benzenediazonium-gattermann-2-1",
+            "reactantParticipantId": "prt_benzenediazonium-gattermann-aryl-bromide-1",
+            "productId": "pdt_benzenediazonium-gattermann-aryl-bromide-2-1",
             "delta": 0
           }
         ],
         "difficulty": 3,
-        "studyNotes": "Copper powder replaces the copper(I) salt of the Sandmeyer reaction; the yield is usually lower.",
+        "studyNotes": "**This card: Gattermann reaction: Br from copper powder and HBr.** It was split out of the combined card [[rxn_benzenediazonium-gattermann-aryl-chloride]], [[rxn_benzenediazonium-gattermann-aryl-bromide]] (one card per halogen), because the product must name the halogen that the reagent supplies; the other routes are [[rxn_benzenediazonium-gattermann-aryl-chloride]].\n\nCopper powder replaces the copper(I) salt of the Sandmeyer reaction; the yield is usually lower.",
         "tags": [
-          "content-2026-12-10"
+          "content-2026-12-10",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -97046,24 +97476,176 @@
           }
         ],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-12-10T11:11:24.477Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
-          "lifecycle": "published",
+          "lifecycle": "draft",
           "status": "review_required",
           "reasons": [
+            "card-changes-9.json: split from rxn_benzenediazonium-gattermann (audit 1a/1b of 10 Dec): the product family now names the halogen that the reagents supply. SURE (reagent decides the halogen); participants, notes and book pages are those of the old card, narrowed.",
             "Reviewer note 2026-10-29: converted to a general (class-level) reaction; the book example was kept or merged into the conditions.",
             "Amines fix 1: generic (class-level) reaction written by Claude from the NCERT Amines chapter; check the classes, conditions and products.",
             "Amines fix 5 (reviewer audit 2026-10-31): formula written as it is in this reaction (originalText), so every R, R′, Ar and X means one group across the card.",
-            "Amines JEE (Allen): Allen module citation added (content already in the card).",
-            "Accuracy import (limits-amines.json): carbon change stated"
+            "Accuracy import (card-changes-9.json): carbon change stated",
+            "Accuracy import (card-changes-9.json): text links to rxn_benzenediazonium-gattermann now point at the new cards"
           ]
         }
       },
       {
-        "id": "rxn_benzenediazonium-iodide",
+        "id": "rxn_benzenediazonium-gattermann-aryl-chloride",
+        "kind": "reaction",
+        "name": "Gattermann reaction: Cl from copper powder and HCl",
+        "aliases": [],
+        "scope": "generic",
+        "purposes": [
+          "synthesis"
+        ],
+        "namedReactionIds": [
+          "nrx_gattermann"
+        ],
+        "transformationIds": [
+          "trf_diazonium-to-haloarene"
+        ],
+        "reactionTypes": [
+          {
+            "conceptId": "cpt_substitution",
+            "certainty": "definite"
+          }
+        ],
+        "mechanismClasses": [],
+        "participants": [
+          {
+            "id": "prt_benzenediazonium-gattermann-aryl-chloride-1",
+            "ref": {
+              "kind": "class",
+              "id": "cls_diazonium-salts"
+            },
+            "role": "reactant",
+            "isPrimarySubstrate": true
+          },
+          {
+            "id": "prt_benzenediazonium-gattermann-aryl-chloride-2",
+            "ref": {
+              "kind": "species",
+              "id": "spc_copper"
+            },
+            "role": "reagent",
+            "phase": "s"
+          },
+          {
+            "id": "prt_benzenediazonium-gattermann-aryl-chloride-3",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_hydrogen-chloride"
+            },
+            "role": "reagent"
+          }
+        ],
+        "stages": [
+          {
+            "id": "stg_benzenediazonium-gattermann-aryl-chloride-1",
+            "kind": "reaction",
+            "participantIds": [
+              "prt_benzenediazonium-gattermann-aryl-chloride-1",
+              "prt_benzenediazonium-gattermann-aryl-chloride-2",
+              "prt_benzenediazonium-gattermann-aryl-chloride-3"
+            ],
+            "parameters": {
+              "medium": "acidic",
+              "solventCharacter": [
+                "aqueous"
+              ],
+              "activation": [],
+              "other": [],
+              "parsedFields": []
+            }
+          }
+        ],
+        "conditionVariants": [],
+        "outcomes": [
+          {
+            "id": "out_benzenediazonium-gattermann-aryl-chloride-1",
+            "conditionVariantIds": [],
+            "selectivity": "major",
+            "products": [
+              {
+                "id": "pdt_benzenediazonium-gattermann-aryl-chloride-1-1",
+                "ref": {
+                  "kind": "class",
+                  "id": "cls_aryl-chlorides"
+                },
+                "role": "main",
+                "originalText": "Ar–Cl"
+              },
+              {
+                "id": "pdt_benzenediazonium-gattermann-aryl-chloride-1-2",
+                "ref": {
+                  "kind": "species",
+                  "id": "spc_nitrogen"
+                },
+                "role": "coproduct",
+                "phase": "g"
+              }
+            ],
+            "rationale": "Aryl chloride, Ar–Cl.",
+            "conceptIds": []
+          }
+        ],
+        "intermediates": [],
+        "mechanismIds": [],
+        "reversibility": {
+          "kind": "irreversible"
+        },
+        "generalizedEquation": "Ar–N₂⁺X⁻ + Cu/HCl → Ar–Cl + N₂",
+        "conceptIds": [
+          "cpt_diazonium-replacement"
+        ],
+        "prerequisiteConceptIds": [],
+        "carbonChange": [
+          {
+            "reactantParticipantId": "prt_benzenediazonium-gattermann-aryl-chloride-1",
+            "productId": "pdt_benzenediazonium-gattermann-aryl-chloride-1-1",
+            "delta": 0
+          }
+        ],
+        "difficulty": 3,
+        "studyNotes": "**This card: Gattermann reaction: Cl from copper powder and HCl.** It was split out of the combined card [[rxn_benzenediazonium-gattermann-aryl-chloride]], [[rxn_benzenediazonium-gattermann-aryl-bromide]] (one card per halogen), because the product must name the halogen that the reagent supplies; the other routes are [[rxn_benzenediazonium-gattermann-aryl-bromide]].\n\nCopper powder replaces the copper(I) salt of the Sandmeyer reaction; the yield is usually lower.",
+        "tags": [
+          "content-2026-12-10",
+          "content-2026-12-13"
+        ],
+        "citations": [
+          {
+            "referenceId": "ref_ncert-chemistry-amines",
+            "locator": "PDF pp. 17–18"
+          },
+          {
+            "referenceId": "ref_allen-amines",
+            "locator": "p. 16"
+          }
+        ],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "card-changes-9.json: split from rxn_benzenediazonium-gattermann (audit 1a/1b of 10 Dec): the product family now names the halogen that the reagents supply. SURE (reagent decides the halogen); participants, notes and book pages are those of the old card, narrowed.",
+            "Reviewer note 2026-10-29: converted to a general (class-level) reaction; the book example was kept or merged into the conditions.",
+            "Amines fix 1: generic (class-level) reaction written by Claude from the NCERT Amines chapter; check the classes, conditions and products.",
+            "Amines fix 5 (reviewer audit 2026-10-31): formula written as it is in this reaction (originalText), so every R, R′, Ar and X means one group across the card.",
+            "Accuracy import (card-changes-9.json): carbon change stated",
+            "Accuracy import (card-changes-9.json): text links to rxn_benzenediazonium-gattermann now point at the new cards"
+          ]
+        }
+      },
+      {
+        "id": "rxn_benzenediazonium-iodide-aryl-iodide",
         "kind": "reaction",
         "name": "Replacement of N₂⁺ by iodide",
         "aliases": [],
@@ -97084,7 +97666,7 @@
         "mechanismClasses": [],
         "participants": [
           {
-            "id": "prt_benzenediazonium-iodide-1",
+            "id": "prt_benzenediazonium-iodide-aryl-iodide-1",
             "ref": {
               "kind": "class",
               "id": "cls_diazonium-salts"
@@ -97093,7 +97675,7 @@
             "isPrimarySubstrate": true
           },
           {
-            "id": "prt_benzenediazonium-iodide-2",
+            "id": "prt_benzenediazonium-iodide-aryl-iodide-2",
             "ref": {
               "kind": "reagent",
               "id": "rgt_potassium-iodide"
@@ -97103,11 +97685,11 @@
         ],
         "stages": [
           {
-            "id": "stg_benzenediazonium-iodide-1",
+            "id": "stg_benzenediazonium-iodide-aryl-iodide-1",
             "kind": "reaction",
             "participantIds": [
-              "prt_benzenediazonium-iodide-1",
-              "prt_benzenediazonium-iodide-2"
+              "prt_benzenediazonium-iodide-aryl-iodide-1",
+              "prt_benzenediazonium-iodide-aryl-iodide-2"
             ],
             "parameters": {
               "solventCharacter": [
@@ -97122,21 +97704,21 @@
         "conditionVariants": [],
         "outcomes": [
           {
-            "id": "out_benzenediazonium-iodide-1",
+            "id": "out_benzenediazonium-iodide-aryl-iodide-1",
             "conditionVariantIds": [],
             "selectivity": "major",
             "products": [
               {
-                "id": "pdt_benzenediazonium-iodide-1-1",
+                "id": "pdt_benzenediazonium-iodide-aryl-iodide-1-1",
                 "ref": {
                   "kind": "class",
-                  "id": "cls_haloarenes"
+                  "id": "cls_aryl-iodides"
                 },
                 "role": "main",
                 "originalText": "Ar–I"
               },
               {
-                "id": "pdt_benzenediazonium-iodide-1-2",
+                "id": "pdt_benzenediazonium-iodide-aryl-iodide-1-2",
                 "ref": {
                   "kind": "species",
                   "id": "spc_nitrogen"
@@ -97145,7 +97727,7 @@
                 "phase": "g"
               },
               {
-                "id": "pdt_benzenediazonium-iodide-1-3",
+                "id": "pdt_benzenediazonium-iodide-aryl-iodide-1-3",
                 "ref": {
                   "kind": "class",
                   "id": "cls_inorganic-salts"
@@ -97168,15 +97750,16 @@
         "prerequisiteConceptIds": [],
         "carbonChange": [
           {
-            "reactantParticipantId": "prt_benzenediazonium-iodide-1",
-            "productId": "pdt_benzenediazonium-iodide-1-1",
+            "reactantParticipantId": "prt_benzenediazonium-iodide-aryl-iodide-1",
+            "productId": "pdt_benzenediazonium-iodide-aryl-iodide-1-1",
             "delta": 0
           }
         ],
         "difficulty": 3,
         "studyNotes": "No copper is needed. This is the usual way to make an aryl iodide, since iodine does not substitute benzene directly.",
         "tags": [
-          "content-2026-12-10"
+          "content-2026-12-10",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -97197,20 +97780,19 @@
           }
         ],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-12-10T11:11:24.477Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
-          "lifecycle": "published",
+          "lifecycle": "draft",
           "status": "review_required",
           "reasons": [
+            "card-changes-9.json: split from rxn_benzenediazonium-iodide (audit 1a/1b of 10 Dec): the product family now names the halogen that the reagents supply. SURE (reagent decides the halogen); participants, notes and book pages are those of the old card, narrowed.",
             "Reviewer note 2026-10-29: converted to a general (class-level) reaction; the book example was kept or merged into the conditions.",
             "Amines fix 1: generic (class-level) reaction written by Claude from the NCERT Amines chapter; check the classes, conditions and products.",
             "Amines fix 5 (reviewer audit 2026-10-31): formula written as it is in this reaction (originalText), so every R, R′, Ar and X means one group across the card.",
-            "Amines JEE (Allen): Allen module citation added (content already in the card).",
-            "Haloalkanes JEE+NCERT: Allen/NCERT Haloalkanes citation added (card content unchanged).",
-            "Accuracy import (limits-amines.json): carbon change stated"
+            "Accuracy import (card-changes-9.json): carbon change stated"
           ]
         }
       },
@@ -97594,7 +98176,7 @@
         "name": "Sandmeyer reaction: benzenediazonium chloride → chlorobenzene",
         "aliases": [],
         "scope": "specific",
-        "instanceOfId": "rxn_benzenediazonium-sandmeyer-bromide",
+        "instanceOfId": "rxn_benzenediazonium-sandmeyer-chloride",
         "purposes": [
           "synthesis"
         ],
@@ -97678,7 +98260,9 @@
         "conceptIds": [],
         "prerequisiteConceptIds": [],
         "difficulty": 3,
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-amines",
@@ -97696,7 +98280,7 @@
         "provenance": {
           "origin": "seed",
           "createdAt": "2026-09-26T00:00:00.000Z",
-          "updatedAt": "2026-11-13T21:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -97705,14 +98289,15 @@
             "Reviewer note 2026-10-29: linked as an example of rxn_benzenediazonium-sandmeyer-bromide.",
             "Amines fix 5 (reviewer audit 2026-10-31): product role set by the one rule: N₂ = coproduct; HCl, H₂O and inorganic salts = byproduct.",
             "Amines JEE (Allen): Allen module citation added (content already in the card).",
-            "Haloalkanes JEE+NCERT: Allen/NCERT Haloalkanes citation added (card content unchanged)."
+            "Haloalkanes JEE+NCERT: Allen/NCERT Haloalkanes citation added (card content unchanged).",
+            "Accuracy import (card-changes-9.json): now an example of rxn_benzenediazonium-sandmeyer-chloride (was rxn_benzenediazonium-sandmeyer-bromide)"
           ]
         }
       },
       {
-        "id": "rxn_benzenediazonium-sandmeyer-bromide",
+        "id": "rxn_benzenediazonium-sandmeyer-aryl-bromide",
         "kind": "reaction",
-        "name": "Sandmeyer reaction: replacement of N₂⁺ by Cl or Br",
+        "name": "Sandmeyer reaction: replacement of N₂⁺ by Br (CuBr and HBr)",
         "aliases": [],
         "scope": "generic",
         "purposes": [
@@ -97733,7 +98318,7 @@
         "mechanismClasses": [],
         "participants": [
           {
-            "id": "prt_benzenediazonium-sandmeyer-bromide-1",
+            "id": "prt_benzenediazonium-sandmeyer-aryl-bromide-1",
             "ref": {
               "kind": "class",
               "id": "cls_diazonium-salts"
@@ -97742,23 +98327,7 @@
             "isPrimarySubstrate": true
           },
           {
-            "id": "prt_benzenediazonium-sandmeyer-bromide-2",
-            "ref": {
-              "kind": "reagent",
-              "id": "rgt_copper-i-chloride"
-            },
-            "role": "reagent"
-          },
-          {
-            "id": "prt_benzenediazonium-sandmeyer-bromide-3",
-            "ref": {
-              "kind": "reagent",
-              "id": "rgt_hydrogen-chloride"
-            },
-            "role": "reagent"
-          },
-          {
-            "id": "prt_benzenediazonium-sandmeyer-bromide-4",
+            "id": "prt_benzenediazonium-sandmeyer-aryl-bromide-4",
             "ref": {
               "kind": "reagent",
               "id": "rgt_copper-i-bromide"
@@ -97766,7 +98335,7 @@
             "role": "reagent"
           },
           {
-            "id": "prt_benzenediazonium-sandmeyer-bromide-5",
+            "id": "prt_benzenediazonium-sandmeyer-aryl-bromide-5",
             "ref": {
               "kind": "reagent",
               "id": "rgt_hydrogen-bromide"
@@ -97776,14 +98345,12 @@
         ],
         "stages": [
           {
-            "id": "stg_benzenediazonium-sandmeyer-bromide-1",
+            "id": "stg_benzenediazonium-sandmeyer-aryl-bromide-1",
             "kind": "reaction",
             "participantIds": [
-              "prt_benzenediazonium-sandmeyer-bromide-1",
-              "prt_benzenediazonium-sandmeyer-bromide-2",
-              "prt_benzenediazonium-sandmeyer-bromide-3",
-              "prt_benzenediazonium-sandmeyer-bromide-4",
-              "prt_benzenediazonium-sandmeyer-bromide-5"
+              "prt_benzenediazonium-sandmeyer-aryl-bromide-1",
+              "prt_benzenediazonium-sandmeyer-aryl-bromide-4",
+              "prt_benzenediazonium-sandmeyer-aryl-bromide-5"
             ],
             "parameters": {
               "medium": "acidic",
@@ -97796,84 +98363,24 @@
             }
           }
         ],
-        "conditionVariants": [
-          {
-            "id": "cvr_benzenediazonium-sandmeyer-bromide-cl",
-            "label": "Cu(I) chloride with HCl",
-            "parameters": {
-              "solventCharacter": [],
-              "activation": [],
-              "other": [],
-              "parsedFields": []
-            },
-            "participantIds": [
-              "prt_benzenediazonium-sandmeyer-bromide-2",
-              "prt_benzenediazonium-sandmeyer-bromide-3"
-            ]
-          },
-          {
-            "id": "cvr_benzenediazonium-sandmeyer-bromide-br",
-            "label": "Cu(I) bromide with HBr",
-            "parameters": {
-              "solventCharacter": [],
-              "activation": [],
-              "other": [],
-              "parsedFields": []
-            },
-            "participantIds": [
-              "prt_benzenediazonium-sandmeyer-bromide-4",
-              "prt_benzenediazonium-sandmeyer-bromide-5"
-            ]
-          }
-        ],
+        "conditionVariants": [],
         "outcomes": [
           {
-            "id": "out_benzenediazonium-sandmeyer-bromide-1",
-            "conditionVariantIds": [
-              "cvr_benzenediazonium-sandmeyer-bromide-cl"
-            ],
+            "id": "out_benzenediazonium-sandmeyer-aryl-bromide-2",
+            "conditionVariantIds": [],
             "selectivity": "major",
             "products": [
               {
-                "id": "pdt_benzenediazonium-sandmeyer-bromide-1-1",
+                "id": "pdt_benzenediazonium-sandmeyer-aryl-bromide-2-1",
                 "ref": {
                   "kind": "class",
-                  "id": "cls_haloarenes"
-                },
-                "role": "main",
-                "originalText": "Ar–Cl"
-              },
-              {
-                "id": "pdt_benzenediazonium-sandmeyer-bromide-1-2",
-                "ref": {
-                  "kind": "species",
-                  "id": "spc_nitrogen"
-                },
-                "role": "coproduct",
-                "phase": "g"
-              }
-            ],
-            "rationale": "Aryl chloride, Ar–Cl.",
-            "conceptIds": []
-          },
-          {
-            "id": "out_benzenediazonium-sandmeyer-bromide-2",
-            "conditionVariantIds": [
-              "cvr_benzenediazonium-sandmeyer-bromide-br"
-            ],
-            "selectivity": "major",
-            "products": [
-              {
-                "id": "pdt_benzenediazonium-sandmeyer-bromide-2-1",
-                "ref": {
-                  "kind": "class",
-                  "id": "cls_haloarenes"
+                  "id": "cls_aryl-bromides"
                 },
                 "role": "main",
                 "originalText": "Ar–Br"
               },
               {
-                "id": "pdt_benzenediazonium-sandmeyer-bromide-2-2",
+                "id": "pdt_benzenediazonium-sandmeyer-aryl-bromide-2-2",
                 "ref": {
                   "kind": "species",
                   "id": "spc_nitrogen"
@@ -97891,27 +98398,23 @@
         "reversibility": {
           "kind": "irreversible"
         },
-        "generalizedEquation": "Ar–N₂⁺X⁻ → Ar–Cl (CuCl/HCl) or Ar–Br (CuBr/HBr) + N₂",
+        "generalizedEquation": "Ar–N₂⁺X⁻ + CuBr/HBr → Ar–Br + N₂",
         "conceptIds": [
           "cpt_diazonium-replacement"
         ],
         "prerequisiteConceptIds": [],
         "carbonChange": [
           {
-            "reactantParticipantId": "prt_benzenediazonium-sandmeyer-bromide-1",
-            "productId": "pdt_benzenediazonium-sandmeyer-bromide-1-1",
-            "delta": 0
-          },
-          {
-            "reactantParticipantId": "prt_benzenediazonium-sandmeyer-bromide-1",
-            "productId": "pdt_benzenediazonium-sandmeyer-bromide-2-1",
+            "reactantParticipantId": "prt_benzenediazonium-sandmeyer-aryl-bromide-1",
+            "productId": "pdt_benzenediazonium-sandmeyer-aryl-bromide-2-1",
             "delta": 0
           }
         ],
         "difficulty": 3,
-        "studyNotes": "The yield in the Sandmeyer reaction is better than in the Gattermann reaction (copper powder).",
+        "studyNotes": "**This card: Sandmeyer reaction: replacement of N₂⁺ by Br (CuBr and HBr).** It was split out of the combined card [[rxn_benzenediazonium-sandmeyer-chloride]], [[rxn_benzenediazonium-sandmeyer-aryl-bromide]] (one card per halogen), because the product must name the halogen that the reagent supplies; the other routes are [[rxn_benzenediazonium-sandmeyer-chloride]].\n\nThe yield in the Sandmeyer reaction is better than in the Gattermann reaction (copper powder).",
         "tags": [
-          "content-2026-12-10"
+          "content-2026-12-10",
+          "content-2026-12-13"
         ],
         "citations": [
           {
@@ -97924,19 +98427,170 @@
           }
         ],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-12-10T11:11:24.477Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
-          "lifecycle": "published",
+          "lifecycle": "draft",
           "status": "review_required",
           "reasons": [
+            "card-changes-9.json: split from rxn_benzenediazonium-sandmeyer-bromide (audit 1a/1b of 10 Dec): the product family now names the halogen that the reagents supply. SURE (reagent decides the halogen); participants, notes and book pages are those of the old card, narrowed.",
             "Reviewer note 2026-10-29: converted to a general (class-level) reaction; the book example was kept or merged into the conditions.",
             "Amines fix 1: generic (class-level) reaction written by Claude from the NCERT Amines chapter; check the classes, conditions and products.",
             "Amines fix 5 (reviewer audit 2026-10-31): formula written as it is in this reaction (originalText), so every R, R′, Ar and X means one group across the card.",
-            "Amines JEE (Allen): Allen module citation added (content already in the card).",
-            "Accuracy import (limits-amines.json): carbon change stated"
+            "Accuracy import (card-changes-9.json): carbon change stated",
+            "Accuracy import (card-changes-9.json): text links to rxn_benzenediazonium-sandmeyer-bromide now point at the new cards"
+          ]
+        }
+      },
+      {
+        "id": "rxn_benzenediazonium-sandmeyer-chloride",
+        "kind": "reaction",
+        "name": "Sandmeyer reaction: replacement of N₂⁺ by Cl (CuCl and HCl)",
+        "aliases": [],
+        "scope": "generic",
+        "purposes": [
+          "synthesis"
+        ],
+        "namedReactionIds": [
+          "nrx_sandmeyer"
+        ],
+        "transformationIds": [
+          "trf_diazonium-to-haloarene"
+        ],
+        "reactionTypes": [
+          {
+            "conceptId": "cpt_substitution",
+            "certainty": "definite"
+          }
+        ],
+        "mechanismClasses": [],
+        "participants": [
+          {
+            "id": "prt_benzenediazonium-sandmeyer-chloride-1",
+            "ref": {
+              "kind": "class",
+              "id": "cls_diazonium-salts"
+            },
+            "role": "reactant",
+            "isPrimarySubstrate": true
+          },
+          {
+            "id": "prt_benzenediazonium-sandmeyer-chloride-2",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_copper-i-chloride"
+            },
+            "role": "reagent"
+          },
+          {
+            "id": "prt_benzenediazonium-sandmeyer-chloride-3",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_hydrogen-chloride"
+            },
+            "role": "reagent"
+          }
+        ],
+        "stages": [
+          {
+            "id": "stg_benzenediazonium-sandmeyer-chloride-1",
+            "kind": "reaction",
+            "participantIds": [
+              "prt_benzenediazonium-sandmeyer-chloride-1",
+              "prt_benzenediazonium-sandmeyer-chloride-2",
+              "prt_benzenediazonium-sandmeyer-chloride-3"
+            ],
+            "parameters": {
+              "medium": "acidic",
+              "solventCharacter": [
+                "aqueous"
+              ],
+              "activation": [],
+              "other": [],
+              "parsedFields": []
+            }
+          }
+        ],
+        "conditionVariants": [],
+        "outcomes": [
+          {
+            "id": "out_benzenediazonium-sandmeyer-chloride-1",
+            "conditionVariantIds": [],
+            "selectivity": "major",
+            "products": [
+              {
+                "id": "pdt_benzenediazonium-sandmeyer-chloride-1-1",
+                "ref": {
+                  "kind": "class",
+                  "id": "cls_aryl-chlorides"
+                },
+                "role": "main",
+                "originalText": "Ar–Cl"
+              },
+              {
+                "id": "pdt_benzenediazonium-sandmeyer-chloride-1-2",
+                "ref": {
+                  "kind": "species",
+                  "id": "spc_nitrogen"
+                },
+                "role": "coproduct",
+                "phase": "g"
+              }
+            ],
+            "rationale": "Aryl chloride, Ar–Cl.",
+            "conceptIds": []
+          }
+        ],
+        "intermediates": [],
+        "mechanismIds": [],
+        "reversibility": {
+          "kind": "irreversible"
+        },
+        "generalizedEquation": "Ar–N₂⁺X⁻ + CuCl/HCl → Ar–Cl + N₂",
+        "conceptIds": [
+          "cpt_diazonium-replacement"
+        ],
+        "prerequisiteConceptIds": [],
+        "carbonChange": [
+          {
+            "reactantParticipantId": "prt_benzenediazonium-sandmeyer-chloride-1",
+            "productId": "pdt_benzenediazonium-sandmeyer-chloride-1-1",
+            "delta": 0
+          }
+        ],
+        "difficulty": 3,
+        "studyNotes": "**This card: Sandmeyer reaction: replacement of N₂⁺ by Cl (CuCl and HCl).** It was split out of the combined card [[rxn_benzenediazonium-sandmeyer-chloride]], [[rxn_benzenediazonium-sandmeyer-aryl-bromide]] (one card per halogen), because the product must name the halogen that the reagent supplies; the other routes are [[rxn_benzenediazonium-sandmeyer-aryl-bromide]].\n\nThe yield in the Sandmeyer reaction is better than in the Gattermann reaction (copper powder).",
+        "tags": [
+          "content-2026-12-10",
+          "content-2026-12-13"
+        ],
+        "citations": [
+          {
+            "referenceId": "ref_ncert-chemistry-amines",
+            "locator": "PDF pp. 17–18"
+          },
+          {
+            "referenceId": "ref_allen-amines",
+            "locator": "p. 16"
+          }
+        ],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "card-changes-9.json: split from rxn_benzenediazonium-sandmeyer-bromide (audit 1a/1b of 10 Dec): the product family now names the halogen that the reagents supply. SURE (reagent decides the halogen); participants, notes and book pages are those of the old card, narrowed.",
+            "Reviewer note 2026-10-29: converted to a general (class-level) reaction; the book example was kept or merged into the conditions.",
+            "Amines fix 1: generic (class-level) reaction written by Claude from the NCERT Amines chapter; check the classes, conditions and products.",
+            "Amines fix 5 (reviewer audit 2026-10-31): formula written as it is in this reaction (originalText), so every R, R′, Ar and X means one group across the card.",
+            "Accuracy import (card-changes-9.json): carbon change stated",
+            "Accuracy import (card-changes-9.json): text links to rxn_benzenediazonium-sandmeyer-bromide now point at the new cards"
           ]
         }
       },
@@ -100977,6 +101631,7 @@
         "name": "But-2-yne + H₂ (Lindlar)",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_alkyne-partial-reduction",
         "purposes": [
           "synthesis"
         ],
@@ -101081,7 +101736,9 @@
         "limitations": "The poisoned catalyst stops at the alkene; ordinary Pd/C goes on to the alkane.",
         "difficulty": 2,
         "studyNotes": "General card (cis versus trans routes): [[rxn_alkyne-partial-reduction]].",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-hydrocarbons",
@@ -101091,13 +101748,14 @@
         "provenance": {
           "origin": "seed",
           "createdAt": "2026-09-26T00:00:00.000Z",
-          "updatedAt": "2026-11-03T09:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Hydrocarbons and aromatic (batch 3): citation (and notes) from ALLEN Hydrocarbons added; existing outcomes unchanged. Check the added points."
+            "Hydrocarbons and aromatic (batch 3): citation (and notes) from ALLEN Hydrocarbons added; existing outcomes unchanged. Check the added points.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_alkyne-partial-reduction"
           ]
         }
       },
@@ -119259,6 +119917,7 @@
         "name": "Cross aldol reaction of ethanal and propanal",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_aldol-reaction-aldehydes",
         "purposes": [
           "synthesis"
         ],
@@ -119404,7 +120063,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 4,
         "studyNotes": "Each aldehyde can form an enolate and each can be the carbonyl partner, so two self-aldols and two crossed aldols form (a mixture of four). A cross aldol is useful only when one partner has no α-hydrogen (benzaldehyde, methanal), because then it can only be the electrophile.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-aldehydes-ketones",
@@ -119418,7 +120079,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
@@ -119427,7 +120088,8 @@
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: specific reaction written by Claude from NCERT Unit 8 and the Allen Aldehyde & Ketone module.",
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: In NCERT Unit 8 and in the Allen Aldehyde & Ketone module (see the citations).",
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: NCERT: when both aldehydes have α-hydrogens, four products form. No product is marked major, so all four are mixture components.",
-            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: NCERT also says a ketone can be one partner; no example is written because the textbook example is a picture that was not viewed."
+            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: NCERT also says a ketone can be one partner; no example is written because the textbook example is a picture that was not viewed.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_aldol-reaction-aldehydes"
           ]
         }
       },
@@ -121539,6 +122201,7 @@
         "name": "Ethane-1,2-diol to 1,2-dichloroethane with PCl₅",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_alcohol-pcl5-chloroalkane",
         "purposes": [
           "synthesis"
         ],
@@ -121633,7 +122296,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 2,
         "studyNotes": "Both –OH groups of the diol are replaced, so the product is a vicinal dihalide ([[cpt_dihalides]]).",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-haloalkanes",
@@ -121643,7 +122308,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-11-13T21:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
@@ -121651,7 +122316,8 @@
           "reasons": [
             "Haloalkanes JEE+NCERT: generic reaction written by Claude from the Allen Haloalkanes module and NCERT Unit 6.",
             "Haloalkanes JEE+NCERT: Allen module only (not in the NCERT chapter).",
-            "Haloalkanes JEE+NCERT: Byproducts written from general knowledge; two PCl₅ per diol."
+            "Haloalkanes JEE+NCERT: Byproducts written from general knowledge; two PCl₅ per diol.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_alcohol-pcl5-chloroalkane"
           ]
         }
       },
@@ -124822,6 +125488,14 @@
               "id": "spc_ethanoic-anhydride"
             },
             "role": "reactant"
+          },
+          {
+            "id": "prt_01m9q8gstbndmwvqk26rdn3bhv",
+            "ref": {
+              "kind": "reagent",
+              "id": "rgt_sulfuric-acid"
+            },
+            "role": "catalyst"
           }
         ],
         "stages": [
@@ -124831,7 +125505,8 @@
             "label": "(CH₃CO)₂O",
             "participantIds": [
               "prt_ethanol-ethanoic-anhydride-1",
-              "prt_ethanol-ethanoic-anhydride-2"
+              "prt_ethanol-ethanoic-anhydride-2",
+              "prt_01m9q8gstbndmwvqk26rdn3bhv"
             ],
             "parameters": {
               "solventCharacter": [],
@@ -126409,6 +127084,7 @@
         "name": "Ethanol → ethanoic acid (excess K₂Cr₂O₇/H⁺, reflux)",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_alcohol1-oxidation-dichromate",
         "purposes": [
           "synthesis"
         ],
@@ -126493,7 +127169,9 @@
         },
         "conceptIds": [],
         "prerequisiteConceptIds": [],
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-carboxylic-acids",
@@ -126507,13 +127185,14 @@
         "provenance": {
           "origin": "seed",
           "createdAt": "2026-09-26T00:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen/NCERT aldehydes, ketones and carboxylic acids citation added (card content unchanged)."
+            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen/NCERT aldehydes, ketones and carboxylic acids citation added (card content unchanged).",
+            "Accuracy import (card-changes-10.json): now an example of rxn_alcohol1-oxidation-dichromate"
           ]
         }
       },
@@ -126727,6 +127406,7 @@
         "name": "Ethene + Baeyer's reagent",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_alkene-syn-dihydroxylation",
         "purposes": [
           "synthesis",
           "qualitative_test"
@@ -126837,7 +127517,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 2,
         "studyNotes": "General card: [[rxn_alkene-syn-dihydroxylation]]. The pink colour of KMnO₄ disappears and brown MnO₂ precipitates (ALLEN).",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-hydrocarbons",
@@ -126847,13 +127529,14 @@
         "provenance": {
           "origin": "seed",
           "createdAt": "2026-09-26T00:00:00.000Z",
-          "updatedAt": "2026-11-03T09:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Hydrocarbons and aromatic (batch 3): citation (and notes) from ALLEN Hydrocarbons added; existing outcomes unchanged. Check the added points."
+            "Hydrocarbons and aromatic (batch 3): citation (and notes) from ALLEN Hydrocarbons added; existing outcomes unchanged. Check the added points.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_alkene-syn-dihydroxylation"
           ]
         }
       },
@@ -127244,6 +127927,7 @@
         "name": "Ethene with CO and H₂ (oxo reaction)",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_alkene-hydroformylation",
         "purposes": [
           "synthesis"
         ],
@@ -127339,7 +128023,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 4,
         "studyNotes": "The oxo (hydroformylation) reaction adds H and CHO across a C=C bond, so the product aldehyde has one carbon more than the alkene.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-aldehydes-ketones",
@@ -127349,7 +128035,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
@@ -127358,7 +128044,8 @@
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: specific reaction written by Claude from the Allen Aldehyde & Ketone module (and NCERT Unit 8 where cited).",
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen Aldehyde & Ketone module only (not in the NCERT chapter).",
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen marks this AL. The module gives only the ethene case, so there is no generic card (a longer alkene would give a mixture of straight-chain and branched aldehydes).",
-            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen writes the gas mixture as water gas, a Co catalyst and 150 °C; pressure is not given."
+            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen writes the gas mixture as water gas, a Co catalyst and 150 °C; pressure is not given.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_alkene-hydroformylation"
           ]
         }
       },
@@ -135533,6 +136220,7 @@
         "name": "Glucose with Fehling's solution",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_reducing-sugar-oxidation",
         "purposes": [
           "qualitative_test",
           "distinction_test"
@@ -135626,7 +136314,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 2,
         "studyNotes": "The aldehyde form (in equilibrium with the ring forms) is oxidised, so glucose reduces the reagent. Sucrose does not, because it has no free aldehyde or hemiacetal group.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_ncert-chemistry-biomolecules",
@@ -135644,13 +136334,14 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Biomolecules (NCERT + Allen) and tests: NCERT and Allen: all monosaccharides are reducing sugars; they reduce Fehling's solution and Tollens' reagent. Allen p. 24 lists Benedict's test as the test for reducing sugars."
+            "Biomolecules (NCERT + Allen) and tests: NCERT and Allen: all monosaccharides are reducing sugars; they reduce Fehling's solution and Tollens' reagent. Allen p. 24 lists Benedict's test as the test for reducing sugars.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_reducing-sugar-oxidation"
           ]
         }
       },
@@ -136710,6 +137401,7 @@
         "name": "Glucose with Tollens' reagent",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_reducing-sugar-oxidation",
         "purposes": [
           "qualitative_test",
           "distinction_test"
@@ -136803,7 +137495,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 2,
         "studyNotes": "The aldehyde form (in equilibrium with the ring forms) is oxidised, so glucose reduces the reagent. Sucrose does not, because it has no free aldehyde or hemiacetal group.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_ncert-chemistry-biomolecules",
@@ -136821,13 +137515,14 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Biomolecules (NCERT + Allen) and tests: NCERT and Allen: all monosaccharides are reducing sugars; they reduce Fehling's solution and Tollens' reagent. Allen p. 24 lists Benedict's test as the test for reducing sugars."
+            "Biomolecules (NCERT + Allen) and tests: NCERT and Allen: all monosaccharides are reducing sugars; they reduce Fehling's solution and Tollens' reagent. Allen p. 24 lists Benedict's test as the test for reducing sugars.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_reducing-sugar-oxidation"
           ]
         }
       },
@@ -145647,6 +146342,7 @@
         "name": "Oxidation of 2-methylpropane to 2-methylpropan-2-ol",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_alkane-catalytic-oxidation",
         "purposes": [
           "synthesis"
         ],
@@ -145723,7 +146419,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 2,
         "studyNotes": "The tertiary C–H bond is the weakest, so it is the one that is oxidised. This is a laboratory route to a tertiary alcohol from an alkane; it works only for alkanes with a tertiary hydrogen.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-alcohols-ethers",
@@ -145733,7 +146431,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
@@ -145741,7 +146439,8 @@
           "reasons": [
             "Alcohols/Phenols/Ethers JEE+NCERT: specific reaction written by Claude from the Allen module and NCERT Unit 7.",
             "Alcohols/Phenols/Ethers JEE+NCERT: The module shows KMnO₄ only; conditions (dilute, alkaline, cold) are not stated, so none are set.",
-            "Alcohols/Phenols/Ethers JEE+NCERT: Only the single tertiary C–H is oxidised; other alkane oxidations are left to the Alkanes chapter."
+            "Alcohols/Phenols/Ethers JEE+NCERT: Only the single tertiary C–H is oxidised; other alkane oxidations are left to the Alkanes chapter.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_alkane-catalytic-oxidation"
           ]
         }
       },
@@ -155935,6 +156634,7 @@
         "name": "Gattermann formylation of phenol",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_arene-formylation-gattermann",
         "purposes": [
           "synthesis"
         ],
@@ -156056,7 +156756,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 4,
         "studyNotes": "HCN and HCl with AlCl₃ generate an electrophilic formimino species (HC≡NH⁺), which attacks the ring para to –OH; hydrolysis turns the imine into –CHO.",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-alcohols-ethers",
@@ -156066,7 +156768,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
@@ -156076,7 +156778,8 @@
             "Alcohols/Phenols/Ethers JEE+NCERT: Allen module only (not in the NCERT chapter).",
             "Alcohols/Phenols/Ethers JEE+NCERT: The only product drawn is para (4-hydroxybenzaldehyde). The module calls the reaction \"Gatterman reaction\" (spelling).",
             "Alcohols/Phenols/Ethers JEE+NCERT: Page locator is approximate: the figure came from a cropped image, so the page was not read. Please give me the page.",
-            "Alcohols/Phenols/Ethers JEE+NCERT: The module also draws the Gattermann–Koch reaction (CO + HCl) on phenol; that is not valid, since the –OH ties up the AlCl₃ and the reaction does not work on phenols. No card is made for it."
+            "Alcohols/Phenols/Ethers JEE+NCERT: The module also draws the Gattermann–Koch reaction (CO + HCl) on phenol; that is not valid, since the –OH ties up the AlCl₃ and the reaction does not work on phenols. No card is made for it.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_arene-formylation-gattermann"
           ]
         }
       },
@@ -158536,6 +159239,7 @@
         "name": "Phthalic anhydride with ammonia, then acid (phthalamic acid)",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_anhydride-ammonia",
         "purposes": [
           "synthesis"
         ],
@@ -158634,7 +159338,9 @@
         "conceptIds": [],
         "prerequisiteConceptIds": [],
         "difficulty": 3,
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-carboxylic-acids",
@@ -158644,7 +159350,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-11-14T04:00:00.000Z",
-          "updatedAt": "2026-11-14T04:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
@@ -158653,7 +159359,8 @@
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: specific reaction written by Claude from NCERT Unit 8 and the Allen carboxylic acids module.",
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Allen module only (not in the NCERT chapter).",
             "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: The module marks this SL AL. The ring opens to give the ammonium salt of the amide acid; acidifying liberates phthalamic acid.",
-            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Not an instance of the general anhydride card because the ring opening keeps both groups in one molecule."
+            "Aldehydes/Ketones/Carboxylic acids JEE+NCERT: Not an instance of the general anhydride card because the ring opening keeps both groups in one molecule.",
+            "Accuracy import (card-changes-10.json): now an example of rxn_anhydride-ammonia"
           ]
         }
       },
@@ -164135,6 +164842,7 @@
         "name": "(R)-2-Bromobutane + alc. KOH",
         "aliases": [],
         "scope": "specific",
+        "instanceOfId": "rxn_dehydrohalogenation",
         "purposes": [
           "synthesis"
         ],
@@ -164265,7 +164973,9 @@
         "prerequisiteConceptIds": [],
         "difficulty": 2,
         "studyNotes": "General card: [[rxn_dehydrohalogenation]] (Saytzeff product but-2-ene major, but-1-ene minor).",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [
           {
             "referenceId": "ref_allen-hydrocarbons",
@@ -164283,14 +164993,15 @@
         "provenance": {
           "origin": "seed",
           "createdAt": "2026-09-26T00:00:00.000Z",
-          "updatedAt": "2026-11-13T21:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:02.000Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
             "Hydrocarbons and aromatic (batch 3): citation (and notes) from ALLEN Hydrocarbons added; existing outcomes unchanged. Check the added points.",
-            "Haloalkanes JEE+NCERT: Allen/NCERT Haloalkanes citation added (card content unchanged)."
+            "Haloalkanes JEE+NCERT: Allen/NCERT Haloalkanes citation added (card content unchanged).",
+            "Accuracy import (card-changes-10.json): now an example of rxn_dehydrohalogenation"
           ]
         }
       },
@@ -173941,7 +174652,7 @@
         "type": "follows",
         "from": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-sandmeyer-bromide"
+          "id": "rxn_benzenediazonium-sandmeyer-aryl-bromide"
         },
         "to": {
           "kind": "reaction",
@@ -173952,7 +174663,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-10-29T12:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -174066,6 +174777,35 @@
           "lifecycle": "published",
           "status": "unreviewed",
           "reasons": []
+        }
+      },
+      {
+        "id": "rel_chloride-follows-diazotisation",
+        "kind": "relationship",
+        "type": "follows",
+        "from": {
+          "kind": "reaction",
+          "id": "rxn_benzenediazonium-sandmeyer-chloride"
+        },
+        "to": {
+          "kind": "reaction",
+          "id": "rxn_arylamine-diazotisation"
+        },
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "Same as the bromide and iodide relationships, for the chloride card made by the split. SURE (the Sandmeyer chloride needs the diazonium salt from diazotisation)."
+          ]
         }
       },
       {
@@ -174452,7 +175192,7 @@
         "type": "follows",
         "from": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-iodide"
+          "id": "rxn_benzenediazonium-iodide-aryl-iodide"
         },
         "to": {
           "kind": "reaction",
@@ -174463,7 +175203,7 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-10-29T12:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
@@ -174668,11 +175408,11 @@
         "type": "alternative_to",
         "from": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-sandmeyer-bromide"
+          "id": "rxn_benzenediazonium-sandmeyer-aryl-bromide"
         },
         "to": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-gattermann"
+          "id": "rxn_benzenediazonium-gattermann-aryl-bromide"
         },
         "note": "Same type of change; Sandmeyer usually gives the better yield.",
         "tags": [],
@@ -174680,13 +175420,43 @@
         "provenance": {
           "origin": "generated",
           "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-10-28T12:00:00.000Z"
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
             "Amines batch 1: relationship suggested by Claude; check it."
+          ]
+        }
+      },
+      {
+        "id": "rel_sandmeyer-vs-gattermann-chloride",
+        "kind": "relationship",
+        "type": "alternative_to",
+        "from": {
+          "kind": "reaction",
+          "id": "rxn_benzenediazonium-sandmeyer-chloride"
+        },
+        "to": {
+          "kind": "reaction",
+          "id": "rxn_benzenediazonium-gattermann-aryl-chloride"
+        },
+        "note": "Same type of change; Sandmeyer usually gives the better yield.",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "Chloride twin of rel_sandmeyer-vs-gattermann (same note text). LIKELY: the note is carried over from the bromide pair."
           ]
         }
       },
@@ -189915,6 +190685,32 @@
         }
       },
       {
+        "id": "tmp_alkene-ozonolysis-oxidative-alkenes",
+        "kind": "topic_mapping",
+        "topicId": "top_alkenes",
+        "target": {
+          "kind": "reaction",
+          "id": "rxn_alkene-ozonolysis-oxidative"
+        },
+        "role": "core",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:33:46.755Z",
+          "updatedAt": "2026-12-13T08:33:46.755Z"
+        },
+        "review": {
+          "lifecycle": "draft",
+          "status": "review_required",
+          "reasons": [
+            "card-changes-7.json: same placement as rxn_alkene-ozonolysis."
+          ]
+        }
+      },
+      {
         "id": "tmp_alkene-physical-properties-alkenes",
         "kind": "topic_mapping",
         "topicId": "top_alkenes",
@@ -198192,74 +198988,110 @@
         }
       },
       {
-        "id": "tmp_benzenediazonium-gattermann-diazonium-chemistry",
+        "id": "tmp_benzenediazonium-gattermann-diazonium-chemistry-1",
         "kind": "topic_mapping",
         "topicId": "top_diazonium-chemistry",
         "target": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-gattermann"
+          "id": "rxn_benzenediazonium-gattermann-aryl-chloride"
         },
         "role": "core",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-10-28T12:00:00.000Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Amines batch 1: topic placement suggested by Claude; check it."
+            "Amines batch 1: topic placement suggested by Claude; check it.",
+            "Copied from tmp_benzenediazonium-gattermann-diazonium-chemistry (on rxn_benzenediazonium-gattermann) by chg-100"
           ]
         }
       },
       {
-        "id": "tmp_benzenediazonium-iodide-diazonium-chemistry",
+        "id": "tmp_benzenediazonium-gattermann-diazonium-chemistry-2",
         "kind": "topic_mapping",
         "topicId": "top_diazonium-chemistry",
         "target": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-iodide"
+          "id": "rxn_benzenediazonium-gattermann-aryl-bromide"
         },
         "role": "core",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-10-28T12:00:00.000Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Amines batch 1: topic placement suggested by Claude; check it."
+            "Amines batch 1: topic placement suggested by Claude; check it.",
+            "Copied from tmp_benzenediazonium-gattermann-diazonium-chemistry (on rxn_benzenediazonium-gattermann) by chg-100"
           ]
         }
       },
       {
-        "id": "tmp_benzenediazonium-iodide-haloarenes",
+        "id": "tmp_benzenediazonium-iodide-diazonium-chemistry-1",
+        "kind": "topic_mapping",
+        "topicId": "top_diazonium-chemistry",
+        "target": {
+          "kind": "reaction",
+          "id": "rxn_benzenediazonium-iodide-aryl-iodide"
+        },
+        "role": "core",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "published",
+          "status": "review_required",
+          "reasons": [
+            "Amines batch 1: topic placement suggested by Claude; check it.",
+            "Copied from tmp_benzenediazonium-iodide-diazonium-chemistry (on rxn_benzenediazonium-iodide) by chg-098"
+          ]
+        }
+      },
+      {
+        "id": "tmp_benzenediazonium-iodide-haloarenes-1",
         "kind": "topic_mapping",
         "topicId": "top_haloarenes",
         "target": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-iodide"
+          "id": "rxn_benzenediazonium-iodide-aryl-iodide"
         },
         "role": "supporting",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-11-13T21:00:00.000Z",
-          "updatedAt": "2026-11-13T21:00:00.000Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Haloalkanes JEE+NCERT: topic placement suggested by Claude; check it."
+            "Haloalkanes JEE+NCERT: topic placement suggested by Claude; check it.",
+            "Copied from tmp_benzenediazonium-iodide-haloarenes (on rxn_benzenediazonium-iodide) by chg-098"
           ]
         }
       },
@@ -198336,26 +199168,56 @@
         }
       },
       {
-        "id": "tmp_benzenediazonium-sandmeyer-bromide-diazonium-chemistry",
+        "id": "tmp_benzenediazonium-sandmeyer-bromide-diazonium-chemistry-1",
         "kind": "topic_mapping",
         "topicId": "top_diazonium-chemistry",
         "target": {
           "kind": "reaction",
-          "id": "rxn_benzenediazonium-sandmeyer-bromide"
+          "id": "rxn_benzenediazonium-sandmeyer-chloride"
         },
         "role": "core",
-        "tags": [],
+        "tags": [
+          "content-2026-12-13"
+        ],
         "citations": [],
         "provenance": {
-          "origin": "generated",
-          "createdAt": "2026-10-28T12:00:00.000Z",
-          "updatedAt": "2026-10-28T12:00:00.000Z"
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
         },
         "review": {
           "lifecycle": "published",
           "status": "review_required",
           "reasons": [
-            "Amines batch 1: topic placement suggested by Claude; check it."
+            "Amines batch 1: topic placement suggested by Claude; check it.",
+            "Copied from tmp_benzenediazonium-sandmeyer-bromide-diazonium-chemistry (on rxn_benzenediazonium-sandmeyer-bromide) by chg-099"
+          ]
+        }
+      },
+      {
+        "id": "tmp_benzenediazonium-sandmeyer-bromide-diazonium-chemistry-2",
+        "kind": "topic_mapping",
+        "topicId": "top_diazonium-chemistry",
+        "target": {
+          "kind": "reaction",
+          "id": "rxn_benzenediazonium-sandmeyer-aryl-bromide"
+        },
+        "role": "core",
+        "tags": [
+          "content-2026-12-13"
+        ],
+        "citations": [],
+        "provenance": {
+          "origin": "import",
+          "createdAt": "2026-12-13T08:34:25.575Z",
+          "updatedAt": "2026-12-13T08:34:25.575Z"
+        },
+        "review": {
+          "lifecycle": "published",
+          "status": "review_required",
+          "reasons": [
+            "Amines batch 1: topic placement suggested by Claude; check it.",
+            "Copied from tmp_benzenediazonium-sandmeyer-bromide-diazonium-chemistry (on rxn_benzenediazonium-sandmeyer-bromide) by chg-099"
           ]
         }
       },
