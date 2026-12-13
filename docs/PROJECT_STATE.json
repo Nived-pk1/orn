@@ -160,7 +160,7 @@
     "commit": "583545fc",
     "protectedCheckedAt": "2026-12-13"
   },
-  "nextStep": "Step 9.5e deployed 2026-12-13. Next: step 9.10 (memory guard, phone title overflow, the failing specs on the flaky list).",
+  "nextStep": "Step 9.5e deployed 2026-12-13. Step 9.10 Part A in part on master (ff960f75), NOT deployed: it needs written approval for one unproven browser failure. Left of Part A: items 1, 2 (wip/9.10-2026-12-13) and 4.",
   "nextStepTitle": "Step 9.10.",
   "canonicalSchemaVersion": 4,
   "gates": {
