@@ -40,3 +40,18 @@ export function fitHero(measure: HeroMeasure, peek?: { readonly peek: true; read
 /** A width that moved by less than this (a scrollbar's edge, a rounding) is the same width: the fit is not asked again for it (step 8.4m2, B3). */
 export const MIN_WIDTH_CHANGE_PX = 4;
 export const settledWidth = (seen: number, now: number): number => (Math.abs(now - seen) >= MIN_WIDTH_CHANGE_PX ? now : seen);
+/** Step 9.10: the width to fit to is never more than the box is NOW: a few pixels of the remembered width would stick out. */
+export const usableWidth = (seen: number, now: number): number => (seen > 0 ? Math.min(seen, now) : now);
+
+/** A growth of the scale smaller than this is not worth another render. */
+const SCALE_STEP = 0.005;
+/**
+ * Step 9.10: whether what is shown stays. A SMALLER scale is always taken, however little smaller: at 380 px a step of 0.005 is 2 px, and
+ * keeping the larger scale left the peek's equation and its title sticking out of their box. Only a tiny growth is ignored.
+ */
+export function keepFit(before: HeroFit, next: HeroFit): boolean {
+  if (before.mode !== next.mode) return false;
+  if (before.mode !== 'row' || next.mode !== 'row') return true;
+  const grew = next.scale - before.scale;
+  return grew >= 0 && grew < SCALE_STEP;
+}

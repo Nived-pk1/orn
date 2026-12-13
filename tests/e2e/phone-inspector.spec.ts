@@ -101,6 +101,15 @@ test.describe('phone: Pixel 7 (Chromium)', () => {
   });
 });
 
+test.describe('phone: 380 px wide (step 9.10: the peek equation and title never stick out)', () => {
+  test.use({ ...PIXEL, viewport: { width: 380, height: 780 } });
+  test('the reaction peek and full sheet at 380 px', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'the Pixel 7 profile is Chromium');
+    test.setTimeout(400_000);
+    await walk(page, 'w380', true, 'r: Ethanol → ethanal (PCC)', 'rxn_ethanol-to-ethanal-pcc', 'phone-inspector-full', 'Reaction');
+  });
+});
+
 test.describe('phone: iPhone 14 (WebKit)', () => {
   test.use({ ...IPHONE });
   test('full sheet, go-next rows, 44 px', async ({ page, browserName }) => {

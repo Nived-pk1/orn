@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitHero, PEEK_MAX_HEIGHT, settledWidth } from './hero-fit';
+import { fitHero, keepFit, PEEK_MAX_HEIGHT, settledWidth, usableWidth } from './hero-fit';
 import { FLOOR } from './size-rule';
 
 describe('fitHero (step 8.1 review decision 0): the hero equation never wraps', () => {
@@ -49,5 +49,24 @@ describe('settledWidth (step 8.4m2, B3, rule 3)', () => {
     expect(settledWidth(453, 456)).toBe(453);
     expect(settledWidth(453, 449)).toBe(449);
     expect(settledWidth(0, 453)).toBe(453);
+  });
+});
+
+describe('a fit is never kept when it would stick out (step 9.10: the 2 px phone title and the 1 px peek equation)', () => {
+  it('takes a smaller scale however small the step, and keeps only a growth too small to see', () => {
+    // 0.0053 of a 380 px row is 2 px: the old rule kept the larger scale and the equation stuck out by that much
+    expect(keepFit({ mode: 'row', scale: 0.9 }, { mode: 'row', scale: 0.897 })).toBe(false);
+    expect(keepFit({ mode: 'row', scale: 0.9 }, { mode: 'row', scale: 0.904 })).toBe(true);
+    expect(keepFit({ mode: 'row', scale: 0.9 }, { mode: 'row', scale: 0.92 })).toBe(false);
+    expect(keepFit({ mode: 'row', scale: 0.9 }, { mode: 'row', scale: 0.9 })).toBe(true);
+    expect(keepFit({ mode: 'stacked' }, { mode: 'stacked' })).toBe(true);
+    expect(keepFit({ mode: 'row', scale: 1 }, { mode: 'text' })).toBe(false);
+  });
+
+  it('fits to the box as it is when it is narrower than the width remembered', () => {
+    expect(usableWidth(380, 378)).toBe(378);
+    // the remembered width still stands for a box that grew by a few pixels (rule 3 of 8.4m2)
+    expect(usableWidth(378, 380)).toBe(378);
+    expect(usableWidth(0, 380)).toBe(380);
   });
 });

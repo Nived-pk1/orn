@@ -5,7 +5,7 @@ export type { StructureFactsAnswer, StructureFactsPort } from './contracts';
 export { CROWDED_WORDS, FLOOR, PICTURE_MIN_HEIGHT, formulaBreaks, MIN_LABEL_PX, nameBreaks, rowScale, SIZE_RULES, sizeDrawing } from './size-rule';
 export type { Fit, PictureShape, SizeContext } from './size-rule';
 export { AvailableWidthContext, useAvailableWidth, useMeasuredWidth } from './use-width';
-export { fitHero, PEEK_MAX_HEIGHT, settledWidth } from './hero-fit';
+export { fitHero, keepFit, PEEK_MAX_HEIGHT, settledWidth, usableWidth } from './hero-fit';
 export type { HeroFit, HeroMeasure } from './hero-fit';
 export { Runs } from './runs';
 export { useFactsInput } from './use-facts';

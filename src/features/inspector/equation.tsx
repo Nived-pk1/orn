@@ -7,7 +7,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fullEquationsOfReaction, withoutExclusive } from '@/core/graph';
 import type { Reaction } from '@/core/schema';
-import { EQUATION_AREA, EquationScheme, fitHero, settledWidth, type HeroFit } from '@/render/equation';
+import { EQUATION_AREA, EquationScheme, fitHero, keepFit, settledWidth, usableWidth, type HeroFit } from '@/render/equation';
 import { createDepictionBinding } from '@/render/svg';
 import { usePanels } from '@/ui/state';
 import { useStudyChrome } from '@/ui/study-chrome';
@@ -75,10 +75,10 @@ export function HeroEquation(props: { readonly record: Reaction; readonly compac
       drawingSeen.current = Math.max(drawingSeen.current, ...drawings);
       // a width that moved by a few pixels (a scrollbar, a rounding) is the same width: the fit is not asked again for it (step 8.4m2, B3)
       availableSeen.current = settledWidth(availableSeen.current, outer.clientWidth);
-      const next = fitHero({ available: availableSeen.current, width: row.offsetWidth, height: naturalHeight, drawingHeight: drawingSeen.current }, compact ? { peek: true, reactants, products } : undefined);
+      const next = fitHero({ available: usableWidth(availableSeen.current, outer.clientWidth), width: row.offsetWidth, height: naturalHeight, drawingHeight: drawingSeen.current }, compact ? { peek: true, reactants, products } : undefined);
       setHeight(naturalHeight);
       setFit((before) => {
-        if (before.mode === next.mode && (before.mode !== 'row' || (next.mode === 'row' && Math.abs(before.scale - next.scale) < 0.005))) return before;
+        if (keepFit(before, next)) return before;
         // a runaway guard: more than 6 changes (mode or scale) in half a second means two measurements
         // disagree, so keep what is shown for now and measure once more later (never an update loop, never a stale scale)
         const now = performance.now();
