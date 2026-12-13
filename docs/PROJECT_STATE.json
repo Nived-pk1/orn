@@ -145,22 +145,22 @@
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-13",
-    "commit": "b2d0945d",
-    "version": "92f40030-a7e8-4b10-b89d-aa25a0f2610b",
-    "liveSpecs": "2026-12-13 (9.10 A): Chromium 46 passed, 12 skipped; WebKit 45 passed, 13 skipped (1 worker)"
+    "commit": "56e7b2b9",
+    "version": "74af5666-2dc8-4226-b45e-5b5daf9f0054",
+    "liveSpecs": "2026-12-13 (9.10 A, 13 Dec data): Chromium 46 passed, 12 skipped; WebKit 45 passed, 13 skipped (1 worker)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-13",
-    "version": "61367a57-5b00-49ea-b0e8-766ff2c58a56",
+    "version": "7462cd0f-7afb-43fd-86e1-249737ce0263",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "b2d0945d",
+    "commit": "56e7b2b9",
     "protectedCheckedAt": "2026-12-13"
   },
-  "nextStep": "Step 9.10 Part A: item 1 done and the 13 Dec data published on master, NOT deployed (one unproven browser failure, print.spec.ts:100; needs written approval). The live sites are on b2d0945d. Left of Part A: item 2 (bench:ab, wip/9.10-2026-12-13, not run end to end) and item 4.",
+  "nextStep": "Step 9.10 Part A: item 1 and the 13 Dec data deployed 2026-12-13 (56e7b2b9). Left: item 2 (bench:ab, on wip/9.10-2026-12-13; reviewer: not this session) and item 4 (Playwright load-proofing). Waits for the reviewer.",
   "nextStepTitle": "Step 9.10.",
   "canonicalSchemaVersion": 4,
   "gates": {
