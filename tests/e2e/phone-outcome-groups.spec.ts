@@ -13,6 +13,8 @@ import { box, findCard, shot } from './outcome-kit';
 const { defaultBrowserType: _ios, ...IPHONE } = devices['iPhone 14'];
 const { defaultBrowserType: _pixel, ...PIXEL } = devices['Pixel 7'];
 
+type Box = Awaited<ReturnType<typeof box>>;
+
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 async function walk(page: Page, device: 'pixel7' | 'iphone14'): Promise<void> {
@@ -32,7 +34,12 @@ async function walk(page: Page, device: 'pixel7' | 'iphone14'): Promise<void> {
   const minor = card.locator('[data-outcome-id] [data-substance-id="spc_but-1-ene"]');
   await expect(major.locator('figcaption')).toContainText('major · Saytzeff');
   await expect(minor.locator('figcaption')).toContainText('minor · Hofmann');
-  const [first, second, arrow] = [await box(major), await box(minor), await box(card.locator('[data-arrow]'))];
+  // the three boxes in ONE read: read one by one, a picture arriving in between moved the card and the row looked broken (flaky until 9.10)
+  const [first, second, arrow] = (await card.evaluate((element, ids) => ids.map((selector) => {
+    const found = element.querySelector(selector) as Element;
+    const { x, y, width, height } = found.getBoundingClientRect();
+    return { x, y, width, height };
+  }), ['[data-outcome-id] [data-substance-id="spc_but-2-ene"]', '[data-outcome-id] [data-substance-id="spc_but-1-ene"]', '[data-arrow]'])) as [Box, Box, Box];
   expect(Math.abs(first.y - second.y), 'the two tiles are side by side in one row').toBeLessThan(4);
   expect(second.x, 'the minor is right of the major').toBeGreaterThan(first.x + first.width - 1);
   expect(first.y, 'under the down arrow').toBeGreaterThan(arrow.y + arrow.height - 1);
