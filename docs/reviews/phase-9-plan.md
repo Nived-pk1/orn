@@ -130,6 +130,7 @@ worker because the owner's rule is broken today, and a cache makes a wrong build
 | 9.5 | The rest of the molecule (G2) | bank cases, property test | lazy +1 kB | medium: false flags | yes |
 | 9.6 DONE 2026-12-07 (13baa30; notes step-9-6-notes.md) | Written formula for no-carbon species (D) | unit, screenshots of cards, equation, hero | lazy +0.5 kB | low | yes |
 | 9.7 | Service worker and "new version" notice (A2), item 4 | A2 proof list | initial +1 kB at most; sw.js ≤ 4 kB | high: stale clients | yes, alone |
+| 9.7b | Pre-compressed brotli (reviewer, 14 Dec): a Worker script in front of the static assets serves brotli 11 files (RDKit wasm, scripts); about 690 kB less on first load | header tests (CSP, cache, content type unchanged), live specs | none | medium: the first Worker script; RELEASE.md says there is none | yes, alone, after 9.7 |
 | 9.8 | Diagnostics A: the view, findings, quarantine | component, e2e | lazy +6 kB | low | yes |
 | 9.9 | Diagnostics B: snapshots, storage, performance marks | e2e per action, marks overhead bench | lazy +6 kB | medium: deletes files | yes |
 | 9.10 | Speed and map fixes chosen from 9.1 (and items 1, 2; and the 9.3d notes: route answers that differ between runs, the Pixel 7 empty map: step-9-3-steps-3-4-plan.md); the reviewer picks the list. Also (reviewer, 10 Dec): replace `bench:compare` at release with an A/B run (last deployed commit and the new commit back to back in one session; fail only if the new one is >20% worse than the old) | re-measure | may fall (lazy levers) | medium | yes |
@@ -335,6 +336,12 @@ Answered by the reviewer, 2026-12-04 (docs/PROGRESS.md "Step 9.0", reviewer bloc
 **Before the first publish to Study.** (1) The "About this preview" wording still calls the chemistry a small demo and must change with the publish. (2) The gate refuses on unverified records (4,949 of 4,969 on the 7 Dec export): the reviewer decides between verifying in batches, or publishing with `--allow-unreviewed N` and the exact count. Proposed verification strategy: verify by chapter, in the order the bank passes (haloalkanes, alcohols, carboxylic acids, aldehydes and ketones, aromatic), a chapter being verified only when its cases all pass and the owner has read its "needs checking" list. Decision pending.
 
 **Content checker.** It now warns (listed, not refused) when a limit's condition repeats the card's own condition; today no file does. A duplicate limit ID within one card is a refusal (found 2026-12-09 in `limits-haloalkanes.json`: `lim_dehydrohalogenation-no-beta-h` twice).
+
+## Rules of step 9.10 (reviewer, 14 Dec 2026)
+- Size: a step may grow Study's initial file by up to 0.5 kB gzip (report it); the total must stay under 335 kB gzip. It replaces "must not grow".
+- The boot long tasks (9.1 item 2) are an accepted exception for Phase 9.
+- Brotli (9.10 item 8) is its own step, 9.7b, after 9.7. Not now.
+- The stored bench baseline is regenerated in the next quiet session; `bench:ab` is the release check until then.
 
 ## Flaky tests for step 9.10 (added 2026-12-09)
 - `tests/integration/publish-dataset.test.ts` > "the review gate: unverified records with no flag are refused with the count; a wrong N refuses; the exact N accepts (S7)". It starts the publish script three times inside the default 5,000 ms. Log line (full check on `wip/9.3-step3-2026-12-08`, 4 workers, first run): `Error: Test timed out in 5000ms.` at `tests/integration/publish-dataset.test.ts:79:3`, after `× ... (S7) 5028ms`. Passed alone twice (10 of 10 each time); the second full run was green; the branch does not touch the test or the script. The 5,000 ms is not changed. Step 9.10 decides whether the test needs a fixed cost instead of three process starts.

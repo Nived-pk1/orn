@@ -168,7 +168,8 @@ if (shipsPublished) {
 // dynamic chunk imported shared code from it. There is no import-legacy chunk any more.
 const LAZY = ['views-other', 'import-inprocess', 'export-inprocess', 'import-screen', 'export-screen'];
 // step 8.4m (R2): Study 346 kB, Studio 350 kB (8.4s: 360 / 365; before: 400 for both), so the room the lazy map canvas and model gave back is not spent silently
-const INITIAL_JS_GZIP_BUDGET = (process.argv[4] === 'study' ? 346 : 350) * 1000;
+// step 9.10 (reviewer, 14 Dec): Study 335 kB
+const INITIAL_JS_GZIP_BUDGET = (process.argv[4] === 'study' ? 335 : 350) * 1000;
 const gz = (bytes) => `${(bytes / 1000).toFixed(2)} kB gzip`; // vite's unit (1 kB = 1000 bytes)
 const htmlText = existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : '';
 const initial = [...htmlText.matchAll(/<(?:script|link)\s[^>]*(?:src|href)="\/?([^"]+\.js)"/gi)].map((m) => m[1]);

@@ -23,12 +23,14 @@ server code, no database and no account system in the app. Everything a visitor 
 2. `npm run build:smoke` builds BOTH editions and checks each one: `scripts/check-build.mjs` (CSP, workers, WASM, no eval, the demo or
    published dataset, lazy chunks, the `_headers` rules, `robots.txt`) and `scripts/check-edition.mjs` (the Study build contains NO editor
    module in any chunk, from the build's own module list `build-report/<edition>.json`; the Studio build contains them; both print the initial
-   JS gzip; since step 8.4s Study must stay at or under 360 kB and Studio at or under 365 kB, and a Study module whose path holds
+   JS gzip; Study must stay at or under 335 kB and Studio at or under 350 kB (see "Size rule" below), and a Study module whose path holds
    `delete-host`, `merge-port`, `quick-entry`, `create-new` or `bulk-` fails the edition check even when `editor-modules.json` forgot it).
    It must pass before anything is deployed.
+   **Size rule (reviewer, 14 Dec 2026):** a step may grow Study's initial file by up to 0.5 kB gzip, and reports the size before and after
+   (same commit stamp). Study's initial file in total must stay under 335 kB gzip. This replaces "Study's first download must not grow".
 3. `npm run check:speed` (the speed budgets: `test:timing`, then `bench:compare`). It waits for a quiet laptop (below 25% CPU for 30 s; it prints "Speed check: waiting for a quiet laptop"), never measures while the laptop is busy, and is never retried; a failed budget is reported to the reviewer, not raised (reviewer amendment, 2026-12-09). Run it at gates and before every deploy. `npm run check` does not run it.
    **At a release, the A/B benchmark replaces `bench:compare` (step 9.10, decided 10 Dec):** `npm run test:timing`, then
-   `npm run bench:ab -- <deployed commit> HEAD` (`--runs 3` when a result is close). It measures both commits back to back in one session,
+   `npm run bench:ab -- <deployed commit> HEAD` (`--runs 3` when a result is close). It is the release check while the stored bench baseline is old (reviewer, 14 Dec: regenerate the baseline in the next quiet session). It measures both commits back to back in one session,
    each from a git worktree outside the repo that uses this repo's `node_modules` (it stops if a commit's `package-lock.json` differs), and
    fails only if the new one is more than 20% worse on an entry. Run it on a quiet laptop.
 4. `npm audit --omit=dev` and report its result in the row's notes (step 8.4s). Dependencies are not changed by the audit step itself:
