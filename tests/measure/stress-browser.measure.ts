@@ -5,6 +5,8 @@
  *   npx tsx tests/measure/stress-browser.measure.ts file <path>       any .orn.json (the owner's export, by path, read here only)
  * Prints: import preview and apply time, first boot of an empty store (cold HTTP cache), reload with the data (warm), long tasks
  * (>50 ms; the API's floor) during boot and during a map pan and a Shift-drag marquee, and the page heap after a forced GC.
+ * PROFILE=1 (step 9.10 B) also takes a CPU profile of the reload and names, for each busy stretch over 100 ms of the main thread, its
+ * functions with the most self time. Serve a build made with `--minify false --outDir <temp>` so that the names are readable.
  */
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -29,8 +31,33 @@ function install(): void {
   new MutationObserver(look).observe(document, { childList: true, subtree: true });
 }
 
-async function boot(context: BrowserContext): Promise<Page> {
+interface Profile { nodes: { id: number; callFrame: { functionName: string; url: string; lineNumber: number } }[]; samples: number[]; timeDeltas: number[] }
+/** Busy stretches (no idle sample inside) over 100 ms: a long task or several back to back. */
+function busyStretches({ nodes, samples, timeDeltas }: Profile): void {
+  const nameOf = new Map(nodes.map((n) => [n.id, `${n.callFrame.functionName || '(anonymous)'} ${basename(n.callFrame.url)}:${n.callFrame.lineNumber + 1}`]));
+  let at = 0, start = 0, self = new Map<string, number>(), total = 0;
+  const flush = (): void => {
+    if (total > 100_000) {
+      const top = [...self].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, us]) => `${name} ${(us / 1000).toFixed(0)}`);
+      console.log(`  at ${(start / 1000).toFixed(0)} ms, ${(total / 1000).toFixed(0)} ms: ${top.join(' | ')}`);
+    }
+    self = new Map(); total = 0;
+  };
+  samples.forEach((id, i) => {
+    const delta = timeDeltas[i] ?? 0;
+    at += delta;
+    const name = nameOf.get(id) ?? '?';
+    if (name.startsWith('(idle)')) { flush(); return; }
+    if (total === 0) start = at;
+    total += delta;
+    self.set(name, (self.get(name) ?? 0) + delta);
+  });
+  flush();
+}
+
+async function boot(context: BrowserContext, before?: (page: Page) => Promise<void>): Promise<Page> {
   const page = await context.newPage();
+  await before?.(page);
   await page.addInitScript(() => { (globalThis as unknown as { __name: <T>(f: T) => T }).__name = (f) => f; });
   await page.addInitScript(install);
   await page.goto('/');
@@ -105,8 +132,15 @@ async function main(): Promise<void> {
   console.log(`import: preview ${t1 - t0} ms, apply ${Date.now() - t1} ms`);
   await report('during the import', page);
   await page.close();
-  const again = await boot(context);
+  let stop: (() => Promise<Profile>) | undefined;
+  const again = await boot(context, process.env.PROFILE === undefined ? undefined : async (fresh) => {
+    const session = await context.newCDPSession(fresh);
+    await session.send('Profiler.enable');
+    await session.send('Profiler.start');
+    stop = async () => ((await session.send('Profiler.stop')) as { profile: Profile }).profile;
+  });
   await report('reload with the data (warm)', again);
+  if (stop !== undefined) busyStretches(await stop());
   await interact(again, 'with the data');
   console.log(`after interactions: ${await heap(again)}`);
   await browser.close();
