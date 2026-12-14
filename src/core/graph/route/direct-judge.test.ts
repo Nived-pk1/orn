@@ -1,5 +1,6 @@
 /** Step 9.3c section 7: the verdicts on one general reaction outside route search (the direct precursor list, the species inspector). */
 import { describe, expect, it } from 'vitest';
+import { chemFactsOf } from '@/core/applicability';
 import type { Reaction } from '@/core/schema';
 import { chemClass, cl, contextOf, reaction, sp, species, stateOf } from '@/test-support/graph-state';
 import { rxnId } from '@/test-support/demo/reaction-kit';
@@ -45,5 +46,18 @@ describe('a general reaction that names the species (inspector)', () => {
   it('says a limit that excludes it, and a conditional one with its condition', () => {
     expect(speciesUseLines(ctxOf(withLimits(limit(reagentSide, 'cls_hydride'))), general.id, 'spc_borane')).toEqual(['The data says this reaction does not fit Borane. Too crowded.']);
     expect(speciesUseLines(ctxOf(withLimits(limit(reagentSide, 'cls_hydride', { condition: 'when wet' }))), general.id, 'spc_borane')).toEqual(['Limit when wet: Borane does not react. Too crowded.']);
+  });
+});
+
+describe('the chosen compound can belong to the reactant family by pattern', () => {
+  const organics = chemClass('organic', 'Organics', 'compound_class');
+  const sub = chemClass('alkene', 'Alkenes', 'functional_group', { parents: ['organic'], formulaText: 'CnH2n' });
+  const family = { ...sub, generic: { ...sub.generic, smarts: 'C=C' } };
+  const butene = species('butene', 'Butene', { classes: ['organic'] });
+  const data = stateOf(organics, family, butene, one, borane, general);
+  const facts = (answer: boolean) => ({ ...contextOf(data), chemFacts: chemFactsOf({ carbon: {}, matches: { 'C=C': { spc_butene: answer } } }) });
+  it('a member by pattern is spoken about; a non-member is not', () => {
+    expect(directStepLines(facts(true), general.id, sp('propan-1-ol'), [sp('butene')])).toHaveLength(1);
+    expect(directStepLines(facts(false), general.id, sp('propan-1-ol'), [sp('butene')])).toEqual([]);
   });
 });

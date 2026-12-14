@@ -5,8 +5,8 @@
  * Pure: no files, no clock; the caller reads the JSON. Chemistry stays in the data and in route search; this only asks and compares.
  */
 import { z } from 'zod';
-import type { ChemFactsData } from '@/core/applicability';
-import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_ROUTE_LIMITS, searchRoutes, type FoundRoute } from '@/core/graph';
+import { chemFactsOf, holdsClass, type ChemFactsData, type VerdictContext } from '@/core/applicability';
+import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_ROUTE_LIMITS, searchRoutes, verdictContextOf, type FoundRoute } from '@/core/graph';
 import { fold } from '@/core/text';
 import type { CanonicalState, RecordRef, Reaction } from '@/core/schema';
 import { contextOf } from './graph-state';
@@ -66,10 +66,10 @@ function resolve(state: CanonicalState, name: string, kinds: readonly ('species'
   return out;
 }
 
-/** Ids a route step's reaction must mention for the reagent to count as used: the reagent record, its single species, species of that name. */
+/** Ids a route step's reaction must mention for the reagent to count as used: the reagent record, its single species, species of that name, a family of that name. */
 function reagentIds(state: CanonicalState, name: string): Set<string> {
   const ids = new Set<string>();
-  for (const hit of resolve(state, name, ['reagent', 'species'])) {
+  for (const hit of resolve(state, name, ['reagent', 'species', 'class'])) {
     ids.add(hit.id);
     if (hit.kind === 'reagent') {
       const speciesId = state.records.reagent[hit.id as keyof typeof state.records.reagent]?.speciesId;
@@ -79,8 +79,14 @@ function reagentIds(state: CanonicalState, name: string): Set<string> {
   return ids;
 }
 
-function usesReagent(reaction: Reaction, ids: ReadonlySet<string>): boolean {
-  return reaction.participants.some((p) => ids.has(p.ref.id));
+/**
+ * A card takes the reagent when it names it, or takes a family the reagent is in (step 9.10: the app's own membership; unknown is not in
+ * it). The participant the route carries through the step is the compound going in, never its own reagent.
+ */
+function usesReagent(verdicts: VerdictContext, reaction: Reaction, step: FoundRoute['steps'][number], ids: ReadonlySet<string>): boolean {
+  if (reaction.participants.some((p) => ids.has(p.ref.id))) return true;
+  const carried = reaction.participants.find((p) => p.role === 'reactant' && p.ref.id === step.carriedIn.id);
+  return reaction.participants.some((p) => p !== carried && p.ref.kind === 'class' && [...ids].some((id) => holdsClass(verdicts, p.ref.id, id) === true));
 }
 
 /** The words of a step's condition variants: their labels and the names of the participants they hold, plus the reaction's name. */
@@ -108,10 +114,11 @@ export function runCase(state: CanonicalState, c: Case, ctx = contextOf(state), 
   const found = searchRoutes(ctx, { target: { kind: to.kind, id: to.id } as never, maxSteps: c.maxSteps ?? 1, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES * 5, startFrom: [{ kind: from.kind, id: from.id } as never], assumption: 'side_inputs_available', limits: DEFAULT_ROUTE_LIMITS, ...(chemFacts === undefined ? {} : { chemFacts }) }).routes;
   const ids = c.reagent === undefined ? undefined : reagentIds(state, c.reagent);
   const wanted = c.condition?.toLowerCase();
+  const verdicts: VerdictContext = { ...verdictContextOf(ctx), ...(chemFacts === undefined ? {} : { facts: chemFactsOf(chemFacts) }) };
   const matching = found.filter((route) =>
     route.steps.some((step) => {
       const reaction = state.records.reaction[step.reactionId as keyof typeof state.records.reaction];
-      return reaction !== undefined && (ids === undefined || usesReagent(reaction, ids)) && (wanted === undefined || conditionWords(state, reaction, step).includes(wanted));
+      return reaction !== undefined && (ids === undefined || usesReagent(verdicts, reaction, step, ids)) && (wanted === undefined || conditionWords(state, reaction, step).includes(wanted));
     }),
   );
   const offering: Offering = matching.length === 0 ? 'CLEAN' : matching.every(isMarked) ? 'MARKED' : 'WRONG';

@@ -104,3 +104,24 @@ describe('the chemistry facts (design step 3) reach the cases', () => {
     expect(runBank(data, cases, known, { carbon: {}, matches: { '[X]': { spc_ethene: true } } }).counts.CLEAN).toBe(1);
   });
 });
+
+describe('a family reagent is satisfied by a compound in it (step 9.10)', () => {
+  const salts = chemClass('silver', 'Silver salts', 'compound_class');
+  const halides = chemClass('halide', 'Halides', 'functional_group');
+  const bromo = species('bromoethane', 'Bromoethane', { classes: ['halide'] });
+  const chloro = species('chloroethane', 'Chloroethane', { classes: ['halide'] });
+  const salt = species('silver-ethanoate', 'Silver ethanoate', { classes: ['silver'] });
+  const card = reaction({ slug: 'ester', name: 'Halide with a silver salt', scope: 'generic', participants: [{ ref: cl('halide'), role: 'reactant' }, { ref: cl('silver'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: sp('ethanol') }] }] });
+  const data = stateOf(alcohols, salts, halides, bromo, chloro, salt, ethanol, acid, card);
+  const ask = (reagent: string, from = 'Bromoethane') => runCase(data, c({ from, reagent }));
+  it('a member counts, and so does the family named itself', () => {
+    expect(ask('Silver ethanoate').passed).toBe(true);
+    expect(ask('Silver salts').passed).toBe(true);
+  });
+  it('a compound outside the family does not', () => {
+    expect(ask('Sulfuric acid')).toMatchObject({ offering: 'CLEAN', passed: false });
+  });
+  it('the compound carried into the step is not counted as its own reagent', () => {
+    expect(ask('Chloroethane')).toMatchObject({ offering: 'CLEAN', passed: false });
+  });
+});

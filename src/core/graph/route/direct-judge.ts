@@ -2,7 +2,7 @@
  * Step 9.3c section 7: the verdicts on one general reaction outside route search. The direct precursor list asks about a chosen starting
  * compound, the species inspector about a species the reaction names. Both answer in the words route search uses; nothing is hidden here.
  */
-import { reactantVerdict } from '../../applicability';
+import { holdsClass, reactantVerdict } from '../../applicability';
 import type { ReactionLimit, RecordRef } from '../../schema';
 import { richTextPlain } from '../../text';
 import type { ProjectionContext } from '../contracts';
@@ -34,7 +34,7 @@ export function directStepLines(ctx: ProjectionContext, reactionId: string, targ
   for (const participant of reaction.participants) {
     const { ref } = participant;
     if (participant.role !== 'reactant' || ref.kind !== 'class' || outcome === undefined) continue;
-    const compound = startFrom.find((start) => start.kind === 'species' && verdicts.isMember(ref.id, start.id));
+    const compound = startFrom.find((start) => start.kind === 'species' && holdsClass(verdicts, ref.id, start.id) === true);
     if (compound === undefined) continue;
     const { nameOf } = names(ctx);
     const step = { reactionId: reaction.id, outcomeId: outcome.id, conditionVariantIds: [], carriedIn: { kind: ref.kind, id: ref.id }, carriedOut: target, sideInputs: [], warnings: [CLASS_LEVEL_MATCH_WARNING], selectivity: outcome.selectivity, lifecycle: reaction.review.lifecycle };

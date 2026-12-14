@@ -5,6 +5,7 @@ export type { CarriedMove } from './moves';
 export { rankRoutes } from './rank';
 export type { RouteStepDraft } from './rank';
 export { directStepLines, speciesUseLines } from './direct-judge';
+export { verdictContextOf } from './applicability';
 export { familyMakes, familyTakes, MAX_FAMILY_ROWS } from './family-uses';
 export type { FamilyRow, FamilyUses, RefusedFamilyRow } from './family-uses';
 export { alsoReactsWords, conditionalLimitWords, droppedWords, elementWords, factNotes, foldedRoutesWords, KNOWN_ROUTE_WARNINGS, noRouteWords, routeCountWords, routeSizeWords, stepWarningWords, truncationWords } from './words';

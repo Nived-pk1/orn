@@ -10,8 +10,9 @@
 import { chemFactsOf } from '../../applicability';
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
 import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
-import { judgeRoute } from './applicability';
+import { judgeRoute, verdictContextOf } from './applicability';
 import { leftByExamples } from './example-alternatives';
+import { onlyListedInputsHold, suppliesOf } from './listed';
 import { backwardMovesInto as allMovesInto, CLASS_LEVEL_MATCH_WARNING, type CarriedMove } from './moves';
 import { draftStep, rankRoutes, selectivityRank, type RouteStepDraft } from './rank';
 
@@ -43,32 +44,6 @@ export function chosenStartOf(ctx: ProjectionContext, carriedIn: RecordRef, star
   if (carriedIn.kind !== 'class') return carriedIn;
   const members = ctx.indexes.speciesInClass(carriedIn.id as ClassId, { transitive: true });
   return (startFrom ?? []).find((start) => start.kind === 'species' && members.some((m) => m.id === start.id)) ?? carriedIn;
-}
-
-/**
- * What each listed thing makes available: itself, and (step 9.3e) the other record of the same substance, a reagent and the compound it is
- * (`speciesId`, data).
- */
-function suppliesOf(ctx: ProjectionContext, startFrom: readonly SubstanceRef[]): string[] {
-  const listed = new Set(startFrom.map(refKey));
-  const same = Object.values(ctx.state.records.reagent).flatMap((one) => {
-    if (one.speciesId === undefined) return [];
-    const keys = [`reagent:${one.id}`, `species:${one.speciesId}`];
-    return keys.some((key) => listed.has(key)) ? keys : [];
-  });
-  return [...listed, ...same];
-}
-
-/** Under `only_listed_inputs`, every side input must be a listed starting material or already produced earlier in the (chronological) route; the route's own first substance is always available. */
-function onlyListedInputsHold(steps: readonly RouteStepDraft[], supplies: readonly string[]): boolean {
-  const available = new Set<string>(supplies);
-  const first = steps[0];
-  if (first !== undefined) available.add(refKey(first.carriedIn));
-  for (const step of steps) {
-    for (const input of step.sideInputs) if (!available.has(refKey(input))) return false;
-    available.add(refKey(step.carriedOut));
-  }
-  return true;
 }
 
 const moveKey = (m: CarriedMove): string => `${m.reaction.id}|${m.outcome.id}|${refKey(m.carriedIn)}|${refKey(m.carriedOut)}`;
@@ -216,7 +191,7 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
   if (budget.reason === null && depthClamped && frontierOpen) stop('max_depth');
 
   const supplies = query.assumption === 'only_listed_inputs' ? suppliesOf(ctx, query.startFrom ?? []) : undefined;
-  const valid = supplies === undefined ? found : found.filter((steps) => onlyListedInputsHold(steps, supplies));
+  const valid = supplies === undefined ? found : found.filter((steps) => onlyListedInputsHold(verdictContextOf(ctx), steps, supplies));
 
   return {
     routes: rankRoutes(valid, query.maxRoutes),
