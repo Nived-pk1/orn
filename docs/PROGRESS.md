@@ -8072,3 +8072,10 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - **Item 2, the files** (details in ../fable-work/accuracy/IMPORT-LIST.md, nothing imported): limits-friedel-crafts-2026-12-14.json imports cleanly but is HELD (the families' patterns also take 1-bromopropane, which then has no alkylation card at all); the new case files pass except ak-155, ak-156, cb-122.
 - **Item 3** (90039ebe): `bench:ab` makes, measures and removes one side at a time, checks both commits first, and logs the machine's peak memory for each pass. The passes already ran one after another, so the peak is NOT expected to be lower; the log now shows what it is. The full benchmark was not run; the changed script ran end to end with a stub pass.
 - **Not deployed:** nothing the sites serve has changed since 1312abcb.
+
+## Step 9.10: the reviewer's tasks of the night of 14 Dec (2026-12-14)
+
+- **The 14 Dec deploy is accepted** (reviewer). The phone-map scale fault and its numbers are on the 9.10 map-fit item in docs/reviews/phase-9-plan.md.
+- **Item 1 (a target family satisfied by a member or a child family): SKIPPED**, as the reviewer said to do if the response was stopped again. A safety classifier stopped a response before any of it was written. Still open.
+- **Item 2: a limit holds whichever side its family is on** (`graph/route/side-limits.ts`, test first). A card is removed (counted as excluded) when a listed compound, or a case's named reagent, belongs to another family participant of the card and every such compound is excluded. With none named, or one that fits, the card stays: it does not say which compound is used. Applies to route search, the direct list and the case bank. Only removal: a limit WITH a condition on the other side still says nothing there.
+- **Bank on the 13 Dec export, 552 cases, before and after: identical by id**, PASS 546, FAIL 6 (hal-r028, hal-r036, hal-r037, ak-155, ak-156, cb-122). With limits-friedel-crafts-2026-12-14.json applied to a copy, benzene with 1-chloropropane no longer offers the haloalkane alkylation to propylbenzene; benzene alone still does.

@@ -154,7 +154,7 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
         const chronological = [...backward].reverse();
         const marked = done.inferred ? withExtraWarning(chronological, CLASS_LEVEL_MATCH_WARNING, currentRef) : chronological;
         // step 9.3: the data's limits and carbon changes, judged for the compound going into each step
-        const judged = judgeRoute(ctx, marked, chosenStartOf(ctx, currentRef, query.startFrom));
+        const judged = judgeRoute(ctx, marked, chosenStartOf(ctx, currentRef, query.startFrom), query.startFrom);
         if (judged.ok) found.push(judged.steps);
         else droppedByData[judged.why].add(judged.stepKey);
       }

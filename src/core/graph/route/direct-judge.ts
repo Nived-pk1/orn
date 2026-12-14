@@ -38,11 +38,11 @@ export function directStepLines(ctx: ProjectionContext, reactionId: string, targ
     if (compound === undefined) continue;
     const { nameOf } = names(ctx);
     const step = { reactionId: reaction.id, outcomeId: outcome.id, conditionVariantIds: [], carriedIn: { kind: ref.kind, id: ref.id }, carriedOut: target, sideInputs: [], warnings: [CLASS_LEVEL_MATCH_WARNING], selectivity: outcome.selectivity, lifecycle: reaction.review.lifecycle };
-    const judged = judgeRoute(ctx, [step], compound);
+    const judged = judgeRoute(ctx, [step], compound, startFrom);
     if (!judged.ok) {
       if (judged.why === 'element') return [elementWords(judged.elements ?? [], nameOf(target))];
       if (judged.why === 'attacked') return judged.attacked === undefined ? [] : [alsoReactsWords({ agent: nameOf(judged.attacked.agent), group: nameOf({ kind: 'class', id: judged.attacked.group }) })];
-      return [refusalWords(judged.why, nameOf(compound), judged.note === undefined ? undefined : names(ctx).plain(judged.note))];
+      return [refusalWords(judged.why, nameOf(judged.compound ?? compound), judged.note === undefined ? undefined : names(ctx).plain(judged.note))];
     }
     const shown: RouteStepDraft = judged.steps[0] ?? step;
     const beside = shown.alongside === undefined ? {} : { alongside: shown.alongside.map(nameOf).join(' and ') };

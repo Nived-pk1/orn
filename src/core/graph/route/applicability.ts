@@ -7,6 +7,7 @@ import { givenAs, mainBeside, missingElements, otherGroupAttack, productVerdict,
 import type { ClassId, Reaction, ReactionLimit, RecordRef, SpeciesId } from '../../schema';
 import type { ProjectionContext } from '../contracts';
 import { CLASS_LEVEL_MATCH_WARNING } from './moves';
+import { listedSpecies, sideRefusal } from './side-limits';
 import type { RouteStepDraft } from './rank';
 
 export const PRODUCT_NOT_CHECKED_WARNING = 'reactant fits, product not stated';
@@ -19,7 +20,7 @@ const ROLE_WARNINGS: Partial<Record<ProductVerdict, string>> = { minor: MINOR_PR
 export type Refusal = 'excluded' | 'statedOther' | 'carbon' | 'element' | 'attacked';
 export type Judged =
   | { readonly ok: true; readonly steps: RouteStepDraft[] }
-  | { readonly ok: false; readonly why: Refusal; readonly stepKey: string; readonly note?: ReactionLimit['note']; readonly elements?: readonly string[]; readonly attacked?: { readonly agent: RecordRef; readonly group: ClassId } };
+  | { readonly ok: false; readonly why: Refusal; readonly stepKey: string; readonly note?: ReactionLimit['note']; readonly elements?: readonly string[]; readonly compound?: RecordRef; readonly attacked?: { readonly agent: RecordRef; readonly group: ClassId } };
 
 export const verdictContextOf = (ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>): VerdictContext => ({
   state: ctx.state,
@@ -56,8 +57,9 @@ function statedByItself(reaction: Reaction | undefined, step: RouteStepDraft): P
   return given === 'main' ? 'stated' : given === 'no' ? 'not_checked' : given;
 }
 
-export function judgeRoute(ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>, steps: readonly RouteStepDraft[], start: RecordRef | undefined): Judged {
+export function judgeRoute(ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'chemFacts'>, steps: readonly RouteStepDraft[], start: RecordRef | undefined, listed: readonly RecordRef[] = []): Judged {
   const verdicts = verdictContextOf(ctx);
+  const atHand = listedSpecies(verdicts, listed);
   const out: RouteStepDraft[] = [];
   let given = start;
   for (const step of steps) {
@@ -68,6 +70,10 @@ export function judgeRoute(ctx: Pick<ProjectionContext, 'state' | 'indexes' | 'c
     if (compound !== undefined && reaction !== undefined && participant !== undefined) {
       const elements = missingElements(verdicts, reaction, participant.id, step.conditionVariantIds, compound, step.carriedOut);
       if (elements.length > 0) return { ok: false, why: 'element', stepKey: `${reaction.id}|${compound.id}|${step.carriedOut.id}`, elements };
+    }
+    if (reaction !== undefined && reaction.scope === 'generic') {
+      const aside = sideRefusal(verdicts, reaction, step.carriedIn.id, atHand.filter((id) => id !== compound?.id));
+      if (aside !== undefined) return { ok: false, why: 'excluded', stepKey: `${reaction.id}|${aside.compound.id}|${step.carriedOut.id}`, note: aside.limit.note, compound: aside.compound };
     }
     if (compound === undefined || reaction === undefined || reaction.scope !== 'generic' || participant === undefined) {
       const beside = reaction === undefined ? [] : mainBeside([reaction], step.carriedOut.id);

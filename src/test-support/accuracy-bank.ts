@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { chemFactsOf, holdsClass, type ChemFactsData, type VerdictContext } from '@/core/applicability';
 import { DEFAULT_ROUTE_MAX_ROUTES, DEFAULT_ROUTE_LIMITS, searchRoutes, verdictContextOf, type FoundRoute } from '@/core/graph';
+import { listedSpecies, sideRefusal } from '@/core/graph/route/side-limits';
 import { fold } from '@/core/text';
 import type { CanonicalState, RecordRef, Reaction } from '@/core/schema';
 import { contextOf } from './graph-state';
@@ -125,10 +126,12 @@ export function runCase(state: CanonicalState, c: Case, ctx = contextOf(state), 
   const ids = c.reagent === undefined ? undefined : reagentIds(state, c.reagent);
   const wanted = c.condition?.toLowerCase();
   const verdicts: VerdictContext = { ...verdictContextOf(ctx), ...(chemFacts === undefined ? {} : { facts: chemFactsOf(chemFacts) }) };
+  // a named reagent is a compound at hand for the other side of a card: a card that excludes it does not offer this case's route
+  const named = ids === undefined ? [] : listedSpecies(verdicts, [...ids].map((id) => ({ kind: state.records.species[id as never] === undefined ? 'reagent' : 'species', id }) as RecordRef));
   const matching = found.filter((route) =>
     route.steps.some((step) => {
       const reaction = state.records.reaction[step.reactionId as keyof typeof state.records.reaction];
-      return reaction !== undefined && (ids === undefined || usesReagent(verdicts, reaction, step, ids)) && (wanted === undefined || conditionWords(state, reaction, step).includes(wanted));
+      return reaction !== undefined && (ids === undefined || usesReagent(verdicts, reaction, step, ids)) && (reaction.scope !== 'generic' || sideRefusal(verdicts, reaction, step.carriedIn.id, named) === undefined) && (wanted === undefined || conditionWords(state, reaction, step).includes(wanted));
     }),
   );
   const offering: Offering = matching.length === 0 ? 'CLEAN' : matching.every(isMarked) ? 'MARKED' : 'WRONG';
