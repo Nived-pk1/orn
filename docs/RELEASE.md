@@ -33,6 +33,8 @@ server code, no database and no account system in the app. Everything a visitor 
    `npm run bench:ab -- <deployed commit> HEAD` (`--runs 3` when a result is close). It is the release check while the stored bench baseline is old (reviewer, 14 Dec: regenerate the baseline in the next quiet session). It measures both commits back to back in one session,
    each from a git worktree outside the repo that uses this repo's `node_modules` (it stops if a commit's `package-lock.json` differs), and
    fails only if the new one is more than 20% worse on an entry. Run it on a quiet laptop.
+   It takes one side at a time (worktree made, measured, removed; one benchmark process at a time) and logs the machine's peak memory for
+   each pass (reviewer, 14 Dec).
 4. `npm audit --omit=dev` and report its result in the row's notes (step 8.4s). Dependencies are not changed by the audit step itself:
    a finding is reported to the reviewer, who decides.
 
