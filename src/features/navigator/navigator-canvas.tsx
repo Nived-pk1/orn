@@ -37,6 +37,7 @@ import { useNavigator, useNavigatorState } from './navigator-context';
 import { NavigatorSelection } from './navigator-selection';
 import { emptinessOf, truncationNoticeOf } from './notices';
 import { UnanchoredPanel } from './unanchored-panel';
+import { restingInsets } from './free-areas-rule';
 import { boxesRect } from './map-geometry';
 import { useZoomToSelection } from './use-zoom-selection';
 import { initialViewOf } from './initial-view';
@@ -349,6 +350,7 @@ export function NavigatorCanvas(props: { readonly returnTo?: string }) {
             fitBoxRefits={phone}
             {...(fitKey === undefined ? {} : { fitKey })}
             {...(insets === undefined ? {} : { fitInsets: insets })}
+            {...(fitBox === undefined ? {} : { restingInsets: (size: { width: number; height: number }) => restingInsets(size, { width: fitBox.x1 - fitBox.x0, height: fitBox.y1 - fitBox.y0 }) })}
             fitEpoch={fitEpoch}
             {...(depictions === undefined ? {} : { depictions })}
             onLayerCommit={onLayerCommit}

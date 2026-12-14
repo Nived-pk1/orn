@@ -64,6 +64,8 @@ export interface ViewportSceneProps {
   readonly fitKey?: string;
   /** Step 8.4e (A3): the free areas the floating controls leave, measured. Kept for the next fit; a change alone never moves the view (step 8.4m, M1). */
   readonly fitInsets?: Insets;
+  /** The free areas while `fitInsets` is not yet measured, for the drawing's size then (step 9.10). */
+  readonly restingInsets?: (size: { readonly width: number; readonly height: number }) => Insets;
   /** Step 8.4m (M1): counts the changes of the map AREA (size, pane, full map, the set of controls). A change fits again while the view is still the automatic one. */
   readonly fitEpoch?: number;
   /** The fit window drives Fit by its SIZE (the phone, step 8.4e C4): a change of that size fits again while the view is the automatic one. */
@@ -97,6 +99,8 @@ export function ViewportScene(props: ViewportSceneProps) {
   const refitIfAuto = useRef<(() => void) | undefined>(undefined);
   const insetsRef = useRef(props.fitInsets);
   insetsRef.current = props.fitInsets;
+  const restingRef = useRef(props.restingInsets);
+  restingRef.current = props.restingInsets;
   const keyRef = useRef(props.fitKey);
   const { pointerTimers, onSvg, minScale, onZoomSettled } = props;
 
@@ -149,10 +153,14 @@ export function ViewportScene(props: ViewportSceneProps) {
     };
     // the paper is another size and the controls are gone: while printing nothing is fitted or sized again (8.7b C3)
     const onPaper = (): boolean => window.matchMedia?.('print').matches === true;
+    const room = (): void => {
+      const box = svg.getBoundingClientRect();
+      controller.setInsets(insetsRef.current ?? (box.width > 0 && box.height > 0 ? restingRef.current?.({ width: box.width, height: box.height }) : undefined));
+    };
     const sync = (): void => {
       if (onPaper()) return;
       readSize();
-      controller.setInsets(insetsRef.current);
+      room();
       controller.setFitBox(fitBoxRef.current);
     };
     const fitNow = (): void => {
@@ -172,6 +180,7 @@ export function ViewportScene(props: ViewportSceneProps) {
       if (box.width > 0 && box.height > 0) shown = { width: Math.round(box.width), height: Math.round(box.height) };
       controller.setSize({ width: box.width, height: box.height });
       if (box.width <= 0 || box.height <= 0) return;
+      room();
       if (!fitted) {
         fitted = true;
         if (initialRef.current === undefined) {
@@ -266,7 +275,9 @@ export function ViewportScene(props: ViewportSceneProps) {
   const boxKey = props.fitBoxRefits === true && props.fitBox !== undefined ? String(Object.values(props.fitBox).map(Math.trunc)) : '';
   const { fitEpoch } = props;
   // new insets are for the NEXT fit: a floating control that grew or shrank (the legend opening, a longer bar) moves nothing
-  useEffect(() => controllerRef.current?.setInsets(insetsRef.current), [insetKey]);
+  useEffect(() => {
+    if (insetsRef.current !== undefined) controllerRef.current?.setInsets(insetsRef.current);
+  }, [insetKey]);
   useEffect(() => refitIfAuto.current?.(), [fitEpoch, boxKey]);
   useEffect(() => {
     if (keyRef.current === fitKey) return;

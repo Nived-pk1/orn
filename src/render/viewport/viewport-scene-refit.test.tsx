@@ -72,3 +72,21 @@ describe('the automatic fit follows the area and the boxes (step 8.4m2, B1)', ()
     expect(world.getAttribute('transform')).toBe(kept);
   });
 });
+
+describe('the first fit before the room is measured (step 9.10)', () => {
+  it('uses the resting room for the area it has, and the measured room once given: the same view when they agree', () => {
+    const resting = vi.fn((_: { width: number; height: number }) => INSETS);
+    const tree = (insets?: Insets, epoch = 0) => (
+      <ViewportScene scene={scene} selectedIds={new Set()} ariaLabel="Test" fitBox={BOX_A} restingInsets={resting} fitEpoch={epoch} {...(insets === undefined ? {} : { fitInsets: insets })} />
+    );
+    const view = render(tree());
+    act(() => frames.run());
+    const world = view.container.querySelector('[data-world]') as SVGGElement;
+    const first = toTransformAttribute(fitBox(BOX_A, size, INSETS));
+    expect(world.getAttribute('transform')).toBe(first);
+    expect(resting).toHaveBeenCalledWith({ width: 1000, height: 600 });
+    view.rerender(tree(INSETS, 1));
+    act(() => frames.run());
+    expect(world.getAttribute('transform')).toBe(first);
+  });
+});

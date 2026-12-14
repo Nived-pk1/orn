@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FIT_PADDING } from "@/render/viewport";
-import { insetsOf, titleUnitsOf } from "./free-areas-rule";
+import { FIT_FLOOR, FIT_PADDING } from "@/render/viewport";
+import { insetsOf, restingInsets, titleUnitsOf } from "./free-areas-rule";
 
 const area = { width: 400, height: 600 };
 
@@ -128,5 +128,21 @@ describe('the floor case (step 8.4m, M4): content that cannot fit at the smalles
     const roomy = { width: 1732, height: 888 };
     const controls = [toolbar, { x: 8, y: 838, w: 556, h: 42 }, { x: 1682, y: 761, w: 42, h: 119 }];
     expect(insetsOf(controls, roomy, { width: 1500, height: 900 }, 0.55)).toEqual(insetsOf(controls, roomy, { width: 1500, height: 900 }));
+  });
+});
+
+describe('restingInsets: the fit before the toolbar has loaded (step 9.10)', () => {
+  const bar = { x: 8, y: 8, w: 537, h: 42 };
+  const stack = (width: number, height: number) => ({ x: width - 50, y: height - 127, w: 42, h: 119 });
+  const strip = (height: number) => ({ x: 8, y: height - 50, w: 556, h: 42 });
+  const content = { width: 1558, height: 700 };
+
+  // the boxes as measured in the browser: one row of bars in a wide area, two under it
+  it.each([
+    [{ width: 1112, height: 684 }, { x: 553, y: 8, w: 551, h: 42 }],
+    [{ width: 856, height: 652 }, { x: 8, y: 58, w: 840, h: 42 }],
+  ])('gives what the measured controls give in an area of %o', (size, slot) => {
+    const measured = [bar, slot, stack(size.width, size.height), strip(size.height), { ...strip(size.height), w: 91 }];
+    expect(restingInsets(size, content)).toEqual(insetsOf(measured, size, content, FIT_FLOOR));
   });
 });

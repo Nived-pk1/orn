@@ -111,6 +111,8 @@ export function FreeAreas(props: {
           over = `${Math.round(x0 - box.x)}-${Math.round(x1 - box.x)}`;
         }
       }
+      // on a wide screen an area with no control yet is one whose toolbar has not arrived: the fit keeps the resting room (step 9.10)
+      if (onPhoneBox === undefined && controls.length === 0) return;
       const size = { width: box.width, height: box.height };
       const insets = insetsOf(
         controls,

@@ -1,6 +1,6 @@
 /** The rule behind the free areas (step 8.4e, A3): pure, so it is tested without a browser. Rectangles are relative to the map area. */
 import type { Insets } from '@/render/viewport';
-import { FIT_PADDING } from '@/render/viewport';
+import { FIT_FLOOR, FIT_PADDING } from '@/render/viewport';
 
 export interface Box {
   readonly x: number;
@@ -125,6 +125,21 @@ export function insetsOf(controls: readonly Box[], area: Area, content?: Area, f
     }
   }
   return best;
+}
+
+/**
+ * The room before the wide screen's toolbar has arrived (step 9.10): its controls where `map-float.module.css` puts them at rest, so the first
+ * fit is already the one the measured controls give and the drawing does not jump. The bar on the right drops under the left one when the two do
+ * not fit one row (the hint slot asks for 464 px).
+ */
+export function restingInsets(area: Area, content: Area): Insets {
+  const rowH = 42;
+  const barW = 537;
+  const oneRow = area.width >= barW + 464 + 3 * CONTROL_GAP;
+  const slot: Box = oneRow ? { x: barW + 2 * CONTROL_GAP, y: CONTROL_GAP, w: area.width - barW - 3 * CONTROL_GAP, h: rowH } : { x: CONTROL_GAP, y: rowH + 2 * CONTROL_GAP, w: area.width - 2 * CONTROL_GAP, h: rowH };
+  const stack: Box = { x: area.width - 50, y: area.height - 127, w: rowH, h: 119 };
+  const keys: Box = { x: CONTROL_GAP, y: area.height - 50, w: 556, h: rowH };
+  return insetsOf([{ x: CONTROL_GAP, y: CONTROL_GAP, w: barW, h: rowH }, slot, stack, keys], area, content, FIT_FLOOR);
 }
 
 /** The smallest family title as DRAWN, in map units (a box drawn bigger carries its text with it); `nominal` when no family is drawn. */
