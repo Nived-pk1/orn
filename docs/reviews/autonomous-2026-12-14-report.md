@@ -55,6 +55,51 @@ BENCH:AB (item 1d), first end-to-end run, 56e7b2b9 (deployed) against 6a1c3155, 
     One OTHER informal entry read +20.9% in this second run (loadSerialized, warm boot: A 58.6,
     60.7, 125.8; B 73.6, 73.4, 59.4; unchanged code, A's own spread is larger than the gap).
 
+STEP 9.10 PART B, MEASURED (12:00 to 12:15, stress tier, as in 9.1: median p99 of 3 processes,
+worst shape; browser rows: stress/dense file, production Studio build, Chromium, 3 runs)
+  A1 row                          budget    9.1 (6 Dec)   now                status
+  Search "reacti"                 100 ms    172.9         41.6 (wide)        inside; no change
+  Search "Reaction 41"            100 ms    258.3         25.1 (hub)         inside; no change
+  Projection build                32 ms     37.8          14.7 (hub)         inside; no change
+  Overview layout                 600 ms    1911-2412     865 (wide)         EXCEPTION (item 4)
+  Long tasks at boot              none>100  5, 398        5, 396-402         EXCEPTION (item 2)
+  Long task in the import         none>100  3, 1277       3, 1285-1313       EXCEPTION (item 5)
+  Import preview, validate, export, commits, pan and zoom: inside, as before.
+  Why the Node rows moved: no search or projection code changed since 9.1, and every Node row is 2
+  to 3 times faster while the browser rows are the same. 9.1 was measured three days before the 9 Dec
+  power-throttling fix, so its Node figures were very likely throttled. Probable, not proven.
+  Item 2, boot long tasks: DOCUMENTED EXCEPTION. CPU profile of a warm reload (non-minified,
+    PROFILE=1 added to tests/measure/stress-browser.measure.ts):
+      110 ms: one IndexedDB getAll handed to JavaScript.
+      413 ms: postMessage of the whole state to the compute worker (89), schema parse of the stored
+        records (about 130), immer freeze (48), garbage collection.
+      about 950 ms in several tasks: core index build (addRecord, matchPath), first render, GC.
+    Not fixed: the getAll and the postMessage are each one native call, and yielding between parse,
+    freeze and index build needs boot and the store's creation to become asynchronous steps over
+    slices (persistence and core). The remedy already on the list (derived tables over the store's
+    core handle, 5.x decision) removes one of the two index builds. It needs your pick.
+  Item 4, overview layout: DOCUMENTED EXCEPTION. 865 ms worst shape, under the 2 s hard limit in
+    all 6 shapes; over it the designed fallback answers. It runs in a worker, so nothing freezes.
+  Item 5, import long task: DOCUMENTED EXCEPTION (the plan allows it). About 1.3 s once per import
+    of 35,201 records: the store's replaceState (freeze, index build) and the state sent to the
+    worker and to IndexedDB (analysed in 5.10b). A progress line is on screen.
+
+  Item 6, the three map items:
+    Printed map text small: FIXED (f728e385), NOT DEPLOYED. The paper now holds what is drawn plus
+      a 16 px margin, not the whole map area, so the drawing fills the page width. Tests first (RED:
+      24 px of empty band), print.spec 15 of 15 in three engines. Picture:
+      screenshots/8.6/print-map.pdf (not committed).
+    Map fits twice at start: STILL HAPPENS, not fixed. 3 loads of 3: zoom 0.683, then 0.661 within
+      16 to 190 ms, when the lazy floating toolbar reports its band. Fix options: hold the first
+      fit until the toolbar has reported (with a time cap), or give the fit the band's size before
+      the toolbar loads. Both touch code with a history of timing faults (step 5.10a, 8.4m2) and
+      need a full browser run; not done for that reason. No picture: it is a 3 % jump.
+    Pixel 7 empty map behind the sheet: NO LONGER HAPPENS. A compound opened by its address
+      (cold load) shows the Families list behind the sheet. Picture:
+      screenshots/9.10/phone-species-address.png (not committed). No change.
+  check after the two Part B commits: EXIT 0, 932 files, 9,724 tests (3 skipped), 12:36.
+  Part B is NOT deployed: a deploy needs about 100 minutes of browser runs.
+
 PART B, ITEMS THAT NEED NO NEW MEASUREMENT
   Item 7, WebKit stress import "not finishing" (item 211): DOCUMENTED EXCEPTION.
     Already diagnosed in step 5.10b part 2W (PROGRESS, 2026-10-13): the import is not stuck, it is
