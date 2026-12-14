@@ -21,7 +21,7 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
   const { migrationRunner } = await import('../src/core/migrations/index.ts');
   const { parseImportSource } = await import('../src/io/index.ts');
   const { stateOfRecords } = await import('../src/test-support/legacy-map-kit.ts');
-  const { CaseFileSchema, KnownFailingSchema, reportLines, runBank } = await import('../src/test-support/accuracy-bank.ts');
+  const { CaseFileSchema, duplicateIds, KnownFailingSchema, reportLines, runBank } = await import('../src/test-support/accuracy-bank.ts');
   const parsed = await parseImportSource({ fileName: 'x.orn.json', bytes: new Blob([bytes]) }, { runner: migrationRunner });
   if (!parsed.ok) return { ok: false, message: parsed.message };
   const records = Object.values(parsed.result.records).flat();
@@ -40,13 +40,16 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
       known.cases.push(...list.cases);
     }
   }
+  // across folders too: the results and the known-failing list are read by id (step 9.10)
+  const twice = duplicateIds(cases);
+  if (twice.length > 0) return { ok: false, message: `two cases have the same id: ${twice.join(', ')}` };
   const { createBankFacts } = await import('../src/test-support/bank-facts.ts');
   const facts = await createBankFacts()(state);
   const report = runBank(state, cases, known, facts.data);
   lines.push(`quarantined on parse: ${parsed.result.quarantined.length}; records ${records.length}`, ...reportLines(report, known));
   if (facts.unavailable || facts.problems.length > 0) lines.push(`structure checks: ${facts.unavailable ? 'did not run' : 'ran'}; patterns that could not be read: ${facts.problems.length}`);
   if (report.nowPassing.length > 0) lines.push(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);
-  // the results are in the order of the cases, so an ID used in two folders still reads its own expectation
+  // the results are in the order of the cases
   const blockers = report.results.flatMap((result, index) => {
     if (result.offering === 'NOT_RUNNABLE') return [`${result.id} cannot run (${result.detail})`];
     return cases[index].expect === 'must_not_offer' && !result.passed ? [`${result.id} must not be offered: ${result.detail}`] : [];

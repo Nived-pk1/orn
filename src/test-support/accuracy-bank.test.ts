@@ -1,7 +1,7 @@
 /** Step 9.2 B: the bank runner's three results, NOT RUNNABLE, strict, maxSteps and condition (a hand-made dataset, no real names). */
 import { describe, expect, it } from 'vitest';
 import { chemClass, cl, reaction, sp, species, stateOf } from './graph-state';
-import { CaseSchema, reportLines, runBank, runCase, type Case } from './accuracy-bank';
+import { CaseFileSchema, CaseSchema, duplicateIds, reportLines, runBank, runCase, type Case } from './accuracy-bank';
 
 const alkenes = chemClass('alkene', 'Alkenes', 'functional_group');
 const alcohols = chemClass('alcohol', 'Alcohols', 'functional_group');
@@ -123,5 +123,14 @@ describe('a family reagent is satisfied by a compound in it (step 9.10)', () => 
   });
   it('the compound carried into the step is not counted as its own reagent', () => {
     expect(ask('Chloroethane')).toMatchObject({ offering: 'CLEAN', passed: false });
+  });
+});
+
+describe('two cases never share an id (step 9.10)', () => {
+  it('a file with a repeated id is refused, and the repeats are named', () => {
+    const twice = [c({ id: 'a' }), c({ id: 'b' }), c({ id: 'a', from: 'Ethanol' })];
+    expect(duplicateIds(twice)).toEqual(['a']);
+    expect(CaseFileSchema.safeParse(twice).success).toBe(false);
+    expect(CaseFileSchema.safeParse([c({ id: 'a' }), c({ id: 'b' })]).success).toBe(true);
   });
 });

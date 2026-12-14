@@ -203,6 +203,21 @@ describe('scripts/publish-dataset.mjs', () => {
     expect(files(dir)).toEqual([]);
   });
 
+  it('REFUSES two cases with the same id, in one file or across files; nothing is written (step 9.10)', () => {
+    const one = { ...offered, expect: 'must_offer' };
+    const within = run(valid, { cases: caseFolder([one, one]) });
+    expect(within.status, within.out).toBe(1);
+    expect(within.out).toContain('tst-001');
+    expect(files(within.dir)).toEqual([]);
+    const folder = caseFolder([one]);
+    writeFileSync(join(folder, 'cases-zz.json'), JSON.stringify([one]));
+    const across = run(valid, { cases: folder });
+    expect(across.status, across.out).toBe(1);
+    expect(across.out).toContain('same id');
+    expect(across.out).toContain('tst-001');
+    expect(files(across.dir)).toEqual([]);
+  });
+
   it('REFUSES when a case cannot run; a failing must_offer case is printed and refuses nothing', () => {
     const unrunnable = run(valid, { cases: caseFolder([{ ...offered, id: 'tst-002', from: 'No Such Compound', expect: 'must_offer' }]) });
     expect(unrunnable.status, unrunnable.out).toBe(1);

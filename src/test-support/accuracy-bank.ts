@@ -29,7 +29,17 @@ export const CaseSchema = z.strictObject({
   note: z.string().optional(),
 });
 export type Case = z.infer<typeof CaseSchema>;
-export const CaseFileSchema = z.array(CaseSchema);
+/** Ids that more than one case has, in order: a result, the known-failing list and a report are all read by id (step 9.10). */
+export function duplicateIds(cases: readonly { readonly id: string }[]): string[] {
+  const seen = new Set<string>();
+  const twice = new Set<string>();
+  for (const { id } of cases) (seen.has(id) ? twice : seen).add(id);
+  return [...twice].sort();
+}
+
+export const CaseFileSchema = z.array(CaseSchema).superRefine((cases, ctx) => {
+  for (const id of duplicateIds(cases)) ctx.addIssue({ code: 'custom', message: `two cases have the same id: ${id}` });
+});
 
 export const KnownFailingSchema = z.strictObject({
   /** The most entries the list may ever hold: it may only shrink. */
