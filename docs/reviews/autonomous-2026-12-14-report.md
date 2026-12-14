@@ -15,6 +15,7 @@ FINISHED
   12:15  Part B measured (items 1 to 5); 7 and 8 written up
   12:37  Part B profile script (86c8d7d5) and printed-map fix (f728e385, later reverted)
   13:08  flaky tile test fixed (5c85e1c7)
+  13:24  printed-map fix reverted on master; check green (931 files, 9,721 tests, 3 skipped)
   All checks use ORN_TEST_WORKERS=2 (allowed since 9.5c).
 
 CASE BANK, 13 Dec export, 519 cases (repository + fable-work), before and after item 1a
@@ -181,6 +182,10 @@ DISCLOSED
     next step (a test run was already going).
   - A temporary probe spec (tests/e2e/zz-probe.spec.ts) was used and deleted; never committed.
   - The first WebKit live-spec run was cut off by my own 590 s limit and started again in full.
+
+WRAP-UP (13:25)
+  master = origin/master, src identical to the deployed 13cc9cb0. No node, browser or server
+  process left running, no app port listening. git status clean. Laptop left on.
 
 BRANCHES
   wip/9.10-2026-12-14: the printed-map fix (f728e385). wip/9.10-2026-12-13: merged into master.
