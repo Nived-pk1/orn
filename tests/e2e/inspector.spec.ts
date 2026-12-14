@@ -21,7 +21,6 @@ async function openDemo(page: Page): Promise<void> {
 
 test.describe('the inspector', () => {
   test('a family and a reaction card are shown, links and history work, the level choice is kept', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await page.locator('svg [data-node-id="cls_alcohols"]').click();

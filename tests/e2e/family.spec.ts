@@ -58,7 +58,6 @@ async function shot(page: Page, name: string): Promise<void> {
 
 test.describe('the family page of the demo', () => {
   test('a double click on Alcohols opens both sections; the PCC card has two structures drawn from blob: URLs', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await shot(page, 'overview-1280x800.png');

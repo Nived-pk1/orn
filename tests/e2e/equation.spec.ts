@@ -142,7 +142,7 @@ test('Lindlar: three terms, hydrogen as the formula H2, the drawings at one bond
   await expect(scheme.getByRole('img')).toHaveCount(2); // the alkyne and the alkene are drawn
 
   // the two drawings have the same bond length (within 2 px of the page: RDKit rounds the canvas, up to 2% of 54 px)
-  await expect.poll(async () => (await bondLengths(scheme)).length, { timeout: 30_000 }).toBe(2);
+  await expect.poll(async () => (await bondLengths(scheme)).length).toBe(2);
   const [a, b] = await bondLengths(scheme);
   expect(Math.abs((a as number) - (b as number)), 'the bond of the two drawings differs by less than 2 px').toBeLessThan(2);
   expect(a as number, "the bond is the equation's standard (8.5e), about 34 px").toBeGreaterThan(30);
@@ -206,7 +206,7 @@ test('the other textbook equations: PCC, an equilibrium (ester hydrolysis) and a
   const pcc = await exampleCard(page, /ethanal \(PCC\)/);
   const pccScheme = await openEquation(pcc);
   await expect(pccScheme.locator('[data-equation-arrow] [data-equation-above]')).toContainText('PCC');
-  await expect.poll(async () => (await bondLengths(pccScheme)).length, { timeout: 30_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await bondLengths(pccScheme)).length).toBeGreaterThan(0);
   await expectLook(pcc, pccScheme);
   // the equation's ethanol is drawn at the equation's bond length (34 px) and the card's at the family's (28 px): ink widths are in that ratio, within 15 % (the labels do not scale)
   const own = await inkWidth(pcc.locator('figure img[alt="Structure of Ethanol"]').first());

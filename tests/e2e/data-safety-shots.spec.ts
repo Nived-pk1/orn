@@ -85,7 +85,7 @@ test('S4: after a backup and 4 days with one change, the notice offers a backup'
   // 8.4f C3 (the old look of this step changes, the behaviour tested stays): the backup notice comes BEFORE the storage warning, so it is shown at
   // once and the storage warning is the "+1 more" behind it (before, the owner had to dismiss the storage warning to reach the backup notice)
   const notice = page.getByText('1 change is not in a backup.');
-  await expect(notice).toBeVisible({ timeout: 30_000 });
+  await expect(notice).toBeVisible();
   await expect(page.getByRole('button', { name: '+1 more' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back up now' })).toBeVisible();
   await page.screenshot({ path: shot('backup-notice-1280x800.png') });
@@ -142,7 +142,7 @@ test('L1: while the map canvas chunk is slow, the map shows its loading line, th
   await openApp(page); // not openDemo or loadDemo: they wait for the map, and this test is about the moment before it
   await page.getByRole('button', { name: 'Load demo dataset' }).click();
   const loading = page.getByRole('status', { name: 'Loading the navigator' });
-  await expect(loading).toBeVisible({ timeout: 30_000 });
+  await expect(loading).toBeVisible();
   await page.screenshot({ path: shot('map-loading-fallback-1280x800.png') });
   await expect(page.getByRole('group', { name: /^Navigator: \d+ hubs?, \d+ arrows?$/ })).toBeVisible({ timeout: 60_000 });
   await expect(loading).toBeHidden();

@@ -80,7 +80,7 @@ test.describe('the address (G1)', () => {
     await second.goto(link);
     await expect(second.getByRole('group', { name: NAV })).toBeVisible({ timeout: 90_000 });
     await expect.poll(() => hash(second)).toBe(`#/map/family/${id}`);
-    await expect(second.getByRole('button', { name: 'Record menu' })).toBeVisible({ timeout: 30_000 });
+    await expect(second.getByRole('button', { name: 'Record menu' })).toBeVisible();
     await second.close();
   });
 
@@ -169,14 +169,14 @@ test.describe('the map (G11, G12)', () => {
   test('Fit says whether it is on: on after the first fit, off after a zoom by hand, on again when pressed', async ({ page }) => {
     await demo(page);
     const fit = page.getByRole('button', { name: 'Fit', exact: true });
-    await expect(fit).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await expect(fit).toHaveAttribute('aria-pressed', 'true');
     const box = await page.getByRole('group', { name: NAV }).boundingBox();
     if (box === null) throw new Error('no map');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, -500);
-    await expect(fit).toHaveAttribute('aria-pressed', 'false', { timeout: 30_000 });
+    await expect(fit).toHaveAttribute('aria-pressed', 'false');
     await fit.click();
-    await expect(fit).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await expect(fit).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
@@ -250,13 +250,13 @@ test.describe('screenshots (Part A)', () => {
     await goTo(page, 'Map');
     await expect(page.getByRole('group', { name: NAV })).toBeVisible();
     const fit = page.getByRole('button', { name: 'Fit', exact: true });
-    await expect(fit).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await expect(fit).toHaveAttribute('aria-pressed', 'true');
     await page.screenshot({ path: 'screenshots/8.4g/A/fit-on.png' });
     const box = await page.getByRole('group', { name: NAV }).boundingBox();
     if (box === null) throw new Error('no map');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, -500);
-    await expect(fit).toHaveAttribute('aria-pressed', 'false', { timeout: 30_000 });
+    await expect(fit).toHaveAttribute('aria-pressed', 'false');
     await page.screenshot({ path: 'screenshots/8.4g/A/fit-off.png' });
     await fit.click();
     await pickFamily(page);
@@ -284,7 +284,7 @@ test.describe('phone (Part A)', () => {
     await page.getByRole('navigation', { name: 'Home' }).getByRole('button', { name: 'Map' }).tap();
     await expect(page.getByRole('group', { name: NAV })).toBeVisible({ timeout: 90_000 });
     const fit = page.getByRole('button', { name: 'Fit', exact: true });
-    await expect(fit).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await expect(fit).toHaveAttribute('aria-pressed', 'true');
     await page.screenshot({ path: 'screenshots/8.4g/A/fit-phone-on.png' });
     const id = await phoneFamily(page);
     await page.locator(`svg [data-node-id="${id}"]`).tap();

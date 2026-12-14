@@ -36,7 +36,7 @@ async function open(page: Page, query: string, id: string): Promise<void> {
   const option = palette(page).locator(`[role="option"][data-record-id="${id}"]`);
   await expect(option).toBeVisible({ timeout: 60_000 });
   await option.click();
-  await expect(record(page)).toHaveAttribute('data-record-id', id, { timeout: 30_000 });
+  await expect(record(page)).toHaveAttribute('data-record-id', id);
   await expect(record(page).locator('header h3')).toBeVisible();
 }
 
@@ -61,7 +61,7 @@ test('one record of each kind: chip, hero, no author words, axe, no CSP violatio
     await open(page, one.query, one.id);
     const article = record(page);
     await expect(article.locator('header')).toContainText(one.chip);
-    if (one.hero) await expect(article.locator('[data-hero], [data-hero-equation], [data-hero-picture]').first()).toBeVisible({ timeout: 30_000 });
+    if (one.hero) await expect(article.locator('[data-hero], [data-hero-equation], [data-hero-picture]').first()).toBeVisible();
     if (one.id.startsWith('rxn_')) await expectHeroNeverWraps(page, 'the desktop panel width'); // review decision 0
     await expect(article.getByRole('button', { name: 'Back' })).toBeVisible();
     await expect(article.getByRole('button', { name: /For authors/ })).toHaveCount(0);

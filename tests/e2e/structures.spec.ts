@@ -72,7 +72,7 @@ test('Condensed changes a card\'s alcohol drawing, the choice survives a reload,
   await group.getByRole('radio', { name: 'Condensed' }).check({ force: true });
   await expect(group.getByRole('radio', { name: 'Condensed' })).toBeChecked();
   await expect(page.getByRole('status').filter({ hasText: 'Structures: Condensed' })).toHaveCount(1);
-  await expect.poll(async () => alcoholDrawing(page), { timeout: 30_000 }).not.toBe(skeletal);
+  await expect.poll(async () => alcoholDrawing(page)).not.toBe(skeletal);
   const condensed = await alcoholDrawing(page);
   expect(darkOf(condensed), 'the CH3 labels are drawn').toBeGreaterThan(darkOf(skeletal));
 
@@ -84,11 +84,11 @@ test('Condensed changes a card\'s alcohol drawing, the choice survives a reload,
   await leaveChapters(page); // Study starts on Chapters again after a reload (7.3b D5)
   await showCard(page);
   await expect(page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Condensed' })).toBeChecked();
-  await expect.poll(async () => alcoholDrawing(page), { timeout: 30_000 }).toBe(condensed);
+  await expect.poll(async () => alcoholDrawing(page)).toBe(condensed);
 
   // back to Skeletal: the first drawing again (a switch never shows a drawing of the other mode)
   await page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Skeletal' }).check({ force: true });
-  await expect.poll(async () => alcoholDrawing(page), { timeout: 30_000 }).toBe(skeletal);
+  await expect.poll(async () => alcoholDrawing(page)).toBe(skeletal);
   await expectClean(seen);
 });
 
@@ -105,6 +105,6 @@ test('the palette has "Structures: Full", and Full draws the hydrogens', async (
   await palette.getByRole('combobox').fill('> structures full');
   await palette.getByRole('option', { name: /Structures: Full/ }).click();
   await expect(page.getByRole('radiogroup', { name: 'Structures' }).getByRole('radio', { name: 'Full' })).toBeChecked();
-  await expect.poll(async () => darkOf(await alcoholDrawing(page)), { timeout: 30_000 }).toBeGreaterThan(darkOf(skeletal));
+  await expect.poll(async () => darkOf(await alcoholDrawing(page))).toBeGreaterThan(darkOf(skeletal));
   await expectClean(seen);
 });

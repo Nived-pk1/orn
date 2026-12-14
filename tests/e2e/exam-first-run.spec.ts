@@ -74,7 +74,7 @@ test.describe('desktop', () => {
     const seen = await watch(page, STUDY);
     await page.setViewportSize({ width: 1280, height: 800 });
     await importDemo(page, false);
-    await expect(card(page)).toBeVisible({ timeout: 30_000 });
+    await expect(card(page)).toBeVisible();
     for (const name of ['JEE Main', 'JEE Advanced', 'Just exploring']) await expect(card(page).getByRole('button', { name })).toBeVisible();
     await page.screenshot({ path: `${shotsDir()}/exam-first-run-1280x800.png` });
     await card(page).getByRole('button', { name: 'JEE Main' }).click();
@@ -158,7 +158,7 @@ for (const [label, options, engine, phoneShot] of [['Pixel 7 (Chromium)', PIXEL,
       test.setTimeout(240_000);
       const seen = await watch(page, STUDY);
       await importDemo(page, true);
-      await expect(card(page)).toBeVisible({ timeout: 30_000 });
+      await expect(card(page)).toBeVisible();
       await expectStorageLineWhole(page);
       await page.screenshot({ path: `${shotsDir()}/${phoneShot}` });
       await card(page).getByRole('button', { name: 'JEE Main' }).tap();

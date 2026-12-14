@@ -156,7 +156,7 @@ test.describe('Study phone (Pixel 7)', () => {
     const search = page.getByRole('dialog', { name: 'Search' });
     await search.getByRole('combobox').fill('ethanol');
     await search.locator('[role="option"]').first().tap();
-    await expect(page.locator('[data-sheet]')).toHaveAttribute('data-sheet', /peek|full/, { timeout: 30_000 });
+    await expect(page.locator('[data-sheet]')).toHaveAttribute('data-sheet', /peek|full/);
     const sheet = await boxOf(page.locator('[data-sheet]'));
     if ((await live.locator('> *').count()) > 0) expect(meets(await boxOf(live.locator('> *').first()), sheet), 'a floating toast meets the sheet').toBe(false);
     await expect(page.getByRole('button', { name: /^\d+ notices?$/ })).toBeVisible();

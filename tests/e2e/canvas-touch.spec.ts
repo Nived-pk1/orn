@@ -65,7 +65,6 @@ async function emptyPoint(page: Page): Promise<{ x: number; y: number }> {
 
 test.describe('touch on the overview map', () => {
   test('a tap selects at once and shows the inspector after the window; two taps open the family page', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     const at = await centreOf(page, 'cls_alcohols');
@@ -82,7 +81,6 @@ test.describe('touch on the overview map', () => {
   });
 
   test('a 500 ms press opens the context menu on the family', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     const cdp = await page.context().newCDPSession(page);
@@ -97,7 +95,6 @@ test.describe('touch on the overview map', () => {
   });
 
   test('one finger pans and selects nothing; two fingers pinch-zoom', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     const cdp = await page.context().newCDPSession(page);

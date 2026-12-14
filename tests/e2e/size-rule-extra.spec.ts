@@ -82,7 +82,7 @@ async function openReaction(page: Page, name: string): Promise<void> {
   const option = dialog.getByRole('option').filter({ hasText: name }).first();
   await expect(option).toBeVisible({ timeout: 60_000 });
   await option.tap();
-  await expect(page.locator('[data-sheet]')).toHaveAttribute('data-sheet', /peek|full/, { timeout: 30_000 });
+  await expect(page.locator('[data-sheet]')).toHaveAttribute('data-sheet', /peek|full/);
 }
 
 const THREE = [

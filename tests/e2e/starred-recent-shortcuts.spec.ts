@@ -129,7 +129,7 @@ test.describe('G2 (phone)', () => {
     await expect(tabs.getByRole('button', { name: 'Search' })).toHaveCount(0);
     await tabs.getByRole('button', { name: 'Map' }).tap();
     await expect(page.getByRole('group', { name: NAV })).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByRole('button', { name: 'Fit', exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await expect(page.getByRole('button', { name: 'Fit', exact: true })).toHaveAttribute('aria-pressed', 'true');
     const id = await phoneFamily(page);
     await page.locator(`svg [data-node-id="${id}"]`).tap();
     await page.getByRole('button', { name: 'Star for revision' }).tap();

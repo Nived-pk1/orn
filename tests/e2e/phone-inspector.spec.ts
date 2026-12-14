@@ -28,7 +28,7 @@ async function openRecord(page: Page, query: string, id: string): Promise<void> 
   const option = page.getByRole('dialog', { name: 'Search' }).locator(`[role="option"][data-record-id="${id}"]`);
   await expect(option).toBeVisible({ timeout: 60_000 });
   await option.tap();
-  await expect(sheet(page)).toHaveAttribute('data-sheet', /peek|full/, { timeout: 30_000 });
+  await expect(sheet(page)).toHaveAttribute('data-sheet', /peek|full/);
 }
 
 async function walk(page: Page, device: string, withPeek: boolean, query: string, id: string, shot: string, chip: string): Promise<void> {

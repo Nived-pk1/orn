@@ -75,7 +75,7 @@ async function steps(page: Page, device: string): Promise<void> {
   // a tap on a family: the sheet opens at peek, named by the record
   await tapFamily(page, 'cls_alcohols', 'Alcohols');
   const region = page.getByRole('complementary', { name: 'Alcohols' });
-  await expect(region).toBeVisible({ timeout: 30_000 });
+  await expect(region).toBeVisible();
   await expect(sheet(page)).toHaveAttribute('data-sheet', 'peek');
   const viewport = page.viewportSize();
   const peek = await sheet(page).boundingBox();
@@ -108,7 +108,7 @@ async function steps(page: Page, device: string): Promise<void> {
 
   // the button opens the family page
   await tapFamily(page, 'cls_alcohols', 'Alcohols');
-  await expect(page.getByRole('complementary', { name: 'Alcohols' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('complementary', { name: 'Alcohols' })).toBeVisible();
   await page.getByRole('complementary', { name: 'Alcohols' }).getByRole('button', { name: 'Open family' }).tap();
   await expect(page.getByRole('region', { name: 'Family page: Alcohols' })).toBeVisible();
   await expectClean(seen);

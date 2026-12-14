@@ -88,7 +88,7 @@ test.describe('P2: the phone sheet header', () => {
     await loadDemo(page);
     await page.getByRole('navigation', { name: 'Home' }).getByRole('button', { name: 'Map' }).tap();
     await expect(page.getByRole('group', { name: NAV })).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByRole('button', { name: 'Fit', exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await expect(page.getByRole('button', { name: 'Fit', exact: true })).toHaveAttribute('aria-pressed', 'true');
     const id = await phoneFamily(page);
     await page.locator(`svg [data-node-id="${id}"]`).tap();
     const sheet = page.locator('[data-sheet]');

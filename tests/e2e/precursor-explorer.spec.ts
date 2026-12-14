@@ -201,7 +201,7 @@ test.describe('Studio, desktop', () => {
     await expect(found(page).getByText(/^\d+ routes? found$/)).toBeVisible();
     await expectSaved(page);
     // the view's choices are written to IndexedDB after a short wait of their own: wait for the row, a reload is not a flush
-    await expect.poll(() => savedPrecursors(page), { timeout: 30_000 }).toMatch(/"maxSteps":3.*"searched":true/);
+    await expect.poll(() => savedPrecursors(page)).toMatch(/"maxSteps":3.*"searched":true/);
     await page.reload();
     // the address brings the reload back to the same view (step 8.4g, G1): Precursors is open again without a click
     await expect(view(page).getByText('Making: Phenol')).toBeVisible({ timeout: 60_000 });

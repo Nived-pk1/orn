@@ -30,7 +30,6 @@ async function search(page: Page, text: string): Promise<void> {
 
 test.describe('the palette', () => {
   test('Ctrl K, type, Enter: the record opens in the inspector; axe; no violations', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await page.keyboard.press('Control+K');
@@ -51,7 +50,6 @@ test.describe('the palette', () => {
   });
 
   test('a family is focused on the map and a reaction opens its family page at its card', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await page.getByRole('button', { name: 'Search or jump to…' }).click();

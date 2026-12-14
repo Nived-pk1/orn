@@ -251,7 +251,7 @@ test.describe('desktop', () => {
       await expect(page.getByText(NOTICE)).toHaveCount(0); // the sha256 was remembered
       await rememberSha(page, 'c'.repeat(64));
       await reloadSettled(page);
-      await expect(page.getByText(NOTICE)).toBeVisible({ timeout: 30_000 }); // another version was loaded before: asked
+      await expect(page.getByText(NOTICE)).toBeVisible(); // another version was loaded before: asked
       await expectClean(seen);
     });
 
@@ -269,7 +269,7 @@ test.describe('desktop', () => {
       await expect(page.getByText(NOTICE)).toHaveCount(0);
       await page.reload();
       await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Notices' })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole('region', { name: 'Notices' })).toBeVisible();
       await expect(async () => expect(await (await noticeScope(page, NOTICE)).getByText(NOTICE).count()).toBe(1)).toPass({ timeout: 30_000 }); // asked again at the next visit
       await (await noticeScope(page, NOTICE)).getByRole('button', { name: 'Load it' }).click();
       await expect(page.getByText(/^Imported \d+ records from dataset\.orn\.json\./)).toBeVisible({ timeout: 60_000 });

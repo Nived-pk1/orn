@@ -158,7 +158,7 @@ test.describe('the arrows of the arranged demo overview', () => {
     // WebKit is still committing layers a moment after the arrows are in the DOM (5 more commits, and the arrow moves): wait until two reads 300 ms apart agree
     // before the point is measured and the commits are counted (step 8.5 M7: that, not a missing hover, was the WebKit failure).
     let last = -1;
-    await expect.poll(async () => { const now = await commits(); const same = now === last; last = now; return same; }, { intervals: [300], timeout: 30_000, message: 'the layers stopped committing' }).toBe(true);
+    await expect.poll(async () => { const now = await commits(); const same = now === last; last = now; return same; }, { intervals: [300], message: 'the layers stopped committing' }).toBe(true);
     const at = await edge.locator('path:not([data-hit])').evaluate((path) => {
       const p = path as SVGPathElement;
       const point = p.getPointAtLength(p.getTotalLength() * 0.3);

@@ -41,7 +41,7 @@ test.describe('the touch walk', () => {
 
     const alcohols = await centreOf(page, 'cls_alcohols');
     await page.touchscreen.tap(alcohols.x, alcohols.y);
-    await expect(record(page)).toHaveAttribute('data-record-id', 'cls_alcohols', { timeout: 30_000 });
+    await expect(record(page)).toHaveAttribute('data-record-id', 'cls_alcohols');
     const again = await centreOf(page, 'cls_alcohols');
     await page.touchscreen.tap(again.x, again.y);
     await page.touchscreen.tap(again.x, again.y);

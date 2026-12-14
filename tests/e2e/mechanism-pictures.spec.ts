@@ -81,7 +81,7 @@ async function expectPictureShown(region: ReturnType<typeof pictures>): Promise<
   const img = region.getByRole('img', { name: ALT });
   await expect(img).toBeVisible({ timeout: 60_000 });
   await expect(img).toHaveAttribute('src', /^blob:/);
-  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 }
 
 test.describe('desktop', () => {

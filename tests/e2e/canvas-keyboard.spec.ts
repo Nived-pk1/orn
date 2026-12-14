@@ -51,7 +51,6 @@ async function focusFamily(page: Page, id: string): Promise<void> {
 
 test.describe('the overview map with the keyboard', () => {
   test('one tab stop; arrows and Tab move the focus; the focus ring shows; no node, edge, label or badge layer renders', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     // the drawing is the only tab stop inside the map; no node or arrow is focusable by itself
@@ -103,7 +102,6 @@ test.describe('the overview map with the keyboard', () => {
   });
 
   test('Enter shows the family in the inspector; Enter again opens its page; O opens a page; Esc and zoom keys work; words are said', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await focusFamily(page, 'cls_aldehydes');
@@ -147,7 +145,6 @@ test.describe('the overview map with the keyboard', () => {
   });
 
   test('Shift+F10 opens the family menu with its arrows; choosing an arrow selects it; Esc closes the menu; axe on the open menu', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await focusFamily(page, 'cls_alcohols');
@@ -172,7 +169,6 @@ test.describe('the overview map with the keyboard', () => {
   });
 
   test('a right click and a 500 ms hold open the menu; an arrow offers Open at this group', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     await page.locator('svg [data-node-id="cls_alcohols"]').click({ button: 'right' });
@@ -197,7 +193,6 @@ test.describe('the overview map with the keyboard', () => {
   });
 
   test('a click selects at once and shows the inspector after 300 ms; a double click opens the family page and the drawing does not move', async ({ page }) => {
-    test.setTimeout(120_000);
     const seen = await watch(page);
     await openDemo(page);
     const target = page.locator('svg [data-node-id="cls_alcohols"]');
