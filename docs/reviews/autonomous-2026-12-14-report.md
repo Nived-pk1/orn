@@ -55,6 +55,34 @@ BENCH:AB (item 1d), first end-to-end run, 56e7b2b9 (deployed) against 6a1c3155, 
     One OTHER informal entry read +20.9% in this second run (loadSerialized, warm boot: A 58.6,
     60.7, 125.8; B 73.6, 73.4, 59.4; unchanged code, A's own spread is larger than the gap).
 
+PART B, ITEMS THAT NEED NO NEW MEASUREMENT
+  Item 7, WebKit stress import "not finishing" (item 211): DOCUMENTED EXCEPTION.
+    Already diagnosed in step 5.10b part 2W (PROGRESS, 2026-10-13): the import is not stuck, it is
+    linear and slow. Raw IndexedDB with no app code costs about 15 ms per put in Playwright's
+    Windows WebKit (200 puts 3.1 s, 5,000 puts 77 s); Chromium 10 to 244 ms for the same. The
+    stress file has 35,201 records, so about 9 minutes, which is why 9.1's 500 s was not enough.
+    The apply now says its progress. Not fixed here: the remedy (fewer, larger stored values) is a
+    persistence layout change with a migration, so it needs the amendment procedure. Real Safari
+    is still unmeasured (open item since 10-14).
+  Item 8, Brotli (item 20): written up, not fixed.
+    The live site compresses on the fly. Measured 14 Dec on the Study site:
+      RDKit wasm  served br 2,338,851 B, gzip 2,391,131 B; pre-built brotli 11 is 1,704,350 B
+      index.js    served br   333,827 B, gzip   329,595 B; pre-built brotli 11 is   280,361 B
+    So about 634 kB (wasm) and 49 kB (first script) could be saved. Workers static assets have no
+    option to serve a pre-compressed file; it needs a Worker script in front of the assets
+    (RELEASE.md says there is none) with its own headers. DOCUMENTED EXCEPTION until then.
+
+DEPLOY GATE FOR ITEM 1 (tree c6d08025 plus documents)
+  check green (931 files, 9,721 tests, 3 skipped); build:smoke passed; npm audit --omit=dev: 0;
+  test:timing 15 of 15. Study initial 329.86 kB gzip (329.90 before), Studio 333.91.
+  e2e Chromium full, 1 worker: 531 passed, 2 failed, 41 skipped (42.6 min).
+  Both failures PRE-EXISTING (identical message on the deployed 56e7b2b9), now on the 9.10 list:
+    app-essentials.spec.ts:224 not-found screen: new 3 of 4 failed, deployed 5 of 6.
+    phone-outcome-groups.spec.ts:64 tiles "Received: 41": new 1 of 20, deployed 1 of 20 (load-sim).
+  e2e affected specs (33 files), Firefox + WebKit, 1 worker: 223 passed, 1 failed, 64 skipped.
+    record-pictures.spec.ts:86 (WebKit, editor window does not open): PRE-EXISTING too,
+    new 3 of 11, deployed 4 of 40. On the 9.10 list.
+
 QUESTIONS FOR THE REVIEWER
   (filled as they come)
 
