@@ -3,7 +3,7 @@
  * more than 20% worse than A on an entry. The comparing is pure, so it is tested with made-up timings.
  */
 import { describe, expect, it } from 'vitest';
-import { compareRuns, medianRuns, REGRESSION_LIMIT } from '../../scripts/bench-ab-compare.mjs';
+import { compareRuns, leftoverTrees, medianRuns, REGRESSION_LIMIT } from '../../scripts/bench-ab-compare.mjs';
 
 const entry = (operation: string, p99Ms: number, tier = 'normal', shape = 'mixed') => ({ operation, tier, shape, p99Ms });
 
@@ -25,5 +25,12 @@ describe('comparing two builds', () => {
   it('takes the median of several passes for each entry', () => {
     expect(medianRuns([[entry('a', 30)], [entry('a', 10)], [entry('a', 20)]])).toEqual([entry('a', 20)]);
     expect(medianRuns([[entry('a', 30)], [entry('a', 10)]])).toEqual([entry('a', 20)]);
+  });
+});
+
+describe('worktrees a killed run left behind', () => {
+  it('names only the ones this script makes', () => {
+    const porcelain = ['worktree C:/repo', 'HEAD 1', '', 'worktree C:/Temp/orn-ab-Xy12/tree', 'HEAD 2', 'detached', '', 'worktree C:/other/audit-tree', ''].join('\n');
+    expect(leftoverTrees(porcelain)).toEqual(['C:/Temp/orn-ab-Xy12/tree']);
   });
 });

@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareRuns, medianRuns, REGRESSION_LIMIT } from './bench-ab-compare.mjs';
+import { compareRuns, leftoverTrees, medianRuns, REGRESSION_LIMIT } from './bench-ab-compare.mjs';
 import { acquireBenchLock } from './bench-guard.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -35,6 +35,14 @@ function tree(commit) {
   return { commit, sha, dir };
 }
 
+/** The link first: removing a worktree must never reach into the repo's node_modules. */
+function drop(dir) {
+  const link = join(dir, 'node_modules');
+  if (existsSync(link)) unlinkSync(link);
+  git('worktree', 'remove', '--force', dir);
+  rmSync(join(dir, '..'), { recursive: true, force: true });
+}
+
 function measure({ commit, dir }) {
   const done = spawnSync(process.execPath, ['scripts/bench-run-once.mjs'], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (done.status !== 0) throw new Error(`${commit}: the benchmark failed\n${done.stderr}`);
@@ -43,6 +51,8 @@ function measure({ commit, dir }) {
 
 const release = acquireBenchLock();
 try {
+  // under the lock no other run is alive, so an old worktree is one a killed run left
+  for (const dir of leftoverTrees(git('worktree', 'list', '--porcelain'))) drop(dir);
   const a = tree(commitA);
   const b = tree(commitB);
   const passes = { a: [], b: [] };
@@ -61,12 +71,6 @@ try {
   console.error(`bench:ab: ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 1;
 } finally {
-  for (const dir of trees) {
-    // the link first: removing the worktree must never reach into the repo's node_modules
-    const link = join(dir, 'node_modules');
-    if (existsSync(link)) unlinkSync(link);
-    git('worktree', 'remove', '--force', dir);
-    rmSync(join(dir, '..'), { recursive: true, force: true });
-  }
+  for (const dir of trees) drop(dir);
   release();
 }

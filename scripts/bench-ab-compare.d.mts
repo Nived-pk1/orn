@@ -10,3 +10,5 @@ export declare function compareRuns(
   a: readonly BenchEntry[],
   b: readonly BenchEntry[],
 ): { worse: { key: string; a: number; b: number; change: number }[]; compared: number; onlyA: string[]; onlyB: string[] };
+
+export function leftoverTrees(porcelain: string): string[];

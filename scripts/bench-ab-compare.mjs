@@ -25,3 +25,11 @@ export function compareRuns(a, b) {
   });
   return { worse, compared: shared.length, onlyA: [...before.keys()].filter((key) => !after.has(key)), onlyB: [...after.keys()].filter((key) => !before.has(key)) };
 }
+
+/** The worktrees of `git worktree list --porcelain` that a run of bench:ab made: a killed run skips its own clean-up. */
+export function leftoverTrees(porcelain) {
+  return porcelain
+    .split('\n')
+    .filter((line) => line.startsWith('worktree ') && /\/orn-ab-[^/]+\/tree\s*$/.test(line))
+    .map((line) => line.slice('worktree '.length).trim());
+}
