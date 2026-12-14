@@ -8046,3 +8046,10 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - **Load-proofing** (2ba5f495): only the 35 expect timeouts and 12 per-test limits that repeated the central values. The rest of item 4 and its proof are not done.
 - **Checks:** `npm run check` green (931 files, 9,721 tests, 3 skipped; `ORN_TEST_WORKERS=2`); `build:smoke` passed, Study initial 329.86 kB gzip (329.90); `npm audit --omit=dev` 0; `test:timing` 15 of 15. Full Chromium, 1 worker: 531 passed, 2 failed, 41 skipped; affected specs in Firefox and WebKit: 223 passed, 1 failed, 64 skipped. All three failures proven pre-existing on 56e7b2b9 with the identical message (9.10 flaky list).
 - **DEPLOYED from 13cc9cb0:** Study 675a139c-035d-41b4-8f4a-1b4f6fa87b5b, Studio ed7c53a8-d8fe-48ee-bec0-0b52b07697b9. Live specs on Study, 1 worker: Chromium 46 passed, 12 skipped; WebKit 45 passed, 13 skipped. Studio unauthenticated: 302 to the cloudflareaccess.com sign-in; Study: 200. No publish. Schema 4: never roll back below 9.3.
+
+## Step 9.10: Part B measured, not deployed (2026-12-14, autonomous run)
+
+- Stress tier, median p99 of 3: search "reacti" 41.6 ms and name prefix 25.1 ms (budget 100), projection 14.7 ms (32): inside, no change (the 9.1 Node figures were very likely throttled). Exceptions proposed: overview layout 865 ms (600; hard 2 s), boot long tasks 5 of up to 402 ms, import long task about 1.3 s, WebKit stress import slow (about 15 ms per IndexedDB put), Brotli (needs a Worker script). Numbers and causes: `docs/reviews/autonomous-2026-12-14-report.md`.
+- Map items: the Pixel 7 empty map no longer happens; the map still fits twice at start (0.683 then 0.661); the printed-map fix is written and checked but adds about 20 bytes to Study's first download, so it is on `wip/9.10-2026-12-14`, not on master.
+- The stress browser script can profile the reload (`PROFILE=1`, 86c8d7d5). The outcome-tiles e2e reads its boxes at once (5c85e1c7).
+- Found, not fixed: an address changed before the lazy address code arrives (up to 2 s) is ignored and overwritten.

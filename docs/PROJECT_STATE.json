@@ -160,7 +160,7 @@
     "commit": "56e7b2b9",
     "protectedCheckedAt": "2026-12-13"
   },
-  "nextStep": "Step 9.10: family reagents and unique case ids deployed 2026-12-14; bench:ab merged and run. Left: the stored baseline (needs about 2 h 15 min of a quiet laptop), item 4 (Playwright load-proofing, mostly), Part B. Waits for the reviewer.",
+  "nextStep": "Step 9.10: item 1 deployed 2026-12-14. Part B measured, not deployed; printed-map fix on wip/9.10-2026-12-14. Left: the stored bench baseline, most of Part A item 4, the 6 questions in docs/reviews/autonomous-2026-12-14-report.md, then step 9.8. Waits for the reviewer.",
   "nextStepTitle": "Step 9.10.",
   "canonicalSchemaVersion": 4,
   "gates": {
