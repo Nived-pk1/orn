@@ -83,6 +83,12 @@ DEPLOY GATE FOR ITEM 1 (tree c6d08025 plus documents)
     record-pictures.spec.ts:86 (WebKit, editor window does not open): PRE-EXISTING too,
     new 3 of 11, deployed 4 of 40. On the 9.10 list.
 
+DEPLOY (11:50), from 13cc9cb0, pushed
+  Study  675a139c-035d-41b4-8f4a-1b4f6fa87b5b
+  Studio ed7c53a8-d8fe-48ee-bec0-0b52b07697b9
+  Live specs on Study, 1 worker: Chromium 46 passed, 12 skipped; WebKit 45 passed, 13 skipped.
+  Access: Studio unauthenticated 302 to cloudflareaccess.com; Study 200. No publish.
+
 QUESTIONS FOR THE REVIEWER
   (filled as they come)
 
