@@ -9,7 +9,7 @@ import { useAddress, type LostAddress } from './use-address';
 
 const KNOWN: Record<string, readonly string[]> = { reagent: ['rg_1'], reaction: ['rxn_1'] };
 
-function setup(ready = true, fromBoot = false, initialMode = 'navigator') {
+function setup(ready = true, fromBoot = false, initialMode = 'navigator', noted?: string) {
   const ui = createNavigatorUiStores();
   const inspector = createInspectorStore();
   const modeRef = { set: (_: string) => {} };
@@ -26,7 +26,7 @@ function setup(ready = true, fromBoot = false, initialMode = 'navigator') {
     const [mode, setMode] = useState(initialMode);
     modeRef.set = setMode;
     const [lostAt, setLost] = useState<LostAddress>(null);
-    useAddress(host, mode, ready, lostAt, setLost, fromBoot);
+    useAddress(host, mode, ready, lostAt, setLost, fromBoot, noted);
     const change = (next: string): void => {
       setLost(null);
       setMode(next);
@@ -50,6 +50,22 @@ describe('useAddress: an address written at boot (step 8.4g Part B, P4)', () => 
     expect(view.result.current.mode).toBe('settings');
     expect(location.hash).toBe('#/settings');
     expect(hashes()).toBe(start + 1);
+  });
+
+  it('carries out an address changed after the boot one was written, before the code arrived (step 9.10)', () => {
+    history.replaceState(null, '', '#/settings'); // the boot wrote #/map; the reader then typed this
+    const start = hashes();
+    const { view } = setup(true, true, 'navigator', '#/map');
+    expect(view.result.current.mode).toBe('settings');
+    expect(location.hash).toBe('#/settings');
+    expect(hashes()).toBe(start);
+  });
+
+  it('shows the not-found screen for a bad address typed before the code arrived (step 9.10)', () => {
+    history.replaceState(null, '', '#/nowhere');
+    const { view } = setup(true, true, 'navigator', '#/map');
+    expect(view.result.current.lost).toBe('bad');
+    expect(location.hash).toBe('#/nowhere');
   });
 });
 

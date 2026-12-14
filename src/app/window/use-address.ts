@@ -10,7 +10,7 @@ import { applyAddress, currentAddress, type AddressHost } from './address-state'
 /** An address the app could not show, and the view it was shown on (the window keeps it; the not-found screen reads it). */
 export type LostAddress = { readonly what: 'bad' | 'missing'; readonly mode: string } | null;
 
-export function useAddress(host: AddressHost, mode: string, ready: boolean, lost: LostAddress, setLost: (lost: LostAddress) => void, fromBoot = false): void {
+export function useAddress(host: AddressHost, mode: string, ready: boolean, lost: LostAddress, setLost: (lost: LostAddress) => void, fromBoot = false, noted?: string): void {
   const [, setTick] = useState(0);
   const [live, setLive] = useState(false);
   const replace = useRef(true);
@@ -34,8 +34,9 @@ export function useAddress(host: AddressHost, mode: string, ready: boolean, lost
   useEffect(() => {
     if (!ready || live) return;
     // an address the gate wrote at boot only says where the visit began: a view chosen before the code arrived stays
-    if (fromBoot) replace.current = false;
-    else carry(true);
+    // (one changed since then is carried out: nothing listened for it, step 9.10)
+    if (fromBoot && (noted === undefined || location.hash === noted)) replace.current = false;
+    else carry(!fromBoot);
     setLive(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, live, carry]);

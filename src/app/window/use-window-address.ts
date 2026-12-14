@@ -19,6 +19,8 @@ export function useWindowAddress(args: {
   readonly setLost: (lost: LostAddress) => void;
   /** The address was written by the gate at boot (not one the reader brought): a view chosen since is not undone by it. */
   readonly fromBoot?: boolean;
+  /** The address as it was when the gate had written it. */
+  readonly noted?: string;
 }): void {
   const app = useApp();
   const { mode, ready } = args;
@@ -42,5 +44,5 @@ export function useWindowAddress(args: {
       },
     };
   }, [app]);
-  useAddress(host, mode, ready, args.lost, args.setLost, args.fromBoot === true);
+  useAddress(host, mode, ready, args.lost, args.setLost, args.fromBoot === true, args.noted);
 }

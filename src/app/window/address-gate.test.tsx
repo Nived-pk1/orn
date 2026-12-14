@@ -60,6 +60,15 @@ describe('AddressGate: the first address (step 8.4g Part B, P4)', () => {
 });
 
 describe('AddressGate', () => {
+  it('tells the driver which address the boot wrote, so one changed since is not lost (step 9.10)', async () => {
+    render(<AddressGate {...props} mode="navigator" ready />);
+    history.replaceState(null, '', '#/settings'); // typed while the code was on its way
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(seenProps.mock.calls.at(-1)?.[0]).toMatchObject({ noted: '#/map' });
+  });
+
   it('loads nothing before the app is ready', async () => {
     history.replaceState(null, '', '#/settings');
     render(<AddressGate {...props} mode="navigator" ready={false} />);

@@ -12,10 +12,11 @@ const Driver = lazy(fetchDriver);
 /** Fetches the chunk now (a window test that resets its module registry loads it in its own registry first). */
 export const prefetchAddressDriver = (): Promise<unknown> => fetchDriver();
 
-export function AddressGate(props: Omit<Parameters<typeof AddressDriver>[0], 'fromBoot'>) {
+export function AddressGate(props: Omit<Parameters<typeof AddressDriver>[0], 'fromBoot' | 'noted'>) {
   const [armed, setArmed] = useState(false);
   const first = useRef<string | undefined>(undefined);
   const fromBoot = useRef(false);
+  const noted = useRef<string | undefined>(undefined);
   const { ready, mode } = props;
   useEffect(() => {
     if (armed || !ready) return undefined;
@@ -26,6 +27,7 @@ export function AddressGate(props: Omit<Parameters<typeof AddressDriver>[0], 'fr
       history.replaceState(history.state, '', `#/${mode === 'navigator' ? 'map' : mode}`);
       fromBoot.current = true;
     }
+    noted.current ??= location.hash;
     if (brought || mode !== first.current) {
       setArmed(true);
       return undefined;
@@ -37,7 +39,7 @@ export function AddressGate(props: Omit<Parameters<typeof AddressDriver>[0], 'fr
   // a view the reader chose after the app was ready (while the code was still on its way) stays, whether the address came from the boot or from the URL
   return armed ? (
     <Suspense fallback={null}>
-      <Driver {...props} fromBoot={fromBoot.current || mode !== first.current} />
+      <Driver {...props} fromBoot={fromBoot.current || mode !== first.current} noted={noted.current} />
     </Suspense>
   ) : null;
 }
