@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { LodLevel, Scene } from '@/render/scene';
-import { printedBox, watchPrint } from '@/render/print';
+import { watchPrint } from '@/render/print';
 import { SceneSvg } from '@/render/svg';
 import type { DepictionSource, LayerName, MapMarks, SceneHit, SceneSvgProps } from '@/render/svg';
 import { VIEWPORT_SETTLE_MS, type Insets, type Rect, type Viewport } from './contracts';
@@ -194,16 +194,13 @@ export function ViewportScene(props: ViewportSceneProps) {
       measureFrame = window.requestAnimationFrame(measure);
     });
     observer?.observe(svg);
-    // While printing, the drawing keeps the screen's view and is cut to what is drawn in it, so the paper shows it whole and as
-    // large as the page allows (print.css; step 9.10 B). Both rectangles are read in the same layout, so print styles do not skew them.
+    // While printing, the drawing keeps the screen's view box, so the paper shows it whole, scaled to the page (print.css).
     const offPrint = watchPrint(
       () => {
         if (shown === undefined) return;
-        const { left, top } = svg.getBoundingClientRect();
-        const onPage = printedBox({ ...shown, left, top }, world.getBoundingClientRect());
-        svg.setAttribute('viewBox', `${onPage.x} ${onPage.y} ${onPage.width} ${onPage.height}`);
-        svg.setAttribute('width', String(onPage.width));
-        svg.setAttribute('height', String(onPage.height));
+        svg.setAttribute('viewBox', `0 0 ${shown.width} ${shown.height}`);
+        svg.setAttribute('width', String(shown.width));
+        svg.setAttribute('height', String(shown.height));
       },
       () => ['viewBox', 'width', 'height'].forEach((name) => svg.removeAttribute(name)),
     );

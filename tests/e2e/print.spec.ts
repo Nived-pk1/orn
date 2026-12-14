@@ -232,13 +232,13 @@ const boxesInside = (map: Locator): Promise<string[]> =>
   map.evaluate((element) => {
     const svg = element as SVGSVGElement;
     const toUnits = (svg.getScreenCTM() as DOMMatrix).inverse();
-    const area = svg.viewBox.baseVal !== null && svg.hasAttribute('viewBox') ? svg.viewBox.baseVal : { x: 0, y: 0, width: svg.getBoundingClientRect().width, height: svg.getBoundingClientRect().height };
+    const area = svg.viewBox.baseVal !== null && svg.hasAttribute('viewBox') ? svg.viewBox.baseVal : { width: svg.getBoundingClientRect().width, height: svg.getBoundingClientRect().height };
     return [...svg.querySelectorAll('[data-node-id]')]
       .filter((node) => {
         const box = node.getBoundingClientRect();
         const from = new DOMPoint(box.left, box.top).matrixTransform(toUnits);
         const to = new DOMPoint(box.right, box.bottom).matrixTransform(toUnits);
-        return from.x >= area.x - 1 && from.y >= area.y - 1 && to.x <= area.x + area.width + 1 && to.y <= area.y + area.height + 1;
+        return from.x >= -1 && from.y >= -1 && to.x <= area.width + 1 && to.y <= area.height + 1;
       })
       .map((node) => node.getAttribute('data-node-id') ?? '')
       .sort();
@@ -257,19 +257,7 @@ test('the map prints the current view on one landscape page', async ({ page, bro
   expect(onScreen.length).toBeGreaterThan(10);
 
   await page.emulateMedia({ media: 'print' });
-  await expect(map).toHaveAttribute('viewBox', /^\d+ \d+ \d+ \d+$/);
-  // step 9.10 B, item 2: the page holds what is drawn, not the empty band of the map area around it (a 16 px margin, rounded out)
-  const spare = await map.evaluate((svg) => {
-    const [, , width, height] = (svg.getAttribute('viewBox') as string).split(' ').map(Number) as [number, number, number, number];
-    const area = svg.getBoundingClientRect();
-    // the view box is scaled to the page whole and centred in the box it is given
-    const scale = Math.min(area.width / width, area.height / height);
-    const originX = area.left + (area.width - width * scale) / 2;
-    const originY = area.top + (area.height - height * scale) / 2;
-    const drawn = (svg.querySelector('[data-world]') as SVGGElement).getBoundingClientRect();
-    return { left: (drawn.left - originX) / scale, top: (drawn.top - originY) / scale, right: width - (drawn.right - originX) / scale, bottom: height - (drawn.bottom - originY) / scale };
-  });
-  for (const [side, value] of Object.entries(spare)) expect(value, `empty band on the ${side}`).toBeLessThanOrEqual(20);
+  await expect(map).toHaveAttribute('viewBox', /^0 0 \d+ \d+$/);
   await expect(page.getByRole('toolbar', { name: 'Canvas tools' })).toBeHidden();
   for (const one of await page.locator('[data-layout][data-breakpoint] > header, nav[aria-label="Modes"], [data-layout][data-breakpoint] > aside, [data-layout][data-breakpoint] > footer, [role="toolbar"]').all()) await expect(one).toBeHidden();
   const paper = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -351,7 +339,7 @@ test('the printed map with a family chosen: whole words, chips off boxes and arr
   const onScreen = await map.locator('[data-count-of]').count();
 
   await page.emulateMedia({ media: 'print' });
-  await expect(map).toHaveAttribute('viewBox', /^\d+ \d+ \d+ \d+$/);
+  await expect(map).toHaveAttribute('viewBox', /^0 0 \d+ \d+$/);
   await expect.soft(map, 'no focus ring: shadow').toHaveCSS('box-shadow', 'none');
   await expect.soft(map, 'no focus ring: outline').toHaveCSS('outline-style', 'none');
 
