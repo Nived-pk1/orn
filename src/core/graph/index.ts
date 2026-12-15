@@ -53,3 +53,9 @@ export { compactEquationOf, createDescriber, createReagentWords, type ReagentWor
 export type { ExampleFold, ExampleLookup, ReactionCardMissing, FamilyCard, FamilyCardOutcome, FamilyElsewhere, FamilyGroup, FamilyOutcomeGroup, FamilyPartner, FamilyProduct, FamilyReactionType, FamilySection, FamilySectionKind, FamilyStudy, SelectivityWord } from './family';
 export { buildReactionFilterInput, createReactionFilterMemo, filterReactions } from './reaction-filter';
 export type { ReactionFilterMemo, FacetOption, ReactionFacets, ReactionFilter, ReactionFilterEntry, ReactionFilterInput, ReactionFilterResult, ReactionFilterRow, SubstanceUse } from './reaction-filter';
+
+// Features T2, F1, F2, G4 (step 9.10, 15 Dec): what the data says about a typed compound, a student's answer, qualitative tests, confusable cards
+export * from './compound';
+export * from './answer';
+export * from './distinguish';
+export * from './confusable';

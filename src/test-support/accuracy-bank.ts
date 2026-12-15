@@ -66,7 +66,7 @@ function namesOf(record: { names?: { canonical: string; display?: string; iupac?
 }
 
 /** Every record of the kinds whose folded name equals the folded name asked for (species first, then classes). */
-function resolve(state: CanonicalState, name: string, kinds: readonly ('species' | 'class' | 'reagent')[]): Hit[] {
+export function resolve(state: CanonicalState, name: string, kinds: readonly ('species' | 'class' | 'reagent')[]): Hit[] {
   const wanted = fold(name);
   const out: Hit[] = [];
   for (const kind of kinds) {
@@ -78,7 +78,7 @@ function resolve(state: CanonicalState, name: string, kinds: readonly ('species'
 }
 
 /** Ids a route step's reaction must mention for the reagent to count as used: the reagent record, its single species, species of that name, a family of that name. */
-function reagentIds(state: CanonicalState, name: string): Set<string> {
+export function reagentIds(state: CanonicalState, name: string): Set<string> {
   const ids = new Set<string>();
   for (const hit of resolve(state, name, ['reagent', 'species', 'class'])) {
     ids.add(hit.id);

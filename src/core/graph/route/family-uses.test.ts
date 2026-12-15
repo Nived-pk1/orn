@@ -48,7 +48,7 @@ describe('general reactions of the families of a species', () => {
   it('a reaction the data excludes is returned apart, with its reason and what happens instead', () => {
     const uses = familyTakes(build(limited(substitution), elimination), 'spc_tbu');
     expect(uses.rows.map((r) => r.name)).toEqual(['Elimination']);
-    expect(uses.refused).toEqual([{ reactionId: substitution.id, name: 'Cyanide substitution', compound: 'tert-Butyl bromide', reason: 'The data says this reaction does not fit tert-Butyl bromide. Eliminates.', instead: { reactionId: elimination.id, name: 'Elimination' } }]);
+    expect(uses.refused).toEqual([{ reactionId: substitution.id, name: 'Cyanide substitution', compound: 'tert-Butyl bromide', reason: 'The data says this reaction does not fit tert-Butyl bromide. Eliminates.', instead: { reactionId: elimination.id, name: 'Elimination' }, familyId: 'cls_halides' }]);
   });
   it('an example that takes it states the product: the row is checked', () => {
     const example = { ...reaction({ slug: 'ex', name: 'Methyl example', scope: 'specific', participants: [{ ref: sp('mebr'), role: 'reactant' }, { ref: sp('cyanide'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: sp('mecn') }] }] }), instanceOfId: rxnId('sn') };

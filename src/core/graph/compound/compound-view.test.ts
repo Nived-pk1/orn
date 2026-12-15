@@ -1,0 +1,104 @@
+/**
+ * Feature T2: what the data says about a compound, family by family, with route search's own verdicts; the reactivity map for one reagent;
+ * two compounds together. Hand-made records with neutral names; the compound that is not stored goes through `withCompound`.
+ */
+import { describe, expect, it } from 'vitest';
+import type { ClassId, Reaction, ReactionLimit } from '@/core/schema';
+import { chemClass, cl, contextOf, reaction, reagent, rg, sp, species, stateOf } from '@/test-support/graph-state';
+import { compoundView } from './view';
+import { pairView, reactivityMap } from './reactivity';
+import { withCompound } from './transient';
+
+const family = (body: string, name: string, parents: string[] = []) => chemClass(body, name, 'functional_group', { parents });
+const ketones = family('ketone', 'Ketones');
+const esters = family('ester', 'Esters');
+const alcohols = family('alcohol', 'Alcohols');
+const special = family('special', 'Special ones');
+const acids = family('acid', 'Acids');
+const mild = reagent('mild', 'Mild hydride', { species: 'mild-h', families: ['reductant'] });
+const strong = reagent('strong', 'Strong hydride', { species: 'strong-h', families: ['reductant'] });
+const mildH = species('mild-h', 'Mild hydride compound');
+const strongH = species('strong-h', 'Strong hydride compound');
+const base = species('base', 'Some base', { classes: ['special'] });
+const stored = species('stored', 'Stored ketone', { classes: ['ketone'] });
+
+const reduceKetone = reaction({ slug: 'ketone-reduction', name: 'Reduction of ketones', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+const reduceEster = reaction({ slug: 'ester-reduction', name: 'Reduction of esters', scope: 'generic', participants: [{ ref: cl('ester'), role: 'reactant' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+const limit = (reactionRecord: Reaction): Reaction => ({ ...reactionRecord, applicability: { limits: [{ id: 'lim_special', participantId: reactionRecord.participants[0]?.id, when: { classId: 'cls_special' }, effect: 'excluded', note: 'It does not fit special ones.' } as unknown as ReactionLimit] } }) as Reaction;
+const withBase = reaction({ slug: 'special-step', name: 'A step with a base', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: sp('base'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+const special2 = limit(withBase);
+const none = (extra: object) => ({ id: 'nrf_ester-mild', kind: 'no_reaction_fact', reactant: cl('ester'), reagent: rg('mild'), reason: 'The ester is not reduced by it.', provenance: { origin: 'seed', createdAt: '2026-09-26T00:00:00.000Z', updatedAt: '2026-09-26T00:00:00.000Z' }, ...extra });
+const state = stateOf(ketones, esters, alcohols, special, acids, mild, strong, mildH, strongH, base, stored, reduceKetone, reduceEster, special2, none({}) as never);
+const ctx = contextOf(state);
+const asked = (classes: string[]) => withCompound(ctx, { format: 'smiles', value: 'CC' }, classes.map((c) => `cls_${c}`) as ClassId[]);
+
+describe('compoundView', () => {
+  it('lists each family once, each with the cards that take it and a verdict', () => {
+    const view = compoundView(asked(['ketone', 'ester']), 'spc_asked-compound');
+    expect(view.families.map((f) => f.name)).toEqual(['Esters', 'Ketones']);
+    const ketone = view.families.find((f) => f.name === 'Ketones');
+    expect(ketone?.cards.map((c) => c.name).sort()).toEqual(['A step with a base', 'Reduction of ketones']);
+    expect(ketone?.cards.every((c) => c.verdict === 'not_checked')).toBe(true);
+  });
+  it('says a card the data excludes is excluded, with the data\'s own words', () => {
+    const view = compoundView(asked(['ketone', 'special']), 'spc_asked-compound');
+    const card = view.families.find((f) => f.name === 'Ketones')?.cards.find((c) => c.name === 'A step with a base');
+    expect(card).toMatchObject({ verdict: 'excluded' });
+    expect(card?.words.join(' ')).toContain('It does not fit special ones.');
+  });
+  it('a family nothing takes is still listed, with no cards', () => {
+    expect(compoundView(asked(['acid']), 'spc_asked-compound').families).toMatchObject([{ name: 'Acids', cards: [] }]);
+  });
+  it('folds a family under the family above it when that is held too', () => {
+    const sub = family('aryl', 'Aryl ketones', ['ketone']);
+    const deeper = contextOf(stateOf(ketones, sub, reduceKetone, mild, strong));
+    const view = compoundView(withCompound(deeper, { format: 'smiles', value: 'CC' }, ['cls_aryl'] as ClassId[]), 'spc_asked-compound');
+    expect(view.families.map((f) => [f.name, f.parentId])).toEqual([['Ketones', undefined], ['Aryl ketones', 'cls_ketone']]);
+  });
+  it('a stored compound gets the same answer as one typed with the same families', () => {
+    const typed = compoundView(asked(['ketone']), 'spc_asked-compound').families.map((f) => [f.name, f.cards.map((c) => [c.name, c.verdict])]);
+    const kept = compoundView(ctx, 'spc_stored').families.map((f) => [f.name, f.cards.map((c) => [c.name, c.verdict])]);
+    expect(kept).toEqual(typed);
+  });
+});
+
+describe('reactivityMap', () => {
+  const both = asked(['ketone', 'ester']);
+  it('marks each family: reacts with a card that takes the reagent, does not with a fact, unknown otherwise', () => {
+    const map = reactivityMap(both, 'spc_asked-compound', rg('mild'));
+    expect(map.rows.map((r) => [r.name, r.result])).toEqual([['Esters', 'doesnt'], ['Ketones', 'reacts']]);
+    expect(map.rows[0]?.reason).toBe('The ester is not reduced by it.');
+    expect(map.rows[1]?.cardId).toBe('rxn_ketone-reduction');
+  });
+  it('another reagent: both families react', () => {
+    expect(reactivityMap(both, 'spc_asked-compound', rg('strong')).rows.map((r) => r.result)).toEqual(['reacts', 'reacts']);
+  });
+  it('a reagent no card of the family takes is unknown, never "does not react"', () => {
+    const map = reactivityMap(asked(['acid']), 'spc_asked-compound', rg('strong'));
+    expect(map.rows.map((r) => r.result)).toEqual(['unknown']);
+  });
+  it('says several groups react when two or more do, and nothing about order', () => {
+    const map = reactivityMap(both, 'spc_asked-compound', rg('strong'));
+    expect(map.note).toBe('Several groups react; which goes first is not decided here.');
+    expect(reactivityMap(both, 'spc_asked-compound', rg('mild')).note).toBeUndefined();
+  });
+  it('a reagent given as its compound counts the same as the reagent record', () => {
+    expect(reactivityMap(both, 'spc_asked-compound', sp('mild-h')).rows.map((r) => r.result)).toEqual(['doesnt', 'reacts']);
+  });
+  it('a card the data excludes for this compound is a "does not", with the reason', () => {
+    const map = reactivityMap(asked(['ketone', 'special']), 'spc_asked-compound', sp('base'));
+    expect(map.rows.find((r) => r.name === 'Ketones')).toMatchObject({ result: 'doesnt' });
+  });
+});
+
+describe('pairView', () => {
+  it('lists the cards that take both: one carried, the other beside it', () => {
+    const view = pairView(asked(['ketone']), 'spc_asked-compound', 'spc_mild-h');
+    expect(view.aWith.map((c) => c.name)).toEqual(['Reduction of ketones']);
+    expect(view.bWith).toEqual([]);
+  });
+  it('and the reactivity map of the second on the first', () => {
+    const view = pairView(asked(['ketone', 'ester']), 'spc_asked-compound', 'spc_mild-h');
+    expect(view.map.rows.map((r) => r.result)).toEqual(['doesnt', 'reacts']);
+  });
+});

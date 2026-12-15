@@ -26,6 +26,8 @@ export interface FamilyRow {
   readonly lines: readonly string[];
   /** Nothing states which product forms: Study folds these. */
   readonly unchecked: boolean;
+  /** The family of the compound the card is written for (set by `familyTakes`). */
+  readonly familyId?: string;
 }
 
 export interface RefusedFamilyRow {
@@ -36,6 +38,8 @@ export interface RefusedFamilyRow {
   readonly reason: string;
   /** What happens instead, when the data names it. */
   readonly instead?: { readonly reactionId: string; readonly name: string };
+  /** The family of the compound the card is written for (set by `familyTakes`). */
+  readonly familyId?: string;
 }
 
 export interface FamilyUses {
@@ -141,15 +145,20 @@ export function familyTakes(ctx: Data, speciesId: string): FamilyUses {
   const reactions = generalOf(ctx, ids, speciesId).filter((reaction) => reactantOf(reaction) !== undefined);
   const { judge, refused, verdicts } = judging(ctx);
   const compound = { kind: 'species', id: speciesId } as RecordRef;
+  const inFamily = (done: Judged, familyId: string): Judged => ('row' in done ? { row: { ...done.row, familyId } } : { refused: { ...done.refused, familyId } });
   return listed(reactions, (reaction) => {
     const participant = reactantOf(reaction) as Participant;
+    return inFamily(takenBy(reaction, participant), participant.ref.id);
+  });
+
+  function takenBy(reaction: Reaction, participant: Participant): Judged {
     if (reactantVerdict(verdicts, reaction, participant.id, speciesId).verdict === 'excluded') return refused(reaction, participant, compound, 'excluded');
     const mainOf = (from: readonly Reaction[]): RecordRef[] => from.flatMap((r) => r.outcomes.flatMap((o) => o.products.filter((p) => p.role === 'main').map((p) => ({ kind: p.ref.kind, id: p.ref.id }) as RecordRef)));
     const stated = mainOf(takersOf(verdicts, reaction, participant.id, speciesId)).filter((ref) => ref.kind === 'species');
     const written = mainOf([reaction]);
     const species = written.filter((ref) => ref.kind === 'species');
     return judge(reaction, participant, compound, stated.length > 0 ? stated : species.length > 0 ? species : written.slice(0, 1));
-  });
+  }
 }
 
 /**

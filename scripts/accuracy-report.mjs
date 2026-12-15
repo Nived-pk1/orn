@@ -28,6 +28,7 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
   const state = stateOfRecords(records);
   const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
   const { caseFileKind } = await import('../src/test-support/case-files.ts');
+  const other = [];
   const lines = [];
   const cases = [];
   const known = { maxCount: 0, cases: [] };
@@ -38,6 +39,7 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
       const raw = read(dir, name);
       const kind = caseFileKind(raw);
       if (kind === 'route') cases.push(...CaseFileSchema.parse(raw));
+      else if (kind === 'distinguish') other.push({ kind, name, cases: raw });
       else lines.push(`not run by the route bank: ${name} (${kind}, ${raw.length} cases)`);
     }
     if (existsSync(join(dir, 'known-failing.json'))) {
@@ -55,6 +57,9 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
   lines.push(`quarantined on parse: ${parsed.result.quarantined.length}; records ${records.length}`, ...reportLines(report, known));
   if (facts.unavailable || facts.problems.length > 0) lines.push(`structure checks: ${facts.unavailable ? 'did not run' : 'ran'}; patterns that could not be read: ${facts.problems.length}`);
   if (report.nowPassing.length > 0) lines.push(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);
+  const { runKindFiles } = await import('../src/test-support/case-kinds.ts');
+  const kinds = await runKindFiles(state, other, facts.data);
+  lines.push(...kinds.lines);
   // the results are in the order of the cases
   const blockers = report.results.flatMap((result, index) => {
     if (result.offering === 'NOT_RUNNABLE') return [`${result.id} cannot run (${result.detail})`];

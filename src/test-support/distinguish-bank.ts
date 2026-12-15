@@ -1,0 +1,45 @@
+/**
+ * Case kind `must_distinguish` (feature F2): the content chat says "test T separates A and B" (A positive and B negative, or the other way).
+ * Run with the app's own `distinguish`: PASS when a test that uses the named reagent gives the expected side for each compound, FAIL with what
+ * the data says otherwise (a side that is not known fails: the data must state it), NOT RUNNABLE when a name does not resolve. Pure.
+ */
+import { z } from 'zod';
+import { distinguish } from '@/core/graph/distinguish';
+import type { ProjectionContext } from '@/core/graph';
+import type { CanonicalState, RecordRef } from '@/core/schema';
+import { reagentIds, resolve } from './accuracy-bank';
+
+const Side = z.enum(['positive', 'negative']);
+export const DistinguishCaseSchema = z.strictObject({
+  id: z.string().min(1),
+  kind: z.literal('must_distinguish'),
+  a: z.string().min(1),
+  b: z.string().min(1),
+  /** The name of the test's reagent. */
+  test: z.string().min(1),
+  expect: z.strictObject({ a: Side, b: Side }),
+  note: z.string().optional(),
+  source: z.strictObject({ book: z.string().min(1), page: z.string().min(1) }),
+});
+export type DistinguishCase = z.infer<typeof DistinguishCaseSchema>;
+export const DistinguishFileSchema = z.array(DistinguishCaseSchema);
+
+export interface DistinguishResult {
+  readonly id: string;
+  readonly verdict: 'PASS' | 'FAIL' | 'NOT_RUNNABLE';
+  readonly detail: string;
+}
+
+export function runDistinguishCase(state: CanonicalState, ctx: ProjectionContext, c: DistinguishCase): DistinguishResult {
+  const a = resolve(state, c.a, ['species'])[0];
+  const b = resolve(state, c.b, ['species'])[0];
+  const ids = reagentIds(state, c.test);
+  const missing = [a === undefined ? `"${c.a}"` : '', b === undefined ? `"${c.b}"` : '', ids.size === 0 ? `"${c.test}"` : ''].filter((x) => x !== '');
+  if (a === undefined || b === undefined || missing.length > 0) return { id: c.id, verdict: 'NOT_RUNNABLE', detail: `not in the dataset: ${missing.join(', ')}` };
+  const { rows } = distinguish(ctx, [a, b] as RecordRef[]);
+  const using = rows.filter((row) => row.reagentRefs.some((ref) => ids.has(ref.id)));
+  if (using.length === 0) return { id: c.id, verdict: 'FAIL', detail: `no test of the data uses "${c.test}" for these two compounds` };
+  const said = (row: (typeof rows)[number]): string => row.cells.map((cell, i) => `${i === 0 ? c.a : c.b}: ${cell.kind}`).join(', ');
+  const fits = using.some((row) => row.cells[0]?.kind === c.expect.a && row.cells[1]?.kind === c.expect.b);
+  return fits ? { id: c.id, verdict: 'PASS', detail: '' } : { id: c.id, verdict: 'FAIL', detail: using.map((row) => `${row.name}: ${said(row)}`).join('; ') };
+}
