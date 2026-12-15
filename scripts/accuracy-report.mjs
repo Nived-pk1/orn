@@ -27,13 +27,19 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
   const records = Object.values(parsed.result.records).flat();
   const state = stateOfRecords(records);
   const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+  const { caseFileKind } = await import('../src/test-support/case-files.ts');
   const lines = [];
   const cases = [];
   const known = { maxCount: 0, cases: [] };
   for (const dir of folders) {
     const names = readdirSync(dir).filter((name) => /^cases-.*\.json$/.test(name)).sort();
     lines.push(`case files: ${names.length} in ${dir}`);
-    for (const name of names) cases.push(...CaseFileSchema.parse(read(dir, name)));
+    for (const name of names) {
+      const raw = read(dir, name);
+      const kind = caseFileKind(raw);
+      if (kind === 'route') cases.push(...CaseFileSchema.parse(raw));
+      else lines.push(`not run by the route bank: ${name} (${kind}, ${raw.length} cases)`);
+    }
     if (existsSync(join(dir, 'known-failing.json'))) {
       const list = KnownFailingSchema.parse(read(dir, 'known-failing.json'));
       known.maxCount += list.maxCount;

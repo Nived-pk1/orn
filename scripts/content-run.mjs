@@ -43,9 +43,16 @@ export async function checkFolder(files, exportBytes) {
   }
 
   const facts = plan.after === undefined ? undefined : await bankFacts(plan.after);
+  const { caseFileKind } = await import('../src/test-support/case-files.ts');
   const banks = [];
   for (const file of files.filter((f) => /^cases-.*\.json$/.test(f.name))) {
-    const cases = CaseFileSchema.safeParse(JSON.parse(file.text));
+    const raw = JSON.parse(file.text);
+    const kind = caseFileKind(raw);
+    if (kind !== 'route') {
+      banks.push({ file: file.name, problems: [], other: `${kind}, ${raw.length} cases` });
+      continue;
+    }
+    const cases = CaseFileSchema.safeParse(raw);
     if (!cases.success) {
       banks.push({ file: file.name, problems: cases.error.issues.slice(0, 20).map((i) => `${i.path.join('.')}: ${i.message}`) });
       continue;

@@ -79,6 +79,7 @@ function missingFamilies(problems) {
 
 function bankSection(bank) {
   const out = [`### ${bank.file}`];
+  if (bank.other !== undefined) return [...out, `- not run by the route bank: ${bank.other}`];
   if (bank.problems.length > 0) return [...out, ...bank.problems.map((p) => `- shape: ${p}`)];
   const count = (r) => `PASS ${r.verdicts.PASS}, FAIL ${r.verdicts.FAIL}, NOT RUNNABLE ${r.verdicts.NOT_RUNNABLE}`;
   const c = bank.before.counts;
@@ -113,6 +114,7 @@ export function reportText(done, { exportFile }) {
     `limits with a condition (warn only, never hide a route): ${together.conditions.length}`,
     `limits written as SMARTS (answered by the structure checks of design step 3): ${smartsLimits(done.files).length}; patterns that could not be read: ${done.facts?.problems.length ?? 0}`,
     ...done.banks.map((b) => {
+      if (b.other !== undefined) return `${b.file}: not run by the route bank (${b.other})`;
       if (b.before === undefined) return `${b.file}: wrong shape`;
       const triple = (r) => (r === undefined ? '-' : `${r.verdicts.PASS}/${r.verdicts.FAIL}/${r.verdicts.NOT_RUNNABLE}`);
       return `${b.file} (pass/fail/not runnable): export alone ${triple(b.before)}; with the content ${triple(b.after)}; with the content and structure checks ${triple(b.checked)}`;
