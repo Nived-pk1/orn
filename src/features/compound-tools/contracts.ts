@@ -43,7 +43,7 @@ export interface ToolsPorts {
   facts?(): Promise<FactsReply>;
   /** Facts about structures that are not in the data. Absent: a typed structure is not checked. */
   askFacts?(needs: FactNeeds): Promise<FactsReply>;
-  /** Route search in the compute worker, with the data's chemistry facts; absent: no "Show a correct route". */
+  /** Route search in the compute worker, with the data's chemistry facts; absent: no "Look for a route". */
   findRoutes?(query: RouteQuery, signal?: AbortSignal): Promise<RoutesAnswer>;
   /** The structure drawn as an image address, or undefined when it cannot be drawn. */
   draw?(structure: StructureRep): Promise<string | undefined>;

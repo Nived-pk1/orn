@@ -5,14 +5,14 @@
  * react" fact, route search's sentences. Nothing here knows a compound or reaction by name. Pure and deterministic.
  */
 import { holdsClass } from '../../applicability';
-import type { ClassId, Reaction, RecordRef } from '../../schema';
+import type { ClassId, ConditionVariantId, Reaction, RecordRef } from '../../schema';
 import { richTextPlain } from '../../text';
 import { reagentOf, reasonItDoesNotReact, type Reagent } from '../compound/reactivity';
-import { stepNeeds } from '../compound/step-needs';
+import { stepNeeds, type StepNeeds, type VariantFit } from '../compound/step-needs';
 import { compoundView, type CardVerdict } from '../compound/view';
 import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
-import { judgeRoute, verdictContextOf, type Judged } from '../route/applicability';
+import { judgeRoute, PRODUCT_NOT_CHECKED_WARNING, verdictContextOf, type Judged } from '../route/applicability';
 import { backwardMovesInto, CLASS_LEVEL_MATCH_WARNING, type CarriedMove } from '../route/moves';
 import { draftStep, type RouteStepDraft } from '../route/rank';
 import { alsoReactsWords, conditionalLimitWords, elementWords, refusalWords, stepWarningWords } from '../route/words';
@@ -23,21 +23,24 @@ export interface AnswerStep {
   readonly to: RecordRef;
 }
 
-export type StepKind = 'works' | 'family_only' | 'does_not_work' | 'something_else';
-export type StepWhy = 'excluded' | 'statedOther' | 'carbon' | 'element' | 'attacked' | 'fact' | 'no_card' | 'not_a_compound';
+export type StepKind = 'works' | 'family_only' | 'does_not_work' | 'something_else' | 'not_in_data';
+export type StepWhy = 'excluded' | 'statedOther' | 'carbon' | 'element' | 'attacked' | 'fact' | 'no_card' | 'needs_more' | 'unused' | 'not_a_compound';
+
+/** What is said when ORN has no card for a step: the gap is the data's, never a statement about chemistry. */
+export const NOT_IN_DATA_WORDS = 'ORN has no card for this step. That does not mean it is impossible.';
 
 export interface InsteadCard {
   readonly reactionId: string;
   readonly name: string;
   readonly verdict: CardVerdict;
-  /** The main products of the card's first outcome, by name. */
+  /** The main products of the card under the ways these reagents run it, by name. */
   readonly products: readonly string[];
 }
 
 export interface StepVerdict {
   readonly index: number;
   readonly kind: StepKind;
-  /** The card that makes it (works, works for the family). */
+  /** The card that makes it (works, works for the family), or the nearest card that needs more (not in the data). */
   readonly reactionId?: string;
   readonly name?: string;
   readonly why?: StepWhy;
@@ -49,6 +52,9 @@ export interface StepVerdict {
 
 const PRIORITY: readonly StepWhy[] = ['excluded', 'statedOther', 'attacked', 'element', 'carbon'];
 
+/** The warnings that make a step "for the family": every other warning (minor, by-product, coproduct, also reacts) is a sentence of its own. */
+const FAMILY_ONLY_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING];
+
 /** Carbon counts known on both sides, in words, for the carbon refusal. */
 function carbonWords(ctx: ProjectionContext, from: RecordRef, to: RecordRef, fromName: string, toName: string): string {
   const a = ctx.chemFacts?.carbonOf?.(from.id);
@@ -57,22 +63,34 @@ function carbonWords(ctx: ProjectionContext, from: RecordRef, to: RecordRef, fro
   return `${refusalWords('carbon', fromName)}${counts}`;
 }
 
+/** A card the listed things do not run exactly, and why: what it also needs, what it does not use. */
+interface Shortfall {
+  readonly reaction: Reaction;
+  readonly missing: readonly string[];
+  readonly unused: readonly string[];
+}
+
 export function judgeAnswer(ctx: ProjectionContext, steps: readonly AnswerStep[]): StepVerdict[] {
   const describer = createDescriber(ctx.state);
   const nameOf = (ref: RecordRef): string => describer.describe(ref)?.name ?? ref.id;
   const plain = (text: Parameters<typeof richTextPlain>[0]): string => richTextPlain(text, (ref) => describer.describe(ref)?.name);
   const verdicts = verdictContextOf(ctx);
+  const mainProductsOf = (reaction: Reaction, ways: ReadonlySet<string> | undefined): string[] => [
+    ...new Set(reaction.outcomes.filter((o) => ways === undefined || o.conditionVariantIds.length === 0 || o.conditionVariantIds.some((id) => ways.has(id))).flatMap((o) => o.products.filter((p) => p.role === 'main').map((p) => nameOf(p.ref)))),
+  ];
 
+  /** What these reagents do to the compound: the cards that are not excluded and that the listed things run exactly. */
   const insteadOf = (from: RecordRef, supply: readonly Reagent[]): InsteadCard[] => {
     if (supply.length === 0 || from.kind !== 'species') return [];
     const view = compoundView(ctx, from.id);
     const cards = [...view.families.flatMap((f) => f.cards.map((card) => ({ card, carried: f.familyId }))), ...view.own.map((card) => ({ card, carried: from.id }))];
     return cards.flatMap(({ card, carried }) => {
       const reaction = ctx.state.records.reaction[card.reactionId as never] as Reaction | undefined;
-      if (reaction === undefined) return [];
-      if (stepNeeds(ctx, reaction, carried, supply).exact.length === 0) return [];
-      const first = reaction.outcomes[0];
-      return [{ reactionId: card.reactionId, name: card.name, verdict: card.verdict, products: (first?.products ?? []).filter((p) => p.role === 'main').map((p) => nameOf(p.ref)) }];
+      if (reaction === undefined || card.verdict === 'excluded') return [];
+      const exact = stepNeeds(ctx, reaction, carried, supply).exact;
+      if (exact.length === 0) return [];
+      const ways = new Set(exact.flatMap((fit) => (fit.variantId === undefined ? [] : [fit.variantId])));
+      return [{ reactionId: card.reactionId, name: card.name, verdict: card.verdict, products: mainProductsOf(reaction, ways.size === 0 ? undefined : ways) }];
     });
   };
 
@@ -81,27 +99,56 @@ export function judgeAnswer(ctx: ProjectionContext, steps: readonly AnswerStep[]
     const fromName = nameOf(from);
     const toName = nameOf(to);
     const supply = step.reagents.map((ref) => reagentOf(ctx, ref));
-    const bad = (why: StepWhy, words: readonly string[], kind: StepKind = 'does_not_work'): StepVerdict => ({ index, kind, why, words, instead: insteadOf(from, supply) });
+    const bad = (why: StepWhy, words: readonly string[], kind: StepKind = 'does_not_work', card?: Reaction): StepVerdict => ({ index, kind, why, words, ...(card === undefined ? {} : { reactionId: card.id, name: card.name }), instead: insteadOf(from, supply) });
     if (from.kind !== 'species') return { index, kind: 'does_not_work', why: 'not_a_compound', words: ['Choose a compound to start from.'], instead: [] };
 
     const listed: RecordRef[] = [from, ...step.reagents];
-    const candidates: CarriedMove[] = backwardMovesInto(ctx, to, new Set()).filter((move) => {
-      if (move.broader) return false;
+    const shortfalls: Shortfall[] = [];
+    const candidates: { readonly move: CarriedMove; readonly ways: readonly VariantFit[]; readonly all: StepNeeds }[] = [];
+    for (const move of backwardMovesInto(ctx, to, new Set())) {
+      if (move.broader) continue;
       const { reaction } = move;
       const takesIt = move.carriedIn.id === from.id || (move.carriedIn.kind === 'class' && holdsClass(verdicts, move.carriedIn.id, from.id) === true);
-      return takesIt && stepNeeds(ctx, reaction, move.carriedIn.id, supply).exact.length > 0;
-    });
+      if (!takesIt) continue;
+      const all = stepNeeds(ctx, reaction, move.carriedIn.id, supply);
+      // the product forms under THESE variants; the listed things must run one of them exactly
+      const mine = all.fits.filter((fit) => move.conditionVariantIds.length === 0 || (fit.variantId !== undefined && move.conditionVariantIds.includes(fit.variantId as never)));
+      const ways = mine.filter((fit) => fit.missing.length === 0 && fit.unused.length === 0);
+      if (ways.length > 0) {
+        candidates.push({ move, ways, all });
+        continue;
+      }
+      const nearest = [...mine].sort((x, y) => x.missing.length + x.unused.length - (y.missing.length + y.unused.length))[0];
+      if (nearest !== undefined) shortfalls.push({ reaction, missing: nearest.missing.map((p) => nameOf(p.ref)), unused: nearest.unused.map((at) => nameOf(step.reagents[at] as RecordRef)) });
+    }
 
     const refusals: { readonly why: StepWhy; readonly words: string }[] = [];
-    let best: { readonly step: RouteStepDraft; readonly move: CarriedMove } | undefined;
-    for (const move of candidates) {
+    let best: { readonly step: RouteStepDraft; readonly move: CarriedMove; readonly words: readonly string[] } | undefined;
+    for (const { move, ways, all } of candidates) {
+      const waysIds = ways.flatMap((fit) => (fit.variantId === undefined ? [] : [fit.variantId as ConditionVariantId]));
+      const allVariants = move.reaction.conditionVariants.length;
       const draft = draftStep(move);
+      // the step judged is the step under the variants the listed things run: its other conditions are not assumed
+      const held: RouteStepDraft = waysIds.length > 0 && waysIds.length < allVariants ? { ...draft, conditionVariantIds: waysIds } : draft;
       const classLevel = move.carriedIn.kind === 'class' && move.carriedIn.id !== from.id;
-      const marked: RouteStepDraft = classLevel && !draft.warnings.includes(CLASS_LEVEL_MATCH_WARNING) ? { ...draft, warnings: [...draft.warnings, CLASS_LEVEL_MATCH_WARNING], matchedThrough: move.carriedIn } : draft;
+      const marked: RouteStepDraft = classLevel && !held.warnings.includes(CLASS_LEVEL_MATCH_WARNING) ? { ...held, warnings: [...held.warnings, CLASS_LEVEL_MATCH_WARNING], matchedThrough: move.carriedIn } : held;
       const judged: Judged = judgeRoute(ctx, [marked], from, listed);
       if (judged.ok) {
         const shown = judged.steps[0] ?? marked;
-        if (best === undefined || (shown.warnings.length === 0 && best.step.warnings.length > 0)) best = { step: shown, move };
+        // the same reagents also run the card under other conditions that give something else: said, never hidden
+        const mine = new Set(waysIds);
+        const others = all.exact.filter((fit) => fit.variantId !== undefined && !mine.has(fit.variantId as ConditionVariantId));
+        const underWords =
+          waysIds.length === 0 || others.length === 0
+            ? []
+            : [
+                `Works under: ${ways.map((fit) => fit.label ?? '').join(' and ')}.`,
+                ...others.map((fit) => {
+                  const gives = mainProductsOf(move.reaction, new Set([fit.variantId as string]));
+                  return `Under ${fit.label ?? 'the other conditions'} it gives ${gives.length === 0 ? 'something else' : gives.join(' and ')}.`;
+                }),
+              ];
+        if (best === undefined || (shown.warnings.length === 0 && best.step.warnings.length > 0)) best = { step: shown, move, words: underWords };
         continue;
       }
       const compound = judged.compound ?? from;
@@ -122,15 +169,19 @@ export function judgeAnswer(ctx: ProjectionContext, steps: readonly AnswerStep[]
         ...(shown.alsoReacts === undefined ? {} : { alsoReacts: { agent: nameOf(shown.alsoReacts.agent), group: nameOf({ kind: 'class', id: shown.alsoReacts.group }) } }),
       };
       const limit = shown.conditionalLimit;
-      const words = [...shown.warnings.map((w) => stepWarningWords(w, about)), ...(limit?.condition === undefined ? [] : [conditionalLimitWords(limit.effect, { compound: fromName, condition: plain(limit.condition), note: plain(limit.note) })])];
-      return { index, kind: words.length === 0 ? 'works' : 'family_only', reactionId: move.reaction.id, name: move.reaction.name, words, instead: [] };
+      const words = [...shown.warnings.map((w) => stepWarningWords(w, about)), ...(limit?.condition === undefined ? [] : [conditionalLimitWords(limit.effect, { compound: fromName, condition: plain(limit.condition), note: plain(limit.note) })]), ...best.words];
+      const forFamily = shown.warnings.some((w) => FAMILY_ONLY_WARNINGS.includes(w));
+      return { index, kind: forFamily ? 'family_only' : 'works', reactionId: move.reaction.id, name: move.reaction.name, words, instead: [] };
     }
-    // a fact is about ONE reagent: it explains a step only when that is the only reagent listed
+    // the data's refusals first; a "does not react" fact explains a step only when no card runs with these reagents
     const only = step.reagents.length === 1 ? step.reagents[0] : undefined;
-    const reason = only === undefined ? undefined : reasonItDoesNotReact(ctx, from.id, only);
+    const reason = only === undefined || insteadOf(from, supply).length > 0 ? undefined : reasonItDoesNotReact(ctx, from.id, only);
     if (reason !== undefined) return bad('fact', [reason]);
     const refusal = PRIORITY.map((why) => refusals.find((r) => r.why === why)).find((r) => r !== undefined);
     if (refusal !== undefined) return bad(refusal.why, [refusal.words], refusal.why === 'statedOther' ? 'something_else' : 'does_not_work');
-    return bad('no_card', [`ORN has no reaction with these reagents that makes ${toName} from ${fromName}.`]);
+    const nearest = [...shortfalls].sort((x, y) => x.missing.length + x.unused.length - (y.missing.length + y.unused.length))[0];
+    if (nearest === undefined) return bad('no_card', [NOT_IN_DATA_WORDS], 'not_in_data');
+    const lines = [NOT_IN_DATA_WORDS, ...(nearest.missing.length === 0 ? [] : [`The card also needs ${nearest.missing.join(' and ')}.`]), ...(nearest.unused.length === 0 ? [] : [`This card does not use ${nearest.unused.join(' and ')}.`])];
+    return bad(nearest.missing.length > 0 ? 'needs_more' : 'unused', lines, 'not_in_data', nearest.reaction);
   });
 }

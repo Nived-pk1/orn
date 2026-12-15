@@ -4,7 +4,7 @@
  * reagents do something else (what they do). Words are the data's; a step the data cannot judge says so and never passes by default.
  */
 import { useMemo, useState } from 'react';
-import { DEFAULT_ROUTE_LIMITS, DEFAULT_ROUTE_MAX_ROUTES, judgeAnswer, type AnswerStep, type RouteSearchResult, type StepKind } from '@/core/graph';
+import { DEFAULT_ROUTE_LIMITS, DEFAULT_ROUTE_MAX_ROUTES, judgeAnswer, routeStepWords, type AnswerStep, type ProjectionContext, type RouteSearchResult, type StepKind } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import { CompoundInput } from './compound-input';
 import type { ToolsPorts } from './contracts';
@@ -17,13 +17,16 @@ const KIND_WORDS: Readonly<Record<StepKind, string>> = {
   family_only: "The data shows this step for the family, not for this compound; it is not checked further.",
   does_not_work: 'This step does not work.',
   something_else: 'These reagents do something else here.',
+  not_in_data: 'Not in ORN\'s data.',
 };
 
-function RouteLines(props: { readonly result: RouteSearchResult; readonly describe: (ref: RecordRef) => string; readonly onSelect: (id: string) => void }) {
+function RouteLines(props: { readonly result: RouteSearchResult; readonly ctx: ProjectionContext; readonly describe: (ref: RecordRef) => string; readonly onSelect: (id: string) => void }) {
   const route = props.result.routes[0];
   if (route === undefined) return <p className={styles.notice}>The data has no route from this compound to that one within five steps.</p>;
+  const said = route.steps.map((step) => routeStepWords(props.ctx, step));
+  const clean = said.every((words) => words.length === 0);
   return (
-    <ol className={styles.list} aria-label="A correct route">
+    <ol className={styles.list} aria-label={clean ? 'A correct route' : 'A possible route, not fully checked'}>
       {route.steps.map((step, k) => (
         <li key={k} className={styles.card}>
           <span>
@@ -32,9 +35,9 @@ function RouteLines(props: { readonly result: RouteSearchResult; readonly descri
           <button type="button" className={styles.cardName} onClick={() => props.onSelect(step.reactionId)}>
             Open the card
           </button>
-          {step.warnings.map((warning) => (
-            <span key={warning} className={styles.words}>
-              {warning}
+          {(said[k] ?? []).map((words) => (
+            <span key={words} className={styles.words}>
+              {words}
             </span>
           ))}
         </li>
@@ -52,13 +55,22 @@ export function CheckAnswer(props: { readonly ports: ToolsPorts }) {
   const [texts, setTexts] = useState<readonly string[]>(['', '']);
   const [rows, setRows] = useState<readonly Row[]>([{ reagents: [] }]);
   const world = useWorld(ports, texts);
-  const [routes, setRoutes] = useState<Readonly<Record<number, { readonly state: 'running' } | { readonly state: 'failed'; readonly message: string } | { readonly state: 'done'; readonly result: RouteSearchResult }>>>({});
+  // a route answers ONE question (this start, this target): it is kept with that question and shown only while the step still asks it
+  type Held = { readonly key: string } & ({ readonly state: 'running' } | { readonly state: 'failed'; readonly message: string } | { readonly state: 'done'; readonly result: RouteSearchResult });
+  const [routes, setRoutes] = useState<Readonly<Record<number, Held>>>({});
+  const askedOf = (i: number): string | undefined => {
+    const from = world.slots[2 * i];
+    const to = world.slots[2 * i + 1];
+    return from?.state === 'ready' && to?.state === 'ready' && !from.typed && !to.typed ? `${from.ref.id}|${to.ref.id}` : undefined;
+  };
+  const routeOf = (i: number): Held | undefined => (routes[i]?.key === askedOf(i) ? routes[i] : undefined);
   const showRoute = (i: number): void => {
     const from = world.slots[2 * i];
     const to = world.slots[2 * i + 1];
-    if (ports.findRoutes === undefined || from?.state !== 'ready' || to?.state !== 'ready') return;
-    setRoutes((held) => ({ ...held, [i]: { state: 'running' } }));
-    void ports.findRoutes({ target: to.ref as never, startFrom: [from.ref as never], maxSteps: 5, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES, assumption: 'side_inputs_available', limits: DEFAULT_ROUTE_LIMITS }).then((answer) => setRoutes((held) => ({ ...held, [i]: answer.ok ? { state: 'done', result: answer.result } : { state: 'failed', message: answer.message } })));
+    const key = askedOf(i);
+    if (ports.findRoutes === undefined || from?.state !== 'ready' || to?.state !== 'ready' || key === undefined) return;
+    setRoutes((held) => ({ ...held, [i]: { key, state: 'running' } }));
+    void ports.findRoutes({ target: to.ref as never, startFrom: [from.ref as never], maxSteps: 5, maxRoutes: DEFAULT_ROUTE_MAX_ROUTES, assumption: 'side_inputs_available', limits: DEFAULT_ROUTE_LIMITS }).then((answer) => setRoutes((held) => ({ ...held, [i]: answer.ok ? { key, state: 'done', result: answer.result } : { key, state: 'failed', message: answer.message } })));
   };
   const judged = useMemo(() => {
     const steps: AnswerStep[] = [];
@@ -141,15 +153,15 @@ export function CheckAnswer(props: { readonly ports: ToolsPorts }) {
                     </ul>
                   </>
                 )}
-                {verdict.kind === 'works' || ports.findRoutes === undefined || (world.slots[2 * i] as { state: string; typed?: boolean }).state !== 'ready' || (world.slots[2 * i] as { typed?: boolean }).typed === true ? null : (
+                {verdict.kind === 'works' || ports.findRoutes === undefined || askedOf(i) === undefined ? null : (
                   <p className={styles.row}>
-                    <button type="button" onClick={() => showRoute(i)} disabled={routes[i]?.state === 'running'}>
-                      Show a correct route
+                    <button type="button" onClick={() => showRoute(i)} disabled={routeOf(i)?.state === 'running'}>
+                      Look for a route
                     </button>
                   </p>
                 )}
-                {routes[i]?.state === 'failed' ? <p className={styles.notice}>The route search did not answer: {(routes[i] as { message: string }).message}</p> : null}
-                {routes[i]?.state === 'done' ? <RouteLines result={(routes[i] as { result: RouteSearchResult }).result} describe={world.describe} onSelect={ports.select} /> : null}
+                {routeOf(i)?.state === 'failed' ? <p className={styles.notice}>The route search did not answer: {(routeOf(i) as { message: string }).message}</p> : null}
+                {routeOf(i)?.state === 'done' ? <RouteLines result={(routeOf(i) as { result: RouteSearchResult }).result} ctx={world.ctx} describe={world.describe} onSelect={ports.select} /> : null}
               </div>
             )}
           </section>

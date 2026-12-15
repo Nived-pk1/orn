@@ -5,7 +5,7 @@
  */
 import { holdsClass } from '../../applicability';
 import type { ClassId, NoReactionFact, ParticipantRole, Reaction, RecordRef } from '../../schema';
-import { richTextPlain } from '../../text';
+import { factWordsOf } from './fact-words';
 import { fold } from '../../text/normalizer';
 import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
@@ -52,8 +52,7 @@ function factAbout(ctx: ProjectionContext, compoundId: string, familyId: string,
 
 /** Why the data says this compound does not react with the reagent (a "does not react" fact on it or a family it is in), in the data's words. */
 export function reasonItDoesNotReact(ctx: ProjectionContext, compoundId: string, reagentRef: RecordRef): string | undefined {
-  const describer = createDescriber(ctx.state);
-  const plain = (fact: NoReactionFact): string => richTextPlain(fact.reason, (ref) => describer.describe(ref)?.name);
+  const plain = factWordsOf(ctx);
   const reagent = reagentOf(ctx, reagentRef);
   for (const family of [compoundId, ...familiesHeld(ctx, compoundId)]) {
     const found = factAbout(ctx, compoundId, family, reagent, plain);
@@ -63,8 +62,7 @@ export function reasonItDoesNotReact(ctx: ProjectionContext, compoundId: string,
 }
 
 export function reactivityMap(ctx: ProjectionContext, compoundId: string, reagentRef: RecordRef): ReactivityMap {
-  const describer = createDescriber(ctx.state);
-  const plain = (fact: NoReactionFact): string => richTextPlain(fact.reason, (ref) => describer.describe(ref)?.name);
+  const plain = factWordsOf(ctx);
   const reagent = reagentOf(ctx, reagentRef);
   const rows = compoundView(ctx, compoundId).families.map((family): MapRow => {
     const taking = family.cards.filter((card) => {

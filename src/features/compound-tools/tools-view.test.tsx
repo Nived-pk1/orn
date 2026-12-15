@@ -123,7 +123,7 @@ describe('the Check and compare page', () => {
     await read('Step 1: starts with', 'Ethene');
     await read('Step 1: makes', 'Ethanol');
     await waitFor(() => expect(screen.getByRole('status', { name: 'Step 1: result' })).toBeTruthy());
-    expect(screen.getByRole('status', { name: 'Step 1: result' }).textContent).toMatch(/This step works\.|does not work|something else|for the family/);
+    expect(screen.getByRole('status', { name: 'Step 1: result' }).textContent).toMatch(/This step works\.|does not work|something else|for the family|Not in ORN's data/);
   });
 
   it('Conversion grid: a family to turn, what it goes to, and the cards of a chosen cell', async () => {
@@ -162,20 +162,42 @@ describe('the Check and compare page', () => {
   });
 
   it('Check my answer: a step that is not right offers a correct route, and the route opens its card', async () => {
-    const step = { reactionId: 'rxn_any', outcomeId: 'out_x', conditionVariantIds: [], carriedIn: { kind: 'species', id: 'spc_ethanol' }, carriedOut: { kind: 'species', id: 'spc_ethanal' }, sideInputs: [], warnings: ['class-level match (inferred)'] };
+    const step = { reactionId: 'rxn_any', outcomeId: 'out_x', conditionVariantIds: [], carriedIn: { kind: 'species', id: 'spc_ethanol' }, carriedOut: { kind: 'species', id: 'spc_ethanal' }, sideInputs: [], warnings: ['class-level match, verify substrate scope'] };
     const findRoutes = vi.fn(async () => ({ ok: true as const, result: { routes: [{ key: 'k', score: 1, steps: [step] }], explored: 1, truncation: null } as never }));
     const { select } = setup({ typed: { findRoutes } });
     fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
     await read('Step 1: starts with', 'Ethene');
     await read('Step 1: makes', 'Propanone');
-    fireEvent.click(await screen.findByRole('button', { name: 'Show a correct route' }));
-    const list = await screen.findByRole('list', { name: 'A correct route' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Look for a route' }));
+    // a step with a warning is never called correct, and the engine's own text is never shown
+    const list = await screen.findByRole('list', { name: 'A possible route, not fully checked' });
     expect(findRoutes).toHaveBeenCalledTimes(1);
     expect((findRoutes.mock.calls[0] as unknown as [{ target: { id: string }; startFrom: { id: string }[] }])[0]).toMatchObject({ target: { id: 'spc_propanone' }, startFrom: [{ id: 'spc_ethene' }] });
     expect(within(list).getByText(/Ethanol → Ethanal/)).toBeTruthy();
-    expect(within(list).getByText('class-level match (inferred)')).toBeTruthy();
+    expect(within(list).queryByText('class-level match, verify substrate scope')).toBeNull();
+    expect(within(list).getByText(/^General reaction for a whole family/)).toBeTruthy();
     fireEvent.click(within(list).getByRole('button', { name: 'Open the card' }));
     expect(select).toHaveBeenCalledWith('rxn_any');
+  });
+  it('Check my answer: a route is cleared when the compound it answers is changed', async () => {
+    const step = { reactionId: 'rxn_any', outcomeId: 'out_x', conditionVariantIds: [], carriedIn: { kind: 'species', id: 'spc_ethanol' }, carriedOut: { kind: 'species', id: 'spc_ethanal' }, sideInputs: [], warnings: [] };
+    const findRoutes = vi.fn(async () => ({ ok: true as const, result: { routes: [{ key: 'k', score: 1, steps: [step] }], explored: 1, truncation: null } as never }));
+    setup({ typed: { findRoutes } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    await read('Step 1: starts with', 'Ethene');
+    await read('Step 1: makes', 'Propanone');
+    fireEvent.click(await screen.findByRole('button', { name: 'Look for a route' }));
+    await screen.findByRole('list', { name: 'A correct route' });
+    await read('Step 1: makes', 'Ethanol');
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'A correct route' })).toBeNull());
+  });
+  it('Check my answer: a typed start or target gets no route button (route search cannot know it)', async () => {
+    setup({ typed: { findRoutes: async () => ({ ok: false as const, message: 'x' }) } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    await read('Step 1: starts with', 'Ethene');
+    await read('Step 1: makes', 'CC(C)=O');
+    await screen.findByRole('status', { name: 'Step 1: result' });
+    expect(screen.queryByRole('button', { name: 'Look for a route' })).toBeNull();
   });
   it('Check my answer: the route is offered for a step exactly when the step is not said to work', async () => {
     setup({ typed: { findRoutes: async () => ({ ok: false as const, message: 'x' }) } });
@@ -183,6 +205,6 @@ describe('the Check and compare page', () => {
     await read('Step 1: starts with', 'Ethene');
     await read('Step 1: makes', 'Ethanol');
     const works = (await screen.findByRole('status', { name: 'Step 1: result' })).textContent?.includes('This step works.') === true;
-    expect(screen.queryByRole('button', { name: 'Show a correct route' }) !== null).toBe(!works);
+    expect(screen.queryByRole('button', { name: 'Look for a route' }) !== null).toBe(!works);
   });
 });
