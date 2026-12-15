@@ -9,7 +9,7 @@ import type { RecordRef } from '@/core/schema';
 import { CompoundInput } from './compound-input';
 import type { ToolsPorts } from './contracts';
 import { PickSearch } from './pick-search';
-import { useWorld } from './use-world';
+import { CHECKING_WORDS, useWorld } from './use-world';
 import styles from './tools.module.css';
 
 const KIND_WORDS: Readonly<Record<StepKind, string>> = {
@@ -83,7 +83,8 @@ export function CheckAnswer(props: { readonly ports: ToolsPorts }) {
         at.push(i);
       }
     });
-    const verdicts = judgeAnswer(world.ctx, steps);
+    // no verdict while the chemistry facts are awaited, or when they did not come
+    const verdicts = world.status === 'ready' ? judgeAnswer(world.ctx, steps) : [];
     return new Map(verdicts.map((verdict) => [at[verdict.index] as number, verdict]));
   }, [world, rows]);
   const setText = (at: number) => (text: string) => setTexts((held) => held.map((one, i) => (i === at ? text : one)));
@@ -99,6 +100,7 @@ export function CheckAnswer(props: { readonly ports: ToolsPorts }) {
   return (
     <div className={styles.section}>
       <p className={styles.muted}>Write each step of your answer. Nothing is saved.</p>
+      {world.status === 'checking' && world.slots.some((slot) => slot.state === 'ready') ? <p className={styles.muted} role="status">{CHECKING_WORDS}</p> : null}
       {world.notes.map((note) => (
         <p key={note} className={styles.notice}>
           {note}

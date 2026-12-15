@@ -10,7 +10,7 @@ import { CardRow } from './card-line';
 import { CompoundInput } from './compound-input';
 import type { ToolsPorts } from './contracts';
 import { PickSearch } from './pick-search';
-import { useWorld } from './use-world';
+import { CHECKING_WORDS, useWorld } from './use-world';
 import styles from './tools.module.css';
 
 const RESULT: Readonly<Record<Reactivity, string>> = { reacts: 'Reacts', doesnt: 'Does not react', other_way: 'Reacts another way', together: 'Only together', unknown: 'Not known' };
@@ -75,9 +75,11 @@ export function AnyCompound(props: { readonly ports: ToolsPorts }) {
   const [a, b] = world.slots;
   const aRef = a?.state === 'ready' ? a.ref : undefined;
   const bRef = b?.state === 'ready' ? b.ref : undefined;
-  const view = useMemo(() => (aRef === undefined ? undefined : compoundView(world.ctx, aRef.id)), [world.ctx, aRef]);
-  const map = useMemo(() => (aRef === undefined || reagent === undefined ? undefined : reactivityMap(world.ctx, aRef.id, reagent.ref)), [world.ctx, aRef, reagent]);
-  const pair = useMemo(() => (aRef === undefined || bRef === undefined ? undefined : pairView(world.ctx, aRef.id, bRef.id)), [world.ctx, aRef, bRef]);
+  // no verdict while the chemistry facts are awaited, or when they did not come: the page says which
+  const settled = world.status === 'ready';
+  const view = useMemo(() => (aRef === undefined || !settled ? undefined : compoundView(world.ctx, aRef.id)), [world.ctx, aRef, settled]);
+  const map = useMemo(() => (aRef === undefined || reagent === undefined || !settled ? undefined : reactivityMap(world.ctx, aRef.id, reagent.ref)), [world.ctx, aRef, reagent, settled]);
+  const pair = useMemo(() => (aRef === undefined || bRef === undefined || !settled ? undefined : pairView(world.ctx, aRef.id, bRef.id)), [world.ctx, aRef, bRef, settled]);
   const set = (at: number) => (text: string) => setTexts((held) => held.map((one, i) => (i === at ? text : one)));
   return (
     <div className={styles.section}>
@@ -87,7 +89,8 @@ export function AnyCompound(props: { readonly ports: ToolsPorts }) {
           {note}
         </p>
       ))}
-      {view === undefined ? <p className={styles.muted}>Type a name or a structure code, then press Read.</p> : null}
+      {world.status === 'checking' && (aRef !== undefined || bRef !== undefined) ? <p className={styles.muted} role="status">{CHECKING_WORDS}</p> : null}
+      {view === undefined && aRef === undefined ? <p className={styles.muted}>Type a name or a structure code, then press Read.</p> : null}
       {view === undefined ? null : (
         <>
           <h3 className={styles.title}>What it can do</h3>

@@ -88,3 +88,29 @@ export function mergeFacts(base: ChemFactsData, extra: ChemFactsData): ChemFacts
     matches,
   };
 }
+
+/**
+ * The families that have a general card but no structure pattern: a typed structure cannot be checked against them, and the page says so
+ * (review of 15 Dec, F11). In name order; each once.
+ */
+export function familiesWithoutPattern(state: CanonicalState): readonly ChemicalClass[] {
+  const reactants = new Set<string>();
+  for (const reaction of Object.values(state.records.reaction) as Reaction[]) {
+    if (reaction.scope !== 'generic') continue;
+    for (const p of reaction.participants) if (p.role === 'reactant' && p.ref.kind === 'class') reactants.add(p.ref.id);
+  }
+  return [...reactants]
+    .sort()
+    .flatMap((id) => {
+      const family = state.records.class[id as ClassId];
+      return family === undefined || (family.generic?.smarts !== undefined && family.generic.smarts !== '') ? [] : [family];
+    });
+}
+
+/**
+ * For a STORED compound: the families its structure matches that the data does not state (nor sit above a stated one). They are named, never used:
+ * stored compounds keep their stated families in every verdict, as route search does (reviewer ruling 3 of 15 Dec).
+ */
+export function suggestedFamilies(state: CanonicalState, stated: ReadonlySet<string>, matches: (smarts: string) => boolean | undefined): readonly ClassId[] {
+  return familiesByPattern(state, matches).filter((id) => !stated.has(id));
+}

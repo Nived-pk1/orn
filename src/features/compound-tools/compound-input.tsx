@@ -4,7 +4,7 @@
  */
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { ToolsPorts } from './contracts';
-import type { SlotState } from './use-world';
+import { namedList, type SlotState } from './use-world';
 import styles from './tools.module.css';
 
 export const SOURCE_WORDS: Readonly<Record<'data' | 'smiles' | 'name', string>> = {
@@ -56,6 +56,8 @@ export function CompoundInput(props: { readonly ports: ToolsPorts; readonly labe
             </span>
             <Drawing ports={ports} slot={slot} />
             {slot.typed ? <span className={styles.muted}>Not in ORN's data: judged by its groups.</span> : null}
+            {slot.notCheckedAgainst.length === 0 ? null : <span className={styles.muted}>This structure could not be checked against these families, which have no structure pattern in the data: {namedList(slot.notCheckedAgainst)}.</span>}
+            {slot.alsoSuggested.length === 0 ? null : <span className={styles.muted}>Its structure also suggests: {namedList(slot.alsoSuggested)}. The data does not state this, so it is not used here.</span>}
           </p>
         ) : null}
       </div>

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassId } from '@/core/schema';
 import { chemClass, cl, contextOf, reaction, species, stateOf } from '@/test-support/graph-state';
-import { familiesByPattern, mergeFacts, patternsOfFamilies, TRANSIENT_ID, transientNeeds, typedId, withCompound } from './transient';
+import { familiesByPattern, familiesWithoutPattern, mergeFacts, patternsOfFamilies, suggestedFamilies, TRANSIENT_ID, transientNeeds, typedId, withCompound } from './transient';
 
 const withSmarts = (body: string, name: string, smarts: string, parents: string[] = []) => {
   const base = chemClass(body, name, 'functional_group', { parents });
@@ -75,5 +75,20 @@ describe('several typed compounds and their questions for the chem worker', () =
   it('joins the answers of the data and of the typed compounds, the typed ones adding and never replacing', () => {
     const merged = mergeFacts({ carbon: { a: 1 }, matches: { X: { a: true } } }, { carbon: { b: 2 }, ionCarbon: { b: 1 }, elements: { b: 'Cl' }, matches: { X: { b: false }, Y: { b: true } } });
     expect(merged).toEqual({ carbon: { a: 1, b: 2 }, ionCarbon: { b: 1 }, elements: { b: 'Cl' }, matches: { X: { a: true, b: false }, Y: { b: true } } });
+  });
+});
+
+describe('what could not be checked, and what a stored compound is also suggested to be (review of 15 Dec, F11)', () => {
+  const generic = (slug: string, family: string) => reaction({ slug, name: `Card ${slug}`, scope: 'generic', participants: [{ ref: cl(family), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+  const withCards = stateOf(alcohols, plain, underPlain, generic('card-a', 'plain'), generic('card-b', 'alcohol'), generic('card-c', 'under'));
+  it('names the families that have a card but no pattern: a typed structure cannot be checked against them', () => {
+    expect(familiesWithoutPattern(withCards).map((family) => family.names.canonical)).toEqual(['Plain family']);
+  });
+  it('a family with a pattern, or with no card, is not named', () => {
+    expect(familiesWithoutPattern(stateOf(alcohols, plain)).map((family) => family.names.canonical)).toEqual([]);
+  });
+  it('a stored compound is suggested the families its structure matches that the data does not state, never those it states', () => {
+    const answers: Record<string, boolean> = { '[CX4][OX2H]': true, '[CX4;H1][OX2H]': true };
+    expect(suggestedFamilies(state, new Set(['cls_alcohol']), (smarts) => answers[smarts]).map((id) => id)).toEqual(['cls_secondary']);
   });
 });

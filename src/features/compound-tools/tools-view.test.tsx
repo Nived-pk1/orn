@@ -87,6 +87,33 @@ describe('the Check and compare page', () => {
     expect(askFacts).toHaveBeenCalled();
   });
 
+  it('while the structure facts are awaited the page says "Checking the structure…" and gives no verdicts (F11)', async () => {
+    const askFacts = vi.fn(() => new Promise<never>(() => undefined));
+    setup({ typed: { askFacts } });
+    await read('Compound', 'CCCCO');
+    expect(await screen.findByText('Checking the structure…')).toBeTruthy();
+    expect(screen.queryByText(/The data puts this compound in no family/)).toBeNull();
+    expect(screen.queryByText('What it can do')).toBeNull();
+  });
+  it('a facts port that fails is said, and no verdict is shown (F11)', async () => {
+    setup({ typed: { askFacts: async () => Promise.reject(new Error('worker down')) } });
+    await read('Compound', 'CCCCO');
+    expect(await screen.findByText(/The structure check did not answer: worker down/)).toBeTruthy();
+    expect(screen.queryByText('What it can do')).toBeNull();
+  });
+  it('a typed structure names the families that have a card but no pattern, so it could not be checked against them (F11)', async () => {
+    setup({ typed: { askFacts: async () => ({ data: { carbon: {}, matches: {} }, notes: [] }) } });
+    await read('Compound', 'CCCCO');
+    expect(await screen.findByText(/could not be checked against/)).toBeTruthy();
+  });
+  it('a stored compound names the families its structure also suggests, and does not use them (F11, ruling 3)', async () => {
+    const state = withPattern(demoState(), 'cls_alkenes', 'C=C');
+    const askFacts = vi.fn(async (needs: { species: readonly { id: string }[] }) => ({ data: { carbon: {}, matches: { 'C=C': Object.fromEntries(needs.species.map((one) => [one.id, true])) } }, notes: [] }));
+    setup({ state, typed: { askFacts: askFacts as never } });
+    await read('Compound', 'Ethanol');
+    expect(await screen.findByText(/Its structure also suggests: Alkenes/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Alkenes' })).toBeNull();
+  });
   it('Any compound: a structure that cannot be checked says so instead of listing families', async () => {
     setup();
     await read('Compound', 'CCCCO');

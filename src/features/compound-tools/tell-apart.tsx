@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { distinguish, type CellKind } from '@/core/graph';
 import { CompoundInput } from './compound-input';
 import type { ToolsPorts } from './contracts';
-import { useWorld } from './use-world';
+import { CHECKING_WORDS, useWorld } from './use-world';
 import styles from './tools.module.css';
 
 const CELL: Readonly<Record<CellKind, string>> = { positive: 'Positive', negative: 'Negative', expected: 'Expected, not checked', unknown: 'Not known' };
@@ -18,7 +18,7 @@ export function TellApart(props: { readonly ports: ToolsPorts }) {
   const [texts, setTexts] = useState<readonly string[]>(['', '']);
   const world = useWorld(ports, texts);
   const ready = world.slots.flatMap((slot) => (slot.state === 'ready' ? [slot] : []));
-  const result = useMemo(() => (ready.length < 2 ? undefined : distinguish(world.ctx, ready.map((slot) => slot.ref))), [world.ctx, world.slots]); // eslint-disable-line react-hooks/exhaustive-deps
+  const result = useMemo(() => (ready.length < 2 || world.status !== 'ready' ? undefined : distinguish(world.ctx, ready.map((slot) => slot.ref))), [world.ctx, world.slots, world.status]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (at: number) => (text: string) => setTexts((held) => held.map((one, i) => (i === at ? text : one)));
   return (
     <div className={styles.section}>
@@ -28,6 +28,7 @@ export function TellApart(props: { readonly ports: ToolsPorts }) {
           {note}
         </p>
       ))}
+      {world.status === 'checking' && ready.length > 0 ? <p className={styles.muted} role="status">{CHECKING_WORDS}</p> : null}
       {texts.map((text, i) => (
         <CompoundInput key={i} ports={ports} label={`Compound ${i + 1}`} text={text} slot={world.slots[i] ?? { state: 'empty' }} onCommit={set(i)} />
       ))}
