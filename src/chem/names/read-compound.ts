@@ -12,6 +12,11 @@ import { parseName } from './parse-name';
 export type CanonicalAnswer = { readonly ok: true; readonly smiles: string } | { readonly ok: false; readonly error: string };
 export interface NameReaderPorts {
   readonly canonical: (smiles: string) => Promise<CanonicalAnswer>;
+  /**
+   * The ids of the stored compounds whose canonical structure (stereo included) is this code. The app answers from the checks it already runs on
+   * every stored structure, so nothing is computed twice. Absent or failing: a structure stays a typed structure.
+   */
+  readonly stored?: (canonical: string) => Promise<readonly string[]>;
 }
 
 export type Compound =
@@ -46,6 +51,17 @@ export async function readName(name: string, ports: NameReaderPorts): Promise<{ 
   return { ok: true, smiles: found[0] as string };
 }
 
+/** A structure that equals a stored compound's is THAT compound (its cards, its facts); two stored twins are not guessed between. */
+async function asStored(smiles: string, state: CanonicalState, ports: NameReaderPorts): Promise<Compound | undefined> {
+  if (ports.stored === undefined) return undefined;
+  const ids = await ports.stored(smiles).catch(() => [] as readonly string[]);
+  const hits = ids.flatMap((id) => (Object.hasOwn(state.records.species, id) ? [state.records.species[id as never] as Species] : [])).filter((species) => species.structure !== undefined);
+  if (hits.length === 0) return undefined;
+  if (hits.length > 1) return { ok: false, problems: ['This structure is the structure of more than one compound in the data'] };
+  const only = hits[0] as Species;
+  return { ok: true, structure: only.structure as StructureRep, source: 'data', recordId: only.id, problems: [] };
+}
+
 export async function readCompound(input: string, state: CanonicalState, ports: NameReaderPorts): Promise<Compound> {
   const text = input.trim();
   if (text === '') return { ok: false, problems: ['Type a name or a structure code.'] };
@@ -53,9 +69,9 @@ export async function readCompound(input: string, state: CanonicalState, ports: 
   if (named !== undefined) return named;
   if (!/\s/.test(text)) {
     const code = await ports.canonical(text);
-    if (code.ok) return { ok: true, structure: { format: 'smiles', value: code.smiles }, source: 'smiles', problems: [] };
+    if (code.ok) return (await asStored(code.smiles, state, ports)) ?? { ok: true, structure: { format: 'smiles', value: code.smiles }, source: 'smiles', problems: [] };
   }
   const read = await readName(text, ports);
   if (!read.ok) return read;
-  return { ok: true, structure: { format: 'smiles', value: read.smiles }, source: 'name', problems: [] };
+  return (await asStored(read.smiles, state, ports)) ?? { ok: true, structure: { format: 'smiles', value: read.smiles }, source: 'name', problems: [] };
 }

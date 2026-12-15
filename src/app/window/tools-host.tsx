@@ -31,7 +31,7 @@ export function ToolsHost() {
   }, []);
   const tools = useMemo<ToolsPorts>(() => {
     const chem = services.chem;
-    const reader = chem === undefined ? undefined : createNameReader(chem);
+    const reader = chem === undefined ? undefined : createNameReader(chem, services.l4);
     const table = chem === undefined ? undefined : createFactsTable(chem);
     const baseFacts = chem === undefined ? undefined : routeFactsFor(chem, ports.store.getState, ports.indexes.current);
     return {

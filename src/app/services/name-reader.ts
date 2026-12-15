@@ -5,20 +5,22 @@
  */
 import type { Compound } from '@/chem/names';
 import type { CanonicalState } from '@/core/schema';
-import type { ChemService } from '@/workers/chem';
+import type { ChemService, L4Service } from '@/workers/chem';
 import { createChunkCache } from './lazy-chunk';
 
 export interface NameReaderPort {
   read(input: string, state: CanonicalState): Promise<Compound>;
 }
 
-export function createNameReader(chem: Pick<ChemService, 'parse'>): NameReaderPort {
+export function createNameReader(chem: Pick<ChemService, 'parse'>, l4?: Pick<L4Service, 'speciesWithCanonical' | 'flush'>): NameReaderPort {
   const chunk = createChunkCache(() => import('@/chem/names'), 'The name reader');
   return {
     async read(input, state) {
       const loaded = await chunk.get();
       if (!loaded.ok) return { ok: false, problems: [loaded.message] };
       return loaded.value.readCompound(input, state, {
+        // the checks already read every stored structure: a structure that equals one is that compound
+        ...(l4 === undefined ? {} : { stored: async (code: string) => (await l4.flush(), l4.speciesWithCanonical(code)) }),
         canonical: async (smiles) => {
           const answer = await chem.parse({ format: 'smiles', value: smiles });
           if (answer.ok && answer.facts.canonicalSmiles !== undefined) return { ok: true, smiles: answer.facts.canonicalSmiles };
