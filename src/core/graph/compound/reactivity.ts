@@ -54,19 +54,25 @@ function factsFor(ctx: ProjectionContext, reagent: Reagent): NoReactionFact[] {
     });
 }
 
-/** Why the data says this compound does not react with the reagent (a "does not react" fact on it or a family it is in), in the data's words. */
-export function reasonItDoesNotReact(ctx: ProjectionContext, compoundId: string, reagentRef: RecordRef): string | undefined {
+/**
+ * The "does not react" fact for this compound and reagent, in the data's words with its condition: the one written for the compound itself,
+ * else one written for a family it is in. `onCompound` says which: a fact on a family never outweighs a card that works for the compound.
+ */
+export function doesNotReactFact(ctx: ProjectionContext, compoundId: string, reagentRef: RecordRef): { readonly words: string; readonly onCompound: boolean } | undefined {
   const parts = factPartsOf(ctx);
   const facts = factsFor(ctx, reagentOf(ctx, reagentRef));
   const onIt = facts.find((fact) => fact.reactant.id === compoundId);
-  if (onIt !== undefined) return doesNotReactWords(parts(onIt));
+  if (onIt !== undefined) return { words: doesNotReactWords(parts(onIt)), onCompound: true };
   for (const family of familiesHeld(ctx, compoundId)) {
     const above = new Set<string>([family, ...ctx.indexes.classAncestors(family as ClassId)]);
     const found = facts.find((fact) => above.has(fact.reactant.id));
-    if (found !== undefined) return doesNotReactWords(parts(found));
+    if (found !== undefined) return { words: doesNotReactWords(parts(found)), onCompound: false };
   }
   return undefined;
 }
+
+/** Why the data says this compound does not react with the reagent (a "does not react" fact on it or a family it is in), in the data's words. */
+export const reasonItDoesNotReact = (ctx: ProjectionContext, compoundId: string, reagentRef: RecordRef): string | undefined => doesNotReactFact(ctx, compoundId, reagentRef)?.words;
 
 export function reactivityMap(ctx: ProjectionContext, compoundId: string, reagentRef: RecordRef): ReactivityMap {
   const describer = createDescriber(ctx.state);

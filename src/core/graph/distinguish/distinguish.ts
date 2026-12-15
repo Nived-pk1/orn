@@ -1,35 +1,26 @@
 /**
  * Feature F2, "Tell them apart": the data's qualitative tests (reactions whose purposes include `qualitative_test` or `distinction_test`)
- * judged for each chosen compound. Positive: the data states the test fits the compound (the card is written for it, a named example takes it,
- * or the card says it is complete for the family); its observation is an outcome label of the data. Negative: an excluding limit or a "does not
- * react" fact, with its reason. Anything else is unknown, never counted as a difference. A test is decisive only when every compound is known
- * and the results are not all alike. Every text is the data's. Pure, deterministic. Derived, never stored.
+ * judged for each chosen compound. A row is one SET OF REAGENTS (a card with alternative variants is a row per variant; cards of one test
+ * written for several families meet in one row). Positive: the data states the test fits the compound; negative: an excluding limit or a
+ * "does not react" fact, with its reason and condition; expected: the compound is in the test's family but the data does not state it; else
+ * unknown. A test is decisive only when every compound is known (not expected, not unknown) and the results differ, or all react but what is
+ * seen differs. Every text is the data's. Pure, deterministic. Derived, never stored.
  */
-import { reactantVerdict, takersOf } from '../../applicability';
 import { primarySubstrateOf } from '../../indexes/navigator-rollup';
-import type { Outcome, Reaction, RecordRef } from '../../schema';
-import { richTextPlain } from '../../text';
+import type { Reaction, RecordRef } from '../../schema';
 import { fold } from '../../text/normalizer';
-import { reasonItDoesNotReact } from '../compound/reactivity';
 import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
-import { verdictContextOf } from '../route/applicability';
+import { mergePieces, pieceOf, type CellKind, type TestCell } from './cell';
+import { waysOf, type TestWay } from './ways';
 
-export type CellKind = 'positive' | 'negative' | 'unknown';
-
-export interface TestCell {
-  readonly compound: RecordRef;
-  readonly kind: CellKind;
-  /** What is seen, for a positive cell, from an outcome label of the data; absent when the data records none. */
-  readonly observation?: string;
-  /** Why not, for a negative cell: the limit's note or the fact's reason. */
-  readonly reason?: string;
-  /** The named example that states it, when there is one. */
-  readonly exampleId?: string;
-}
+export type { CellKind, TestCell };
 
 export interface TestRow {
+  /** The first card of the row (by name); the row opens it. */
   readonly reactionId: string;
+  /** Every card that speaks in this row. */
+  readonly reactionIds: readonly string[];
   readonly name: string;
   /** The reagents of the test, by name. */
   readonly reagents: readonly string[];
@@ -37,6 +28,8 @@ export interface TestRow {
   readonly reagentRefs: readonly RecordRef[];
   readonly cells: readonly TestCell[];
   readonly decisive: boolean;
+  /** Decisive only because what is seen differs, both reacting: the page shows what you see, not "Positive". */
+  readonly bySight: boolean;
 }
 
 export interface Distinguished {
@@ -48,51 +41,39 @@ export interface Distinguished {
 const PURPOSES: readonly string[] = ['qualitative_test', 'distinction_test'];
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-const labelOf = (outcomes: readonly Outcome[]): string | undefined => outcomes.find((o) => o.label !== undefined && o.label !== '')?.label;
-
 export function distinguish(ctx: ProjectionContext, compounds: readonly RecordRef[]): Distinguished {
   const describer = createDescriber(ctx.state);
   const nameOf = (ref: RecordRef): string => describer.describe(ref)?.name ?? ref.id;
-  const plain = (text: Parameters<typeof richTextPlain>[0]): string => richTextPlain(text, (ref) => describer.describe(ref)?.name);
-  const verdicts = verdictContextOf(ctx);
   const all = Object.values(ctx.state.records.reaction) as Reaction[];
   const isTest = (r: Reaction): boolean => r.purposes.some((p) => PURPOSES.includes(p));
-  // an example folds under the general test it is written for; the general test speaks for it
+  // an example folds under the general test it is written for; the general test (and the example, for its own compound) speaks
   const tests = all.filter((r) => isTest(r) && !(r.scope === 'specific' && r.instanceOfId !== undefined && ctx.state.records.reaction[r.instanceOfId] !== undefined && isTest(ctx.state.records.reaction[r.instanceOfId] as Reaction)));
 
-  const cellOf = (test: Reaction, carriedId: string | undefined, compound: RecordRef): TestCell => {
-    const unknown: TestCell = { compound, kind: 'unknown' };
-    if (carriedId === undefined) return unknown;
-    const verdict = reactantVerdict(verdicts, test, carriedId, compound.id);
-    if (verdict.verdict === 'excluded') return { compound, kind: 'negative', reason: plain(verdict.limit.note) };
-    if (verdict.verdict === 'applies') {
-      const takers = takersOf(verdicts, test, carriedId, compound.id);
-      const example = takers.find((taker) => taker.id !== test.id && labelOf(taker.outcomes) !== undefined) ?? takers.find((taker) => taker.id !== test.id);
-      const seen = labelOf(example?.outcomes ?? []) ?? labelOf(test.outcomes);
-      return { compound, kind: 'positive', ...(seen === undefined ? {} : { observation: seen }), ...(example === undefined ? {} : { exampleId: example.id }) };
-    }
-    // a fact is about ONE reagent: it speaks for the test only when that is the test's only reagent (a test of two reagents needs both)
-    const needed = test.participants.filter((part) => part.id !== carriedId && (part.role === 'reagent' || part.role === 'reactant'));
-    const only = needed.length === 1 ? needed[0] : undefined;
-    const reason = only === undefined ? undefined : reasonItDoesNotReact(ctx, compound.id, only.ref);
-    return reason === undefined ? unknown : { compound, kind: 'negative', reason };
-  };
+  const groups = new Map<string, TestWay[]>();
+  for (const test of [...tests].sort((a, b) => compare(fold(a.name), fold(b.name)) || compare(a.id, b.id))) {
+    for (const way of waysOf(ctx, test, primarySubstrateOf(ctx.indexes, test))) groups.set(way.key, [...(groups.get(way.key) ?? []), way]);
+  }
 
   let unchecked = 0;
   const rows: TestRow[] = [];
-  for (const test of tests) {
-    const carried = primarySubstrateOf(ctx.indexes, test);
-    const cells = compounds.map((compound) => cellOf(test, carried?.id, compound));
+  for (const ways of groups.values()) {
+    const cells = compounds.map((compound) => mergePieces(compound, ways.map((way) => pieceOf(ctx, describer, way, compound))));
     if (cells.every((c) => c.kind === 'unknown')) {
       unchecked += 1;
       continue;
     }
     const kinds = new Set(cells.map((c) => c.kind));
-    const decisive = !kinds.has('unknown') && kinds.has('positive') && kinds.has('negative');
-    const beside = test.participants.filter((p) => p.id !== carried?.id && (p.role === 'reagent' || p.role === 'reactant' || p.role === 'catalyst')).map((p) => p.ref);
-    rows.push({ reactionId: test.id, name: test.name, reagents: beside.map(nameOf), reagentRefs: beside.map((ref) => ({ kind: ref.kind, id: ref.id }) as RecordRef), cells, decisive });
+    const settled = !kinds.has('unknown') && !kinds.has('expected');
+    const seen = cells.map((c) => (c.kind === 'positive' ? c.observation : undefined));
+    const differBySight = settled && !kinds.has('negative') && seen.every((s) => s !== undefined) && new Set(seen.map((s) => fold(s as string))).size > 1;
+    const decisive = settled && ((kinds.has('positive') && kinds.has('negative')) || differBySight);
+    const first = ways[0] as TestWay;
+    const reagents = first.reagents.map((p) => p.ref);
+    const cards = [...new Set(ways.map((way) => way.test.id))];
+    const label = ways.length === 1 && first.label !== undefined ? ` (${first.label})` : '';
+    rows.push({ reactionId: first.test.id, reactionIds: cards, name: `${first.test.name}${label}`, reagents: reagents.map(nameOf), reagentRefs: reagents.map((ref) => ({ kind: ref.kind, id: ref.id }) as RecordRef), cells, decisive, bySight: differBySight });
   }
-  const known = (row: TestRow): number => row.cells.filter((c) => c.kind !== 'unknown').length;
+  const known = (row: TestRow): number => row.cells.filter((c) => c.kind === 'positive' || c.kind === 'negative').length;
   const positives = (row: TestRow): number => row.cells.filter((c) => c.kind === 'positive').length;
   rows.sort((a, b) => Number(b.decisive) - Number(a.decisive) || known(b) - known(a) || positives(b) - positives(a) || compare(fold(a.name), fold(b.name)) || compare(a.reactionId, b.reactionId));
   return { rows, unchecked };

@@ -10,7 +10,7 @@ import type { ToolsPorts } from './contracts';
 import { useWorld } from './use-world';
 import styles from './tools.module.css';
 
-const CELL: Readonly<Record<CellKind, string>> = { positive: 'Positive', negative: 'Negative', unknown: 'Not known' };
+const CELL: Readonly<Record<CellKind, string>> = { positive: 'Positive', negative: 'Negative', expected: 'Expected, not checked', unknown: 'Not known' };
 const MAX_COMPOUNDS = 4;
 
 export function TellApart(props: { readonly ports: ToolsPorts }) {
@@ -72,12 +72,12 @@ export function TellApart(props: { readonly ports: ToolsPorts }) {
                   </th>
                   {row.cells.map((cell, i) => (
                     <td key={i}>
-                      <strong>{CELL[cell.kind]}</strong>
-                      {cell.observation === undefined ? null : <div className={styles.words}>{cell.observation}</div>}
+                      <strong>{row.bySight && cell.observation !== undefined ? cell.observation : CELL[cell.kind]}</strong>
+                      {cell.observation === undefined || row.bySight ? null : <div className={styles.words}>{cell.observation}</div>}
                       {cell.reason === undefined ? null : <div className={styles.words}>{cell.reason}</div>}
                     </td>
                   ))}
-                  <td>{row.decisive ? 'Yes' : 'Not on its own'}</td>
+                  <td>{row.decisive ? (row.bySight ? 'Yes, by what you see' : 'Yes') : 'Not on its own'}</td>
                 </tr>
               ))}
             </tbody>
