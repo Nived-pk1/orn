@@ -144,21 +144,21 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-14",
-    "commit": "1312abcb",
-    "version": "e8c7a854-8991-45f5-9990-5cbcc81b54b4",
-    "liveSpecs": "2026-12-14 (9.10 rulings): Chromium 44 passed, 1 failed (phone map scale, 10 of 10 on re-run), 11 skipped; WebKit 44 passed, 12 skipped (1 worker)"
+    "deployedAt": "2026-12-15",
+    "commit": "bd35d8a9",
+    "version": "206458a1-ac5f-45d4-98eb-b29f1b9da61f",
+    "liveSpecs": "2026-12-15: Chromium 45 passed, 0 failed, 11 skipped; WebKit 44 passed, 12 skipped (1 worker)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-14",
-    "version": "c0ccdc15-ee02-46be-b34b-31014f34594d",
+    "deployedAt": "2026-12-15",
+    "version": "4ee04822-fb82-459a-bd17-bce58fa4bb6b",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "1312abcb",
-    "protectedCheckedAt": "2026-12-14"
+    "commit": "bd35d8a9",
+    "protectedCheckedAt": "2026-12-15"
   },
   "nextStep": "Step 9.10: T1 name reader built (not wired to any page; oracle 0 wrong); limits hold from either side. NOT done: family targets satisfied by members (item 1, skipped twice). Then the stored bench baseline, Part A item 4, step 9.8; 9.7b (Brotli) after 9.7.",
   "nextStepTitle": "Step 9.10.",
