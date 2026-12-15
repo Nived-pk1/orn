@@ -73,3 +73,31 @@ describe('conversionGrid', () => {
     expect(new Set(picked).size).toBe(3);
   });
 });
+
+// ---- review of 15 Dec, part 8 (F12): a way the data excludes is not offered; the other reactant is shown ----
+describe('conversionGrid: limits and the other reactant', () => {
+  const limitOn = (card: Reaction, classId: string, extra: object = {}): Reaction => ({ ...card, applicability: { limits: [{ id: 'lim_g', participantId: card.participants[0]?.id, when: { classId }, effect: 'no_reaction', note: 'It does not fit.', ...extra } as never] } }) as Reaction;
+  const make = (...records: unknown[]) => contextOf(stateOf(A, A1, B, C, D, ox, ox2, ...(records as never[])));
+  it('leaves out a card whose limit without a condition covers the row\'s family', () => {
+    const g = conversionGrid(make(limitOn(edge('ab', 'Oxidation of alcohols', 'aa', 'bb'), 'cls_aa1')), [A1.id, B.id]);
+    expect(g.cells[0]?.[1]).toEqual({ kind: 'none' });
+  });
+  it('keeps a card whose limit is for a family only part of the row (the row is above it)', () => {
+    const g = conversionGrid(make(limitOn(edge('ab', 'Oxidation of alcohols', 'aa', 'bb'), 'cls_aa1')), [A.id, B.id]);
+    expect(g.cells[0]?.[1]).toMatchObject({ kind: 'one_step', cards: [{ hasLimits: true }] });
+  });
+  it('keeps a card whose limit holds only under a condition: the limit is shown, never used to hide', () => {
+    const g = conversionGrid(make(limitOn(edge('ab', 'Oxidation of alcohols', 'aa', 'bb'), 'cls_aa1', { condition: 'when hot' })), [A1.id, B.id]);
+    expect(g.cells[0]?.[1]).toMatchObject({ kind: 'one_step' });
+  });
+  it('leaves out a two-step way whose second card excludes the middle family', () => {
+    const first = edge('ab', 'First', 'aa', 'bb');
+    const second = limitOn(edge('bc', 'Second', 'bb', 'cc', 'ox2'), 'cls_bb');
+    expect(conversionGrid(make(first, second), [A.id, C.id]).cells[0]?.[1]).toEqual({ kind: 'none' });
+  });
+  it('shows the other reactant of a card with two', () => {
+    const two = reaction({ slug: 'two-reactants', name: 'Two reactants', scope: 'generic', participants: [{ ref: cl('aa'), role: 'reactant' }, { ref: cl('cc'), role: 'reactant' }, { ref: rg('ox'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('dd') }] }] });
+    const g = conversionGrid(make(two), [A.id, D.id]);
+    expect(g.cells[0]?.[1]).toMatchObject({ kind: 'one_step', cards: [{ alsoWith: ['Acids'] }] });
+  });
+});

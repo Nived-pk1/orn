@@ -23,6 +23,7 @@ function Cards(props: { readonly cards: readonly GridCard[]; readonly onSelect: 
             {card.name}
           </button>
           {card.reagents.length === 0 ? null : <span className={styles.words}>Reagents: {card.reagents.join(', ')}</span>}
+          {card.alsoWith === undefined ? null : <span className={styles.words}>Also needs {card.alsoWith.join(' and ')} as a second reactant.</span>}
           {card.onlyFor === undefined ? null : <span className={styles.words}>Written for {card.onlyFor} only.</span>}
           {card.hasLimits ? <span className={styles.words}>This card has limits: not every compound of the family goes this way.</span> : null}
         </li>

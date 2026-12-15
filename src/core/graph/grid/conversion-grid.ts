@@ -21,6 +21,8 @@ export interface GridCard {
   /** The reagents of the card, by name. */
   readonly reagents: readonly string[];
   readonly hasLimits: boolean;
+  /** The other reactants of the card (a card with two reactant families needs both), by name. */
+  readonly alsoWith?: readonly string[];
   /** Set when the card is written for a family BELOW the row's (or makes one below the column's): only some of the family. */
   readonly onlyFor?: string;
 }
@@ -42,6 +44,8 @@ interface Edge {
   readonly from: string;
   readonly to: string;
   readonly card: GridCard;
+  /** The families a limit WITHOUT a condition rules out for this card: the card is not a way for a compound in one of them. */
+  readonly excludes: ReadonlySet<string>;
 }
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -63,8 +67,13 @@ function edgesOf(ctx: ProjectionContext): { readonly edges: readonly Edge[]; rea
       continue;
     }
     const reagents = reaction.participants.filter((p) => p.role === 'reagent' || p.role === 'catalyst').map((p) => nameOf(p.ref.kind, p.ref.id));
-    const card: GridCard = { reactionId: reaction.id, name: reaction.name, reagents: [...new Set(reagents)].sort(), hasLimits: (reaction.applicability?.limits ?? []).length > 0 };
-    for (const a of from) for (const b of to) edges.push({ from: a, to: b, card });
+    const limits = reaction.applicability?.limits ?? [];
+    const excludes = new Set<string>(limits.flatMap((limit) => (limit.condition === undefined && 'classId' in limit.when ? [limit.when.classId] : [])));
+    for (const a of from) {
+      const also = [...new Set(from.filter((other) => other !== a).map((other) => nameOf('class', other)))].sort();
+      const card: GridCard = { reactionId: reaction.id, name: reaction.name, reagents: [...new Set(reagents)].sort(), hasLimits: limits.length > 0, ...(also.length === 0 ? {} : { alsoWith: also }) };
+      for (const b of to) edges.push({ from: a, to: b, card, excludes });
+    }
   }
   return { edges, hidden };
 }
@@ -90,6 +99,8 @@ export function conversionGrid(ctx: ProjectionContext, familyIds: readonly strin
     const exact = new Map<string, GridCard>();
     const partial = new Map<string, GridCard>();
     for (const edge of edges) {
+      // the data says the card does not fit this family (a limit with no condition): it is not offered, never shown as a way
+      if (withAncestors(from).some((one) => edge.excludes.has(one))) continue;
       if (edge.to === to && sources.has(edge.from)) exact.set(edge.card.reactionId, edge.card);
       else if (below && withAncestors(edge.from).includes(from as ClassId) && edge.from !== from && (edge.to === to || withAncestors(edge.to).includes(to as ClassId))) partial.set(edge.card.reactionId, { ...edge.card, onlyFor: edge.to === to ? nameOf(edge.from) : `${nameOf(edge.from)} to ${nameOf(edge.to)}` });
       else if (below && edge.to !== to && sources.has(edge.from) && withAncestors(edge.to).includes(to as ClassId)) partial.set(edge.card.reactionId, { ...edge.card, onlyFor: `makes ${nameOf(edge.to)}` });
