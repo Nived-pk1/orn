@@ -21,7 +21,7 @@ export interface AddressHost {
   readonly show: (ref: RecordRef) => void;
 }
 
-const EXPLORERS = ['reactions', 'precursors', 'reagents', 'named', 'mechanisms', 'syllabus'] as const;
+const EXPLORERS = ['reactions', 'precursors', 'reagents', 'named', 'mechanisms', 'syllabus', 'tools'] as const;
 export function currentAddress(mode: string, host: Pick<AddressHost, 'ui' | 'inspector'>): Address {
   const { ui } = host;
   const id = mode === 'chapters' ? ui.chapters.getState().chapterId : mode === 'reagents' ? ui.reagents.getState().reagentId : mode === 'named' ? ui.named.getState().openId : mode === 'mechanisms' ? ui.mechanisms.getState().openId : null;

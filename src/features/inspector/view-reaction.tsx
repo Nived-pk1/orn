@@ -5,6 +5,7 @@
  */
 import type { Outcome, Reaction } from '@/core/schema';
 import type { Finding } from '@/core/validation';
+import { ConfusableBlock } from './confusable-block';
 import { Connections } from './connections';
 import { useInspectorEnv } from './env';
 import { LABELS } from './labels';
@@ -170,6 +171,7 @@ export function ReactionLevels(props: { readonly record: Reaction; readonly find
           )}
         </FactList>
         <ReactionExamples record={record} />
+        <ConfusableBlock reactionId={record.id} />
         <h4>Participants</h4>
         {record.participants.length === 0 ? <Empty>No participants</Empty> : null}
         <ul aria-label="Participants">

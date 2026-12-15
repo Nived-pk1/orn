@@ -39,7 +39,7 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
       const raw = read(dir, name);
       const kind = caseFileKind(raw);
       if (kind === 'route') cases.push(...CaseFileSchema.parse(raw));
-      else if (kind === 'distinguish') other.push({ kind, name, cases: raw });
+      else if (kind === 'distinguish' || kind === 'any_compound') other.push({ kind, name, cases: raw });
       else lines.push(`not run by the route bank: ${name} (${kind}, ${raw.length} cases)`);
     }
     if (existsSync(join(dir, 'known-failing.json'))) {

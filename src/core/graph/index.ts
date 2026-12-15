@@ -59,3 +59,4 @@ export * from './compound';
 export * from './answer';
 export * from './distinguish';
 export * from './confusable';
+export * from './grid';

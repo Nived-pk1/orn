@@ -71,7 +71,7 @@ function mapReason(deps: CommandDeps): string | undefined {
 }
 
 /** The views that have their own command above (they remember an explorer, or close a family page first). */
-const HANDLED_VIEWS: ReadonlySet<string> = new Set(['chapters', 'navigator', 'reactions', 'precursors', 'reagents', 'named', 'mechanisms', 'syllabus']);
+const HANDLED_VIEWS: ReadonlySet<string> = new Set(['chapters', 'navigator', 'reactions', 'precursors', 'reagents', 'named', 'mechanisms', 'syllabus', 'tools']);
 
 const MODE_WORDS: Readonly<Record<StructureMode, string>> = { skeletal: 'Skeletal', condensed: 'Condensed', full: 'Full' };
 

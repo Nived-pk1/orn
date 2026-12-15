@@ -16,6 +16,7 @@ const CHOICES: readonly { readonly kind: ExplorerKind; readonly label: string }[
   { kind: 'named', label: 'Named reactions' },
   { kind: 'mechanisms', label: 'Mechanisms' },
   { kind: 'syllabus', label: 'Syllabus' },
+  { kind: 'tools', label: 'Check and compare' },
 ];
 
 export function ExploreSwitch() {

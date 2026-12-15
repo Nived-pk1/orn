@@ -15,7 +15,7 @@ import { LoadingLine } from "./loading-line";
 import { useApp } from "./context";
 import { DatasetActions } from "./dataset-actions";
 import { FirstRun } from "./first-run";
-import { CHAPTERS_MODE, EXPLORER_MODES, MECHANISMS_MODE, NAMED_MODE, SYLLABUS_MODE, NAVIGATOR_MODE, PRECURSORS_MODE, REACTIONS_MODE, REAGENTS_MODE, REVIEW_MODE, SETTINGS_MODE, STARRED_MODE, WORKBENCH_MODE } from "./modes";
+import { CHAPTERS_MODE, EXPLORER_MODES, MECHANISMS_MODE, NAMED_MODE, SYLLABUS_MODE, NAVIGATOR_MODE, PRECURSORS_MODE, REACTIONS_MODE, REAGENTS_MODE, REVIEW_MODE, SETTINGS_MODE, STARRED_MODE, TOOLS_MODE, WORKBENCH_MODE } from "./modes";
 import { RecordCounts } from "./record-counts";
 import type { ExportActions } from "./use-export-actions";
 import type { ImportActions } from "./use-import-actions";
@@ -35,6 +35,8 @@ const ReagentsHost = lazy(() => import("./reagents-host").then((m) => ({ default
 const NamedHost = lazy(() => import("./named-host").then((m) => ({ default: m.NamedHost })));
 const SyllabusHost = lazy(() => import("./syllabus-host").then((m) => ({ default: m.SyllabusHost })));
 const MechanismsHost = lazy(() => import("./mechanisms-host").then((m) => ({ default: m.MechanismsHost })));
+// the Check and compare page: a lazy chunk in BOTH editions (step 9.10)
+const ToolsHost = lazy(() => import("./tools-host").then((m) => ({ default: m.ToolsHost })));
 // the Precursors view: a lazy chunk in BOTH editions (step 7.2a)
 const PrecursorsHost = lazy(() => import("./precursors-host").then((m) => ({ default: m.PrecursorsHost })));
 // Studio only: the review queue is a lazy chunk (and a dropped one in Study, where EDITING is false)
@@ -144,6 +146,10 @@ export function Canvas(props: {
       ) : !empty && props.mode === PRECURSORS_MODE ? (
         <Suspense fallback={<LoadingLine />}>
           <PrecursorsHost onReactions={props.onReactions} />
+        </Suspense>
+      ) : !empty && props.mode === TOOLS_MODE ? (
+        <Suspense fallback={<LoadingLine />}>
+          <ToolsHost />
         </Suspense>
       ) : EDITING && props.mode === WORKBENCH_MODE ? (
         <WorkbenchPage />

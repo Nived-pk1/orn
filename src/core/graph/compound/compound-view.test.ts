@@ -102,3 +102,25 @@ describe('pairView', () => {
     expect(view.map.rows.map((r) => r.result)).toEqual(['doesnt', 'reacts']);
   });
 });
+
+describe('a family above one that reacts (found on the 15 Dec export: a keto ester is a ketone and an ester, and its card reduces the ketone)', () => {
+  const alc = family('alc', 'Alcohols');
+  const sec = family('sec', 'Secondary alcohols', ['alc']);
+  const oxidant = reagent('oxid', 'An oxidant', { families: ['oxidant'] });
+  const oxidise = reaction({ slug: 'sec-ox', name: 'Oxidation of secondary alcohols', scope: 'generic', participants: [{ ref: cl('sec'), role: 'reactant' }, { ref: rg('oxid'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('ketone') }] }] });
+  const secondary = species('propanol', 'A secondary alcohol', { classes: ['sec'] });
+  const rows = () => reactivityMap(contextOf(stateOf(alc, sec, ketones, oxidant, oxidise, secondary)), 'spc_propanol', rg('oxid')).rows;
+  it('stays "not known" and names the family below it with that card: the card of the family below may be about another group', () => {
+    const above = rows().find((row) => row.name === 'Alcohols');
+    expect(above).toMatchObject({ result: 'unknown', cardId: oxidise.id });
+    expect(above?.reason).toContain('Secondary alcohols');
+    expect(above?.reason).toContain('Not stated for this family itself');
+  });
+  it('the family below it keeps its own words', () => {
+    expect(rows().find((row) => row.name === 'Secondary alcohols')).toMatchObject({ result: 'reacts', cardId: oxidise.id });
+  });
+  it('does not make a family above react when the family below does not', () => {
+    const none = reactivityMap(contextOf(stateOf(alc, sec, ketones, oxidant, secondary)), 'spc_propanol', rg('oxid')).rows;
+    expect(none.map((row) => row.result)).toEqual(['unknown', 'unknown']);
+  });
+});

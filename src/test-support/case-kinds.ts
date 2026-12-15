@@ -5,11 +5,12 @@
 import type { ChemFactsData } from '@/core/applicability';
 import type { CanonicalState } from '@/core/schema';
 import { chemFactsOf } from '@/core/applicability';
+import { AnyCompoundFileSchema, runAnyCompoundCase } from './any-compound-bank';
 import { DistinguishFileSchema, runDistinguishCase } from './distinguish-bank';
 import { contextOf } from './graph-state';
 
 export interface KindFile {
-  readonly kind: 'distinguish';
+  readonly kind: 'distinguish' | 'any_compound';
   readonly name: string;
   readonly cases: unknown;
 }
@@ -28,17 +29,18 @@ export async function runKindFiles(state: CanonicalState, files: readonly KindFi
   const base = contextOf(state);
   const ctx = chemFacts === undefined ? base : { ...base, chemFacts: chemFactsOf(chemFacts) };
   for (const file of files) {
-    const parsed = DistinguishFileSchema.safeParse(file.cases);
+    const any = file.kind === 'any_compound';
+    const parsed = any ? AnyCompoundFileSchema.safeParse(file.cases) : DistinguishFileSchema.safeParse(file.cases);
     if (!parsed.success) {
       lines.push(`${file.name}: wrong shape (${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')})`);
       continue;
     }
-    const results = parsed.data.map((c) => runDistinguishCase(state, ctx, c));
+    const results = any ? (parsed.data as ReturnType<typeof AnyCompoundFileSchema.parse>).map((c) => runAnyCompoundCase(state, ctx, c)) : (parsed.data as ReturnType<typeof DistinguishFileSchema.parse>).map((c) => runDistinguishCase(state, ctx, c));
     for (const r of results) {
       counts[r.verdict] += 1;
       if (r.verdict === 'FAIL') failed.push(r.id);
     }
-    lines.push(`${file.name} (must_distinguish): ${results.length} cases: PASS ${results.filter((r) => r.verdict === 'PASS').length}, FAIL ${results.filter((r) => r.verdict === 'FAIL').length}, NOT RUNNABLE ${results.filter((r) => r.verdict === 'NOT_RUNNABLE').length}`);
+    lines.push(`${file.name} (${any ? 'any compound' : 'must_distinguish'}): ${results.length} cases: PASS ${results.filter((r) => r.verdict === 'PASS').length}, FAIL ${results.filter((r) => r.verdict === 'FAIL').length}, NOT RUNNABLE ${results.filter((r) => r.verdict === 'NOT_RUNNABLE').length}`);
     for (const r of results) if (r.verdict !== 'PASS') lines.push(`  ${r.id.padEnd(9)} ${r.verdict.replace('_', ' ').padEnd(13)}${r.detail}`);
   }
   return { lines, failed, counts };

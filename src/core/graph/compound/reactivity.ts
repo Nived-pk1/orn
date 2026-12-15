@@ -122,8 +122,15 @@ export function reactivityMap(ctx: ProjectionContext, compoundId: string, reagen
     if (fact !== undefined) return { familyId: family.familyId, name: family.name, result: 'doesnt', reason: fact.reason };
     return { familyId: family.familyId, name: family.name, result: 'unknown', reason: '' };
   });
-  const reactingCount = rows.filter((row) => row.result === 'reacts').length;
-  return { rows, reactingCount, ...(reactingCount >= 2 ? { note: SEVERAL_REACT_WORDS } : {}) };
+  // a family above one that reacts is NOT said to react: the card of the family below may be about another group (a keto ester is a ketone and
+  // an ester; its card reduces the ketone). It stays "not known" and names the family below, so the reader sees the lead
+  const through = rows.map((row): MapRow => {
+    if (row.result !== 'unknown') return row;
+    const below = rows.find((other) => other.result === 'reacts' && other.familyId !== row.familyId && ctx.indexes.classAncestors(other.familyId as ClassId).includes(row.familyId as ClassId));
+    return below === undefined ? row : { familyId: row.familyId, name: row.name, result: 'unknown', reason: `Not stated for this family itself. ${below.name}, a family below it that this compound is in, does react: ${below.reason}`, ...(below.cardId === undefined ? {} : { cardId: below.cardId }) };
+  });
+  const reactingCount = rows.filter((row) => row.result === 'reacts').length; // by their own cards: a family that reacts through one below it is not a second group
+  return { rows: through, reactingCount, ...(reactingCount >= 2 ? { note: SEVERAL_REACT_WORDS } : {}) };
 }
 
 export interface PairCard extends CardLine {

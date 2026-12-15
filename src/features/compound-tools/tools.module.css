@@ -1,0 +1,34 @@
+/* The Check and compare page (step 9.10). Tokens only; no colour literals. */
+.view { display: flex; flex-direction: column; gap: var(--space-12); height: 100%; overflow: auto; padding: var(--space-16); box-sizing: border-box; }
+.view button, .view input { min-height: 32px; }
+.title { margin: 0; font-size: var(--text-20); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.tab { padding: var(--space-4) var(--space-12); border: 1px solid var(--color-rule); border-radius: var(--radius-8); background: transparent; color: inherit; cursor: pointer; }
+.tab[aria-selected='true'] { border-color: currentColor; font-weight: 600; }
+.muted { margin: 0; color: var(--color-ink-2); }
+.notice { margin: 0; padding: var(--space-8) var(--space-12); border: 1px solid var(--color-rule); border-radius: var(--radius-8); }
+.section { display: flex; flex-direction: column; gap: var(--space-8); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.field { flex: 1 1 16rem; min-width: 0; }
+.read { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.drawing { max-height: 120px; max-width: 100%; background: transparent; }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-4); }
+.hits { composes: list; }
+.family { border: 1px solid var(--color-rule); border-radius: var(--radius-8); padding: var(--space-8) var(--space-12); }
+.family h4, .family h3 { margin: 0 0 var(--space-4); font-size: var(--text-16); }
+.nested { margin-left: var(--space-16); }
+.card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) 0; }
+.cardName { align-self: flex-start; background: transparent; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
+.words { margin: 0; color: var(--color-ink-2); font-size: var(--text-14); }
+.excluded .cardName { text-decoration: line-through; }
+.verdict { font-size: var(--text-14); font-weight: 600; }
+.table { border-collapse: collapse; width: 100%; }
+.table th, .table td { border: 1px solid var(--color-rule); padding: var(--space-4) var(--space-8); text-align: left; vertical-align: top; }
+.scroll { overflow-x: auto; }
+.step { display: flex; flex-direction: column; gap: var(--space-8); border: 1px solid var(--color-rule); border-radius: var(--radius-8); padding: var(--space-8) var(--space-12); }
+/* a finger needs 44 px (the phone rule of the other views) */
+@media (pointer: coarse), (max-width: 700px) {
+  .view button, .view input, .view select { min-height: 44px; }
+  .tab { min-height: 44px; }
+  .view label { display: inline-flex; align-items: center; min-height: 44px; }
+}

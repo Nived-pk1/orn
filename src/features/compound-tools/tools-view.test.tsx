@@ -1,0 +1,153 @@
+// @vitest-environment jsdom
+/** The Check and compare page over fake ports: the three tabs, a compound read from the data, a typed compound judged by its groups, a refusal. */
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createCanonicalStore } from '@/core/commands';
+import type { CanonicalState, ClassId } from '@/core/schema';
+import { demoState } from '@/test-support/app-boot-kit';
+import { navigatorRig } from '@/test-support/navigator-kit';
+import type { ReadAnswer, ToolsPorts } from './contracts';
+import { ToolsView } from './tools-view';
+
+afterEach(cleanup);
+
+const withPattern = (state: CanonicalState, classId: string, smarts: string): CanonicalState => {
+  const family = state.records.class[classId as ClassId];
+  if (family === undefined) throw new Error(classId);
+  return { ...state, records: { ...state.records, class: { ...state.records.class, [classId]: { ...family, generic: { ...family.generic, smarts } } } } } as CanonicalState;
+};
+
+function setup(over: { readonly state?: CanonicalState; readonly typed?: Partial<ToolsPorts> } = {}) {
+  const state = over.state ?? demoState();
+  const store = createCanonicalStore({ initial: state, validateInitial: false });
+  const rig = navigatorRig(store);
+  const select = vi.fn();
+  const byName = (input: string): ReadAnswer => {
+    const wanted = input.trim().toLowerCase();
+    const hit = Object.values(state.records.species).find((one) => one.names.canonical.toLowerCase() === wanted && one.structure !== undefined);
+    if (hit?.structure !== undefined) return { ok: true, structure: hit.structure, source: 'data', recordId: hit.id };
+    if (/^[A-Za-z0-9()=#@+\-[\]]+$/.test(input.trim()) && input.trim() !== 'nonsense') return { ok: true, structure: { format: 'smiles', value: input.trim() }, source: 'smiles' };
+    return { ok: false, problems: [`"${input.trim()}" is not a name this page can read.`] };
+  };
+  const ports: ToolsPorts = {
+    store,
+    indexes: rig.ports.indexes,
+    ui: { exam: rig.ui.exam },
+    searchSubstances: async (text, options) => {
+      const named = (kind: 'species' | 'reagent', table: Record<string, { readonly id: string; readonly names?: { readonly canonical: string } }>) =>
+        Object.values(table).map((r) => ({ ref: { kind, id: r.id } as never, title: r.names?.canonical ?? r.id }));
+      const pool = options.reagents ? named('reagent', state.records.reagent as never) : named('species', state.records.species as never);
+      return { ok: true, hits: pool.filter((hit) => hit.title.toLowerCase().includes(text.toLowerCase())) };
+    },
+    readCompound: async (input) => byName(input),
+    select,
+    timers: { after: (_ms, run) => (run(), () => undefined) },
+    log: vi.fn(),
+    ...over.typed,
+  };
+  render(<ToolsView ports={ports} />);
+  return { ports, select, state };
+}
+
+const read = async (label: string, text: string): Promise<void> => {
+  const input = screen.getByLabelText(label);
+  fireEvent.change(input, { target: { value: text } });
+  fireEvent.click(within(input.closest('form') as HTMLElement).getByRole('button', { name: 'Read' }));
+};
+
+describe('the Check and compare page', () => {
+  it('has four tabs that follow the arrow keys', () => {
+    setup();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Any compound', 'Check my answer', 'Tell them apart', 'Conversion grid']);
+    fireEvent.keyDown(tabs[0] as HTMLElement, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Check my answer' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Any compound' }).getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('Any compound: a compound of the data is read as that, with its source, and its families and cards are listed', async () => {
+    const { select } = setup();
+    await read('Compound', 'Ethanol');
+    expect(await screen.findByText(/I read this as/)).toBeTruthy();
+    expect(screen.getByText(/in ORN's data/)).toBeTruthy();
+    const family = (await screen.findAllByRole('region', { name: /alcohol/i }))[0] as HTMLElement;
+    const card = within(family).getAllByRole('button')[0] as HTMLElement;
+    fireEvent.click(card);
+    expect(select).toHaveBeenCalledTimes(1);
+  });
+
+  it('Any compound: a structure the data does not have is judged by its groups, and says so', async () => {
+    const state = withPattern(demoState(), 'cls_alcohols', '[CX4][OX2H]');
+    const askFacts = vi.fn(async () => ({ data: { carbon: { 'spc_asked-compound': 4 }, matches: { '[CX4][OX2H]': { 'spc_asked-compound': true } } }, notes: [] }));
+    setup({ state, typed: { askFacts } });
+    await read('Compound', 'CCCCO');
+    expect(await screen.findByText(/Not in ORN's data: judged by its groups/)).toBeTruthy();
+    expect(screen.getByText(/read from the structure code/)).toBeTruthy();
+    expect((await screen.findAllByRole('region', { name: /alcohol/i })).length).toBeGreaterThan(0);
+    expect(askFacts).toHaveBeenCalled();
+  });
+
+  it('Any compound: a structure that cannot be checked says so instead of listing families', async () => {
+    setup();
+    await read('Compound', 'CCCCO');
+    expect(await screen.findByText('A structure that is not in the data cannot be checked here.')).toBeTruthy();
+  });
+
+  it('a line the reader refuses is shown as its reason', async () => {
+    setup();
+    await read('Compound', 'nonsense');
+    expect((await screen.findByRole('alert')).textContent).toContain('is not a name this page can read.');
+  });
+
+  it('a reagent picked for a compound gives a table of what it does, family by family', async () => {
+    setup();
+    await read('Compound', 'Ethanol');
+    fireEvent.change(await screen.findByLabelText('Reagent'), { target: { value: 'potassium' } });
+    fireEvent.click((await screen.findAllByRole('button', { name: /Choose/ }))[0] as HTMLElement);
+    expect(await screen.findByRole('table')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Clear reagent' })).toBeTruthy();
+  });
+
+  it('Tell them apart: two compounds and the tests of the data that separate them', async () => {
+    setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Tell them apart' }));
+    await read('Compound 1', 'Ethanol');
+    await read('Compound 2', 'Ethene');
+    expect(await screen.findByRole('table', { name: 'Tests' })).toBeTruthy();
+    expect(screen.getAllByText(/Positive|Negative|Not known/).length).toBeGreaterThan(0);
+  });
+
+  it('Check my answer: a step with both compounds read gets a verdict in words', async () => {
+    setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    await read('Step 1: starts with', 'Ethene');
+    await read('Step 1: makes', 'Ethanol');
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Step 1: result' })).toBeTruthy());
+    expect(screen.getByRole('status', { name: 'Step 1: result' }).textContent).toMatch(/This step works\.|does not work|something else|for the family/);
+  });
+
+  it('Conversion grid: a family to turn, what it goes to, and the cards of a chosen cell', async () => {
+    const { select } = setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Conversion grid' }));
+    const from = (await screen.findByLabelText('Turn this family')) as HTMLSelectElement;
+    const options = Array.from(from.options).map((o) => o.textContent);
+    expect(options).toContain('Primary alcohols');
+    fireEvent.change(from, { target: { value: Array.from(from.options).find((o) => o.textContent === 'Primary alcohols')?.value } });
+    const table = screen.getByRole('table', { name: 'From Primary alcohols' });
+    const buttons = within(table).getAllByRole('button');
+    expect(buttons.length).toBeGreaterThan(0);
+    fireEvent.click(buttons[0] as HTMLElement);
+    const detail = screen.getByRole('region', { name: /^Primary alcohols to / });
+    fireEvent.click(within(detail).getAllByRole('button')[0] as HTMLElement);
+    expect(select).toHaveBeenCalledTimes(1);
+  });
+
+  it('Conversion grid: a family can be taken off the grid with its check box', async () => {
+    setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Conversion grid' }));
+    const box = (await screen.findAllByRole('checkbox'))[0] as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    expect((screen.getAllByRole('checkbox')[0] as HTMLInputElement).checked).toBe(false);
+  });
+});

@@ -56,10 +56,10 @@ const choose = (label: string): Promise<void> => settle(() => void fireEvent.cha
 const chosen = (): string | undefined => switcher().selectedOptions[0]?.textContent ?? undefined;
 
 describe('the Explore switch', () => {
-  it('one native select "Show:" with six choices, Reactions chosen first; Precursors shows Make a compound and is remembered as the last explorer (7.4)', async () => {
+  it('one native select "Show:" with seven choices, Reactions chosen first; Precursors shows Make a compound and is remembered as the last explorer (7.4)', async () => {
     const app = await explore();
     screen.getByRole('heading', { name: 'Reactions' });
-    expect(Array.from(switcher().options).map((o) => o.textContent)).toEqual(['Reactions', 'Precursors', 'Reagents', 'Named reactions', 'Mechanisms', 'Syllabus']);
+    expect(Array.from(switcher().options).map((o) => o.textContent)).toEqual(['Reactions', 'Precursors', 'Reagents', 'Named reactions', 'Mechanisms', 'Syllabus', 'Check and compare']);
     expect(chosen()).toBe('Reactions');
     await choose('Precursors');
     expect(screen.getByRole('heading', { name: 'Make a compound' })).toBeTruthy();
