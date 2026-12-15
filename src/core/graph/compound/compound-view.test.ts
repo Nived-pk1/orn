@@ -24,7 +24,7 @@ const stored = species('stored', 'Stored ketone', { classes: ['ketone'] });
 
 const reduceKetone = reaction({ slug: 'ketone-reduction', name: 'Reduction of ketones', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], variants: [{ label: 'Mild', members: [1] }, { label: 'Strong', members: [2] }], outcomes: [{ sel: 'major', variants: [0], products: [{ ref: cl('alcohol') }] }, { sel: 'major', variants: [1], products: [{ ref: cl('alcohol') }] }] });
 const reduceEster = reaction({ slug: 'ester-reduction', name: 'Reduction of esters', scope: 'generic', participants: [{ ref: cl('ester'), role: 'reactant' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
-const limit = (reactionRecord: Reaction): Reaction => ({ ...reactionRecord, applicability: { limits: [{ id: 'lim_special', participantId: reactionRecord.participants[0]?.id, when: { classId: 'cls_special' }, effect: 'excluded', note: 'It does not fit special ones.' } as unknown as ReactionLimit] } }) as Reaction;
+const limit = (reactionRecord: Reaction): Reaction => ({ ...reactionRecord, applicability: { limits: [{ id: 'lim_special', participantId: reactionRecord.participants[0]?.id, when: { classId: 'cls_special' }, effect: 'no_reaction', note: 'It does not fit special ones.' } as unknown as ReactionLimit] } }) as Reaction;
 const withBase = reaction({ slug: 'special-step', name: 'A step with a base', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: sp('base'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
 const special2 = limit(withBase);
 const none = (extra: object) => ({ id: 'nrf_ester-mild', kind: 'no_reaction_fact', reactant: cl('ester'), reagent: rg('mild'), reason: 'The ester is not reduced by it.', provenance: { origin: 'seed', createdAt: '2026-09-26T00:00:00.000Z', updatedAt: '2026-09-26T00:00:00.000Z' }, ...extra });
@@ -94,9 +94,9 @@ describe('reactivityMap', () => {
 describe('a card that needs another substance too is not "reacts" with one of them (F3)', () => {
   const needsBoth = reaction({ slug: 'needs-both', name: 'Needs both', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
   const only = contextOf(stateOf(ketones, alcohols, mild, strong, mildH, strongH, needsBoth));
-  it('the table does not say "reacts" for the first alone', () => {
+  it('the table does not say "reacts" for the first alone: only together', () => {
     const map = reactivityMap(withCompound(only, { format: 'smiles', value: 'CC' }, ['cls_ketone'] as ClassId[]), 'spc_asked-compound', rg('mild'));
-    expect(map.rows.map((r) => r.result)).toEqual(['unknown']);
+    expect(map.rows.map((r) => r.result)).toEqual(['together']);
   });
   it('the pair view still lists the card, and says what else it needs', () => {
     const view = pairView(withCompound(only, { format: 'smiles', value: 'CC' }, ['cls_ketone'] as ClassId[]), 'spc_asked-compound', 'spc_mild-h');
@@ -135,5 +135,63 @@ describe('a family above one that reacts (found on the 15 Dec export: a keto est
   it('does not make a family above react when the family below does not', () => {
     const none = reactivityMap(contextOf(stateOf(alc, sec, ketones, oxidant, secondary)), 'spc_propanol', rg('oxid')).rows;
     expect(none.map((row) => row.result)).toEqual(['unknown', 'unknown']);
+  });
+});
+
+// ---- review of 15 Dec, part 4: the reagent table, row by row (F3, F4, F5, F11) ----
+describe('the reagent table: the order of the answers', () => {
+  const fact = (id: string, over: object) => ({ id, kind: 'no_reaction_fact', provenance: { origin: 'seed', createdAt: '2026-09-26T00:00:00.000Z', updatedAt: '2026-09-26T00:00:00.000Z' }, ...over }) as never;
+  const needsTwo = reaction({ slug: 'needs-two', name: 'Needs two', scope: 'generic', participants: [{ ref: cl('acid'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+  const refusedWith = (effect: string): Reaction => {
+    const base = reaction({ slug: 'refused-card', name: `Refused ${effect}`, scope: 'generic', participants: [{ ref: cl('acid'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    return { ...base, applicability: { limits: [{ id: 'lim_x', participantId: base.participants[0]?.id, when: { classId: 'cls_special' }, effect, note: 'The data says so.' } as unknown as ReactionLimit] } } as Reaction;
+  };
+  const acidic = species('acidic', 'An acid', { classes: ['acid'] });
+  const acidicSpecial = species('acidic-special', 'A special acid', { classes: ['acid', 'special'] });
+  const worldOf = (...more: unknown[]) => contextOf(stateOf(ketones, alcohols, acids, special, mild, strong, mildH, strongH, acidic, acidicSpecial, ...(more as never[])));
+  const rowsFor = (ctxIn: ReturnType<typeof worldOf>, compound: string, reagentRef = rg('mild')) => reactivityMap(ctxIn, compound, reagentRef).rows;
+
+  it('(a) a card that works says "reacts"; a fact for the same pair is added with its condition, and the card still wins', () => {
+    const works = reaction({ slug: 'acid-mild', name: 'Acid with mild', scope: 'generic', participants: [{ ref: cl('acid'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const row = rowsFor(worldOf(works, fact('nrf_acid-mild', { reactant: cl('acid'), reagent: rg('mild'), condition: 'in the cold', reason: 'Nothing happens.' })), 'spc_acidic').find((r) => r.name === 'Acids');
+    expect(row?.result).toBe('reacts');
+    expect(row?.reason).toContain('Not when in the cold: Nothing happens.');
+  });
+  it('(b) a fact is "does not react" with its condition; a fact on the compound itself is one row for the compound, not one per family', () => {
+    const rows = rowsFor(worldOf(fact('nrf_self', { reactant: sp('acidic-special'), reagent: rg('mild'), condition: 'at room temperature', reason: 'It stays as it is.' })), 'spc_acidic-special');
+    const doesnt = rows.filter((r) => r.result === 'doesnt');
+    expect(doesnt).toHaveLength(1);
+    expect(doesnt[0]?.name).toBe('A special acid');
+    expect(doesnt[0]?.reason).toContain('at room temperature');
+    expect(rows.filter((r) => r.name !== 'A special acid').every((r) => r.result === 'unknown')).toBe(true);
+  });
+  it('(c) a card the data excludes: its effect says whether it does not react or reacts another way', () => {
+    const none = rowsFor(worldOf(refusedWith('no_reaction')), 'spc_acidic-special').find((r) => r.name === 'Acids');
+    const other = rowsFor(worldOf(refusedWith('other_reaction')), 'spc_acidic-special').find((r) => r.name === 'Acids');
+    const product = rowsFor(worldOf(refusedWith('other_product')), 'spc_acidic-special').find((r) => r.name === 'Acids');
+    expect([none?.result, other?.result, product?.result]).toEqual(['doesnt', 'other_way', 'other_way']);
+  });
+  it('(d) a card that needs more is "only together with" what is missing, never "reacts"', () => {
+    const row = rowsFor(worldOf(needsTwo), 'spc_acidic').find((r) => r.name === 'Acids');
+    expect(row).toMatchObject({ result: 'together', cardId: needsTwo.id });
+    expect(row?.reason).toContain('Only together with Strong hydride');
+  });
+  it('(e) nothing speaks: "not known"', () => {
+    expect(rowsFor(worldOf(), 'spc_acidic').map((r) => r.result)).toEqual(['unknown']);
+  });
+  it('a card written for the compound is a row of its own', () => {
+    const own = reaction({ slug: 'own-card', name: 'A test for this acid', scope: 'specific', participants: [{ ref: sp('acidic'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const rows = rowsFor(worldOf(own), 'spc_acidic');
+    expect(rows.find((r) => r.name === 'An acid')).toMatchObject({ result: 'reacts', cardId: own.id });
+  });
+  it('"several groups react" counts families that react, and a family with the family under it once', () => {
+    const sub = family('sub-acid', 'Sub acids', ['acid']);
+    const a = reaction({ slug: 'a-card', name: 'A card', scope: 'generic', participants: [{ ref: cl('acid'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const b = reaction({ slug: 'b-card', name: 'B card', scope: 'generic', participants: [{ ref: cl('sub-acid'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+    const deeper = species('deeper', 'A deeper acid', { classes: ['sub-acid'] });
+    const map = reactivityMap(worldOf(sub, a, b, deeper), 'spc_deeper', rg('mild'));
+    expect(map.rows.filter((r) => r.result === 'reacts')).toHaveLength(2);
+    expect(map.reactingCount).toBe(1);
+    expect(map.note).toBeUndefined();
   });
 });

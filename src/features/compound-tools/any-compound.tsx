@@ -13,7 +13,7 @@ import { PickSearch } from './pick-search';
 import { useWorld } from './use-world';
 import styles from './tools.module.css';
 
-const RESULT: Readonly<Record<Reactivity, string>> = { reacts: 'Reacts', doesnt: 'Does not react', unknown: 'Not known' };
+const RESULT: Readonly<Record<Reactivity, string>> = { reacts: 'Reacts', doesnt: 'Does not react', other_way: 'Reacts another way', together: 'Only together', unknown: 'Not known' };
 
 function Families(props: { readonly families: readonly FamilyCards[]; readonly onSelect: (id: string) => void }) {
   const { families } = props;
