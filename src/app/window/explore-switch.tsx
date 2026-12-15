@@ -6,7 +6,9 @@
 import { useId } from 'react';
 import { useStore } from 'zustand';
 import type { ExplorerKind } from '@/ui/state';
+import { useStudyChrome } from '@/ui/study-chrome';
 import { useApp } from './context';
+import { explorerFor } from './modes';
 import styles from './window.module.css';
 
 const CHOICES: readonly { readonly kind: ExplorerKind; readonly label: string }[] = [
@@ -21,13 +23,14 @@ const CHOICES: readonly { readonly kind: ExplorerKind; readonly label: string }[
 
 export function ExploreSwitch() {
   const { navigator } = useApp();
-  const last = useStore(navigator.ui.explorer, (s) => s.last);
+  const chrome = useStudyChrome();
+  const last = explorerFor(useStore(navigator.ui.explorer, (s) => s.last), chrome);
   const id = useId();
   return (
     <div className={styles.exploreSwitch}>
       <label htmlFor={id}>Show:</label>
       <select id={id} value={last} onChange={(event) => navigator.ui.explorer.getState().setLast(event.target.value as ExplorerKind)}>
-        {CHOICES.map((choice) => (
+        {CHOICES.filter((choice) => choice.kind !== 'tools' || chrome.compoundTools).map((choice) => (
           <option key={choice.kind} value={choice.kind}>
             {choice.label}
           </option>

@@ -19,6 +19,7 @@ describe('studyChrome', () => {
       exclusiveWord: true,
       examStatusWords: true,
       uncheckedRoutes: 'open',
+      compoundTools: true,
     });
   });
   it('Study without own data shows no status bar, no storage warning, no layout note, no published-import notice, no Dataset, no Unanchored; a name-only selection line, the quiet dot, no "exclusive"', () => {
@@ -35,6 +36,7 @@ describe('studyChrome', () => {
       exclusiveWord: false,
       examStatusWords: false,
       uncheckedRoutes: 'folded',
+      compoundTools: false,
     });
   });
   it('Study with own data adds only the quiet saved line and the visitor storage warning (the other pieces stay hidden)', () => {

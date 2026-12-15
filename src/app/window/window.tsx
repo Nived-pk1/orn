@@ -33,7 +33,7 @@ import { openChapter } from "./chapters-entry";
 import { useFirstScreen, hasChapterTopic } from "./first-screen";
 import { useWarmCanvas } from "./use-warm-canvas";
 import { mapWanted } from "./map-wanted";
-import { CHAPTERS_MODE, modesFor, noPlaceLineIn, modeOfExplorer, NAVIGATOR_MODE, SETTINGS_MODE, STARRED_MODE } from "./modes";
+import { CHAPTERS_MODE, explorerFor, modesFor, noPlaceLineIn, modeOfExplorer, NAVIGATOR_MODE, SETTINGS_MODE, STARRED_MODE } from "./modes";
 import { usePhoneTabMode } from "./phone-tab-mode";
 import { studyChrome, StudyChromeProvider, useStudyChrome } from '@/ui/study-chrome';
 import { useHasOwnData } from './own-data-hooks';
@@ -155,7 +155,7 @@ function WindowContent(props: { readonly onSheetOpen: (open: boolean) => void })
   // the phone's Explore tab IS the Reactions mode (step 7.1b E1); the other tabs are the Navigator
   const layoutMode = useLayoutMode();
   const phoneTab = useStore(navigator.ui.overview, (s) => s.phoneTab);
-  const lastExplorer = useStore(navigator.ui.explorer, (s) => s.last);
+  const lastExplorer = explorerFor(useStore(navigator.ui.explorer, (s) => s.last), chrome);
   useWarmCanvas(layoutMode === 'phone', phoneTab);
   const onPhoneTab = usePhoneTabMode({ phone: layoutMode === 'phone', phoneTab, explorerMode: () => modeOfExplorer(lastExplorer), setMode });
   const chapterTopics = useStoreSelector(services.store, hasChapterTopic);

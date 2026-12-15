@@ -5,14 +5,16 @@
  */
 import { useMemo } from 'react';
 import { confusables } from '@/core/graph';
+import { useStudyChrome } from '@/ui/study-chrome';
 import { useInspectorEnv } from './env';
 import { RecordLink } from './rich-text';
 import styles from './inspector.module.css';
 
 export function ConfusableBlock(props: { readonly reactionId: string }) {
   const env = useInspectorEnv();
+  const shown = useStudyChrome().compoundTools;
   const pairs = useMemo(() => confusables({ state: env.state, indexes: env.ports.indexes.current(), scopeOf: () => 'unmapped' }, props.reactionId), [env, props.reactionId]);
-  if (pairs.length === 0) return null;
+  if (!shown || pairs.length === 0) return null;
   return (
     <section aria-label="Don't confuse with">
       <h4>Don't confuse with</h4>

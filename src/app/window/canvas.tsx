@@ -10,6 +10,7 @@ import { useLayoutMode } from "@/ui/hooks";
 import { PageSkeleton } from "@/ui/primitives";
 import type { ExamScopeBinding } from "./exam-scope-selector";
 import { usePanels, type ExplorerFilter } from "@/ui/state";
+import { useStudyChrome } from "@/ui/study-chrome";
 import { ExploreSwitch } from "./explore-switch";
 import { LoadingLine } from "./loading-line";
 import { useApp } from "./context";
@@ -98,6 +99,7 @@ export function Canvas(props: {
     () => panels.getState().dismissStartEmpty(),
     [panels],
   );
+  const chrome = useStudyChrome();
   const empty = totalOf(props.counts) === 0;
   // 8.4f D6: each change of view restarts a short opacity fade of the main column. The attribute alternates, so the CSS animation restarts without the column being remounted (focus stays).
   const fade = useRef({ mode: props.mode, n: 0 });
@@ -147,7 +149,7 @@ export function Canvas(props: {
         <Suspense fallback={<LoadingLine />}>
           <PrecursorsHost onReactions={props.onReactions} />
         </Suspense>
-      ) : !empty && props.mode === TOOLS_MODE ? (
+      ) : !empty && props.mode === TOOLS_MODE && chrome.compoundTools ? (
         <Suspense fallback={<LoadingLine />}>
           <ToolsHost />
         </Suspense>

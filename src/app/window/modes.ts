@@ -73,4 +73,8 @@ export const MODES: readonly ModeItem[] = [
 ];
 
 /** The rail for this reader: a student does not get the Dataset page (step 8.3, C4). */
-export const modesFor = (chrome: StudyChrome): readonly ModeItem[] => (chrome.datasetRail ? MODES : MODES.filter((item) => item.id !== DATASET_MODE));
+export const modesFor = (chrome: StudyChrome): readonly ModeItem[] =>
+  MODES.filter((item) => (item.id !== DATASET_MODE || chrome.datasetRail) && (item.id !== TOOLS_MODE || chrome.compoundTools));
+
+/** The remembered explorer, or Reactions when it names a page this edition hides (an old saved choice). */
+export const explorerFor = (last: ExplorerKind, chrome: StudyChrome): ExplorerKind => (last === 'tools' && !chrome.compoundTools ? 'reactions' : last);

@@ -11,6 +11,7 @@ import { confusables } from '@/core/graph';
 import type { CanonicalState, Reaction } from '@/core/schema';
 import { fakeLayout, openLevels } from '@/test-support/inspector-kit';
 import { manualTimers } from '@/test-support/navigator-kit';
+import { studyChrome, StudyChromeProvider } from '@/ui/study-chrome';
 import { createFamilyStore, createInspectorStore, createPanelsStore, createSelectionStore } from '@/ui/state';
 import type { InspectorHost, InspectorPorts } from './contracts';
 import { Inspector } from './inspector';
@@ -28,7 +29,7 @@ const loaded = documentToState(parsed.document);
 if (!loaded.ok) throw new Error('duplicate IDs in the maximal fixture');
 const base: CanonicalState = loaded.state;
 
-async function show(state: CanonicalState, id: string): Promise<void> {
+async function show(state: CanonicalState, id: string, edition: 'study' | 'studio' = 'studio'): Promise<void> {
   const store = createCanonicalStore({ initial: state, revision: 0, validateInitial: false });
   const indexes = createDerivedIndexes({ store, clock: { nowMs: () => 0 } });
   const inspector = createInspectorStore();
@@ -43,7 +44,11 @@ async function show(state: CanonicalState, id: string): Promise<void> {
     log: () => undefined,
   };
   const host: InspectorHost = { openPane: () => undefined, edgeEnds: () => undefined, navigatorShown: false, authorSections: true };
-  render(<Inspector ports={ports} host={host} />);
+  render(
+    <StudyChromeProvider value={studyChrome(edition, { ownData: false })}>
+      <Inspector ports={ports} host={host} />
+    </StudyChromeProvider>,
+  );
   act(() => inspector.getState().open({ kind: 'reaction', id }));
   await openLevels();
 }
@@ -65,6 +70,14 @@ describe("the inspector's Don't confuse with block", () => {
     const region = screen.getByRole('region', { name: "Don't confuse with" });
     expect(region.querySelector('[data-record-id="rxn_zz-sibling"]')).not.toBeNull();
     expect(region.textContent).toContain(pairs.find((pair) => pair.reactionId === 'rxn_zz-sibling')?.difference as string);
+  });
+
+  it('Study hides the block while the page is under review (the switch is in the edition rule); Studio keeps it', async () => {
+    await show(sibling(), GENERIC, 'study');
+    expect(screen.queryByRole('region', { name: "Don't confuse with" })).toBeNull();
+    cleanup();
+    await show(sibling(), GENERIC, 'studio');
+    expect(screen.getByRole('region', { name: "Don't confuse with" })).toBeTruthy();
   });
 
   it('a reaction with no confusable one shows no block', async () => {

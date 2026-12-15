@@ -36,6 +36,8 @@ export interface StudyChrome {
   readonly examStatusWords: boolean;
   /** Found routes with a step whose product nothing states: `folded` under one counted line, closed; `open` in the list (step 9.3c). */
   readonly uncheckedRoutes: 'folded' | 'open';
+  /** The Check and compare page and "Don't confuse with" (step 9.10): Studio only while the reviewer has not passed them; Study hides every way in. */
+  readonly compoundTools: boolean;
 }
 
 export const STUDIO_CHROME: StudyChrome = {
@@ -51,6 +53,7 @@ export const STUDIO_CHROME: StudyChrome = {
   exclusiveWord: true,
   examStatusWords: true,
   uncheckedRoutes: 'open',
+  compoundTools: true,
 };
 
 const STUDY_CHROME: StudyChrome = {
@@ -66,6 +69,7 @@ const STUDY_CHROME: StudyChrome = {
   exclusiveWord: false,
   examStatusWords: false,
   uncheckedRoutes: 'folded',
+  compoundTools: false,
 };
 
 export function studyChrome(edition: ChromeEdition, visitor: Visitor): StudyChrome {
