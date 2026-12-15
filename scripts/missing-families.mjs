@@ -21,7 +21,7 @@ const { createRdkitToolkit, loadRdkit } = await import('../src/chem/index.ts');
 const { createChemChecks } = await import('../src/chem/checks/index.ts');
 const { createFactsTable } = await import('../src/workers/chem/applicability-table.ts');
 const { contextOf } = await import('../src/test-support/graph-state.ts');
-const { familiesByPattern, familiesHeld, patternsOfFamilies, suggestedFamilies } = await import('../src/core/graph/index.ts');
+const { familiesHeld, patternsOfFamilies, suggestedFamilies } = await import('../src/core/graph/index.ts');
 
 const parsed = await parseImportSource({ fileName: 'x.orn.json', bytes: new Blob([readFileSync(file)]) }, { runner: migrationRunner });
 if (!parsed.ok) {
