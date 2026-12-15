@@ -3,6 +3,11 @@
   "modules": [
     "src/features/workbench/",
     "src/features/review/",
+    "src/features/diagnostics/findings-pane.ts",
+    "src/features/diagnostics/findings-view.tsx",
+    "src/features/diagnostics/findings-model.ts",
+    "src/features/diagnostics/content-checks.ts",
+    "src/app/window/findings-host.tsx",
     "src/features/accuracy-import/",
     "src/io/accuracy/",
     "src/app/window/accuracy-host.tsx",

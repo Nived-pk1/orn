@@ -23,12 +23,12 @@ function storeOf(port: PanelsPort, timers: PanelsTimers): AppearanceStore {
   return made;
 }
 
-export function SettingsHost(props: { readonly exam: ExamScopeBinding }) {
+export function SettingsHost(props: { readonly exam: ExamScopeBinding; readonly onDiagnostics: () => void }) {
   const { appearancePort, mine } = useApp();
   const face = useFace(mine);
   const recent = useSyncExternalStore(face.subscribe, () => face.recent().length);
   const { ports } = useNavigator();
   const appearance = useMemo(() => storeOf(appearancePort ?? SESSION_ONLY, ports.timers), [appearancePort, ports.timers]);
   const openExport = useExportOpen();
-  return <SettingsPage appearance={appearance} exam={<ExamScopeSelector binding={props.exam} part="chip" />} onShortcuts={openShortcuts} {...(mine === undefined ? {} : { recent: { count: recent, onClear: face.clearRecent } })} {...(openExport === undefined ? {} : { onBackUp: openExport })} />;
+  return <SettingsPage appearance={appearance} exam={<ExamScopeSelector binding={props.exam} part="chip" />} onShortcuts={openShortcuts} onDiagnostics={props.onDiagnostics} {...(mine === undefined ? {} : { recent: { count: recent, onClear: face.clearRecent } })} {...(openExport === undefined ? {} : { onBackUp: openExport })} />;
 }

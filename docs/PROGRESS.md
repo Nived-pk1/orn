@@ -8096,3 +8096,11 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - **Commits:** 7d562d2e (case-file kinds), 3cbf6f41 (the cores), 3906cf37 (the page, the grid, the inspector block, the any_compound runner).
 - **Not built:** R2a (needs the chem worker to answer per ring atom; see the report's questions), G2, G4 on the family page's cards, the grid's chapter filter, F1's "show a correct route".
 - **No schema change, no data change, nothing imported or published.**
+
+## Step 9.8: Diagnostics, Findings and Quarantine (2026-12-15)
+
+- **First, the reviewer's switch (12a94bb0):** Study hides the Check and compare page (rail, the phone's Explore select, a remembered choice falls back to Reactions, a typed address is "not found") and the "Don't confuse with" block, until they are reviewed. ONE field, `compoundTools`, in the edition rule `src/ui/study-chrome` (Studio keeps both). Tests: the pure rule, the window in both editions, the inspector block.
+- **Built:** the page, its rules and sizes are written in docs/reviews/step-9-8-design.md §8 (As built). Feature `src/features/diagnostics` (tabs, Quarantine with Restore/Remove/Export, Findings with counts, filters, accuracy checks, layout notices); the app side `src/app/window/diagnostics-host.tsx`, `diagnostics-ports.ts`, `findings-host.tsx`; a Settings row "Open Diagnostics"; `AppServices.setQuarantinedCount`.
+- **Tests:** unit (restore passes / still invalid / already exists / truncated / unreadable / refused / not saved / a stop between add and delete / Undo, global and page; every read-only reason), component (both pages over the demo and the demo-invalid fixture), window (both editions), e2e `tests/e2e/diagnostics.spec.ts` (Chromium and WebKit: a finding opens its record; export; remove with the named confirm; restore then Undo, kept after a reload; cut-off row; another tab is the writer; Pixel 7), Study e2e (no Check and compare, Quarantine tab only), axe on both pages.
+- **No schema change.** The editor-modules list gained the Findings modules.
+

@@ -190,6 +190,7 @@ export async function createAppServices(env: AppEnv): Promise<AppServices> {
     status,
     log,
     logApp: (type, message) => log.add({ source: 'app', event: { type, message } }),
+    setQuarantinedCount: (count) => void status.update({ quarantinedCount: count }),
     indexes,
     bootReport: report,
     persistence: adapter,

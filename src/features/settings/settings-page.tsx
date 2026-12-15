@@ -29,7 +29,7 @@ function Row(props: { readonly title: string; readonly why: string; readonly chi
   );
 }
 
-export function SettingsPage(props: { readonly appearance: AppearanceStore; readonly exam: ReactNode; readonly onBackUp?: () => void; /** Opens the keyboard shortcuts sheet (step 8.4g Part B, G5). */ readonly onShortcuts?: () => void; /** The records opened last: how many, and how to clear them (G3). */ readonly recent?: { readonly count: number; readonly onClear: () => void } }) {
+export function SettingsPage(props: { readonly appearance: AppearanceStore; readonly exam: ReactNode; readonly onBackUp?: () => void; /** Opens the keyboard shortcuts sheet (step 8.4g Part B, G5). */ readonly onShortcuts?: () => void; /** Opens the Diagnostics page (step 9.8): what the checks found and the records set aside. */ readonly onDiagnostics?: () => void; /** The records opened last: how many, and how to clear them (G3). */ readonly recent?: { readonly count: number; readonly onClear: () => void } }) {
   const { appearance } = props;
   const theme = useStore(appearance, (s) => s.theme);
   const reduceMotion = useStore(appearance, (s) => s.reduceMotion);
@@ -86,13 +86,20 @@ export function SettingsPage(props: { readonly appearance: AppearanceStore; read
           {props.recent === undefined ? null : <p className={styles.note}>Starred and recent are kept in this browser only.</p>}
         </section>
       )}
-      {props.onBackUp === undefined ? null : (
+      {props.onBackUp === undefined && props.onDiagnostics === undefined ? null : (
         <section aria-labelledby="settings-data" className={styles.group}>
           <h2 id="settings-data" className={styles.groupTitle}>Your data</h2>
           <ul className={styles.rows}>
-            <Row id="backup" title="Back up" why="Saves a copy of your data as a file you keep.">
-              <Button onClick={props.onBackUp}>Back up</Button>
-            </Row>
+            {props.onBackUp === undefined ? null : (
+              <Row id="backup" title="Back up" why="Saves a copy of your data as a file you keep.">
+                <Button onClick={props.onBackUp}>Back up</Button>
+              </Row>
+            )}
+            {props.onDiagnostics === undefined ? null : (
+              <Row id="diagnostics" title="Diagnostics" why="Records the app set aside, and what the checks found.">
+                <Button onClick={props.onDiagnostics}>Open Diagnostics</Button>
+              </Row>
+            )}
           </ul>
         </section>
       )}

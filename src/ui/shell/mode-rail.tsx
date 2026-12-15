@@ -9,7 +9,8 @@ export interface ModeItem {
   /** The icon drawn before the label (and alone when the rail is collapsed). Absent: no icon. */
   readonly icon?: IconName;
   /** The group the view sits in: "Study" (the default) or "Author" (Studio only). */
-  readonly group?: 'study' | 'author' | 'app';
+  /** `door`: a view reached from another page (Diagnostics, from Settings), never drawn in the rail. */
+  readonly group?: 'study' | 'author' | 'app' | 'door';
   /** A count the app already shows for this view (Review); absent: none. */
   readonly count?: number;
 }

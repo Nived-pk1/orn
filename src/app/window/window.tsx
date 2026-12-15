@@ -33,7 +33,7 @@ import { openChapter } from "./chapters-entry";
 import { useFirstScreen, hasChapterTopic } from "./first-screen";
 import { useWarmCanvas } from "./use-warm-canvas";
 import { mapWanted } from "./map-wanted";
-import { CHAPTERS_MODE, explorerFor, modesFor, noPlaceLineIn, modeOfExplorer, NAVIGATOR_MODE, SETTINGS_MODE, STARRED_MODE } from "./modes";
+import { CHAPTERS_MODE, DIAGNOSTICS_MODE, explorerFor, modesFor, noPlaceLineIn, modeOfExplorer, NAVIGATOR_MODE, SETTINGS_MODE, STARRED_MODE } from "./modes";
 import { usePhoneTabMode } from "./phone-tab-mode";
 import { studyChrome, StudyChromeProvider, useStudyChrome } from '@/ui/study-chrome';
 import { useHasOwnData } from './own-data-hooks';
@@ -302,7 +302,7 @@ function WindowContent(props: { readonly onSheetOpen: (open: boolean) => void })
           canvas={
             <ErrorBoundary label="The dataset panel" resetKey={mode} onFailChange={setFailed} {...(EDITING ? { backUp: exports.open } : {})}>
               <StructuresContext.Provider value={navigator.structures ?? null}>
-              {lost === null ? <Canvas mode={mode} exam={exam} counts={counts} imports={imports} exports={exports} onAskReplace={() => setAsking(true)} onReactions={onReactions} onShowInReactions={onShowInReactions} onShowNamedInReactions={onShowNamedInReactions} onSyllabus={onSyllabus} onNamed={onNamed} onMechanism={onMechanism} onChapter={onChapter} onOpenRecord={(ref, title) => showRecord(app, setMode, openPane, ref, title)} openPane={openPane} /> : <LazyNotFound what={lost} onChapters={() => changeMode(CHAPTERS_MODE)} />}
+              {lost === null ? <Canvas mode={mode} exam={exam} counts={counts} imports={imports} exports={exports} onAskReplace={() => setAsking(true)} onReactions={onReactions} onShowInReactions={onShowInReactions} onShowNamedInReactions={onShowNamedInReactions} onSyllabus={onSyllabus} onDiagnostics={() => changeMode(DIAGNOSTICS_MODE)} onNamed={onNamed} onMechanism={onMechanism} onChapter={onChapter} onOpenRecord={(ref, title) => showRecord(app, setMode, openPane, ref, title)} openPane={openPane} /> : <LazyNotFound what={lost} onChapters={() => changeMode(CHAPTERS_MODE)} />}
               </StructuresContext.Provider>
             </ErrorBoundary>
           }

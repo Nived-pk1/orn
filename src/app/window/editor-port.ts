@@ -42,7 +42,7 @@ export function makeEditorPort(
 }
 
 /** Whether the chem worker reads a SMARTS pattern: one probe against a fixed one-atom structure (the answer to "can it be read" does not depend on the structure). */
-async function checkSmarts(chem: NonNullable<WindowServices['chem']>, smarts: string): Promise<SmartsCheck> {
+export async function checkSmarts(chem: NonNullable<WindowServices['chem']>, smarts: string): Promise<SmartsCheck> {
   // over the limit is refused here in words (the wire would refuse it as a bad request, which is not "did not answer")
   if (smarts.length > LIMITS.inlineStructure) return { state: 'invalid', message: `a SMARTS can have 1 to ${LIMITS.inlineStructure} characters; this one has ${smarts.length}` };
   const answer = await chem.matches([{ structure: { format: 'smiles', value: 'C' }, smarts }]);

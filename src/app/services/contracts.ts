@@ -91,6 +91,8 @@ export interface AppServices {
   readonly log: EventLog;
   /** Adds one line to the event log as source "app" (step 5.5a, additive): how the UI leaves a trace; nothing is silent. */
   logApp(type: string, message: string): void;
+  /** The Diagnostics page tells the status line how many quarantine rows there are after it restored or removed one (step 9.8). */
+  setQuarantinedCount(count: number): void;
   /** Full indexes at the store's revision, built lazily; callers never keep a handle (see the module header). */
   readonly indexes: DerivedIndexes;
   /** What boot found; undefined in a session-only tab. */

@@ -38,6 +38,9 @@ export const TOOLS_MODE = 'tools';
 /** The Settings page (step 8.4f, D1): reached from the bottom of the rail, the phone's More and the palette. */
 export const SETTINGS_MODE = 'settings';
 
+/** The Diagnostics page (step 9.8): reached from Settings, not from the rail. Findings (Studio only) and Quarantine. */
+export const DIAGNOSTICS_MODE = 'diagnostics';
+
 /** The Starred view (step 8.4g Part B, G2): the records the reader starred for revision. */
 export const STARRED_MODE = 'starred';
 
@@ -69,6 +72,7 @@ export const MODES: readonly ModeItem[] = [
   { id: TOOLS_MODE, label: 'Check and compare', icon: 'compass', group: 'study' },
   { id: STARRED_MODE, label: 'Starred', icon: 'star', group: 'study' },
   { id: SETTINGS_MODE, label: 'Settings', icon: 'settings', group: 'app' },
+  { id: DIAGNOSTICS_MODE, label: 'Diagnostics', group: 'door' },
   ...(EDITING ? [{ id: WORKBENCH_MODE, label: 'Workbench', icon: 'pencil', group: 'author' }, { id: REVIEW_MODE, label: 'Review', icon: 'clipboard-check', group: 'author' }] satisfies readonly ModeItem[] : []),
 ];
 

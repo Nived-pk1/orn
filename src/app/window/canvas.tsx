@@ -16,7 +16,7 @@ import { LoadingLine } from "./loading-line";
 import { useApp } from "./context";
 import { DatasetActions } from "./dataset-actions";
 import { FirstRun } from "./first-run";
-import { CHAPTERS_MODE, EXPLORER_MODES, MECHANISMS_MODE, NAMED_MODE, SYLLABUS_MODE, NAVIGATOR_MODE, PRECURSORS_MODE, REACTIONS_MODE, REAGENTS_MODE, REVIEW_MODE, SETTINGS_MODE, STARRED_MODE, TOOLS_MODE, WORKBENCH_MODE } from "./modes";
+import { CHAPTERS_MODE, EXPLORER_MODES, MECHANISMS_MODE, NAMED_MODE, SYLLABUS_MODE, NAVIGATOR_MODE, PRECURSORS_MODE, REACTIONS_MODE, REAGENTS_MODE, REVIEW_MODE, SETTINGS_MODE, STARRED_MODE, TOOLS_MODE, WORKBENCH_MODE, DIAGNOSTICS_MODE } from "./modes";
 import { RecordCounts } from "./record-counts";
 import type { ExportActions } from "./use-export-actions";
 import type { ImportActions } from "./use-import-actions";
@@ -37,6 +37,7 @@ const NamedHost = lazy(() => import("./named-host").then((m) => ({ default: m.Na
 const SyllabusHost = lazy(() => import("./syllabus-host").then((m) => ({ default: m.SyllabusHost })));
 const MechanismsHost = lazy(() => import("./mechanisms-host").then((m) => ({ default: m.MechanismsHost })));
 // the Check and compare page: a lazy chunk in BOTH editions (step 9.10)
+const DiagnosticsHost = lazy(() => import("./diagnostics-host").then((m) => ({ default: m.DiagnosticsHost })));
 const ToolsHost = lazy(() => import("./tools-host").then((m) => ({ default: m.ToolsHost })));
 // the Precursors view: a lazy chunk in BOTH editions (step 7.2a)
 const PrecursorsHost = lazy(() => import("./precursors-host").then((m) => ({ default: m.PrecursorsHost })));
@@ -91,6 +92,8 @@ export function Canvas(props: {
   readonly onOpenRecord: (ref: RecordRef, title: string) => void;
   /** Opens the Syllabus view (the quiet link in the Chapters header). */
   readonly onSyllabus: () => void;
+  /** Opens the Diagnostics page (Settings' row). */
+  readonly onDiagnostics: () => void;
 }) {
   const { panels } = useApp();
   const { imports } = props;
@@ -111,7 +114,7 @@ export function Canvas(props: {
       {phoneExplorer ? <ExploreSwitch /> : null}
       {props.mode === SETTINGS_MODE && props.exam !== undefined ? (
         <Suspense fallback={<PageSkeleton label="Loading settings" shape="rows" />}>
-          <SettingsHost exam={props.exam} />
+          <SettingsHost exam={props.exam} onDiagnostics={props.onDiagnostics} />
         </Suspense>
       ) : empty && !startedEmpty ? (
         <FirstRun imports={imports} onStartEmpty={onStartEmpty} />
@@ -148,6 +151,10 @@ export function Canvas(props: {
       ) : !empty && props.mode === PRECURSORS_MODE ? (
         <Suspense fallback={<LoadingLine />}>
           <PrecursorsHost onReactions={props.onReactions} />
+        </Suspense>
+      ) : props.mode === DIAGNOSTICS_MODE ? (
+        <Suspense fallback={<PageSkeleton label="Loading diagnostics" shape="rows" />}>
+          <DiagnosticsHost onOpenRecord={(ref) => props.onOpenRecord(ref as RecordRef, ref.id)} />
         </Suspense>
       ) : !empty && props.mode === TOOLS_MODE && chrome.compoundTools ? (
         <Suspense fallback={<LoadingLine />}>
