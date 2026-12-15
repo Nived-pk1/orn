@@ -39,13 +39,15 @@ export function ToolsHost() {
       indexes: ports.indexes,
       ui: { exam: ports.ui.exam },
       async searchSubstances(text, options) {
-        const [answer, reagents] = await Promise.all([
-          options.reagents ? undefined : services.search.search(CHANNEL, { text, kinds: [...SUBSTANCE_KINDS], limit: SUBSTANCE_LIMIT }),
+        // a reagent box finds reagents AND compounds (water, ammonia and hydrogen are compounds in the data); the feature lists each once
+        const [compounds, reagents] = await Promise.all([
+          services.search.search(CHANNEL, { text, kinds: options.reagents ? ['species'] : [...SUBSTANCE_KINDS], limit: SUBSTANCE_LIMIT }),
           options.reagents ? services.search.search(REAGENT_CHANNEL, { text, kinds: ['reagent'], limit: SUBSTANCE_LIMIT }) : undefined,
         ]);
-        const got = answer ?? reagents;
-        if (got === undefined || !got.ok) return { ok: false, message: got?.message ?? 'no answer' };
-        return { ok: true, hits: got.value.map((hit) => ({ ref: hit.ref as RecordRef, title: hit.title })) };
+        const failed = [compounds, reagents].find((got) => got !== undefined && !got.ok);
+        if (failed !== undefined && !failed.ok) return { ok: false, message: failed.message };
+        const hits = [...(reagents?.ok === true ? reagents.value : []), ...(compounds.ok ? compounds.value : [])];
+        return { ok: true, hits: hits.map((hit) => ({ ref: hit.ref as RecordRef, title: hit.title })) };
       },
       async readCompound(input, state) {
         if (reader === undefined) return { ok: false, problems: ['The structure engine is not available, so a name cannot be read.'] };

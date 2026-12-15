@@ -36,7 +36,7 @@ function setup(over: { readonly state?: CanonicalState; readonly typed?: Partial
     searchSubstances: async (text, options) => {
       const named = (kind: 'species' | 'reagent', table: Record<string, { readonly id: string; readonly names?: { readonly canonical: string } }>) =>
         Object.values(table).map((r) => ({ ref: { kind, id: r.id } as never, title: r.names?.canonical ?? r.id }));
-      const pool = options.reagents ? named('reagent', state.records.reagent as never) : named('species', state.records.species as never);
+      const pool = options.reagents ? [...named('reagent', state.records.reagent as never), ...named('species', state.records.species as never)] : named('species', state.records.species as never);
       return { ok: true, hits: pool.filter((hit) => hit.title.toLowerCase().includes(text.toLowerCase())) };
     },
     readCompound: async (input) => byName(input),
@@ -178,6 +178,13 @@ describe('the Check and compare page', () => {
     expect(within(list).getByText(/^General reaction for a whole family/)).toBeTruthy();
     fireEvent.click(within(list).getByRole('button', { name: 'Open the card' }));
     expect(select).toHaveBeenCalledWith('rxn_any');
+  });
+  it('Check my answer: the reagent box finds a compound too (water, ammonia and hydrogen are compounds in the data)', async () => {
+    setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    fireEvent.change(screen.getByLabelText('Step 1: add a reagent'), { target: { value: 'Propanone' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose Propanone' }));
+    expect(within(screen.getByRole('list', { name: 'Step 1: reagents you listed' })).getByText('Propanone')).toBeTruthy();
   });
   it('Check my answer: a route is cleared when the compound it answers is changed', async () => {
     const step = { reactionId: 'rxn_any', outcomeId: 'out_x', conditionVariantIds: [], carriedIn: { kind: 'species', id: 'spc_ethanol' }, carriedOut: { kind: 'species', id: 'spc_ethanal' }, sideInputs: [], warnings: [] };

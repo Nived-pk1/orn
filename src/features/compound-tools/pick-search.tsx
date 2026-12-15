@@ -1,12 +1,13 @@
 /** A search box for substances or reagents (Study-safe search through the port): the hits are buttons; a newer ask supersedes an older answer. */
 import { useEffect, useId, useRef, useState } from 'react';
+import { onePerSubstance } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import type { SubstanceHit, ToolsPorts } from './contracts';
 import styles from './tools.module.css';
 
 const DEBOUNCE_MS = 100;
 
-export function PickSearch(props: { readonly ports: Pick<ToolsPorts, 'searchSubstances' | 'timers'>; readonly label: string; readonly reagents: boolean; readonly onPick: (ref: RecordRef, title: string) => void }) {
+export function PickSearch(props: { readonly ports: Pick<ToolsPorts, 'searchSubstances' | 'timers' | 'store'>; readonly label: string; readonly reagents: boolean; readonly onPick: (ref: RecordRef, title: string) => void }) {
   const { ports } = props;
   const [text, setText] = useState('');
   const [hits, setHits] = useState<readonly SubstanceHit[]>([]);
@@ -23,7 +24,8 @@ export function PickSearch(props: { readonly ports: Pick<ToolsPorts, 'searchSubs
     return ports.timers.after(DEBOUNCE_MS, () => {
       void ports.searchSubstances(text.trim(), { reagents: props.reagents }).then((answer) => {
         if (mine !== serial.current) return;
-        setHits(answer.ok ? answer.hits.filter((hit) => (props.reagents ? hit.ref.kind === 'reagent' : hit.ref.kind !== 'reagent')) : []);
+        // a reagent box takes reagents AND compounds, each substance once; a compound box takes compounds and families
+        setHits(answer.ok ? (props.reagents ? onePerSubstance({ state: ports.store.getState() }, answer.hits) : answer.hits.filter((hit) => hit.ref.kind !== 'reagent')) : []);
         setMessage(answer.ok ? (answer.hits.length === 0 ? 'Nothing matches.' : '') : `Search is not available: ${answer.message}`);
       });
     });
