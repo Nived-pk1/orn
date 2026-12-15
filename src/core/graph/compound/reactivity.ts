@@ -10,7 +10,11 @@ import { fold } from '../../text/normalizer';
 import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
 import { verdictContextOf } from '../route/applicability';
+import { participantIsReagent, reagentOf, type Reagent } from './reagent';
+import { stepNeeds } from './step-needs';
 import { type CardLine, compoundView, familiesHeld } from './view';
+
+export { participantIsReagent, reagentOf, type Reagent };
 
 export type Reactivity = 'reacts' | 'doesnt' | 'unknown';
 
@@ -30,51 +34,6 @@ export interface ReactivityMap {
 }
 
 export const SEVERAL_REACT_WORDS = 'Several groups react; which goes first is not decided here.';
-
-export interface Reagent {
-  readonly ids: ReadonlySet<string>;
-  readonly species: readonly string[];
-  readonly families: ReadonlySet<string>;
-}
-
-/** What the asked-for reagent is: its record, the compound it is (and the reagent records of that compound), and its families. */
-export function reagentOf(ctx: ProjectionContext, ref: RecordRef): Reagent {
-  const ids = new Set<string>([ref.id]);
-  const species = new Set<string>();
-  const families = new Set<string>();
-  const reagents = ctx.state.records.reagent;
-  if (ref.kind === 'species') species.add(ref.id);
-  for (const record of Object.values(reagents)) {
-    const speciesId = record.speciesId as string | undefined;
-    if (record.id !== ref.id && speciesId !== ref.id) continue;
-    ids.add(record.id);
-    if (speciesId !== undefined) {
-      ids.add(speciesId);
-      species.add(speciesId);
-    }
-    for (const id of record.classIds) for (const one of [id, ...ctx.indexes.classAncestors(id)]) families.add(one);
-  }
-  return { ids, species: [...species], families };
-}
-
-/** Whether a participant's substance is this reagent: the reagent itself, the compound it is, or a family it is in. */
-export function participantIsReagent(ctx: ProjectionContext, ref: RecordRef, reagent: Reagent): boolean {
-  return reagent.ids.has(ref.id) || (ref.kind === 'class' && (reagent.families.has(ref.id) || reagent.species.some((id) => holdsClass(verdictContextOf(ctx), ref.id, id) === true)));
-}
-
-/** The role of the participant of `reaction` (other than the carried family) that is this reagent, if any. */
-function roleOfReagent(ctx: ProjectionContext, reaction: Reaction, carriedFamily: string, reagent: Reagent): ParticipantRole | undefined {
-  let skipped = false;
-  for (const p of reaction.participants) {
-    if (!skipped && p.role === 'reactant' && p.ref.id === carriedFamily) {
-      skipped = true;
-      continue;
-    }
-    if (p.role === 'spectator') continue;
-    if (participantIsReagent(ctx, p.ref, reagent)) return p.role;
-  }
-  return undefined;
-}
 
 /** The facts that say a family of the compound (or the compound) does not react with the reagent: the first one, in id order. */
 function factAbout(ctx: ProjectionContext, compoundId: string, familyId: string, reagent: Reagent, plain: (fact: NoReactionFact) => string): { readonly reason: string; readonly onFamily: boolean } | undefined {
@@ -110,7 +69,7 @@ export function reactivityMap(ctx: ProjectionContext, compoundId: string, reagen
   const rows = compoundView(ctx, compoundId).families.map((family): MapRow => {
     const taking = family.cards.filter((card) => {
       const reaction = ctx.state.records.reaction[card.reactionId as never] as Reaction | undefined;
-      return reaction !== undefined && roleOfReagent(ctx, reaction, family.familyId, reagent) !== undefined;
+      return reaction !== undefined && stepNeeds(ctx, reaction, family.familyId, [reagent]).exact.length > 0;
     });
     const usable = taking.filter((card) => card.verdict !== 'excluded');
     const fact = factAbout(ctx, compoundId, family.familyId, reagent, plain);
@@ -137,6 +96,8 @@ export interface PairCard extends CardLine {
   readonly family: string;
   /** What the other compound is in this card. */
   readonly role: ParticipantRole;
+  /** What else the card needs besides the two compounds, by name; empty when the two are enough. */
+  readonly alsoNeeds: readonly string[];
 }
 
 export interface PairView {
@@ -150,12 +111,17 @@ export interface PairView {
 
 function cardsWith(ctx: ProjectionContext, carriedId: string, otherId: string): PairCard[] {
   const other = reagentOf(ctx, { kind: 'species', id: otherId } as RecordRef);
+  const describer = createDescriber(ctx.state);
   const out: PairCard[] = [];
   for (const family of compoundView(ctx, carriedId).families) {
     for (const card of family.cards) {
       const reaction = ctx.state.records.reaction[card.reactionId as never] as Reaction | undefined;
-      const role = reaction === undefined ? undefined : roleOfReagent(ctx, reaction, family.familyId, other);
-      if (role !== undefined) out.push({ ...card, family: family.name, role });
+      if (reaction === undefined) continue;
+      // the ways that use the other compound at all; the nearest says what else the card needs
+      const using = stepNeeds(ctx, reaction, family.familyId, [other]).fits.filter((fit) => !fit.unused.includes(0));
+      const nearest = [...using].sort((x, y) => x.missing.length - y.missing.length)[0];
+      const role = nearest?.needs.find((p) => participantIsReagent(ctx, p.ref, other))?.role ?? reaction.participants.find((p) => p.role !== 'spectator' && p.ref.id !== family.familyId && participantIsReagent(ctx, p.ref, other))?.role;
+      if (nearest !== undefined && role !== undefined) out.push({ ...card, family: family.name, role, alsoNeeds: nearest.missing.map((p) => describer.describe(p.ref)?.name ?? p.ref.id) });
     }
   }
   return out.sort((a, b) => (a.reactionId < b.reactionId ? -1 : a.reactionId > b.reactionId ? 1 : 0) || fold(a.family).localeCompare(fold(b.family)));

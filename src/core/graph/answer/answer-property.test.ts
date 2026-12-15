@@ -28,7 +28,10 @@ describe('judgeAnswer agrees with route search (demo data)', () => {
           const reaction = step === undefined ? undefined : (parsed.state.records.reaction[step.reactionId as never] as Reaction | undefined);
           if (step === undefined || reaction === undefined) continue;
           const carried = reaction.participants.find((q) => q.role === 'reactant' && q.ref.id === step.carriedIn.id);
-          const reagents = reaction.participants.filter((p) => p !== carried && (p.role === 'reagent' || p.role === 'reactant' || p.role === 'catalyst')).map((p) => ({ kind: p.ref.kind, id: p.ref.id }) as RecordRef);
+          // the things ONE way of the card needs: the common ones and those of one variant (alternatives are not listed together)
+          const way = reaction.conditionVariants.find((v) => step.conditionVariantIds.length === 0 || step.conditionVariantIds.includes(v.id));
+          const restricted = new Set<string>(reaction.conditionVariants.flatMap((v) => v.participantIds));
+          const reagents = reaction.participants.filter((p) => p !== carried && (p.role === 'reagent' || p.role === 'reactant' || p.role === 'catalyst') && (!restricted.has(p.id) || way?.participantIds.includes(p.id) === true)).map((p) => ({ kind: p.ref.kind, id: p.ref.id }) as RecordRef);
           const [verdict] = judgeAnswer(ctx, [{ from, reagents, to: target }]);
           const said = `${compound.names.canonical} -> ${target.id} with ${reaction.name}`;
           expect(['works', 'family_only'], said).toContain(verdict?.kind);

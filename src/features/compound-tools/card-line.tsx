@@ -4,7 +4,7 @@ import styles from './tools.module.css';
 
 const VERDICT: Readonly<Record<CardLine['verdict'], string>> = { applies: 'Applies', not_checked: 'Not fully checked', excluded: 'Does not apply' };
 
-export function CardRow(props: { readonly line: CardLine; readonly onSelect: (reactionId: string) => void }) {
+export function CardRow(props: { readonly line: CardLine & { readonly alsoNeeds?: readonly string[] }; readonly onSelect: (reactionId: string) => void }) {
   const { line } = props;
   return (
     <li className={`${styles.card} ${line.verdict === 'excluded' ? styles.excluded : ''}`}>
@@ -12,6 +12,7 @@ export function CardRow(props: { readonly line: CardLine; readonly onSelect: (re
         {line.name}
       </button>
       <span className={styles.verdict}>{VERDICT[line.verdict]}</span>
+      {line.alsoNeeds === undefined || line.alsoNeeds.length === 0 ? null : <p className={styles.words}>The card also needs {line.alsoNeeds.join(' and ')}.</p>}
       {line.words.map((word, i) => (
         <p key={i} className={styles.words}>
           {word}

@@ -22,7 +22,7 @@ const strongH = species('strong-h', 'Strong hydride compound');
 const base = species('base', 'Some base', { classes: ['special'] });
 const stored = species('stored', 'Stored ketone', { classes: ['ketone'] });
 
-const reduceKetone = reaction({ slug: 'ketone-reduction', name: 'Reduction of ketones', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+const reduceKetone = reaction({ slug: 'ketone-reduction', name: 'Reduction of ketones', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], variants: [{ label: 'Mild', members: [1] }, { label: 'Strong', members: [2] }], outcomes: [{ sel: 'major', variants: [0], products: [{ ref: cl('alcohol') }] }, { sel: 'major', variants: [1], products: [{ ref: cl('alcohol') }] }] });
 const reduceEster = reaction({ slug: 'ester-reduction', name: 'Reduction of esters', scope: 'generic', participants: [{ ref: cl('ester'), role: 'reactant' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
 const limit = (reactionRecord: Reaction): Reaction => ({ ...reactionRecord, applicability: { limits: [{ id: 'lim_special', participantId: reactionRecord.participants[0]?.id, when: { classId: 'cls_special' }, effect: 'excluded', note: 'It does not fit special ones.' } as unknown as ReactionLimit] } }) as Reaction;
 const withBase = reaction({ slug: 'special-step', name: 'A step with a base', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: sp('base'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
@@ -88,6 +88,19 @@ describe('reactivityMap', () => {
   it('a card the data excludes for this compound is a "does not", with the reason', () => {
     const map = reactivityMap(asked(['ketone', 'special']), 'spc_asked-compound', sp('base'));
     expect(map.rows.find((r) => r.name === 'Ketones')).toMatchObject({ result: 'doesnt' });
+  });
+});
+
+describe('a card that needs another substance too is not "reacts" with one of them (F3)', () => {
+  const needsBoth = reaction({ slug: 'needs-both', name: 'Needs both', scope: 'generic', participants: [{ ref: cl('ketone'), role: 'reactant' }, { ref: rg('mild'), role: 'reagent' }, { ref: rg('strong'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('alcohol') }] }] });
+  const only = contextOf(stateOf(ketones, alcohols, mild, strong, mildH, strongH, needsBoth));
+  it('the table does not say "reacts" for the first alone', () => {
+    const map = reactivityMap(withCompound(only, { format: 'smiles', value: 'CC' }, ['cls_ketone'] as ClassId[]), 'spc_asked-compound', rg('mild'));
+    expect(map.rows.map((r) => r.result)).toEqual(['unknown']);
+  });
+  it('the pair view still lists the card, and says what else it needs', () => {
+    const view = pairView(withCompound(only, { format: 'smiles', value: 'CC' }, ['cls_ketone'] as ClassId[]), 'spc_asked-compound', 'spc_mild-h');
+    expect(view.aWith.map((c) => [c.name, c.alsoNeeds])).toEqual([['Needs both', ['Strong hydride']]]);
   });
 });
 

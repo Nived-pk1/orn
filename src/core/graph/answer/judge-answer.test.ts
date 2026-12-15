@@ -79,6 +79,16 @@ describe('judgeAnswer', () => {
     const steps = run([generic, example], [answerOf('start', [rg('hydride')], 'made'), answerOf('made', [rg('hydride')], 'other'), answerOf('other', [rg('oxidant')], 'start')]);
     expect(steps.map((s) => [s.index, s.kind])).toEqual([[0, 'works'], [1, 'does_not_work'], [2, 'does_not_work']]);
   });
+  it('a listed thing the card does not use: the step does not work (F2)', () => {
+    const [step] = run([generic, example], [answerOf('start', [rg('hydride'), rg('oxidant')], 'made')]);
+    expect(step?.kind).not.toBe('works');
+    expect(step?.kind).not.toBe('family_only');
+  });
+  it('"instead" lists only cards whose needs the listed things meet (F8)', () => {
+    const needsTwo = reaction({ slug: 'needs-two', name: 'Needs two', scope: 'generic', participants: [{ ref: cl('alpha'), role: 'reactant' }, { ref: rg('hydride'), role: 'reagent' }, { ref: rg('oxidant'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: cl('beta') }] }] });
+    const [step] = run([generic, example, needsTwo], [answerOf('start', [rg('hydride')], 'special')]);
+    expect(step?.instead.map((card) => card.name).sort()).toEqual(['Alpha to beta', 'Start to made']);
+  });
   it('is deterministic', () => {
     const a = run([generic, example], [answerOf('start', [rg('hydride')], 'other')]);
     expect(run([generic, example], [answerOf('start', [rg('hydride')], 'other')])).toEqual(a);

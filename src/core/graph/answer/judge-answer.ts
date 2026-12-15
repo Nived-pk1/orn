@@ -5,9 +5,10 @@
  * react" fact, route search's sentences. Nothing here knows a compound or reaction by name. Pure and deterministic.
  */
 import { holdsClass } from '../../applicability';
-import type { ClassId, Participant, Reaction, RecordRef } from '../../schema';
+import type { ClassId, Reaction, RecordRef } from '../../schema';
 import { richTextPlain } from '../../text';
-import { participantIsReagent, reagentOf, reasonItDoesNotReact, type Reagent } from '../compound/reactivity';
+import { reagentOf, reasonItDoesNotReact, type Reagent } from '../compound/reactivity';
+import { stepNeeds } from '../compound/step-needs';
 import { compoundView, type CardVerdict } from '../compound/view';
 import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
@@ -46,15 +47,6 @@ export interface StepVerdict {
   readonly instead: readonly InsteadCard[];
 }
 
-/** A card is run with the listed things when, under some condition variant, every participant it needs besides the carried one is listed. */
-function needsMet(ctx: ProjectionContext, reaction: Reaction, carriedRefId: string, supply: readonly Reagent[]): boolean {
-  const carried = reaction.participants.find((p) => p.role === 'reactant' && p.ref.id === carriedRefId);
-  const others = reaction.participants.filter((p: Participant) => p !== carried && (p.role === 'reagent' || p.role === 'reactant' || p.role === 'catalyst'));
-  const restricted = new Set<string>(reaction.conditionVariants.flatMap((v) => v.participantIds));
-  const variants = reaction.conditionVariants.length === 0 ? [new Set<string>()] : reaction.conditionVariants.map((v) => new Set<string>(v.participantIds));
-  return variants.some((mine) => others.filter((p) => !restricted.has(p.id) || mine.has(p.id)).every((p) => supply.some((one) => participantIsReagent(ctx, p.ref, one))));
-}
-
 const PRIORITY: readonly StepWhy[] = ['excluded', 'statedOther', 'attacked', 'element', 'carbon'];
 
 /** Carbon counts known on both sides, in words, for the carbon refusal. */
@@ -74,12 +66,11 @@ export function judgeAnswer(ctx: ProjectionContext, steps: readonly AnswerStep[]
   const insteadOf = (from: RecordRef, supply: readonly Reagent[]): InsteadCard[] => {
     if (supply.length === 0 || from.kind !== 'species') return [];
     const view = compoundView(ctx, from.id);
-    const cards = [...view.families.flatMap((f) => f.cards), ...view.own];
-    return cards.flatMap((card) => {
+    const cards = [...view.families.flatMap((f) => f.cards.map((card) => ({ card, carried: f.familyId }))), ...view.own.map((card) => ({ card, carried: from.id }))];
+    return cards.flatMap(({ card, carried }) => {
       const reaction = ctx.state.records.reaction[card.reactionId as never] as Reaction | undefined;
       if (reaction === undefined) return [];
-      const others = reaction.participants.filter((p) => p.role !== 'spectator');
-      if (!supply.every((one) => others.some((p) => p.ref.id !== from.id && participantIsReagent(ctx, p.ref, one)))) return [];
+      if (stepNeeds(ctx, reaction, carried, supply).exact.length === 0) return [];
       const first = reaction.outcomes[0];
       return [{ reactionId: card.reactionId, name: card.name, verdict: card.verdict, products: (first?.products ?? []).filter((p) => p.role === 'main').map((p) => nameOf(p.ref)) }];
     });
@@ -98,7 +89,7 @@ export function judgeAnswer(ctx: ProjectionContext, steps: readonly AnswerStep[]
       if (move.broader) return false;
       const { reaction } = move;
       const takesIt = move.carriedIn.id === from.id || (move.carriedIn.kind === 'class' && holdsClass(verdicts, move.carriedIn.id, from.id) === true);
-      return takesIt && needsMet(ctx, reaction, move.carriedIn.id, supply);
+      return takesIt && stepNeeds(ctx, reaction, move.carriedIn.id, supply).exact.length > 0;
     });
 
     const refusals: { readonly why: StepWhy; readonly words: string }[] = [];
