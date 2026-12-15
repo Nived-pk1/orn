@@ -3,7 +3,7 @@
  * Desktop: each tab over the demo, with axe on each; phone (Pixel 7): the Explore switch's "Check and compare", 44 px controls, axe. The
  * demo's classes have no structure patterns, so a typed structure is "not in ORN's data: judged by its groups" with no family; the words of
  * a family-by-family result are checked in the unit tests and the bank. Screenshots: check-any-1280x800.png, check-apart-1280x800.png,
- * check-answer-1280x800.png, check-grid-1280x800.png, check-any-pixel7.png.
+ * check-answer-1280x800.png, check-grid-1280x800.png, check-first-1280x800.png, check-any-pixel7.png.
  */
 import { devices, expect, type Page } from '@playwright/test';
 import { test } from './fixtures';
@@ -83,6 +83,12 @@ test.describe('Studio, desktop', () => {
     await expect(view(page).getByRole('table').first()).toBeVisible();
     expect(await axeProblems(page)).toEqual([]);
     await page.screenshot({ path: `${shotsDir()}/check-grid-1280x800.png` });
+
+    await page.getByRole('tab', { name: 'Learn these first' }).click();
+    await expect(view(page).getByRole('status')).toContainText('conversions the grid finds', { timeout: 60_000 });
+    await expect(view(page).getByRole('list', { name: 'Cards to learn first' })).toBeVisible();
+    expect(await axeProblems(page)).toEqual([]);
+    await page.screenshot({ path: `${shotsDir()}/check-first-1280x800.png` });
     await expectClean(seen);
   });
 });
@@ -98,7 +104,7 @@ test.describe('Studio, phone', () => {
     await page.getByRole('navigation', { name: 'Home' }).getByRole('button', { name: 'Explore' }).tap();
     await page.getByRole('combobox', { name: 'Show:' }).selectOption({ label: 'Check and compare' });
     await expect(page.getByRole('heading', { name: 'Check and compare', level: 2 })).toBeVisible();
-    for (const name of ['Any compound', 'Check my answer', 'Tell them apart', 'Conversion grid']) {
+    for (const name of ['Any compound', 'Check my answer', 'Tell them apart', 'Conversion grid', 'Learn these first']) {
       const box = await page.getByRole('tab', { name }).boundingBox();
       expect(box !== null && box.height >= 44, `${name} is 44 px high`).toBe(true);
     }

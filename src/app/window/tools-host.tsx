@@ -33,6 +33,7 @@ export function ToolsHost() {
     const chem = services.chem;
     const reader = chem === undefined ? undefined : createNameReader(chem);
     const table = chem === undefined ? undefined : createFactsTable(chem);
+    const baseFacts = chem === undefined ? undefined : routeFactsFor(chem, ports.store.getState, ports.indexes.current);
     return {
       store: ports.store,
       indexes: ports.indexes,
@@ -51,7 +52,7 @@ export function ToolsHost() {
         const read = await reader.read(input, state);
         return read.ok ? { ok: true, structure: read.structure, source: read.source, ...(read.recordId === undefined ? {} : { recordId: read.recordId }) } : { ok: false, problems: read.problems };
       },
-      ...(chem === undefined ? {} : { facts: routeFactsFor(chem, ports.store.getState, ports.indexes.current) }),
+      ...(baseFacts === undefined ? {} : { facts: baseFacts }),
       ...(table === undefined
         ? {}
         : {
@@ -72,6 +73,10 @@ export function ToolsHost() {
               return url;
             },
           }),
+      findRoutes: async (query, signal) => {
+        const facts = await baseFacts?.();
+        return services.routes(facts === undefined ? query : { ...query, chemFacts: facts.data }, signal);
+      },
       select: (reactionId) => ports.ui.family.getState().selectReaction(reactionId),
       timers: ports.timers,
       log: ports.log,

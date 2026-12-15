@@ -3,15 +3,13 @@
 Plain text. Updated after every item. Clock is the laptop's (IST).
 
 ## Resume point
-- 09:40: T2, F1, F2, G4, G1 cores and their pages are written. The page "Check and compare" (rail,
-  and the phone's Explore switch) holds four tabs: Any compound, Check my answer, Tell them apart,
-  Conversion grid. G4 is a block in the inspector's reaction view.
-- Cores committed and pushed: 3cbf6f41. The page, the grid, the inspector block and the
-  any_compound bank runner are written and not yet committed; a full check over them is running.
-- Next: commit when the check is green; then the release from 11:00 (full check, build:smoke,
-  audit, test:timing, the new e2e spec in Chromium, affected specs in Firefox and WebKit, one deploy
-  before 12:45, live specs, Access check, push).
-- Not started: R2a (see QUESTIONS), G2.
+- 10:25: PAUSED at the owner's request. Full check (ORN_TEST_WORKERS=2) over G2 and F1's route
+  button: EXIT 0. Committed and pushed (hash in git log: "Learn these first").
+- Next, when the owner is back: build:smoke (+ Study size, baseline 329.92 kB), npm audit,
+  test:timing, the new e2e spec and a full Chromium (1 worker), affected specs in Firefox and
+  WebKit, ONE deploy (Study then Studio) before 12:45, live specs, Access check, push.
+  Wrap-up at 13:00 (the routine in the run file), last step: touch .git/orn-run-done.
+- Not started: R2a (QUESTIONS 1). e2e not yet run for the Learn tab and the route button.
 
 ## Finished items
 - 0a  Target family satisfied by a member compound: SKIPPED FOR GOOD (see DISCLOSED).

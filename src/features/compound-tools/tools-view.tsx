@@ -7,6 +7,7 @@ import { AnyCompound } from './any-compound';
 import { CheckAnswer } from './check-answer';
 import { ConversionGridPage } from './conversion-grid';
 import type { ToolsPorts } from './contracts';
+import { LearnFirst } from './learn-first';
 import { TellApart } from './tell-apart';
 import styles from './tools.module.css';
 
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'answer', label: 'Check my answer' },
   { id: 'apart', label: 'Tell them apart' },
   { id: 'grid', label: 'Conversion grid' },
+  { id: 'first', label: 'Learn these first' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -54,7 +56,7 @@ export function ToolsView(props: { readonly ports: ToolsPorts }) {
         ))}
       </div>
       <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${tab}`}>
-        {tab === 'any' ? <AnyCompound ports={props.ports} /> : tab === 'answer' ? <CheckAnswer ports={props.ports} /> : tab === 'apart' ? <TellApart ports={props.ports} /> : <ConversionGridPage ports={props.ports} />}
+        {tab === 'any' ? <AnyCompound ports={props.ports} /> : tab === 'answer' ? <CheckAnswer ports={props.ports} /> : tab === 'apart' ? <TellApart ports={props.ports} /> : tab === 'grid' ? <ConversionGridPage ports={props.ports} /> : <LearnFirst ports={props.ports} />}
       </div>
     </section>
   );

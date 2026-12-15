@@ -8088,3 +8088,11 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - **Size:** Study's initial file 329.92 kB gzip with and without T1 (+0.00; the budget was +0.5): nothing in the app imports the port yet, so the chunk is not even built into a screen. Studio 333.95.
 - **Check:** `ORN_TEST_WORKERS=2 npm run check` green; `check:hardcode` needed seven `hardcode-ok:` marks on the grammar's parent words (benzene, phenol, aniline, benzaldehyde, acetophenone), each with its reason.
 - **Not deployed** (the app is unchanged for users). Item 1 of the night stays SKIPPED (see above).
+
+## Step 9.10: the autonomous run of 15 Dec (2026-12-15)
+
+- **Record:** docs/reviews/autonomous-2026-12-15-report.md (times, hashes, every check, decisions, questions for the reviewer).
+- **Built (tests first, with the exceptions the report lists):** the cores `core/graph/compound` (T2: a compound's families, cards, reactivity map, second compound, typed compounds judged by their groups), `core/graph/answer` (F1: each step of a student's answer judged with route search's own code), `core/graph/distinguish` (F2: the tests that tell compounds apart; "not known" is never "no"), `core/graph/confusable` (G4), `core/graph/grid` (G1); the page "Check and compare" (feature `compound-tools`, lazy host `app/window/tools-host.tsx`, the rail and the phone's Explore switch) with four tabs; "Don't confuse with" in the inspector's reaction view; the case runners `must_distinguish` and `any_compound` in the bank.
+- **Commits:** 7d562d2e (case-file kinds), 3cbf6f41 (the cores), 3906cf37 (the page, the grid, the inspector block, the any_compound runner).
+- **Not built:** R2a (needs the chem worker to answer per ring atom; see the report's questions), G2, G4 on the family page's cards, the grid's chapter filter, F1's "show a correct route".
+- **No schema change, no data change, nothing imported or published.**

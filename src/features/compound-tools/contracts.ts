@@ -4,6 +4,7 @@
  * the feature imports no `src/app` and no other feature. Nothing it holds is saved: a typed compound lives as long as the page does.
  */
 import type { ChemFactsData, FactNeeds } from '@/core/applicability';
+import type { RouteQuery, RouteSearchResult } from '@/core/graph';
 import type { ChangeSet } from '@/core/dataset/contracts';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
 import type { CanonicalState, RecordRef, StructureRep } from '@/core/schema';
@@ -27,6 +28,8 @@ export type ReadAnswer =
   | { readonly ok: true; readonly structure: StructureRep; readonly source: 'data' | 'smiles' | 'name'; readonly recordId?: string }
   | { readonly ok: false; readonly problems: readonly string[] };
 
+export type RoutesAnswer = { readonly ok: true; readonly result: RouteSearchResult } | { readonly ok: false; readonly message: string; readonly cancelled?: true };
+
 export interface ToolsPorts {
   readonly store: {
     getState(): CanonicalState;
@@ -40,6 +43,8 @@ export interface ToolsPorts {
   facts?(): Promise<FactsReply>;
   /** Facts about structures that are not in the data. Absent: a typed structure is not checked. */
   askFacts?(needs: FactNeeds): Promise<FactsReply>;
+  /** Route search in the compute worker, with the data's chemistry facts; absent: no "Show a correct route". */
+  findRoutes?(query: RouteQuery, signal?: AbortSignal): Promise<RoutesAnswer>;
   /** The structure drawn as an image address, or undefined when it cannot be drawn. */
   draw?(structure: StructureRep): Promise<string | undefined>;
   /** Shows a card in the inspector, as a card of any list does. */

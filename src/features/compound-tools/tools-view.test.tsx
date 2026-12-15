@@ -56,10 +56,10 @@ const read = async (label: string, text: string): Promise<void> => {
 };
 
 describe('the Check and compare page', () => {
-  it('has four tabs that follow the arrow keys', () => {
+  it('has five tabs that follow the arrow keys', () => {
     setup();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Any compound', 'Check my answer', 'Tell them apart', 'Conversion grid']);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Any compound', 'Check my answer', 'Tell them apart', 'Conversion grid', 'Learn these first']);
     fireEvent.keyDown(tabs[0] as HTMLElement, { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { name: 'Check my answer' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Any compound' }).getAttribute('tabindex')).toBe('-1');
@@ -149,5 +149,40 @@ describe('the Check and compare page', () => {
     expect(box.checked).toBe(true);
     fireEvent.click(box);
     expect((screen.getAllByRole('checkbox')[0] as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('Learn these first: the cards that most conversions go through, with the coverage line, each opening its card', async () => {
+    const { select } = setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn these first' }));
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toMatch(/^These \d+ cards are in \d+% of the \d+ conversions the grid finds between its \d+ main families\.$/);
+    const list = screen.getByRole('list', { name: 'Cards to learn first' });
+    fireEvent.click(within(list).getAllByRole('button')[0] as HTMLElement);
+    expect(select).toHaveBeenCalledTimes(1);
+  });
+
+  it('Check my answer: a step that is not right offers a correct route, and the route opens its card', async () => {
+    const step = { reactionId: 'rxn_any', outcomeId: 'out_x', conditionVariantIds: [], carriedIn: { kind: 'species', id: 'spc_ethanol' }, carriedOut: { kind: 'species', id: 'spc_ethanal' }, sideInputs: [], warnings: ['class-level match (inferred)'] };
+    const findRoutes = vi.fn(async () => ({ ok: true as const, result: { routes: [{ key: 'k', score: 1, steps: [step] }], explored: 1, truncation: null } as never }));
+    const { select } = setup({ typed: { findRoutes } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    await read('Step 1: starts with', 'Ethene');
+    await read('Step 1: makes', 'Propanone');
+    fireEvent.click(await screen.findByRole('button', { name: 'Show a correct route' }));
+    const list = await screen.findByRole('list', { name: 'A correct route' });
+    expect(findRoutes).toHaveBeenCalledTimes(1);
+    expect((findRoutes.mock.calls[0] as unknown as [{ target: { id: string }; startFrom: { id: string }[] }])[0]).toMatchObject({ target: { id: 'spc_propanone' }, startFrom: [{ id: 'spc_ethene' }] });
+    expect(within(list).getByText(/Ethanol → Ethanal/)).toBeTruthy();
+    expect(within(list).getByText('class-level match (inferred)')).toBeTruthy();
+    fireEvent.click(within(list).getByRole('button', { name: 'Open the card' }));
+    expect(select).toHaveBeenCalledWith('rxn_any');
+  });
+  it('Check my answer: the route is offered for a step exactly when the step is not said to work', async () => {
+    setup({ typed: { findRoutes: async () => ({ ok: false as const, message: 'x' }) } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    await read('Step 1: starts with', 'Ethene');
+    await read('Step 1: makes', 'Ethanol');
+    const works = (await screen.findByRole('status', { name: 'Step 1: result' })).textContent?.includes('This step works.') === true;
+    expect(screen.queryByRole('button', { name: 'Show a correct route' }) !== null).toBe(!works);
   });
 });
