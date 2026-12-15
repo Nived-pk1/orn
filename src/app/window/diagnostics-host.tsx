@@ -13,7 +13,7 @@ import { quarantinePortsOf } from './diagnostics-ports';
 
 const FindingsHost = /* @__PURE__ */ lazy(() => import('./findings-host').then((m) => ({ default: m.FindingsHost })));
 
-export function DiagnosticsHost(props: { readonly onOpenRecord: (ref: { readonly kind: string; readonly id: string }) => void }) {
+export function DiagnosticsHost(props: { readonly onOpenRecord: (ref: { readonly kind: string; readonly id: string }, title: string) => void }) {
   const { services } = useApp();
   const actions = useMemo(() => createQuarantineActions(quarantinePortsOf(services, EDITING)), [services]);
   useEffect(() => () => actions.dispose(), [actions]);

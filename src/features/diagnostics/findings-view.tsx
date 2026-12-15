@@ -4,6 +4,8 @@
  * words); and the layout notices. Findings are derived and never copied here (CLAUDE.md §1.1). Marking verified is the review queue's job.
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { nameOfRef } from '@/core/editing';
+import type { RecordRef } from '@/core/schema';
 import type { Severity, ValidationLevel } from '@/core/validation/contracts';
 import { Button } from '@/ui/primitives';
 import { CHECK_WORDS, contentChecks, type ContentChecks } from './content-checks';
@@ -101,7 +103,7 @@ export function FindingsView(props: { readonly ports: FindingsPorts }) {
             <p className={styles.cardTitle}>{SEVERITY_WORDS[finding.severity]} · {finding.ruleId} · {LEVEL_WORDS[finding.level]}</p>
             <p className={styles.state}>{finding.message}</p>
             <p className={styles.meta}>{finding.subject.kind} {finding.subject.id}{finding.path === undefined ? '' : ` · ${finding.path}`}</p>
-            <Button onClick={() => ports.open(finding.subject)}>Open {finding.subject.kind} {finding.subject.id}</Button>
+            <Button onClick={() => ports.open(finding.subject, nameOfRef(ports.state(), finding.subject as RecordRef))}>Open {finding.subject.kind} {finding.subject.id}</Button>
           </li>
         ))}
       </ul>
@@ -114,7 +116,7 @@ export function FindingsView(props: { readonly ports: FindingsPorts }) {
               <li key={at} className={styles.card}>
                 <p className={styles.cardTitle}>{CHECK_WORDS[warning.check]}</p>
                 <p className={styles.state}>{warning.message}</p>
-                <Button onClick={() => ports.open(warning.subject)}>Open {warning.subject.kind} {warning.subject.id}</Button>
+                <Button onClick={() => ports.open(warning.subject, nameOfRef(ports.state(), warning.subject as RecordRef))}>Open {warning.subject.kind} {warning.subject.id}</Button>
               </li>
             ))}
           </ul>

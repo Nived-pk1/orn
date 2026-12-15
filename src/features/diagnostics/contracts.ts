@@ -48,7 +48,7 @@ export interface FindingsPorts {
   readonly findings: FindingStore;
   readonly subscribe: (listener: () => void) => () => void;
   /** Opens a record in the inspector. */
-  readonly open: (ref: { readonly kind: string; readonly id: string }) => void;
+  readonly open: (ref: { readonly kind: string; readonly id: string }, title: string) => void;
   /** Reads a SMARTS pattern with the chemistry engine: absent while the engine is not there. */
   /** The fact-against-card check (the app passes the content checker's own). */
   readonly contradictions?: (state: CanonicalState) => readonly { readonly id: string; readonly message: string }[];

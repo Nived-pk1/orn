@@ -7,7 +7,7 @@ import { possibleContradictions } from '@/io/accuracy/contradictions';
 import { useApp } from './context';
 import { checkSmarts } from './editor-port';
 
-export function FindingsHost(props: { readonly onOpenRecord: (ref: { readonly kind: string; readonly id: string }) => void }) {
+export function FindingsHost(props: { readonly onOpenRecord: (ref: { readonly kind: string; readonly id: string }, title: string) => void }) {
   const { services } = useApp();
   const { onOpenRecord } = props;
   const notice = useSyncExternalStore(services.status.subscribe, () => services.status.get().layoutNotice);

@@ -154,7 +154,7 @@ export function Canvas(props: {
         </Suspense>
       ) : props.mode === DIAGNOSTICS_MODE ? (
         <Suspense fallback={<PageSkeleton label="Loading diagnostics" shape="rows" />}>
-          <DiagnosticsHost onOpenRecord={(ref) => props.onOpenRecord(ref as RecordRef, ref.id)} />
+          <DiagnosticsHost onOpenRecord={(ref, title) => props.onOpenRecord(ref as RecordRef, title)} />
         </Suspense>
       ) : !empty && props.mode === TOOLS_MODE && chrome.compoundTools ? (
         <Suspense fallback={<LoadingLine />}>

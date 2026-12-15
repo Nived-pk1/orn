@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createCanonicalStore } from '@/core/commands';
+import { nameOfRef } from '@/core/editing';
 import { deserializeDocument, documentToState } from '@/core/dataset';
 import { fakeLayout } from '@/test-support/inspector-kit';
 import type { FindingsPorts } from './contracts';
@@ -23,9 +24,13 @@ const demo = loaded.state;
 function show(over: Partial<FindingsPorts> = {}) {
   const store = createCanonicalStore({ initial: demo, revision: 0, validateInitial: true });
   const opened: { kind: string; id: string }[] = [];
-  const ports: FindingsPorts = { state: () => store.getState(), contradictions: () => [], findings: store.findings, subscribe: (l) => store.findings.subscribe(l), open: (ref) => opened.push(ref), layoutNotices: () => [], ...over };
+  const titles: string[] = [];
+  const ports: FindingsPorts = { state: () => store.getState(), contradictions: () => [], findings: store.findings, subscribe: (l) => store.findings.subscribe(l), open: (ref, title) => {
+      opened.push(ref);
+      titles.push(title);
+    }, layoutNotices: () => [], ...over };
   render(<FindingsView ports={ports} />);
-  return { store, opened };
+  return { store, opened, titles };
 }
 
 describe('Findings page', () => {
@@ -58,6 +63,17 @@ describe('Findings page', () => {
     fireEvent.click(within(item).getByRole('button', { name: /^Open / }));
     expect(opened).toHaveLength(1);
     expect(opened[0]).toEqual(first?.subject);
+  });
+
+  it('Open passes the record\'s name as the title, not its id', async () => {
+    const { store, opened, titles } = show();
+    fireEvent.change(await screen.findByLabelText('Severity'), { target: { value: 'error' } });
+    const item = within(screen.getByRole('list', { name: 'Findings' })).getAllByRole('listitem')[0] as HTMLElement;
+    fireEvent.click(within(item).getByRole('button', { name: /^Open / }));
+    const ref = opened[0] as { kind: string; id: string };
+    expect(titles[0]).toBe(nameOfRef(store.getState(), ref as never));
+    const record = (store.getState().records as unknown as Record<string, Record<string, { names?: { canonical?: string } }>>)[ref.kind]?.[ref.id];
+    if (record?.names?.canonical !== undefined) expect(titles[0]).not.toBe(ref.id);
   });
 
   it('says how many are listed when there are more than the page lists', async () => {
