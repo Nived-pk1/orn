@@ -145,16 +145,16 @@
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-15",
-    "commit": "bd35d8a9",
-    "version": "206458a1-ac5f-45d4-98eb-b29f1b9da61f",
-    "liveSpecs": "2026-12-15: Chromium 45 passed, 0 failed, 11 skipped; WebKit 44 passed, 12 skipped (1 worker)"
+    "commit": "69060a07",
+    "version": "4f31ee89-1c9c-4ff7-8872-f23f8ca65ad9",
+    "liveSpecs": "2026-12-15 (9.8): Chromium 45 passed, 1 startup flake in chapters (passed 2 of 2 on rerun), 11 skipped; WebKit 45 passed, 12 skipped (1 worker)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
     "deployedAt": "2026-12-15",
-    "version": "4ee04822-fb82-459a-bd17-bce58fa4bb6b",
+    "version": "46b175ca-5172-47ce-b9b5-09c250f84432",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
     "commit": "bd35d8a9",
