@@ -35,3 +35,26 @@ describe('the must_distinguish case kind', () => {
     expect(runDistinguishCase(state, ctx, one({ test: 'Not a reagent' }))).toMatchObject({ verdict: 'NOT_RUNNABLE' });
   });
 });
+
+describe('the must_distinguish case kind: by what you see, WRONG and NOT KNOWN', () => {
+  const dye = reagent('dye', 'A dye', { families: ['oxidant'] });
+  const general = { ...reaction({ slug: 'dye-test', name: 'Dye test', scope: 'generic', participants: [{ ref: cl('aldehyde'), role: 'reactant' }, { ref: rg('dye'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: sp('ethanal') }] }] }), purposes: ['qualitative_test'] } as unknown as Reaction;
+  const seen = (slug: string, who: string, what: string) => ({ ...reaction({ slug, name: `Seen on ${who}`, scope: 'specific', participants: [{ ref: sp(who), role: 'reactant' }, { ref: rg('dye'), role: 'reagent' }], outcomes: [{ sel: 'major', products: [{ ref: sp('ethanal') }] }] }), outcomes: [{ ...reaction({ slug, name: 'x', scope: 'specific', participants: [{ ref: sp(who), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: sp('ethanal') }] }] }).outcomes[0], label: what }], purposes: ['qualitative_test'], instanceOfId: general.id }) as unknown as Reaction;
+  const ketones = chemClass('ketone2', 'Ketones too', 'functional_group');
+  const s = stateOf(aldehyde, ketone, ketones, dye, ethanal, propanone, general, seen('dye-eth', 'ethanal', 'Orange'), seen('dye-pro', 'propanone', 'Green'));
+  const c = contextOf(s);
+  const case_ = (over: Partial<DistinguishCase>): DistinguishCase => ({ id: 'd-2', kind: 'must_distinguish', a: 'ethanal', b: 'propanone', test: 'A dye', expect: { a: 'positive', b: 'positive' }, by: 'observation', source: { book: 'x', page: '1' }, ...over });
+  it('"by": "observation" passes when both react and what is seen differs', () => {
+    expect(runDistinguishCase(s, c, case_({}))).toMatchObject({ verdict: 'PASS' });
+  });
+  it('without "by" two positives are not a pass for positive and negative, and the FAIL says WRONG', () => {
+    const r = runDistinguishCase(s, c, case_({ by: undefined, expect: { a: 'positive', b: 'negative' } }));
+    expect(r.verdict).toBe('FAIL');
+    expect(r.detail.startsWith('WRONG')).toBe(true);
+  });
+  it('a side the data does not state is NOT KNOWN', () => {
+    const only = stateOf(aldehyde, ketone, ketones, dye, ethanal, propanone, general);
+    const r = runDistinguishCase(only, contextOf(only), case_({ by: undefined, expect: { a: 'positive', b: 'negative' } }));
+    expect(r.detail.startsWith('NOT KNOWN')).toBe(true);
+  });
+});

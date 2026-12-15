@@ -58,7 +58,9 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
   if (facts.unavailable || facts.problems.length > 0) lines.push(`structure checks: ${facts.unavailable ? 'did not run' : 'ran'}; patterns that could not be read: ${facts.problems.length}`);
   if (report.nowPassing.length > 0) lines.push(`known failing that now pass (remove them): ${report.nowPassing.join(', ')}`);
   const { runKindFiles } = await import('../src/test-support/case-kinds.ts');
-  const kinds = await runKindFiles(state, other, facts.data);
+  // a compound the data does not have is read as the page reads it (name reader, structure engine), judged by its groups
+  const { createCaseWorld } = await import('../src/test-support/case-world.ts');
+  const kinds = await runKindFiles(state, other, facts.data, createCaseWorld());
   lines.push(...kinds.lines);
   // the results are in the order of the cases
   const blockers = report.results.flatMap((result, index) => {
