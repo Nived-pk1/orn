@@ -62,11 +62,19 @@ describe('the any_compound runner: what counts', () => {
     expect(unknown.detail).toContain('NOT KNOWN');
   });
   it('a fact on the compound itself passes does_not_react for a family it is in, said "own fact"', () => {
+    const third = reagent('third', 'Third', { families: ['oxidant'] });
+    const fact = { id: 'nrf_own', kind: 'no_reaction_fact', reactant: sp('both-s'), reagent: rg('third'), reason: 'No.', provenance: { origin: 'seed', createdAt: '2026-09-26T00:00:00.000Z', updatedAt: '2026-09-26T00:00:00.000Z' } } as never;
+    const s = stateOf(phenols, alcohols, acids, test, other, third, phenol, both, ownCard, together, fact);
+    const r = runAnyCompoundCase(s, contextOf(s), make({ compound: 'Both', reagent: 'Third', does_not_react: ['Alcohols'] }));
+    expect(r.verdict).toBe('PASS');
+    expect(r.detail).toContain('own fact');
+  });
+  it('an own fact does not override "only together with"', () => {
     const fact = { id: 'nrf_own', kind: 'no_reaction_fact', reactant: sp('both-s'), reagent: rg('other'), reason: 'No.', provenance: { origin: 'seed', createdAt: '2026-09-26T00:00:00.000Z', updatedAt: '2026-09-26T00:00:00.000Z' } } as never;
     const s = stateOfRecordsWith(fact);
     const r = runAnyCompoundCase(s, contextOf(s), make({ compound: 'Both', reagent: 'Other', does_not_react: ['Alcohols'] }));
-    expect(r.verdict).toBe('PASS');
-    expect(r.detail).toContain('own fact');
+    expect(r.verdict).toBe('FAIL');
+    expect(r.detail).toContain('only together');
   });
   it('a reagent may be a compound of the data', () => {
     expect(runAnyCompoundCase(state, ctx, make({ reagent: 'Phenol' })).verdict).not.toBe('NOT_RUNNABLE');
