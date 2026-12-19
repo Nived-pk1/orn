@@ -1,7 +1,7 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-16",
+  "lastUpdated": "2026-12-19",
   "currentPhase": 9,
   "currentPhaseStatus": "in progress (step 9.8 Diagnostics part 1 built 15 Dec, Findings + Quarantine; step 9.10; 15 Dec autonomous run: the Check and compare page and Do not confuse with built, see docs/reviews/autonomous-2026-12-15-report.md; waits for the reviewer)",
   "completedPhases": [
@@ -144,23 +144,23 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-15",
-    "commit": "69060a07",
-    "version": "4f31ee89-1c9c-4ff7-8872-f23f8ca65ad9",
+    "deployedAt": "2026-12-19",
+    "commit": "783624d6",
+    "version": "87fc7fd1-ba4c-459f-b9a8-4b1d4ae7705c",
     "liveSpecs": "2026-12-15 (9.8): Chromium 45 passed, 1 startup flake in chapters (passed 2 of 2 on rerun), 11 skipped; WebKit 45 passed, 12 skipped (1 worker)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-15",
-    "version": "46b175ca-5172-47ce-b9b5-09c250f84432",
+    "deployedAt": "2026-12-19",
+    "version": "5dfb6002-d22a-4dd3-8c51-3549680e1bd6",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "bd35d8a9",
-    "protectedCheckedAt": "2026-12-15"
+    "commit": "783624d6",
+    "protectedCheckedAt": "2026-12-19"
   },
-  "nextStep": "Step 9.10 review fix (parts 1 to 11, 1a7af030): checked, NOT deployed and NOT pushed. Left: npm run bench:ab -- 69060a07 HEAD (stopped by low memory on 16 Dec), then deploy Study and Studio, live specs, Access check, push.",
+  "nextStep": "Release 1a7af030 is deployed and pushed (19 Dec). Next: reviewer Part 2 of 19 Dec (row key with profileId, Tell-them-apart row titles, known-failing hal-r036/037, IMPORT-LIST): commit, no deploy.",
   "nextStepTitle": "Step 9.10.",
   "canonicalSchemaVersion": 4,
   "gates": {
