@@ -144,6 +144,20 @@ describe('the Check and compare page', () => {
     expect(screen.getAllByText(/Positive|Negative|Not known/).length).toBeGreaterThan(0);
   });
 
+  it('Tell them apart: a row is titled by its reagents and links each of its cards', async () => {
+    const { select, state } = setup();
+    fireEvent.click(screen.getByRole('tab', { name: 'Tell them apart' }));
+    await read('Compound 1', 'Ethanol');
+    await read('Compound 2', 'Ethene');
+    const header = within(await screen.findByRole('table', { name: 'Tests' })).getAllByRole('rowheader')[0] as HTMLElement;
+    const links = within(header).getAllByRole('button');
+    const names = Object.values(state.records.reaction).map((r) => r.name);
+    for (const link of links) expect(names).toContain(link.textContent);
+    expect(names).not.toContain(header.firstChild?.textContent);
+    fireEvent.click(links[0] as HTMLElement);
+    expect(select).toHaveBeenCalledTimes(1);
+  });
+
   it('Check my answer: a step with both compounds read gets a verdict in words', async () => {
     setup();
     fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));

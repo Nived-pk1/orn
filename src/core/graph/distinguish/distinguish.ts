@@ -12,15 +12,20 @@ import { fold } from '../../text/normalizer';
 import type { ProjectionContext } from '../contracts';
 import { createDescriber } from '../family/describe';
 import { mergePieces, pieceOf, type CellKind, type TestCell } from './cell';
-import { waysOf, type TestWay } from './ways';
+import { rowTitle, waysOf, type TestWay } from './ways';
 
 export type { CellKind, TestCell };
 
 export interface TestRow {
-  /** The first card of the row (by name); the row opens it. */
+  /** The reagents and profiles of the row; no two rows share it. */
+  readonly key: string;
+  /** The first card of the row (by name). */
   readonly reactionId: string;
   /** Every card that speaks in this row. */
   readonly reactionIds: readonly string[];
+  /** The same cards with their names; the page links each. */
+  readonly cards: readonly { readonly id: string; readonly name: string }[];
+  /** The title: the reagents, with the profile or variant where there is one. */
   readonly name: string;
   /** The reagents of the test, by name. */
   readonly reagents: readonly string[];
@@ -69,9 +74,8 @@ export function distinguish(ctx: ProjectionContext, compounds: readonly RecordRe
     const decisive = settled && ((kinds.has('positive') && kinds.has('negative')) || differBySight);
     const first = ways[0] as TestWay;
     const reagents = first.reagents.map((p) => p.ref);
-    const cards = [...new Set(ways.map((way) => way.test.id))];
-    const label = ways.length === 1 && first.label !== undefined ? ` (${first.label})` : '';
-    rows.push({ reactionId: first.test.id, reactionIds: cards, name: `${first.test.name}${label}`, reagents: reagents.map(nameOf), reagentRefs: reagents.map((ref) => ({ kind: ref.kind, id: ref.id }) as RecordRef), cells, decisive, bySight: differBySight });
+    const cards = [...new Map(ways.map((way) => [way.test.id, way.test.name])).entries()].map(([id, name]) => ({ id, name }));
+    rows.push({ key: first.key, reactionId: first.test.id, reactionIds: cards.map((c) => c.id), cards, name: rowTitle(ctx, ways, nameOf), reagents: reagents.map(nameOf), reagentRefs: reagents.map((ref) => ({ kind: ref.kind, id: ref.id }) as RecordRef), cells, decisive, bySight: differBySight });
   }
   const known = (row: TestRow): number => row.cells.filter((c) => c.kind === 'positive' || c.kind === 'negative').length;
   const positives = (row: TestRow): number => row.cells.filter((c) => c.kind === 'positive').length;

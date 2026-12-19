@@ -160,7 +160,7 @@
     "commit": "783624d6",
     "protectedCheckedAt": "2026-12-19"
   },
-  "nextStep": "Release 1a7af030 is deployed and pushed (19 Dec). Next: reviewer Part 2 of 19 Dec (row key with profileId, Tell-them-apart row titles, known-failing hal-r036/037, IMPORT-LIST): commit, no deploy.",
+  "nextStep": "Release 1a7af030 is deployed and pushed (19 Dec). Reviewer Part 2 of 19 Dec is committed, NOT deployed (next release). Waits for the reviewer.",
   "nextStepTitle": "Step 9.10.",
   "canonicalSchemaVersion": 4,
   "gates": {

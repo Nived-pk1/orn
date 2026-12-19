@@ -64,12 +64,18 @@ export function TellApart(props: { readonly ports: ToolsPorts }) {
             </thead>
             <tbody>
               {result.rows.map((row) => (
-                <tr key={row.reactionId}>
+                <tr key={row.key}>
                   <th scope="row">
-                    <button type="button" className={styles.cardName} onClick={() => ports.select(row.reactionId)}>
-                      {row.name}
-                    </button>
-                    {row.reagents.length === 0 ? null : <div className={styles.words}>{row.reagents.join(', ')}</div>}
+                    {row.name}
+                    <ul className={styles.rowCards}>
+                      {row.cards.map((card) => (
+                        <li key={card.id}>
+                          <button type="button" className={styles.cardName} onClick={() => ports.select(card.id)}>
+                            {card.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </th>
                   {row.cells.map((cell, i) => (
                     <td key={i}>
