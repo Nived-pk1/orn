@@ -8,7 +8,7 @@ import { useLayoutMode } from '@/ui/hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { chemFactsOf } from '@/core/applicability';
-import { createDescriber, createScopeOf, directPrecursors, droppedWords, noRouteWords, routeCountWords, truncationWords, type ProjectionContext, type RouteSearchResult } from '@/core/graph';
+import { createDescriber, createScopeOf, directPrecursors, droppedWords, noRouteWords, routeListWords, showRoutesButtonWords, truncationWords, type ProjectionContext, type RouteSearchResult } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import { LiveRegion } from '@/ui/primitives';
 import { StructuresChoice } from '@/ui/structures';
@@ -22,6 +22,7 @@ import { RouteCard } from './route-card';
 import { pushTargetEntry, targetOfState } from './continue-from';
 import { RoutePanel } from './route-panel';
 import { useRouteFacts } from './use-route-facts';
+import { useShownRoutesFocus } from './use-shown-routes-focus';
 import { SubstanceSearch } from './substance-search';
 import styles from './precursors-view.module.css';
 
@@ -33,7 +34,7 @@ type Outcome =
   | { readonly kind: 'none' }
   | { readonly kind: 'running' }
   | { readonly kind: 'failed'; readonly message: string }
-  | { readonly kind: 'done'; readonly result: RouteSearchResult; readonly targetName: string; readonly maxSteps: number; readonly startFrom: readonly StartChoice[] };
+  | { readonly kind: 'done'; readonly result: RouteSearchResult; readonly targetName: string; readonly maxSteps: number; readonly startFrom: readonly StartChoice[]; readonly showAll: boolean };
 
 const reactions = (n: number): string => (n === 1 ? '1 reaction' : `${n} reactions`);
 
@@ -99,7 +100,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
       void ports.findRoutes(asked, abort.signal).then((answer) => {
         if (mine !== serial.current) return;
         controller.current = null;
-        if (answer.ok) setOutcome({ kind: 'done', result: answer.result, targetName: name, maxSteps: now.maxSteps, startFrom: now.startFrom });
+        if (answer.ok) setOutcome({ kind: 'done', result: answer.result, targetName: name, maxSteps: now.maxSteps, startFrom: now.startFrom, showAll: false });
         else setOutcome({ kind: 'failed', message: answer.cancelled === true ? STOPPED : answer.message });
       });
     if (ports.facts === undefined) run(query);
@@ -162,11 +163,16 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
     if (ports.saveAsRoute !== undefined && target !== null && steps !== undefined) return { onSave: () => ports.saveAsRoute?.({ steps, target }) };
     return {};
   };
-  const found = outcome.kind === 'done' ? outcome.result.routes.map((route) => routeViewOf(route, ctx, outcome.startFrom)) : [];
+  // step 9.12: the first routes, then (asked for) the ones held back, in the search's own order
+  const found = useMemo(() => (outcome.kind === 'done' ? [...outcome.result.routes, ...(outcome.showAll ? (outcome.result.rest ?? []) : [])].map((route) => routeViewOf(route, ctx, outcome.startFrom)) : []), [outcome, ctx]);
+  const held = outcome.kind === 'done' ? outcome.result.routes.length + (outcome.result.rest?.length ?? 0) : 0;
+  const more = outcome.kind === 'done' ? showRoutesButtonWords(found.length, held, outcome.result.total) : undefined;
+  const results = useShownRoutesFocus(outcome.kind === 'done' && outcome.showAll, outcome.kind === 'done' ? outcome.result.routes : []);
+  const showAll = (): void => setOutcome((was) => (was.kind === 'done' ? { ...was, showAll: true } : was));
   const startCompounds = outcome.kind === 'done' ? outcome.startFrom.filter((one) => one.kind !== 'reagent') : [];
   const startName = startCompounds.length > 0 ? startCompounds.map((one) => nameOf(one.kind, one.id)).join(' or ') : undefined;
   const resultLine =
-    outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeCountWords(outcome.result.routes.length)) : outcome.kind === 'failed' ? outcome.message : '';
+    outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeListWords(found.length, held, outcome.result.total, outcome.result.truncation !== null)) : outcome.kind === 'failed' ? outcome.message : '';
   const line = resultLine !== '' ? resultLine : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;
   const [said, setSaid] = useState({ message: line, serial: 0 });
   useEffect(() => setSaid((was) => (was.message === line ? was : { message: line, serial: was.serial + 1 })), [line]);
@@ -224,11 +230,16 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
             </section>
           )}
           {outcome.kind === 'none' || outcome.kind === 'running' ? null : (
-            <section className={styles.section} aria-label="Routes found">
+            <section className={styles.section} aria-label="Routes found" ref={results}>
               <p className={styles.resultLine}>{resultLine}</p>
               {outcome.kind === 'done' && outcome.result.truncation !== null ? <p className={styles.muted}>{truncationWords(outcome.result.truncation, outcome.maxSteps)}</p> : null}
               {outcome.kind === 'done' ? droppedWords(outcome.result.dropped).map((line) => <p key={line} className={styles.muted}>{line}</p>) : null}
               <FoundRoutes routes={found} startName={startName} ports={ports} selected={selected} extrasOf={foundExtras} onContinue={continueFrom} />
+              {more === undefined ? null : (
+                <button type="button" className={styles.showRoutes} aria-label={more.name} onClick={showAll}>
+                  {more.label}
+                </button>
+              )}
             </section>
           )}
         </>

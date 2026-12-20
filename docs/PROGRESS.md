@@ -8143,3 +8143,23 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - **Accuracy** on the 20 Dec export: output identical before and after (route bank 586 pass, 2 fail, 1 not runnable; any compound 40/0/3; must_distinguish 37/3/0).
 - **Checks:** `ORN_TEST_WORKERS=2 npm run check` green: 965 files passed, 2 skipped; 10,141 tests, 3 skipped. New tests: src/core/graph/route/route-child-family.test.ts (6). No browser specs run.
 - bench:ab not run (the step says not to). Not deployed.
+
+## Step 9.12: nothing past the 10th route is hidden silently; "Made directly from" takes child families (2026-12-20). Committed, NOT deployed
+
+"Reviewer (Opus), 20 Dec: 9.11 (bf5770dc) is accepted. I ran it with the next content batch: 587 of 589 route cases pass and all 997 tests I ran pass." The result limit: 10 shown first, the rest never hidden silently (approved).
+
+- **Search results** (family and species): the first 10 as before; more found: "Showing 10 of N routes" and "Show all N", or, when the search does not know the total, "Showing 10 routes. More routes exist." and "Show all found routes". Order unchanged. Focus goes to the first new route's heading; in Study the "not checked" line opens when the new routes are under it.
+- **What "Show all" shows** is every route the SEARCH FOUND: it still stops after the first step count that fills the limit, so longer routes are not searched. It then says "Showing every route found. Longer routes were not searched, so more may exist." A total is given only when the search went to the end. At most 200 routes are listed (`MAX_LISTED_ROUTES`), and the words say when there are more.
+- **"Made directly from":** child families' reactions too, each with "Makes X, a kind of Y.", the class's own first. On the 20 Dec export: Alcohols 45 reactions (20 own, 25 child), Haloalkanes 47 (1, 46), Ketones 34 (29, 5), Amines 23 (2, 21); 3 ms at most (Node, laptop).
+- **"Show all" timing** (local Study build of the 20 Dec export, Chromium, click to two frames later, no task over 50 ms; Pixel 7 with the CPU slowed 4 times, a stand-in for a phone): Alcohols (45 routes) 60 ms desktop, 58 ms Pixel 7; Haloalkanes (44) 47, 47; Ketones (38) 43, 42; Amines (29) 35, 31. `tests/measure/step-9-12-shots.measure.ts`, screenshots ../shots-9-12/.
+- **Size:** Study initial file 330.31 kB gzip before, 330.30 after.
+- **Accuracy** on the 20 Dec export: the same as at bf5770dc (route bank 586 pass, 2 fail: hal-r028 known, cb-122; 1 not runnable; any compound 40/0/3; must_distinguish 37/3/0).
+
+## Amendments (2026-12-20, step 9.12)
+
+`RouteSearchResult` (core/graph/contracts.ts) gains `rest?` and `total?`: the view cannot say what is held back without them. Additive; no schema change, no migration.
+
+**Open, left for later by the reviewer's decision:** these still read a family's own ref only: the class inspector's reaction list, general reactions for a family (`familyMakes`), the conversion grid, related reactions, the reaction explorer.
+
+**Open, seen while building:** (a) with "only the listed starting materials", the search stops once 10 candidates are found and can then drop some of them, so fewer than 10 show with no button, though longer routes were not searched; unchanged by this step. (b) In Cards view an example folded under a general reaction inside "Made directly from" has no child-family line of its own.
+

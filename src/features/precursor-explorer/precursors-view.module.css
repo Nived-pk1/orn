@@ -186,6 +186,10 @@
   gap: var(--space-4);
 }
 
+.showRoutes {
+  align-self: flex-start;
+}
+
 .routeName {
   margin: 0;
   font-size: var(--text-16);

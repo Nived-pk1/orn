@@ -64,7 +64,7 @@ export function RouteCard(props: {
   const { route } = props;
   return (
     <li className={styles.route} data-route={route.key}>
-      <h4 className={styles.routeName}>{route.name ?? route.heading}</h4>
+      <h4 className={styles.routeName} tabIndex={-1}>{route.name ?? route.heading}</h4>
       {route.name === undefined ? null : <p className={styles.routeHeading}>{route.heading}</p>}
       {props.savedAs !== undefined ? (
         <p className={styles.savedAs}>

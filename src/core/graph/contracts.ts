@@ -242,6 +242,8 @@ export interface ProjectionDefinition {
 /** GRAPH_SEMANTICS.md §9 defaults for `RouteQuery.maxSteps` / `maxRoutes`; callers may override either. */
 export const DEFAULT_ROUTE_MAX_STEPS = 5;
 export const DEFAULT_ROUTE_MAX_ROUTES = 10;
+/** Step 9.12: the most routes one search hands over to be listed (`routes` and `rest` together). */
+export const MAX_LISTED_ROUTES = 200;
 
 export interface RouteQuery {
   readonly target: SpeciesOrClassRef;
@@ -287,6 +289,10 @@ export interface FoundRoute {
 
 export interface RouteSearchResult {
   readonly routes: readonly FoundRoute[];
+  /** Step 9.12: the routes found past `maxRoutes`, in the same order, at most `MAX_LISTED_ROUTES` with `routes`. Absent when there are none. */
+  readonly rest?: readonly FoundRoute[];
+  /** Step 9.12: how many routes there are within the steps asked for. Absent when the search stopped before it could know. */
+  readonly total?: number;
   readonly explored: number;
   readonly truncation: Truncation | null;
   /** Step 9.2: moves left out of the search and counted (never silent): a reaction that makes a broader family than the one walked, and an inferred class move beaten by a stated card from the same start. */

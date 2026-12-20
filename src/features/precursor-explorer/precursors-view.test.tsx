@@ -83,7 +83,7 @@ describe('Made directly from', () => {
     expect(screen.getByText('No reaction in the data makes Benzene directly.')).toBeTruthy();
     cleanup();
     setup({ target: { kind: 'class', id: 'cls_alcohols' } });
-    expect(screen.getByText(/Only reactions that name this class itself are listed here\. Find a route also finds reactions that make its members\./)).toBeTruthy();
+    expect(screen.getByText(/Reactions that name this class, or a family under it, are listed here\. Find a route also finds reactions that make its members\./)).toBeTruthy();
   });
 
   it('marks a reaction outside the chosen exam scope, as the family page does', () => {

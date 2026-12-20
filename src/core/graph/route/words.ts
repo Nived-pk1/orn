@@ -3,7 +3,7 @@
  * Nothing the engine wrote reaches the user: an unknown warning is said in general words, never shown raw.
  */
 import type { LimitEffect } from '../../schema';
-import type { Truncation } from '../contracts';
+import { DEFAULT_ROUTE_MAX_ROUTES as DEFAULT_SHOWN, MAX_LISTED_ROUTES, type Truncation } from '../contracts';
 import { ALSO_REACTS_WARNING, BYPRODUCT_WARNING, COPRODUCT_WARNING, MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CHILD_FAMILY_WARNING, CLASS_LEVEL_MATCH_WARNING } from './moves';
 
@@ -92,6 +92,26 @@ export function truncationWords(truncation: Truncation, maxSteps: number): strin
 }
 
 export const routeCountWords = (n: number): string => (n === 1 ? '1 route found' : `${n} routes found`);
+
+/**
+ * Step 9.12: the line over the routes. `listed`: how many are shown now; `held`: how many the search handed over; `total`: how many there
+ * are, when the search knows. A total is never guessed, and what is not shown is always said.
+ */
+export function routeListWords(listed: number, held: number, total: number | undefined, truncated: boolean): string {
+  if (total !== undefined) return total > listed ? `Showing ${listed} of ${total} routes` : routeCountWords(total);
+  if (held > listed) return `Showing ${listed} routes. More routes exist.`;
+  // every route found is shown; a cut-short search says why in its own line
+  if (held > DEFAULT_SHOWN && !truncated) return 'Showing every route found. Longer routes were not searched, so more may exist.';
+  return routeCountWords(listed);
+}
+
+/** Step 9.12: the button that shows the routes held back: its words and its name for a screen reader; undefined when there are none. */
+export function showRoutesButtonWords(listed: number, held: number, total: number | undefined): { readonly label: string; readonly name: string } | undefined {
+  if (held <= listed) return undefined;
+  if (total === held) return { label: `Show all ${total}`, name: `Show all ${total} routes` };
+  const words = total === undefined && held < MAX_LISTED_ROUTES ? 'Show all found routes' : `Show ${held} routes`;
+  return { label: words, name: words };
+}
 
 export const noRouteWords = (targetName: string, maxSteps: number): string => `No route to ${targetName} within ${steps(maxSteps)}.`;
 

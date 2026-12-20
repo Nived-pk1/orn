@@ -110,6 +110,30 @@ test.describe('Studio, desktop', () => {
     await expectClean(seen);
   });
 
+  test('more than 10 routes: 10 are shown and said, "Show all" adds the rest and takes the focus to the first new one (step 9.12)', async ({ page }) => {
+    test.setTimeout(300_000);
+    const seen = await watch(page);
+    await openDemo(page);
+    await openPrecursors(page);
+    await pick(page, 'Compound to make', 'ethanoic acid', 'Choose Ethanoic acid');
+    await view(page).getByRole('combobox', { name: 'Up to' }).selectOption('3');
+    await search(page).click();
+    await expect(found(page).getByText('Showing 10 of 12 routes')).toBeVisible();
+    const routes = found(page).locator('li[data-route]');
+    await expect(routes).toHaveCount(10);
+    const keys = () => routes.evaluateAll((items) => items.map((item) => item.getAttribute('data-route')));
+    const first = await keys();
+    await found(page).getByRole('button', { name: 'Show all 12 routes' }).click();
+    await expect(routes).toHaveCount(12);
+    const all = await keys();
+    expect(new Set(all).size).toBe(12);
+    expect(all.slice(0, 10)).toEqual(first);
+    await expect(routes.nth(10).getByRole('heading', { level: 4 })).toBeFocused();
+    await expect(found(page).getByText('12 routes found')).toBeVisible();
+    expect(await axeProblems(page)).toEqual([]);
+    await expectClean(seen);
+  });
+
   test('Cancel stops a search and says so; Search works again after it', async ({ page }) => {
     test.setTimeout(300_000);
     const seen = await watch(page);

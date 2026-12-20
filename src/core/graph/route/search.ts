@@ -9,7 +9,7 @@
  */
 import { chemFactsOf } from '../../applicability';
 import type { ClassId, RecordRef, SubstanceRef } from '../../schema';
-import type { ProjectionContext, RouteQuery, RouteSearchResult, Truncation } from '../contracts';
+import { MAX_LISTED_ROUTES, type ProjectionContext, type RouteQuery, type RouteSearchResult, type Truncation } from '../contracts';
 import { judgeRoute, verdictContextOf } from './applicability';
 import { leftByExamples } from './example-alternatives';
 import { onlyListedInputsHold, suppliesOf } from './listed';
@@ -142,6 +142,8 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
   let frontierOpen = false;
   let passNodes = 0;
   let lastPassNodes = 0;
+  /** Step 9.12: longer routes were left unsearched because the limit was filled, so the total is not known. */
+  let stoppedAtLimit = false;
 
   /** One depth-limited walk: records the routes of EXACTLY `limit` steps (shorter ones were recorded by earlier passes). */
   const explore = (limit: number, currentRef: RecordRef, backward: readonly RouteStepDraft[], visited: ReadonlySet<string>): void => {
@@ -187,15 +189,23 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
     explore(limit, targetRef, [], new Set([refKey(targetRef)]));
     lastPassNodes = passNodes;
     if (!frontierOpen) break; // nothing can go one step deeper: the search is complete
-    if (found.length >= query.maxRoutes && query.maxRoutes > 0) break;
+    if (found.length >= query.maxRoutes && query.maxRoutes > 0) {
+      stoppedAtLimit = limit < effectiveMaxSteps;
+      break;
+    }
   }
   if (budget.reason === null && depthClamped && frontierOpen) stop('max_depth');
 
   const supplies = query.assumption === 'only_listed_inputs' ? suppliesOf(ctx, query.startFrom ?? []) : undefined;
   const valid = supplies === undefined ? found : found.filter((steps) => onlyListedInputsHold(verdictContextOf(ctx), steps, supplies));
 
+  const ranked = rankRoutes(valid, Number.MAX_SAFE_INTEGER);
+  const rest = ranked.slice(Math.max(0, query.maxRoutes), MAX_LISTED_ROUTES);
+
   return {
-    routes: rankRoutes(valid, query.maxRoutes),
+    routes: ranked.slice(0, Math.max(0, query.maxRoutes)),
+    ...(rest.length === 0 ? {} : { rest }),
+    ...(budget.reason === null && !stoppedAtLimit ? { total: ranked.length } : {}),
     explored: lastPassNodes,
     truncation: budget.reason === null ? null : { reason: budget.reason, hiddenNodeEstimate: budget.hiddenEstimate },
     dropped: {

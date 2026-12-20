@@ -48,8 +48,9 @@ export function DirectBlock(props: {
   const outsideOf = (outside: boolean): string | undefined => (outside ? props.outsideNote : undefined);
   const lookup = exampleLookupOf(props.ctx.state);
   const nameOf = (id: string): string => props.ctx.state.records.reaction[id as never]?.name ?? id;
+  const childWords = new Map(direct.groups.flatMap((group) => group.reactions.flatMap((one) => (one.childFamilyWords === undefined ? [] : [[one.reactionId, one.childFamilyWords] as const]))));
   const notesOf = (reactionId: string): ReactNode =>
-    directStepLines(props.ctx, reactionId, direct.target, (props.startFrom ?? []) as readonly RecordRef[]).map((line) => (
+    [...(childWords.has(reactionId) ? [childWords.get(reactionId) as string] : []), ...directStepLines(props.ctx, reactionId, direct.target, (props.startFrom ?? []) as readonly RecordRef[])].map((line) => (
       <p key={line} className={styles.warning} data-line="verdict">
         {line}
       </p>
@@ -80,7 +81,7 @@ export function DirectBlock(props: {
         Made directly from
       </h3>
       {direct.target.kind === 'class' ? (
-        <p className={styles.muted}>Only reactions that name this class itself are listed here. Find a route also finds reactions that make its members.</p>
+        <p className={styles.muted}>Reactions that name this class, or a family under it, are listed here. Find a route also finds reactions that make its members.</p>
       ) : null}
       {direct.groups.length === 0 ? <p className={styles.muted}>{`No reaction in the data makes ${props.targetName} directly.`}</p> : null}
       {direct.groups.map((group) => {
