@@ -14,6 +14,7 @@ export function routeStepWords(ctx: Pick<ProjectionContext, 'state'>, step: Foun
   const about = {
     ...(step.carriedIn.kind === 'class' ? { reactantFamily: nameOf(step.carriedIn) } : {}),
     ...(step.carriedIn.kind === 'species' ? { compound: nameOf(step.carriedIn) } : startName === undefined ? {} : { compound: startName }),
+    ...(step.matchedThrough === undefined ? {} : { madeFamily: nameOf(step.matchedThrough) }),
     product: nameOf(step.carriedOut),
     ...(step.alongside === undefined ? {} : { alongside: step.alongside.map(nameOf).join(' and ') }),
     ...(step.alsoReacts === undefined ? {} : { alsoReacts: { agent: nameOf(step.alsoReacts.agent), group: nameOf({ kind: 'class', id: step.alsoReacts.group }) } }),

@@ -157,7 +157,7 @@ export function routeViewOf(route: FoundRoute, ctx: ProjectionContext, startFrom
       const given = (index === 0 ? chosen : route.steps[index - 1]?.carriedOut) ?? step.carriedIn;
       const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, about: aboutStep(step, given, nameOf), limit: step.conditionalLimit });
       const start = step.carriedIn;
-      const offer = index === 0 && route.steps.length >= DEFAULT_PRECURSOR_STEPS && (start.kind === 'species' || start.kind === 'class') && backwardMovesInto(ctx, start, new Set()).length > 0;
+      const offer = index === 0 && route.steps.length >= DEFAULT_PRECURSOR_STEPS && (start.kind === 'species' || start.kind === 'class') && backwardMovesInto(ctx, start, new Set(), true).length > 0;
       return offer ? { ...view, continueFrom: { kind: start.kind, id: start.id } as SubstanceChoice } : view;
     }),
   };

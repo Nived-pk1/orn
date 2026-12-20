@@ -1,13 +1,13 @@
 /**
- * Ranking and deduplication for route search (docs/GRAPH_SEMANTICS.md §9): fewer steps first; then
- * major/exclusive outcomes over minor; then stated moves over inferred (class-level matches); then a
+ * Ranking and deduplication for route search (docs/GRAPH_SEMANTICS.md §9): fewer steps first; then the
+ * target family's own cards over a child family's (step 9.11); then major/exclusive outcomes over minor; then stated moves over inferred (class-level matches); then a
  * published reaction over a draft; ties broken by the reaction-ID sequence. `FoundRoute.score` is an
  * informational summary only — the returned array order is the authoritative ranking (deterministic, P-09).
  */
 import { hashParts } from '../../hash';
 import type { Outcome, Review } from '../../schema';
 import type { FoundRoute, FoundRouteStep } from '../contracts';
-import type { CarriedMove } from './moves';
+import { CHILD_FAMILY_WARNING, type CarriedMove } from './moves';
 
 /** A step plus the two reaction-level facts ranking needs, dropped again before the step is returned. */
 export interface RouteStepDraft extends FoundRouteStep {
@@ -47,10 +47,14 @@ function routeKey(steps: readonly FoundRouteStep[]): string {
 const worstSelectivity = (steps: readonly RouteStepDraft[]): number => steps.reduce((worst, s) => Math.max(worst, SELECTIVITY_RANK[s.selectivity]), 0);
 const attackedCount = (steps: readonly FoundRouteStep[]): number => steps.filter((s) => s.alsoReacts !== undefined).length;
 const inferredCount = (steps: readonly FoundRouteStep[]): number => steps.filter((s) => s.warnings.length > 0).length;
+/** Step 9.11: 1 when the card that makes the target is listed under a child family. */
+const viaChild = (steps: readonly FoundRouteStep[]): number => (steps[steps.length - 1]?.warnings.includes(CHILD_FAMILY_WARNING) === true ? 1 : 0);
 const draftReactionCount = (steps: readonly RouteStepDraft[]): number => steps.filter((s) => s.lifecycle === 'draft').length;
 
 function compareRoutes(a: readonly RouteStepDraft[], b: readonly RouteStepDraft[]): number {
   if (a.length !== b.length) return a.length - b.length;
+  const byChild = viaChild(a) - viaChild(b);
+  if (byChild !== 0) return byChild;
   const bySelectivity = worstSelectivity(a) - worstSelectivity(b);
   if (bySelectivity !== 0) return bySelectivity;
   const byAttack = attackedCount(a) - attackedCount(b);

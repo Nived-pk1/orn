@@ -124,7 +124,8 @@ export function searchRoutes(given: ProjectionContext, query: RouteQuery, option
   const backwardMovesInto = (c: ProjectionContext, ref: RecordRef, exclude: ReadonlySet<string>, count = true): CarriedMove[] => {
     let known = workedOut.get(refKey(ref));
     if (known === undefined) {
-      const all = allMovesInto(c, ref, exclude);
+      // step 9.11: child families count for the search's own target only (it is never carried deeper, so the cache by ref holds)
+      const all = allMovesInto(c, ref, exclude, refKey(ref) === refKey(targetRef));
       const { kept, beaten } = statedBeatsInferred(c, foldOutcomeRows(all.filter((m) => !m.broader)), query.startFrom);
       known = { usable: kept.filter((m) => !carriesNoCarbon(c, m.carriedIn, query.startFrom)), broader: all.filter((m) => m.broader), beaten };
       workedOut.set(refKey(ref), known);

@@ -8133,3 +8133,13 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - (c) hal-r036 and hal-r037 off data/accuracy/known-failing.json, maxCount 3 to 1.
 - (d) ../fable-work/accuracy/IMPORT-LIST.md (outside the repo): the next batch of five files (190 records, 0 problems in the reviewer's run; not re-run here).
 - Checks: all `check` steps passed (static steps run beside the tests, `ORN_TEST_WORKERS=2`): 964 files passed, 2 skipped; 10,135 tests, 3 skipped. check-and-compare.spec.ts: 9 passed in 3 engines. Case bank on the 15 Dec export: 550 of 552 (hal-r028 known; cb-122 as before); hal-r036 and hal-r037 pass.
+
+## Step 9.11: a family searched for also finds its child families (2026-12-20). Committed, NOT deployed
+
+- **Fix:** `producedAs` in core/graph/route/moves.ts adds the descendant classes of the search's own target (`backwardMovesInto(..., withChildren)`). Own family first at the same number of steps (rank.ts). Step words "Makes X, a kind of Y." (words.ts), also on Check my answer's routes (answer/route-words.ts). The "continue from" offer on a route card asks with the same rule. No schema, data or contract change.
+- **Measured on the 20 Dec export** (Node on the laptop, no chemistry facts, median of 5, default limit of 10 routes), one-step cards before to after, with no limit: Alcohols 13 to 46 (33 from child families), Haloalkanes 0 to 44 (all from child families), Ketones 32 to 38 (6), Amines 2 to 33 (31). Search time: 0.0 to 0.6 ms before, 0.6 to 1.5 ms after.
+- **OPEN, the result limit (10), not changed:** Alcohols and Ketones have more than 10 cards of their own, so NONE of their child-family cards is shown (33 and 6). Haloalkanes shows 10 of 44, Amines 10 of 33. The cut is not said on screen ("10 routes found"), which was so before this step. Waits for the reviewer.
+- **Other places that read a family's own ref only (reported, not changed):** "Made directly from" on the same page (`directPrecursors`: for Haloalkanes it is empty while route search now finds cards), the class inspector's reaction list, `familyMakes`, the conversion grid, related reactions and the reaction explorer.
+- **Accuracy** on the 20 Dec export: output identical before and after (route bank 586 pass, 2 fail, 1 not runnable; any compound 40/0/3; must_distinguish 37/3/0).
+- **Checks:** `ORN_TEST_WORKERS=2 npm run check` green: 965 files passed, 2 skipped; 10,141 tests, 3 skipped. New tests: src/core/graph/route/route-child-family.test.ts (6). No browser specs run.
+- bench:ab not run (the step says not to). Not deployed.

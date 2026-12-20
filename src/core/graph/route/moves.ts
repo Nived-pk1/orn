@@ -11,6 +11,8 @@ import { drawnAsNode } from '../kit';
 import { variantsOfParticipant } from '../reaction-explorer/select';
 
 export const CLASS_LEVEL_MATCH_WARNING = 'class-level match, verify substrate scope';
+/** Step 9.11: the reaction makes a family UNDER the family searched for. A correct match; the step says which family. */
+export const CHILD_FAMILY_WARNING = 'child-family match';
 
 export interface CarriedMove {
   readonly reaction: Reaction;
@@ -23,7 +25,7 @@ export interface CarriedMove {
   readonly conditionVariantIds: readonly ConditionVariantId[];
   readonly inferred: boolean;
   readonly warnings: readonly string[];
-  /** Step 9.2: the class the reaction makes when the move is inferred through a class (a species walked up, or a class walked up). */
+  /** The class the reaction makes when the move goes through another class than the walked substance (step 9.2: a species or class walked up; step 9.11: a class walked down). */
   readonly matchedThrough?: RecordRef;
   /** Step 9.2: the reaction makes a BROADER class than the class walked; route search leaves these out and counts them. */
   readonly broader: boolean;
@@ -72,8 +74,10 @@ interface ProducedAs {
  * What the walked substance can be produced AS: itself (stated), then every class it belongs to or is
  * under (inferred, transitive: the class depth cap lives in `classAncestors`). A species walks up to its
  * classes ("class-level match"); a class walks up to its ancestor classes ("made as the broader class").
+ * Step 9.11: with `withChildren` (the search's own target only) a class also walks down to every family under
+ * it, in ID order, after itself. That is a correct match, so it is neither inferred nor broader.
  */
-function producedAs(ctx: ProjectionContext, target: RecordRef): ProducedAs[] {
+function producedAs(ctx: ProjectionContext, target: RecordRef, withChildren: boolean): ProducedAs[] {
   const out: ProducedAs[] = [{ ref: target, inferred: false, warning: null, broader: false }];
   const seen = new Set<string>([refKey(target)]);
   const add = (id: string, warning: string, broader = false): void => {
@@ -90,6 +94,12 @@ function producedAs(ctx: ProjectionContext, target: RecordRef): ProducedAs[] {
       for (const ancestor of ctx.indexes.classAncestors(classId)) add(ancestor, CLASS_LEVEL_MATCH_WARNING);
     }
   } else if (target.kind === 'class') {
+    if (withChildren) {
+      for (const id of [...ctx.indexes.descendantsOf('class', target.id)].sort()) {
+        seen.add(`class:${id}`);
+        out.push({ ref: { kind: 'class', id }, inferred: false, warning: CHILD_FAMILY_WARNING, broader: false });
+      }
+    }
     for (const ancestor of ctx.indexes.classAncestors(target.id as ClassId)) add(ancestor, BROADER_CLASS_WARNING, true);
   }
   return out;
@@ -99,11 +109,14 @@ function producedAs(ctx: ProjectionContext, target: RecordRef): ProducedAs[] {
  * Every backward step that could have produced `target` as a main product, stated moves first, then moves
  * inferred through a broader class (step C3). A class reactant is ONE move "any <class>" (step C4): it is
  * never expanded to one move per member (the route search completes it against a named start by membership).
- * `target` is not filtered by `drawnAsNode`: a query names it directly.
+ * `target` is not filtered by `drawnAsNode`: a query names it directly. `withChildren`: `target` is what the
+ * student searched for, so a card listed under a child family counts; one already listed under the family
+ * itself is not listed again.
  */
-export function backwardMovesInto(ctx: ProjectionContext, target: RecordRef, excludeReactionIds: ReadonlySet<string>): CarriedMove[] {
+export function backwardMovesInto(ctx: ProjectionContext, target: RecordRef, excludeReactionIds: ReadonlySet<string>, withChildren = false): CarriedMove[] {
   const moves: CarriedMove[] = [];
-  for (const made of producedAs(ctx, target)) {
+  const listedAsItself = new Set<string>();
+  for (const made of producedAs(ctx, target, withChildren)) {
     for (const production of ctx.indexes.productionsOf(made.ref)) {
       if (production.productRole !== 'main' || excludeReactionIds.has(production.reactionId)) continue;
       const reaction = ctx.indexes.get(production.reactionId);
@@ -116,6 +129,10 @@ export function backwardMovesInto(ctx: ProjectionContext, target: RecordRef, exc
         const shared = sharedVariants(reaction, participant, outcome);
         if (shared === null) continue;
         const sideInputs = sideInputsExcluding(ctx, reaction, participant.id);
+        const way = [reaction.id, refKey(participant.ref), sideInputs.map(refKey).join(','), shared.join(',')].join('|');
+        if (made.ref === target) listedAsItself.add(way);
+        const child = made.warning === CHILD_FAMILY_WARNING;
+        if (child && listedAsItself.has(way)) continue;
         moves.push({
           reaction,
           outcome,
@@ -125,7 +142,7 @@ export function backwardMovesInto(ctx: ProjectionContext, target: RecordRef, exc
           carriedIn: { kind: participant.ref.kind, id: participant.ref.id },
           inferred: made.inferred,
           warnings: made.warning === null ? [] : [made.warning],
-          ...(made.inferred ? { matchedThrough: made.ref } : {}),
+          ...(made.inferred || child ? { matchedThrough: made.ref } : {}),
           broader: made.broader,
         });
       }

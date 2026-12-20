@@ -5,16 +5,16 @@
 import type { LimitEffect } from '../../schema';
 import type { Truncation } from '../contracts';
 import { ALSO_REACTS_WARNING, BYPRODUCT_WARNING, COPRODUCT_WARNING, MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
-import { CLASS_LEVEL_MATCH_WARNING } from './moves';
+import { CHILD_FAMILY_WARNING, CLASS_LEVEL_MATCH_WARNING } from './moves';
 
 /** Every warning text the engine can put on a step (a new one must be added here with its words). */
-export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING, COPRODUCT_WARNING, BYPRODUCT_WARNING, ALSO_REACTS_WARNING];
+export const KNOWN_ROUTE_WARNINGS: readonly string[] = [CLASS_LEVEL_MATCH_WARNING, PRODUCT_NOT_CHECKED_WARNING, MINOR_PRODUCT_WARNING, COPRODUCT_WARNING, BYPRODUCT_WARNING, ALSO_REACTS_WARNING, CHILD_FAMILY_WARNING];
 
 /** What a class-level step is written for, and the compound it is being asked about; every part is a record's name, and may be absent. */
 export interface StepWordsAbout {
   /** The family of the step's reactant, when the reaction is written for a family there. */
   readonly reactantFamily?: string;
-  /** The family the reaction makes, when the step was matched through its product. */
+  /** The family the reaction makes, when the step was matched through its product (step 9.11: a child of `product`). */
   readonly madeFamily?: string;
   /** The compound going into the step: the chosen start, or what the step before made. */
   readonly compound?: string;
@@ -35,6 +35,7 @@ function classLevelWords(about: StepWordsAbout): string {
 /** Step 9.2 A2 (reworded in the polish): a class-level step is never shown as plain fact. */
 const WARNING_WORDS: Readonly<Record<string, (about: StepWordsAbout) => string>> = {
   [CLASS_LEVEL_MATCH_WARNING]: classLevelWords,
+  [CHILD_FAMILY_WARNING]: (about) => `Makes ${about.madeFamily ?? 'a narrower family'}, a kind of ${about.product ?? 'the family asked for'}.`,
   // step 9.3: the reaction fits the compound, but nothing states which product it gives
   [PRODUCT_NOT_CHECKED_WARNING]: (about) => `Fits ${about.compound ?? 'this compound'}; which product forms is not checked.`,
   [MINOR_PRODUCT_WARNING]: (about) => `Gives ${about.product ?? 'this compound'} only as a minor product.`,
