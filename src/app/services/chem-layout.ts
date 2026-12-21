@@ -6,6 +6,7 @@
  * reload does not ask the worker again; only the writer tab saves, any tab reads; a refused write is `AppStatus.layoutCache` and a log
  * line, never an error.
  */
+import { startMark } from '@/ui/perf-marks';
 import type { CheckCall, ChemService } from '@/workers/chem';
 import { CHEM_SPECS, createChemService } from '@/workers/chem';
 import type { JsonValue } from '@/core/schema';
@@ -95,7 +96,9 @@ export function createLayoutPart(options: PartOptions): LayoutPart {
   };
   const service: LayoutService = {
     async layout(view, request, call) {
+      const end = startMark('layout');
       const outcome = await inner.layout(view, request, call);
+      end();
       const fromStore = inner.stats().persisted?.hits ?? 0;
       if (fromStore !== status.get().layoutCache.fromStore) status.update({ layoutCache: { ...status.get().layoutCache, fromStore } });
       if (!outcome.ok) {

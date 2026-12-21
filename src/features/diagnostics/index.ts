@@ -4,3 +4,7 @@ export { QuarantineView } from './quarantine-view';
 export { createQuarantineActions } from './quarantine-actions';
 export type { QuarantineActions } from './quarantine-actions';
 export type { FindingsPorts, QuarantineEntry, QuarantinePorts, QuarantineRows, StoreForQuarantine } from './contracts';
+export { SnapshotsView } from './snapshots-view';
+export { StorageView } from './storage-view';
+export { isMandatory, sizeWords } from './maintenance-ports';
+export type { Said, SnapshotEntry, SnapshotPorts, StoragePorts, StorageReport } from './maintenance-ports';

@@ -16,6 +16,8 @@ export interface DerivedCache {
   get(key: string): Promise<DerivedCacheRow | undefined>;
   /** Evicts the least recently used half of the rows (at least one). Returns how many went; 0 when empty. */
   evictForQuota(): Promise<number>;
+  /** Empties the cache, in the same order as puts, and forgets its size count. */
+  clear(): Promise<void>;
 }
 
 export interface DerivedCacheOptions {
@@ -88,6 +90,11 @@ export function createDerivedCache(options: DerivedCacheOptions): DerivedCache {
 
   return {
     evictForQuota,
+    clear: () =>
+      serial(async () => {
+        total = undefined;
+        await table.clear();
+      }),
     put(input) {
       const row: DerivedCacheRow = { ...input, lastUsedAt: clock.nowMs() };
       return serial(async (): Promise<DerivedPutResult> => {

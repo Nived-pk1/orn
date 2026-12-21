@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Step 9.8: Diagnostics is reached from Settings, not the rail. Study has the Quarantine tab only; Studio has Findings and Quarantine. */
+/** Step 9.8: Diagnostics is reached from Settings, not the rail. Since 9.9 Study has Quarantine, Snapshots and Storage; Studio has all six. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 type Edition = 'study' | 'studio';
@@ -40,19 +40,19 @@ async function open(edition: Edition) {
 }
 
 describe('Diagnostics', () => {
-  it('Study: the Quarantine tab only', async () => {
+  it('Study: Quarantine, Snapshots and Storage only', async () => {
     const k = await open('study');
     expect(await k.screen.findByRole('heading', { name: 'Diagnostics', level: 1 })).toBeTruthy();
     const tabs = k.within(k.screen.getByRole('tablist', { name: 'Diagnostics' })).getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Quarantine']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Quarantine', 'Snapshots', 'Storage']);
     expect(await k.screen.findByRole('region', { name: 'Quarantine' })).toBeTruthy();
     expect(k.screen.queryByRole('button', { name: /^Restore/ })).toBeNull();
   });
 
-  it('Studio: Findings and Quarantine', async () => {
+  it('Studio: all six tabs', async () => {
     const k = await open('studio');
     const tabs = (await k.screen.findAllByRole('tab')).map((t) => t.textContent);
-    expect(tabs).toEqual(['Findings', 'Quarantine']);
+    expect(tabs).toEqual(['Findings', 'Quarantine', 'Snapshots', 'Storage', 'Performance', 'Status']);
     expect(await k.screen.findByRole('region', { name: 'Findings' })).toBeTruthy();
     k.fireEvent.click(k.screen.getByRole('tab', { name: 'Quarantine' }));
     expect(await k.screen.findByRole('region', { name: 'Quarantine' })).toBeTruthy();

@@ -1,6 +1,7 @@
 export * from './contracts';
 export { createDexieAdapter } from './adapter';
 export type { CommittedData, DexieAdapter, DexieAdapterOptions } from './adapter';
+export type { CacheUsage, Maintenance, RemoveBlobsAnswer, UnusedBlobs, UnusedBlobsAnswer } from './maintenance';
 export { createOrnDb, DB_VERSION_STEPS, OrnDb } from './db';
 export type { AssetBlobRow, DbVersionStep, OrnDbOptions } from './db';
 export { realScheduler } from './events';

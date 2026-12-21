@@ -44,3 +44,16 @@ Clean tree at 98329643. Watchdog started (`.git/orn-watchdog.log` shows the line
 - **Question 3 (content chat):** what should two different halogens para to each other give (eas-051)?
 - Checks: `check` green (10,234 tests, 3 skipped); `build:smoke` passed; Study initial 330.32 to 330.39 kB gzip.
 - Commit: `phase-9.13` on master (the commit that adds this line), pushed. Time 09:50.
+
+## M2: step 9.9, Diagnostics part 2 (branch `wip/9.9-2026-12-21`, not deployed)
+- Built: Snapshots and Storage (both editions), Performance and Status (Studio). Design: `docs/reviews/step-9-9-design.md`.
+  Screenshots `..\shots-9-9`. Marks overhead: about 0.1 microsecond a sample (bench file run once).
+- Checks: diagnostics specs green in Chromium and WebKit; `build:smoke` passed; initial file Study 330.39 to 330.65 kB gzip, Studio
+  334.50 to 334.88 (Studio is now close to 335).
+- **Decisions:** no `contracts.ts` change (the clean-ups hang off the adapter). The sweep refuses while anything can be undone, is
+  unsaved, or an import/restore/export runs. Restoring the empty copy taken before the first import shows the first-run screen.
+- **Self-review** found, all fixed with tests: a failed save followed by the sweep could lose a picture; a restore that was not saved
+  was called a success; the sweep parsed every snapshot twice on the main thread (now searches the text once per snapshot); a read
+  failure showed "no snapshots"; clearing the cache left its size count; missing marks bench, hostile-data e2e and status test.
+  Rejected: none. Left open: the sweep still inflates each snapshot on the main thread once per page visit.
+- **Question 4:** with many large snapshots the sweep will pause the tab for some seconds. Should it move to the compute worker?

@@ -120,6 +120,15 @@ function inflateBounded(bytes: Uint8Array, maxBytes: number): Uint8Array {
 }
 
 /** Compressed bytes → the tolerant document (never strict: an older snapshot has to be migrated first). */
+/** The stored bytes as text, not parsed (the storage sweep only searches it). Undefined when they cannot be inflated within the cap. */
+export function snapshotText(bytes: Uint8Array, maxJsonBytes = SNAPSHOT_MAX_JSON_BYTES): string | undefined {
+  try {
+    return strFromU8(inflateBounded(bytes, maxJsonBytes));
+  } catch {
+    return undefined;
+  }
+}
+
 export function decodeSnapshot(bytes: Uint8Array, maxJsonBytes = SNAPSHOT_MAX_JSON_BYTES): SnapshotDecodeResult {
   let raw: unknown;
   try {

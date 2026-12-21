@@ -13,6 +13,7 @@
  *  - The arranged (grid) overview admits every ordered pair of its boxes (step 8.4m, M2); the layered path keeps `NAVIGATOR_MAX_EDGES`.
  * An indexes handle is asked for at every build and never kept.
  */
+import { startMark } from '@/ui/perf-marks';
 import { DEFAULT_TRAVERSAL_LIMITS, navigatorProjection, sameProjection } from '@/core/graph';
 import type { Projection, ProjectionRequest } from '@/core/graph';
 import type { ChangeSet } from '@/core/dataset/contracts';
@@ -119,7 +120,11 @@ export function createNavigatorModel(ports: NavigatorPorts, modelOptions: Naviga
     set({ working: true });
     startSkeletonTimer();
     try {
-      if (rebuild || projection === null) projection = buildProjection();
+      if (rebuild || projection === null) {
+        const end = startMark('projection');
+        projection = buildProjection();
+        end();
+      }
       const current = projection;
       const note = outsideNoteOf(ports.store.getState(), ports.ui.exam.getState().active);
       const scenePorts = createScenePorts(ports.store.getState(), binding?.keyOf, note);
@@ -164,7 +169,9 @@ export function createNavigatorModel(ports: NavigatorPorts, modelOptions: Naviga
         }
       }
       if (mine !== token) return;
+      const endScene = startMark('scene');
       const scene = buildScene(current, result, { sizes: sizes.value, labelSizes: sizes.labels }, scenePorts);
+      endScene();
       counts.scenes += 1;
       if (!scene.ok) return fail(scene.code, scene.message);
       stopTimer?.();

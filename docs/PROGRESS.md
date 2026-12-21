@@ -8219,3 +8219,11 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - Tests: the real table with the real engine (`tests/integration/ring-directing.test.ts`), schema refusals, card-and-side gate, runner
   kinds, the screen in both editions, the switch. Screenshots ../shots-r2a/ (a local Study build with the switch turned on by hand;
   axe 0 violations).
+
+## Step 9.9: Diagnostics part 2 (2026-12-21). Built on branch `wip/9.9-2026-12-21`, NOT deployed; deploy alone after the reviewer
+
+- Snapshots, Storage (both editions), Performance, Status (Studio). Design and what differs from it: `docs/reviews/step-9-9-design.md`.
+  Open items 88 and 204 (remove unused picture files), 133 (search sync status), 141 (storage estimate).
+- Timing marks: `src/ui/perf-marks.ts`; bench `tests/perf/perf-marks.bench.ts` run once: 1,000 sample pairs in 0.10 ms mean (about
+  0.1 microsecond each), informal, no budget.
+- No `contracts.ts` or schema change: the two clean-ups are `DexieAdapter.maintenance` (`src/persistence/maintenance.ts`).

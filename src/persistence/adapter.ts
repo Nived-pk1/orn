@@ -17,6 +17,7 @@ import { changeMessageFor } from './change-message';
 import { interpretCommitted, type ChangedRows, type FollowerLoad } from './follower-read';
 import type { BootPorts, CommittedData, UiStateValidators } from './boot-ports';
 import type { PendingBatch } from './coalesce';
+import type { Maintenance, MaintenanceDeps } from './maintenance';
 import type { ChangeChannel, MetaKey, OpenResult, PersistenceAdapter, WriteProgress, WriterLock } from './contracts';
 import { createDerivedCache } from './derived-cache';
 import type { AssetBlobRow, OrnDb } from './db';
@@ -85,6 +86,8 @@ export interface DexieAdapter extends Omit<PersistenceAdapter, 'storageEstimate'
   readChanged(ids: readonly string[]): Promise<ChangedRows>;
   /** Rows in the quarantine store, counted (a read: a follower uses it to show what other tabs set aside, step 6.1b). */
   countQuarantine(): Promise<number>;
+  /** The clean-ups of Diagnostics > Storage (step 9.9): unused picture files and the derived cache, only when the person asks. */
+  readonly maintenance: Maintenance;
   /** FOLLOWER (ADR-033): a full read, L1 per row (rejects are reported, never quarantined: a follower never writes). */
   loadForFollower(): Promise<FollowerLoad>;
   /**
@@ -93,6 +96,18 @@ export interface DexieAdapter extends Omit<PersistenceAdapter, 'storageEstimate'
    * writable. A refusal (newer schema, failed migration, damaged meta) makes the queue read-only again.
    */
   promote(): Promise<OpenResult>;
+}
+
+/** The clean-ups' code is loaded when one is first asked for. */
+function lazyMaintenance(deps: MaintenanceDeps): Maintenance {
+  let made: Promise<Maintenance> | undefined;
+  const load = (): Promise<Maintenance> => (made ??= import('./maintenance').then((m) => m.createMaintenance(deps)));
+  return {
+    unusedBlobs: async () => (await load()).unusedBlobs(),
+    removeUnusedBlobs: async (counted) => (await load()).removeUnusedBlobs(counted),
+    cacheUsage: async () => (await load()).cacheUsage(),
+    clearCache: async () => (await load()).clearCache(),
+  };
 }
 
 export function createDexieAdapter(options: DexieAdapterOptions): DexieAdapter {
@@ -270,6 +285,7 @@ export function createDexieAdapter(options: DexieAdapterOptions): DexieAdapter {
     deleteSnapshot: (id) => snapshots.deleteSnapshot(id),
     putDerived: (row) => cache.put(row),
     getDerived: (key) => cache.get(key),
+    maintenance: lazyMaintenance({ db, runOrdered: (task) => queue.runOrdered(task), readSnapshotBytes: (id) => snapshots.readSnapshotBytes(id), cache }),
     async getAssetBlob(assetId) {
       return db.transaction('r', [db.records, db.assetBlobs], async () => {
         const record = await db.records.get(assetId);

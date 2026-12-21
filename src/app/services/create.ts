@@ -15,6 +15,7 @@
  * need, not here: chem at the first L4 run (a debounce after boot), layout at the first layout request, search when the boot path
  * reads the cache or loads. A missing factory is a status.
  */
+import { timedDispatch } from './timed-dispatch';
 import { createCanonicalStore, type StoreHandle } from '@/core/commands';
 import { createIdFactory } from '@/core/dataset';
 import type { Follower } from '@/persistence';
@@ -66,12 +67,12 @@ export async function createAppServices(env: AppEnv): Promise<AppServices> {
   let isReadOnly = (): boolean => decision.mode !== 'writer' && decision.mode !== 'session_only';
   let store: StoreHandle;
   try {
-    store = createCanonicalStore({
+    store = timedDispatch(createCanonicalStore({
       initial,
       revision,
       readOnly: () => isReadOnly(),
       ...(precomputed !== undefined ? { precomputed } : { validateInitial: hasData }),
-    });
+    }));
   } catch (error) {
     // The boot report and the store disagree: a programmer error, not an environment problem. Release what was opened first.
     replica.stop();
