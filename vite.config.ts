@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -32,6 +33,41 @@ function ruleTables(): Plugin {
     buildStart: () => {
       DirectingRulesSchema.parse(read('eas-directing.json'));
       DirectingAppliesSchema.parse(read('eas-directing.applies.json'));
+    },
+  };
+}
+
+/**
+ * Step 9.7 (Study only): after the build, the list of every served file (`precache.json`) and the service worker with the version of that
+ * list. ORN_SW=kill writes the way back instead (docs/RELEASE.md). scripts/check-build.mjs checks the list against the folder.
+ */
+function serviceWorker(dir: string): Plugin {
+  const sha = (data: string | Buffer): string => createHash('sha256').update(data).digest('hex');
+  const notServed = ['_headers', 'robots.txt', 'sw.js', 'precache.json'];
+  const walk = (folder: string): string[] => readdirSync(folder).flatMap((name) => (statSync(resolve(folder, name)).isDirectory() ? walk(resolve(folder, name)) : [resolve(folder, name)]));
+  return {
+    name: 'orn-service-worker',
+    apply: 'build',
+    enforce: 'post',
+    closeBundle: {
+      sequential: true,
+      order: 'post',
+      handler() {
+        const root = resolve(process.cwd(), dir);
+        const files = walk(root)
+          .map((file) => slashed(relative(root, file)))
+          .filter((name) => !notServed.includes(name))
+          .sort();
+        const hashes = files.map((name) => `${name} ${sha(readFileSync(resolve(root, name)))}`);
+        const source = readFileSync(fileURLToPath(new URL(`./scripts/sw/${process.env.ORN_SW === 'kill' ? 'kill' : 'sw'}.js`, import.meta.url)), 'utf8');
+        // the worker and the headers are part of the version: a change to either alone must still reach a visitor, under a new cache
+        const headers = existsSync(resolve(root, '_headers')) ? readFileSync(resolve(root, '_headers'), 'utf8') : '';
+        const version = sha([...hashes, sha(source), sha(headers)].join('\n')).slice(0, 16);
+        const index = sha(readFileSync(resolve(root, 'index.html')));
+        const list = files.map((name) => (name === 'index.html' ? '/' : `/${name}`));
+        writeFileSync(resolve(root, 'precache.json'), JSON.stringify({ version, index, files: list }));
+        writeFileSync(resolve(root, 'sw.js'), source.replace('__VERSION__', version));
+      },
     },
   };
 }
@@ -160,8 +196,8 @@ function datasetModule(): Plugin {
 const isDeclarationsOnly = (id: string): boolean => /\/src\/(features|render)\/.*\.tsx?$/.test(slashed(id));
 
 export default defineConfig({
-  define: { __ORN_VERSION__: JSON.stringify(packageVersion), __ORN_COMMIT__: JSON.stringify(shortCommit()), __ORN_EDITION__: JSON.stringify(edition) },
-  plugins: [react(), contentSecurityPolicy(), ruleTables(), datasetModule(), moduleReport(true)],
+  define: { 'import.meta.env.ORN_SW_KILL': JSON.stringify(process.env.ORN_SW === 'kill'), __ORN_VERSION__: JSON.stringify(packageVersion), __ORN_COMMIT__: JSON.stringify(shortCommit()), __ORN_EDITION__: JSON.stringify(edition) },
+  plugins: [react(), contentSecurityPolicy(), ruleTables(), datasetModule(), moduleReport(true), ...(edition === 'study' ? [serviceWorker(outDir)] : [])],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   worker: { format: 'es', rollupOptions: { output: workerOutput }, plugins: () => [moduleReport(false)] },
   build: { target: 'es2022', sourcemap: false, outDir, rollupOptions: { treeshake: { moduleSideEffects: (id) => !(edition === 'study' && isEditorModule(id)) && !isDeclarationsOnly(id) } } },

@@ -56,7 +56,8 @@ server code, no database and no account system in the app. Everything a visitor 
    **Live-spec failures (step 8.4a, reviewer decision):** the live specs run after the Study deploy. If any fails: when the cause is a stale
    spec or helper (not the product), fix it, re-run the live specs in Chromium AND WebKit, and continue only when both are green; record it
    under REVIEW REQUIRED. When the cause is the product, STOP: do not deploy Studio, do not push, roll Study back to the previous Worker
-   version (`npx wrangler rollback`), and report.
+   version (`npx wrangler rollback`), and report. (Since step 9.7: never past the first version with a service worker; see
+   "The service worker and the way back".)
 4. Check Studio, EVERY time (see "Access" below): an unauthenticated request must NOT get the app.
 5. Every row close deploys BOTH editions, Study first, then Studio, and re-runs the live Access check (below) after EACH Studio deploy.
    Record both Worker versions in `docs/PROJECT_STATE.json` (`releasePreview` for Study, `studioPreview` for Studio). **A failure in the full e2e run blocks the deploy**
@@ -81,6 +82,22 @@ This limits the rollback in "Deploy again" step 3.
 
 Schema 4 is live on both sites since step 9.3 (Study e5a44640, Studio 5851e535). A build older than these opens migrated data read-only and
 shows no records: never `wrangler rollback` past them; fix forward.
+
+## The service worker and the way back (step 9.7, Study only)
+
+From the first deploy with step 9.7, a Study visitor's browser keeps the whole app (`precache.json`) and opens it without a connection.
+A new deploy is picked up when the tab is opened or looked at again; the visitor presses Reload, or gets it after closing every tab.
+
+- **Never `wrangler rollback` Study past the first version deployed with step 9.7.** An older version has no `/sw.js`; a 404 there only
+  makes the browser's update check fail, it does not remove the worker, so every visitor with the app cached would keep the version you
+  meant to withdraw, for as long as `/sw.js` is missing. This limits the rollback in "Deploy again" and in the deploy steps above: on the
+  first 9.7 deploy, if a live check fails, deploy the kill build (below) or fix forward. Rolling back between two versions that both have
+  a `sw.js` is fine; visitors pick it up as they would a new release.
+- **Way back (if the worker itself is at fault):** build and deploy Study with `ORN_SW=kill` (bash: `ORN_SW=kill npm run build`, then
+  the deploy step above; PowerShell: `$env:ORN_SW='kill'; npm run build`). Its `sw.js` takes over at once, deletes the app's caches,
+  unregisters itself and reloads the open tabs. The visitor's own data (IndexedDB) is not touched. Keep it deployed for several days
+  (a browser must visit once), then deploy a normal build again only with a fixed worker.
+- The data-schema floor below is unchanged: never go back past schema 4.
 
 ## Access (Studio)
 

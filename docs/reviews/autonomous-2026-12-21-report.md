@@ -44,3 +44,22 @@ Clean tree at 98329643. Watchdog started (`.git/orn-watchdog.log` shows the line
 - **Question 3 (content chat):** what should two different halogens para to each other give (eas-051)?
 - Checks: `check` green (10,234 tests, 3 skipped); `build:smoke` passed; Study initial 330.32 to 330.39 kB gzip.
 - Commit: `phase-9.13` on master (the commit that adds this line), pushed. Time 09:50.
+
+## M3: step 9.7, offline in Study and the "new version" notice (branch `wip/9.7-2026-12-21`, pushed, NOT deployed)
+- M2's section of this report is on its own branch (`wip/9.9-2026-12-21`); this branch starts from master after M1.
+- A hand-written worker (`scripts/sw/sw.js`, 3,151 bytes built; no new dependency), `precache.json` with 207 files written at build
+  time, the way back (`scripts/sw/kill.js`, RELEASE.md), `check-build` rule 10. No CSP directive added or widened.
+- e2e over three real Study builds with the server stopped: Chromium, Firefox and WebKit pass. The other Study specs (56, 4 skipped)
+  pass with service workers blocked, which the Playwright config now does for every spec but this one.
+- **Decisions:** the file list is a separate `precache.json` so that `sw.js` stays under 4 kB; the version also covers `sw.js` and
+  `_headers`; the previous version's cache is kept (spec says "old caches deleted on activate": the one before is kept, or an open old
+  tab loses its files, which "an old tab never mixes chunks" forbids); a browser that refuses the worker gets a console line, no notice;
+  the CSP check with a worker active is in the offline spec, since `csp.spec.ts` runs on Studio, which has no worker.
+- **Self-review** found, and I fixed: the kill build would have reloaded every visitor in a loop; RELEASE.md was wrong that a rollback
+  to before 9.7 removes the worker (it never does); a change to `sw.js` or `_headers` alone kept the cache name; Reload in one tab
+  took the files of another old tab; a first-visit tab could say "ready" over "new version"; activate could delete an install under
+  way; PROJECT_STATE.json was not updated. Rejected: none.
+- Study initial 330.39 to 330.57 kB gzip.
+- **Question 5 (reviewer):** after the first deploy with 9.7, Study must never be rolled back to an earlier Worker version. If a live
+  check fails on that deploy, the way is the kill build or a forward fix. Please confirm before the deploy.
+- Checks: `check` green (10,253 tests, 3 skipped), `build:smoke` passed. The check took 16 minutes this time (the laptop, not the tests: 911 s of test time at 15% load). Time 11:55.

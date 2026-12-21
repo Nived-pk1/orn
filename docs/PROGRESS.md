@@ -8219,3 +8219,15 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - Tests: the real table with the real engine (`tests/integration/ring-directing.test.ts`), schema refusals, card-and-side gate, runner
   kinds, the screen in both editions, the switch. Screenshots ../shots-r2a/ (a local Study build with the switch turned on by hand;
   axe 0 violations).
+
+## Step 9.7: offline (Study) and the "new version" notice (2026-12-21). Built on branch `wip/9.7-2026-12-21`, NOT deployed; deploy alone after the reviewer
+
+- Design: `docs/reviews/step-9-7-design.md`. Worker `scripts/sw/sw.js` (2,367 bytes built), way back `scripts/sw/kill.js`, procedure in
+  RELEASE.md. `check-build` rule 10. No new dependency, no CSP directive changed, `_headers` gains only `/sw.js` no-cache. Open item 4.
+- `tests/e2e/offline.spec.ts` over three real Study builds: Chromium, Firefox and WebKit pass (server stopped; reload; every view; a
+  route; a structure; search; export; headers kept; a new build; the old tab; the kill build). Other specs block service workers, so
+  they can still hold and fail requests.
+- Self-review (fresh agent) found and this step fixed: the kill build would have reloaded visitors for ever; RELEASE said a rollback to
+  before 9.7 removes the worker (it does not: never do it); the version now covers `sw.js` and `_headers`; the previous version's cache
+  is kept for tabs still on it; a first-visit tab no longer says "ready" after a takeover; an install under way is not deleted.
+- `csp.spec.ts` runs against Studio, which has no worker; the CSP check with a worker active is in the offline spec instead.

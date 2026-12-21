@@ -1,0 +1,22 @@
+/* Step 9.7: above the bottom bars, never over the header; wraps on a phone. */
+.panel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-32) + var(--h-touch) * 2);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - var(--space-24));
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-14);
+  transform: translateX(-50%);
+}

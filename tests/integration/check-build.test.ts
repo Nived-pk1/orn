@@ -59,7 +59,13 @@ function run(files: Files, options: { edition?: string; published?: { file: stri
   const root = mkdtempSync(join(tmpdir(), 'orn-build-'));
   dirs.push(root);
   const dist = join(root, 'dist');
-  const merged = { ...good(), ...files };
+  const merged: Files = { ...good(), ...files };
+  // the Study build has a service worker and the list of what it serves (step 9.7); a test that gives either of them keeps its own
+  if (options.edition === 'study') {
+    const served = Object.keys(merged).filter((path) => merged[path] !== null && !['_headers', 'robots.txt', 'sw.js', 'precache.json'].includes(path));
+    if (!('sw.js' in merged)) merged['sw.js'] = '// worker';
+    if (!('precache.json' in merged)) merged['precache.json'] = JSON.stringify({ files: served.map((path) => (path === 'index.html' ? '/' : `/${path}`)) });
+  }
   for (const [path, content] of Object.entries(merged)) {
     if (content === null) continue;
     mkdirSync(dirname(join(dist, path)), { recursive: true });
@@ -184,6 +190,16 @@ describe('scripts/check-build.mjs', () => {
     const stray = run({ 'assets/dataset.orn-p1.json': Buffer.from('{}') }, { edition: 'study' });
     expect(stray.status).toBe(1);
     expect(stray.out).toContain('a study dataset file is shipped although none is published');
+  });
+
+  it('a Study build needs a small sw.js whose list is exactly the files served; Studio may have none (step 9.7)', () => {
+    expect(run({ 'sw.js': null }, { edition: 'study' }).out).toContain('the Study build has no sw.js or no precache.json');
+    expect(run({ 'sw.js': 'x'.repeat(4097) }, { edition: 'study' }).out).toContain('is 4097 bytes, over 4096');
+    const stale = run({ 'precache.json': JSON.stringify({ files: ['/', '/assets/gone.js'] }) }, { edition: 'study' });
+    expect(stale.status).toBe(1);
+    expect(stale.out).toContain('not in the build: /assets/gone.js');
+    expect(stale.out).toContain('missing: ');
+    expect(run({ 'sw.js': '// worker' }, { edition: 'studio' }).out).toContain('only the Study build may have a service worker');
   });
 
   it('fails when the page policy differs from SECURITY section 4, naming index.html', () => {

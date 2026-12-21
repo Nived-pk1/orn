@@ -28,7 +28,7 @@ const REUSE = process.env.ORN_REUSE_SERVERS === '1';
 const GUARD = chooseWorkers({ freeBytes: freeBytes(), asked: Number(process.env.ORN_E2E_WORKERS ?? '3') });
 if (process.env.TEST_WORKER_INDEX === undefined) console.log(GUARD.words);
 const WORKERS = GUARD.workers;
-const SERIAL_SPECS = ['**/fluid-feel.spec.ts', '**/map-motion.spec.ts', '**/apply-progress.spec.ts', '**/lifecycle.spec.ts', '**/durability.spec.ts', '**/layout-guard.spec.ts', '**/navigator.spec.ts', '**/depiction-surface.spec.ts'];
+const SERIAL_SPECS = ['**/fluid-feel.spec.ts', '**/map-motion.spec.ts', '**/apply-progress.spec.ts', '**/lifecycle.spec.ts', '**/durability.spec.ts', '**/layout-guard.spec.ts', '**/navigator.spec.ts', '**/depiction-surface.spec.ts', '**/offline.spec.ts'];
 const REVIEW_SPECS = ['**/compare-*.spec.ts', '**/step-t-shots.spec.ts', '**/step-8-5-shots.spec.ts', '**/step-8-5b-shots.spec.ts', '**/step-8-5c-shots.spec.ts', '**/step-8-5g-shots.spec.ts', '**/step-8-5gb-shots.spec.ts', '**/step-8-5h-shots.spec.ts', '**/step-9-3e-shots.spec.ts'];
 /** The Gate D authoring spec belongs to the project "gate-d" alone. */
 const GATE_D_SPEC = '**/author-demo-all.spec.ts';
@@ -46,7 +46,9 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 30_000 },
   reporter: [['list']],
-  use: { baseURL: REMOTE ?? `http://127.0.0.1:${STUDIO_PORT}`, trace: 'off', acceptDownloads: true },
+  // Step 9.7: the Study build has a service worker. It is blocked here so that specs can hold or fail a request as before (a request the
+  // worker answers cannot be routed); tests/e2e/offline.spec.ts allows it and is the spec that tests it.
+  use: { baseURL: REMOTE ?? `http://127.0.0.1:${STUDIO_PORT}`, trace: 'off', acceptDownloads: true, serviceWorkers: 'block' },
   webServer:
     REMOTE !== undefined
       ? undefined

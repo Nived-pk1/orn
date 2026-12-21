@@ -24,3 +24,7 @@
 
 /index.html
   Cache-Control: no-cache
+
+# The service worker (step 9.7, Study only) is asked for afresh, so a new build or the way back reaches every visitor.
+/sw.js
+  Cache-Control: no-cache

@@ -5,7 +5,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { dataset } from 'virtual:orn-dataset';
 import { App } from './App';
-import { pageTitleOf } from './edition';
+import { EDITING, pageTitleOf } from './edition';
+import { installOffline } from './offline/install';
 import { createDatasetInfo } from './window/dataset-info';
 import { createBrowserEnv } from './env';
 import { installLifecycle } from './lifecycle';
@@ -36,6 +37,8 @@ async function loadDemo(): Promise<DemoLoad> {
 }
 
 async function start(): Promise<void> {
+  // first, so that a part that fails to load during the start is already heard; only Study has a service worker (Studio sits behind a sign-in)
+  if (import.meta.env.PROD) installOffline({ worker: !EDITING && import.meta.env.ORN_SW_KILL !== true && 'serviceWorker' in window.navigator });
   const rootElement = document.getElementById('root');
   if (!rootElement) throw new Error('Root element #root is missing from index.html');
   document.title = pageTitleOf();

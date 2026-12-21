@@ -297,6 +297,25 @@ else {
   else report.push('hosting: robots.txt disallows everything');
 }
 
+// 10. offline (step 9.7): the Study build alone has a service worker; its list is exactly the files served; sw.js stays small
+const swPath = join(dist, 'sw.js');
+const listPath = join(dist, 'precache.json');
+if (process.argv[4] !== 'study') {
+  if (existsSync(swPath) || existsSync(listPath)) fail('sw.js', 'only the Study build may have a service worker (Studio sits behind a sign-in)');
+} else if (!existsSync(swPath) || !existsSync(listPath)) fail('sw.js', 'the Study build has no sw.js or no precache.json');
+else {
+  if (statSync(swPath).size > 4096) fail('sw.js', `is ${statSync(swPath).size} bytes, over 4096`);
+  const listed = JSON.parse(readFileSync(listPath, 'utf8')).files;
+  const served = files(dist)
+    .map(rel)
+    .filter((name) => !['_headers', 'robots.txt', 'sw.js', 'precache.json'].includes(name))
+    .map((name) => (name === 'index.html' ? '/' : `/${name}`));
+  const missing = served.filter((url) => !listed.includes(url));
+  const extra = listed.filter((url) => !served.includes(url));
+  if (missing.length > 0 || extra.length > 0) fail('precache.json', `does not match the build (missing: ${missing.join(', ') || 'none'}; not in the build: ${extra.join(', ') || 'none'})`);
+  else report.push(`offline: ${listed.length} files listed for the service worker`);
+}
+
 for (const line of report) console.log(`ok   ${line}`);
 if (failures.length > 0) {
   for (const line of failures) console.error(`FAIL ${line}`);
