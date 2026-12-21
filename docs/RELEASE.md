@@ -37,6 +37,7 @@ server code, no database and no account system in the app. Everything a visitor 
    when memory is low (reviewer, 19 Dec).
    It takes one side at a time (worktree made, measured, removed; one benchmark process at a time) and logs the machine's peak memory for
    each pass (reviewer, 14 Dec).
+   bench:ab: an entry also needs to be at least 0.05 ms slower to count as a failure; smaller differences are listed only (reviewer, 20 Dec).
 4. `npm audit --omit=dev` and report its result in the row's notes (step 8.4s). Dependencies are not changed by the audit step itself:
    a finding is reported to the reviewer, who decides.
 

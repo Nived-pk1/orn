@@ -8163,3 +8163,29 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 
 **Open, seen while building:** (a) with "only the listed starting materials", the search stops once 10 candidates are found and can then drop some of them, so fewer than 10 show with no button, though longer routes were not searched; unchanged by this step. (b) In Cards view an example folded under a general reaction inside "Made directly from" has no child-family line of its own.
 
+
+## Release of 98329643: approved in writing (reviewer, 20 Dec)
+
+`bench:ab 783624d6 98329643`, run by the owner in the owner's own terminal, 1 pass a side: peak memory 13.3 GB (A) and 13.7 GB (B), lowest free 2.0 GB; 248 entries compared, none only in A or only in B. The 17 entries over +20% (p99):
+
+- services boot: the store from precomputed findings (main-thread part)::design::hub_explosion: p99 137.84500000003027 ms -> 262.6908999999996 ms (+90.6%)
+- commit: dispatch (like-water hub, review lifecycle changed)::design-hub-1000::hub_explosion: p99 11.51699999999255 ms -> 22.73029999999926 ms (+97.4%)
+- compute worker: receiving side of the merged state (v8.deserialize)::design::dense: p99 134.58220000000438 ms -> 171.23210000000108 ms (+27.2%)
+- replica applyChanges: ordinary edit::design::hub_explosion: p99 3.1122999999997774 ms -> 3.8171000000002095 ms (+22.6%)
+- compute worker: sender side of the state clone (v8.serialize)::design::hub_explosion: p99 115.39830000000075 ms -> 201.73970000000554 ms (+74.8%)
+- step 4.2d: replaceState with the thread's findings::design::dense: p99 204.77829999999813 ms -> 302.4821000000011 ms (+47.7%)
+- step 4.2d: send to the worker, alternative::design::dense: p99 130.2621999999974 ms -> 162.07949999999983 ms (+24.4%)
+- replaceState: in-process::design::dense: p99 508.2138000000268 ms -> 645.4000999999998 ms (+27.0%)
+- replaceState: precomputed::design::dense: p99 205.2411000000011 ms -> 276.73679999999877 ms (+34.8%)
+- reload: precomputed::design::dense: p99 217.53759999999966 ms -> 271.16400000000067 ms (+24.7%)
+- projection: navigator, focused on the hub::adv-012::hub_explosion: p99 0.6967000000004191 ms -> 1.1518999999389052 ms (+65.3%)
+- projection: navigator, focused on the hub, stress tier (400 anchors)::stress::dense: p99 6.998799999999392 ms -> 8.922600000048988 ms (+27.5%)
+- route search: searchRoutes to the hub, no startFrom::design::chain: p99 0.0025000000000545697 ms -> 0.0033000000003085006 ms (+32.0%)
+- step 4.5: search: fuzzy name::design::dense: p99 2.6174999999998363 ms -> 3.1732999999949243 ms (+21.2%)
+- step 4.5: search: worst case, fuzzy over every species::design::dense: p99 1.1581000000005588 ms -> 1.5580000000045402 ms (+34.5%)
+- step 4.5: full index build (worker)::design::dense: p99 47.2507999999998 ms -> 69.38519999999698 ms (+46.8%)
+- step 4.5: serialize (worker)::design::dense: p99 48.0112999999983 ms -> 80.01750000000175 ms (+66.7%)
+
+- **RULING 1, the route search entry (+32.0%, 0.0025 -> 0.0033 ms, budget 16 ms): accepted.** The reviewer ran the old and new search alternately in one process: bench "chain" median 0.0031 -> 0.0036 ms; bench "dense" 2.14 -> 2.32 ms (+8%); real data species targets 0.62 -> 0.67 ms (+8%); species targets from benzene 12.6 -> 13.8 ms (+9%), p99 62.8 -> 62.8 ms; family targets 0.10 -> 0.14 ms, p99 3.1 -> 4.1 ms (expected: it now returns child families). A real but very small cost, not noise.
+- **RULING 2, the other 16 entries: machine noise.** Of the bench files, only `tests/perf/route-search.bench.ts` calls a function changed since 783624d6; free memory fell to 2.0 GB. **Confirmed 21 Dec:** a search of `tests/perf` for searchRoutes, backwardMovesInto, directPrecursors, distinguish and judgeAnswer finds that one bench file (the other matches are data: `baseline.json`, `budgets.mjs`).
+
