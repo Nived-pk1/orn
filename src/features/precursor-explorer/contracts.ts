@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react';
 import type { ChangeSet } from '@/core/dataset/contracts';
 import type { RouteQuery, RouteSearchResult } from '@/core/graph';
+import type { RingWords } from '@/core/ring-directing';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
 import type { ChemFactsData } from '@/core/applicability';
 import type { CanonicalState, RecordRef } from '@/core/schema';
@@ -73,6 +74,8 @@ export interface PrecursorPorts {
   /** Selects a reaction as a family-page card does: the inspector shows it. */
   select(reactionId: string): void;
   renderCard(args: CardArgs): ReactNode;
+  /** Step 9.13: "Where it goes on the ring" for a step's card and the compound going into it. Absent: nothing is shown. */
+  whereOnRing?(reactionId: string, compoundId: string): Promise<RingWords | undefined>;
   readonly timers: { after(ms: number, run: () => void): () => void };
   readonly log: (type: string, message: string) => void;
 }

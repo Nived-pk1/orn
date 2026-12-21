@@ -6,13 +6,17 @@
 import { useState, type ReactNode } from 'react';
 import { Runs } from '@/render/equation';
 import { partsToRuns } from '@/render/scene';
+import { RingDirection } from '@/ui/ring-direction';
 import type { PrecursorPorts } from './contracts';
 import type { SubstanceChoice } from '@/ui/state';
 import type { RouteView, StepView } from './model';
 import styles from './precursors-view.module.css';
 
-function Step(props: { readonly step: StepView; readonly ports: Pick<PrecursorPorts, 'select' | 'renderCard'>; readonly selected: string | null; readonly onContinue?: ((choice: SubstanceChoice) => void) | undefined }) {
+type StepPorts = Pick<PrecursorPorts, 'select' | 'renderCard' | 'whereOnRing'>;
+
+function Step(props: { readonly step: StepView; readonly ports: StepPorts; readonly selected: string | null; readonly onContinue?: ((choice: SubstanceChoice) => void) | undefined }) {
   const { step, ports } = props;
+  const { whereOnRing } = ports;
   const [open, setOpen] = useState(false);
   return (
     <li className={styles.step} data-step={step.n}>
@@ -45,6 +49,7 @@ function Step(props: { readonly step: StepView; readonly ports: Pick<PrecursorPo
           {words}
         </span>
       ))}
+      {whereOnRing === undefined || step.carriedId === undefined ? null : <RingDirection askedFor={`${step.reactionId}|${step.carriedId}`} asOf={step} load={() => whereOnRing(step.reactionId, step.carriedId as string)} />}
       {open ? <div className={styles.stepCard}>{ports.renderCard({ reactionId: step.reactionId, selected: props.selected === step.reactionId, onSelect: ports.select, fallback: (reason): ReactNode => <p className={styles.muted}>{reason}</p> })}</div> : null}
     </li>
   );
@@ -52,7 +57,7 @@ function Step(props: { readonly step: StepView; readonly ports: Pick<PrecursorPo
 
 export function RouteCard(props: {
   readonly route: RouteView;
-  readonly ports: Pick<PrecursorPorts, 'select' | 'renderCard'>;
+  readonly ports: StepPorts;
   readonly selected: string | null;
   /** A found route: "Save as route" (Studio only; absent otherwise). */
   readonly onSave?: (() => void) | undefined;

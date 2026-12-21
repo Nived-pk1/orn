@@ -135,6 +135,39 @@ describe('the Check and compare page', () => {
     expect(screen.getByRole('button', { name: 'Clear reagent' })).toBeTruthy();
   });
 
+  it('step 9.13: a reagent card says where it goes on the ring when the app answers; without the port nothing is said', async () => {
+    const whereOnRing = vi.fn(async () => ({ lines: ['On the ring position 5.'], sources: ['rule row'] }));
+    setup({ typed: { whereOnRing } });
+    await read('Compound', 'Ethanol');
+    fireEvent.change(await screen.findByLabelText('Reagent'), { target: { value: 'potassium' } });
+    fireEvent.click((await screen.findAllByRole('button', { name: /Choose/ }))[0] as HTMLElement);
+    expect((await screen.findAllByRole('group', { name: /^Where it goes on the ring: / })).length).toBeGreaterThan(0);
+    expect(whereOnRing.mock.calls[0]).toEqual([expect.objectContaining({ state: expect.anything() as unknown }), expect.stringMatching(/^rxn_/), 'spc_ethanol']);
+    cleanup();
+    setup();
+    await read('Compound', 'Ethanol');
+    expect(screen.queryByRole('group', { name: /^Where it goes on the ring/ })).toBeNull();
+  });
+
+  it('step 9.13: Check my answer says where it goes on the ring under a step that uses a card, and under a step of the offered route', async () => {
+    const whereOnRing = vi.fn(async (_ctx: unknown, reactionId: string) => ({ lines: [`Ring words of ${reactionId}`], sources: [] }));
+    const step = { reactionId: 'rxn_any', outcomeId: 'out_x', conditionVariantIds: [], carriedIn: { kind: 'species', id: 'spc_ethanol' }, carriedOut: { kind: 'species', id: 'spc_ethanal' }, sideInputs: [], warnings: [] };
+    const findRoutes = vi.fn(async () => ({ ok: true as const, result: { routes: [{ key: 'k', score: 1, steps: [step] }], explored: 1, truncation: null } as never }));
+    setup({ typed: { whereOnRing, findRoutes } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Check my answer' }));
+    await read('Step 1: starts with', 'Ethanol');
+    await read('Step 1: makes', 'Ethanal');
+    fireEvent.change(screen.getByLabelText('Step 1: add a reagent'), { target: { value: 'PCC' } });
+    fireEvent.click((await screen.findAllByRole('button', { name: /^Choose .*PCC/ }))[0] as HTMLElement);
+    expect((await screen.findAllByRole('group', { name: /^Where it goes on the ring/ })).length).toBeGreaterThan(0);
+    expect(whereOnRing.mock.calls.every((call) => call[2 as never] === 'spc_ethanol')).toBe(true);
+    await read('Step 1: starts with', 'Ethene');
+    await read('Step 1: makes', 'Propanone');
+    fireEvent.click(await screen.findByRole('button', { name: 'Look for a route' }));
+    const list = await screen.findByRole('list', { name: 'A correct route' });
+    expect(await within(list).findByText('Ring words of rxn_any')).toBeTruthy();
+  });
+
   it('Tell them apart: two compounds and the tests of the data that separate them', async () => {
     setup();
     fireEvent.click(screen.getByRole('tab', { name: 'Tell them apart' }));

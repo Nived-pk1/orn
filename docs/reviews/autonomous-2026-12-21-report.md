@@ -20,3 +20,27 @@ Clean tree at 98329643. Watchdog started (`.git/orn-watchdog.log` shows the line
 - Live data check: the served dataset hash is the published one; Arenes finds the Fittig card after "Show all found routes" (it is
   past the first 10); the two hidden features stay hidden.
 - **Question 1:** on Study, Arenes' Fittig card is not among the first 10 routes. That follows the ruled order; is it what you want?
+
+## M1: step 9.13, "Where it goes on the ring" (built, switch OFF, pushed, not deployed)
+- Rules file copied byte for byte, sha256 37e86ad48a941f35db36107e7ac11f99e2396f12f2e138f998d48ee7eb81da73.
+- Case file: **51 of 55 pass, 1 fail, 3 not runnable**, so the display is OFF in both editions.
+  - eas-051 1-bromo-4-chlorobenzene, CONTENT: expects positions 2, 3, 5, 6; the rules file's note allows "all four" only for two
+    identical groups. Not sure (no tie-breaker).
+  - eas-007 1-phenylethanone, CODE: the name reader does not read this ketone ("the groups do not fit the structure").
+  - eas-054 1-nitronaphthalene, CONTENT: name outside the reader; give a SMILES code as the compound.
+  - eas-055 trimethyl(phenyl)silane, CONTENT: the same.
+- Time per compound (188 aromatic compounds): median 2.7 ms, worst 20.6 ms; pattern asks median 48, worst 144.
+- Screenshots `..\shots-r2a` (switch on by hand in a local build, then reverted); axe 0 violations on the new text.
+- **Decisions:** `data/rules/eas-directing.applies.json` is mine (which cards and which side of them the table speaks about, and
+  which row is asked with the ring carbon). Nothing is shown for a card about one compound, or for a compound that could also be the
+  card's other reactant.
+- **Self-review** found, and I fixed: the reagent's ring could be answered (benzoyl chloride); different groups of one row treated as
+  identical (4-ethyltoluene; this also turned eas-051 from a wrong pass into the fail above); benzoate and thioesters read as
+  ketones; a failed engine ask kept for good; an answer not refreshed after an edit; missing Check my answer display test.
+  Not fixed (content): see Question 2. Rejected: none; an axe unit test was not added (axe was run in the browser; axe-core is not a
+  unit-test dependency).
+- **Question 2 (content chat):** rows eas-nhr and eas-nr2 also match sulfonamide, N-nitro, N-nitroso and thioamide N, as strong
+  activators. They need exclusions or their own rows before the switch can go on.
+- **Question 3 (content chat):** what should two different halogens para to each other give (eas-051)?
+- Checks: `check` green (10,234 tests, 3 skipped); `build:smoke` passed; Study initial 330.32 to 330.39 kB gzip.
+- Commit: `phase-9.13` on master (the commit that adds this line), pushed. Time 09:50.

@@ -9,7 +9,8 @@ import { createChemChecks } from '@/chem/checks';
 import { createRdkitToolkit, loadRdkit } from '@/chem';
 import { chemFactsOf, type ChemFactsData } from '@/core/applicability';
 import { familiesByPattern, mergeFacts, transientNeeds, typedId, withCompound, type ProjectionContext } from '@/core/graph';
-import type { CanonicalState, ClassId, RecordRef } from '@/core/schema';
+import type { CanonicalState, ClassId, RecordRef, StructureRep } from '@/core/schema';
+import type { FactNeeds } from '@/core/applicability';
 import { createFactsTable } from '@/workers/chem/applicability-table';
 import { resolve } from './accuracy-bank';
 import { contextOf } from './graph-state';
@@ -24,6 +25,9 @@ export interface CaseCompounds {
 export interface CaseWorld {
   /** `facts`: the dataset's own chemistry answers (absent: none). */
   compounds(state: CanonicalState, facts: ChemFactsData | undefined, names: readonly string[]): Promise<CaseCompounds>;
+  /** The engine's canonical code of a structure, and its pattern answers: for the rule-table cases. */
+  canonical(structure: StructureRep): Promise<string | undefined>;
+  ask(needs: FactNeeds): Promise<ChemFactsData>;
 }
 
 export function createCaseWorld(): CaseWorld {
@@ -53,6 +57,11 @@ export function createCaseWorld(): CaseWorld {
     return held;
   };
   return {
+    async canonical(structure) {
+      const answer = await toolkit.parse(structure);
+      return answer.ok ? answer.facts.canonicalSmiles : undefined;
+    },
+    ask: async (needs) => (await table(needs)).data,
     async compounds(state, facts, names) {
       let data: ChemFactsData | undefined = facts;
       let ctx: ProjectionContext = { ...contextOf(state), ...(data === undefined ? {} : { chemFacts: chemFactsOf(data) }) };

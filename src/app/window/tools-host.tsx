@@ -10,6 +10,7 @@ import type { RecordRef, StructureRep } from '@/core/schema';
 import { createNameReader } from '@/app/services/name-reader';
 import { createFactsTable } from '@/workers/chem/applicability-table';
 import { useApp } from './context';
+import { ringPortFor } from './ring-switch';
 import { routeFactsFor } from './route-facts';
 
 const SUBSTANCE_KINDS = ['species', 'class'] as const;
@@ -34,7 +35,9 @@ export function ToolsHost() {
     const reader = chem === undefined ? undefined : createNameReader(chem, services.l4);
     const table = chem === undefined ? undefined : createFactsTable(chem);
     const baseFacts = chem === undefined ? undefined : routeFactsFor(chem, ports.store.getState, ports.indexes.current);
+    const ring = ringPortFor(chem);
     return {
+      ...(ring === undefined ? {} : { whereOnRing: ring }),
       store: ports.store,
       indexes: ports.indexes,
       ui: { exam: ports.ui.exam },

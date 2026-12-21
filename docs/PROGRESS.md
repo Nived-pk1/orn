@@ -8197,3 +8197,25 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - **REVIEW REQUIRED (stale spec, fixed):** `precursor-explorer.spec.ts`, the 9.12 "Show all" test, asked for one unchanged order over the whole page. The live specs run it on Study, which lists the checked routes and folds the unchecked ones, so a new checked route appears above the folded ones. The product is as designed; the spec now asks list by list (old routes first and unmoved, new ones after, focus on a new one). 7 of 7 live and on the local Studio build; the WebKit live run used the fixed spec.
 - Live data check: the study dataset loads (the served file's sha256 is the published one); a route search for Arenes shows the Fittig card (after "Show all found routes"); Check and compare and "Don't confuse with" stay hidden.
 
+
+## Step 9.13: R2a "Where it goes on the ring" (2026-12-21). Committed, NOT deployed, display switched OFF
+
+- Engine `src/core/ring-directing/` (pure), rules `data/rules/eas-directing.json` (byte copy of the content chat's file, sha256
+  37e86ad48a941f35db36107e7ac11f99e2396f12f2e138f998d48ee7eb81da73) plus `eas-directing.applies.json` (written by the developer: the
+  concept id that marks electrophilic aromatic substitution, the four ring families and the one row asked with the ring carbon). How it works: GRAPH_SEMANTICS.md, last section.
+  Ruling of 15 Dec, option (b): no worker contract change.
+- Case runner: kind `direct` in `npm run accuracy` (`src/test-support/direct-bank.ts`). On the 20b export: **51 of 55 pass, 1 fail, 3 not
+  runnable**, so the display is OFF in both editions. The fail is eas-051 "1-bromo-4-chlorobenzene" (CONTENT: the case expects all four
+  positions, but the rules file's note allows that only for two IDENTICAL groups; Br and Cl are different and neither activates, so the
+  engine says not sure). The three not runnable are compounds the name reader cannot read:
+  eas-007 "1-phenylethanone" (CODE: the name reader does not read a ketone on the chain carbon that holds the phenyl group);
+  eas-054 "1-nitronaphthalene" and eas-055 "trimethyl(phenyl)silane" (CONTENT: names outside the reader's scope; give a SMILES code as
+  the compound, as eas-022 and eas-023 do).
+- Measured on the published dataset (Node, laptop, real engine): 188 aromatic compounds, per compound median 2.7 ms, p95 7.9, worst
+  20.6 (parse and matches; labelled copies, not cached); pattern asks median 48, worst 144. Answers: positions 105, not sure 81 (group not
+  in the table 38, not a benzene ring 25, no tie-breaker 7, no free position 6, rings differ 5), nothing to say 2.
+- Content fault found in the self-review, for the content chat (also keeps the switch OFF): rows `eas-nhr` and `eas-nr2` are too broad.
+  They take a sulfonamide N, N-nitro, N-nitroso and thioamide N for strong activators, so for example a sulfonanilide would beat -OH.
+- Tests: the real table with the real engine (`tests/integration/ring-directing.test.ts`), schema refusals, card-and-side gate, runner
+  kinds, the screen in both editions, the switch. Screenshots ../shots-r2a/ (a local Study build with the switch turned on by hand;
+  axe 0 violations).

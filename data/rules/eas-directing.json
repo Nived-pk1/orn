@@ -1,0 +1,318 @@
+{
+ "schemaVersion": 1,
+ "ruleSet": "eas-directing",
+ "chapter": "aromatic compounds",
+ "source": {
+  "book": "Allen aromatic compounds; NCERT hydrocarbons",
+  "pages": "Allen PDF pp.16-17; NCERT PDF pp.30-31"
+ },
+ "rules": [
+  {
+   "id": "eas-o-minus",
+   "smarts": "[OX1-]",
+   "label": "-O⁻ (phenoxide)",
+   "strength": "strong_activating",
+   "director": "ortho_para",
+   "rank": 100,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Listed first among the activating groups (p.16); the worked example on p.16 gives the order -O⁻ > -OH > -OCOCH3."
+   ]
+  },
+  {
+   "id": "eas-nr2",
+   "smarts": "[NX3H0;!$(N-C=O);!$(N=O);!$([N+])]",
+   "label": "-NR2 (e.g. -N(CH3)2)",
+   "strength": "strong_activating",
+   "director": "ortho_para",
+   "rank": 90,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Listed as an activating, o/p-directing group (pp.16-17).",
+    "LIKELY for the rank: the books do not order -NR2, -NH2 and -NHR against -OH; the usual textbook order is used (amino groups above -OH)."
+   ]
+  },
+  {
+   "id": "eas-nh2",
+   "smarts": "[NX3H2]",
+   "label": "-NH2",
+   "strength": "strong_activating",
+   "director": "ortho_para",
+   "rank": 90,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Activating, o/p (pp.16-17; NCERT hydrocarbons p.31).",
+    "LIKELY for the rank, as for -NR2."
+   ]
+  },
+  {
+   "id": "eas-nhr",
+   "smarts": "[NX3H1;!$(N-C=O);!$(N=O)]",
+   "label": "-NHR (e.g. -NHCH3)",
+   "strength": "strong_activating",
+   "director": "ortho_para",
+   "rank": 90,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Activating, o/p (pp.16-17).",
+    "LIKELY for the rank, as for -NR2."
+   ]
+  },
+  {
+   "id": "eas-oh",
+   "smarts": "[OX2H]",
+   "label": "-OH",
+   "strength": "strong_activating",
+   "director": "ortho_para",
+   "rank": 80,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Activating, o/p (pp.16-17; NCERT hydrocarbons p.30 discusses phenol). p.16 orders -O⁻ > -OH > -OCOCH3."
+   ]
+  },
+  {
+   "id": "eas-or",
+   "smarts": "[OX2H0;!$(O-C=O);!$(O-S);!$(O-N)]([#6])",
+   "label": "-OR (alkoxy)",
+   "strength": "strong_activating",
+   "director": "ortho_para",
+   "rank": 75,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Activating, o/p (pp.16-17).",
+    "LIKELY for the rank against -OH and -NHCOR: the books list the groups but do not order every pair."
+   ]
+  },
+  {
+   "id": "eas-nhcor",
+   "smarts": "[NX3H1][CX3](=O)[#6]",
+   "label": "-NHCOR (amide N)",
+   "strength": "moderate_activating",
+   "director": "ortho_para",
+   "rank": 70,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Listed among the activating, o/p groups (p.16 -NHCOR; p.17 -NHAc). The p.16 example compares -NH2 with -NHCOCH3: the acylated amine is the weaker activator.",
+    "LIKELY for the exact rank number."
+   ]
+  },
+  {
+   "id": "eas-ocor",
+   "smarts": "[OX2H0]([#6])[CX3](=O)[#6]",
+   "label": "-OCOR (ester O)",
+   "strength": "moderate_activating",
+   "director": "ortho_para",
+   "rank": 65,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. p.16 puts -OCOCH3 below -OH; p.17 lists -OAc as activating, o/p."
+   ]
+  },
+  {
+   "id": "eas-alkyl",
+   "smarts": "[CX4;!$([CX4][!#6;!#1])]",
+   "label": "-R (alkyl)",
+   "strength": "weak_activating",
+   "director": "ortho_para",
+   "rank": 40,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Alkyl groups are activating, o/p (pp.16-17; NCERT hydrocarbons p.31). p.17 gives the strength order Me > Et > isopropyl > tert-butyl."
+   ]
+  },
+  {
+   "id": "eas-aryl",
+   "smarts": "[c]",
+   "label": "-C6H5 / -Ar (aryl)",
+   "strength": "weak_activating",
+   "director": "ortho_para",
+   "rank": 35,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. -Ar is in the list of activating, o/p groups on p.16.",
+    "LIKELY for the rank against alkyl."
+   ]
+  },
+  {
+   "id": "eas-halogen",
+   "smarts": "[F,Cl,Br,I]",
+   "label": "-F, -Cl, -Br, -I",
+   "strength": "weak_deactivating",
+   "director": "ortho_para",
+   "rank": 20,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Deactivating but o/p-directing (p.17 class ii; NCERT hydrocarbons p.31: moderately deactivating, o/p directing)."
+   ]
+  },
+  {
+   "id": "eas-nr3",
+   "smarts": "[NX4+;H0]",
+   "label": "-NR3⁺",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 19,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Meta director; first in the decreasing-strength list on p.16.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-nh3",
+   "smarts": "[NX4+;H3]",
+   "label": "-NH3⁺",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 7,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Meta director (p.16 and p.17). Last in the p.16 list, so its rank is low, but only the director is used when it is alone.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-no2",
+   "smarts": "[NX3+](=O)[O-]",
+   "label": "-NO2",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 18,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Meta director (p.17; NCERT hydrocarbons p.31); second in the p.16 strength list.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-cx3",
+   "smarts": "[CX4;$(C(F)(F)F),$(C(Cl)(Cl)Cl)]",
+   "label": "-CF3, -CCl3",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 16,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Listed as -CX3 among the meta directors on p.17.",
+    "LIKELY for the rank.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-so3h",
+   "smarts": "[SX4](=O)(=O)[OX2H1]",
+   "label": "-SO3H",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 15,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Meta director (pp.16-17); third in the p.16 strength list.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-cn",
+   "smarts": "[CX2]#[NX1]",
+   "label": "-CN",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 14,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Meta director (p.17).",
+    "LIKELY for the rank: the p.16 list does not include -CN.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-cho",
+   "smarts": "[CX3H1](=O)",
+   "label": "-CHO",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 13,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Meta director (p.16 list; NCERT hydrocarbons p.31 gives -CHO as an example).",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-cor",
+   "smarts": "[CX3H0](=O)[#6]",
+   "label": "-COR (ketone)",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 12,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Meta director (pp.16-17).",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-cocl",
+   "smarts": "[CX3](=O)[Cl]",
+   "label": "-COCl",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 11,
+   "page": "Allen aromatic compounds PDF p.17",
+   "reasons": [
+    "SURE. Listed among the meta directors on p.17.",
+    "LIKELY for the rank.",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-cooh",
+   "smarts": "[CX3](=O)[OX2H1]",
+   "label": "-COOH",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 10,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Meta director (pp.16-17).",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-coor",
+   "smarts": "[CX3](=O)[OX2H0][#6]",
+   "label": "-COOR",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 9,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. Meta director (pp.16-17).",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  },
+  {
+   "id": "eas-conh2",
+   "smarts": "[CX3](=O)[NX3;!$(N=O)]",
+   "label": "-CONH2 / -CONHR / -CONR2",
+   "strength": "strong_deactivating",
+   "director": "meta",
+   "rank": 8,
+   "page": "Allen aromatic compounds PDF p.16",
+   "reasons": [
+    "SURE. -CONH2 is last of the carbonyl groups in the p.16 strength list; the N-substituted forms are taken with it.",
+    "LIKELY for the N-substituted forms (the books show -CONH2 only).",
+    "Rank is only for ordering inside the meta group (list on p.16); it is kept below every activating group, so a deactivating group can never win over an activator."
+   ]
+  }
+ ],
+ "notes": [
+  "Only the activating groups are ranked against each other to settle a disagreement: the book says the strongest activating group controls the position (Allen aromatic PDF p.16 gives -O⁻ > -OH > -OCOCH3 and p.17 gives Me > Et > isopropyl > tert-butyl; the rest of the order is the usual textbook order, marked LIKELY on the rows).",
+  "If the groups disagree and none of them is an activating group (two deactivating groups, or a halogen against a meta director), the books give no rule: the engine must answer not sure.",
+  "A position between two substituents that are meta to each other is crowded (hindered); the books do not give a number, so the engine lists it separately and leaves it out of the favoured positions. This is a convention of this file, not a printed rule (LIKELY).",
+  "The books say only 'ortho and para' for an o/p director. No page ranks para above ortho, so the engine returns both and does not pick one. Two identical groups para to each other (p-xylene, p-dichlorobenzene) make all four free positions equivalent. Two groups on NEIGHBOURING carbons (o-xylene type) give no tie-breaker in the books: not sure.",
+  "The rules apply to a simple benzene ring only. Fused rings (naphthalene), heterocycles and groups not in this table: not sure.",
+  "A strongly deactivated ring (a meta director present with no activator) may not react at all in Friedel-Crafts reactions (Allen aromatic PDF p.16, 'deactivated benzene rings do not give formylation'); that is a limit on the card, not a direction rule.",
+  "Each SMARTS describes the group only; its FIRST atom is the atom bonded to the ring carbon. The ring carbon itself is not in the pattern."
+ ]
+}

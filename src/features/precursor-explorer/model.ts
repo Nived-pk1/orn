@@ -77,6 +77,8 @@ export interface StepView {
   readonly warnings: readonly string[];
   /** Step 9.2 A1: the reaction's limitations in plain words; absent when it has none. */
   readonly limitations?: string;
+  /** Step 9.13: the compound going into the step, when one compound is known to. */
+  readonly carriedId?: string;
   /** Step C6: on the first step of a 5-step found route, the starting compound when it has makers of its own. */
   readonly continueFrom?: SubstanceChoice;
 }
@@ -157,8 +159,9 @@ export function routeViewOf(route: FoundRoute, ctx: ProjectionContext, startFrom
       const given = (index === 0 ? chosen : route.steps[index - 1]?.carriedOut) ?? step.carriedIn;
       const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(step.carriedIn), to: nameOf(step.carriedOut), warnings: step.warnings, about: aboutStep(step, given, nameOf), limit: step.conditionalLimit });
       const start = step.carriedIn;
+      const carried = given.kind === 'species' ? { ...view, carriedId: given.id as string } : view;
       const offer = index === 0 && route.steps.length >= DEFAULT_PRECURSOR_STEPS && (start.kind === 'species' || start.kind === 'class') && backwardMovesInto(ctx, start, new Set(), true).length > 0;
-      return offer ? { ...view, continueFrom: { kind: start.kind, id: start.id } as SubstanceChoice } : view;
+      return offer ? { ...carried, continueFrom: { kind: start.kind, id: start.id } as SubstanceChoice } : carried;
     }),
   };
 }
@@ -192,7 +195,8 @@ export function savedRouteView(route: Route, ctx: ProjectionContext): RouteView 
       const substrate = reaction === undefined ? undefined : primarySubstrateOf(ctx.indexes, reaction);
       const product = outcome?.products.find((one) => one.role === 'main') ?? outcome?.products[0];
       const nameOf = (ref: RecordRef | undefined): string => (ref === undefined ? '' : (describer.describe(ref)?.name ?? ref.id));
-      return stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(substrate?.ref), to: nameOf(product?.ref) });
+      const view = stepOf(ctx, index + 1, { reactionId: step.reactionId, outcomeId: step.outcomeId, from: nameOf(substrate?.ref), to: nameOf(product?.ref) });
+      return substrate?.ref.kind === 'species' ? { ...view, carriedId: substrate.ref.id as string } : view;
     }),
   };
 }

@@ -4,6 +4,7 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { DirectingAppliesSchema, DirectingRulesSchema } from './src/core/ring-directing/rules';
 
 /**
  * Production-only Content-Security-Policy (docs/SECURITY.md §4).
@@ -21,6 +22,19 @@ const CSP = [
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');
+
+/** Step 9.13: a rule table that its strict schema refuses stops the build. */
+function ruleTables(): Plugin {
+  const read = (name: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(`./data/rules/${name}`, import.meta.url)), 'utf8'));
+  return {
+    name: 'orn-rule-tables',
+    apply: 'build',
+    buildStart: () => {
+      DirectingRulesSchema.parse(read('eas-directing.json'));
+      DirectingAppliesSchema.parse(read('eas-directing.applies.json'));
+    },
+  };
+}
 
 function contentSecurityPolicy(): Plugin {
   return {
@@ -147,7 +161,7 @@ const isDeclarationsOnly = (id: string): boolean => /\/src\/(features|render)\/.
 
 export default defineConfig({
   define: { __ORN_VERSION__: JSON.stringify(packageVersion), __ORN_COMMIT__: JSON.stringify(shortCommit()), __ORN_EDITION__: JSON.stringify(edition) },
-  plugins: [react(), contentSecurityPolicy(), datasetModule(), moduleReport(true)],
+  plugins: [react(), contentSecurityPolicy(), ruleTables(), datasetModule(), moduleReport(true)],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   worker: { format: 'es', rollupOptions: { output: workerOutput }, plugins: () => [moduleReport(false)] },
   build: { target: 'es2022', sourcemap: false, outDir, rollupOptions: { treeshake: { moduleSideEffects: (id) => !(edition === 'study' && isEditorModule(id)) && !isDeclarationsOnly(id) } } },

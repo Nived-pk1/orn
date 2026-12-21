@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "ruleSet": "eas-directing",
+  "reactionTypeConceptIds": ["cpt_electrophilic-aromatic-substitution"],
+  "ringReactantClassIds": ["cls_arenes", "cls_phenols", "cls_alkyl-aryl-ethers", "cls_amines-primary-aromatic"],
+  "ringCarbonRows": ["eas-ocor"]
+}

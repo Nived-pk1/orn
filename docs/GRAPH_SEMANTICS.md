@@ -276,3 +276,24 @@ Edge IDs are hashes of `(view, from, to, semantic, reactionId, outcomeId, produc
 | 1,000 edges on one hub | bundles, overflow node, list |
 
 The adversarial matrix (TEST_STRATEGY.md §5) turns each row into tests.
+
+## Ring directing: "Where it goes on the ring" (step 9.13, feature R2a)
+
+Rules are data, not records: `data/rules/eas-directing.json` (the content chat's table, strict schema in `src/core/ring-directing/rules.ts`,
+checked in tests and at build) and `data/rules/eas-directing.applies.json` (which reaction-type concept marks a card the table speaks
+about, and which reactant families a card takes as the ring). Code holds no chemistry names.
+
+- **Asks:** no new worker request. For each ring carbon that holds a group, a copy of the canonical code with that carbon labelled
+  `[99c]` is asked each rule's pattern through the ordinary match call: the group alone (`[99c]!@<smarts>`), and, only when no rule
+  matched that way, `[99c]!@[$(<smarts>)]` for the rows listed in `ringCarbonRows` (an ester oxygen is described by both of its carbons;
+  asked of every row, the ring carbon would count as the carbon of a ketone and a benzoate would read as one).
+- **Answer:** all groups favour the same free positions: those. Two IDENTICAL groups para to each other: all four (one row can describe different groups; their shapes are compared). Otherwise the
+  highest-ranked activator's. Favoured positions between two meta-related groups are `crowded` and left out. Numbering starts at the
+  highest-ranked group.
+- **Not sure** (with the reason): a group not in the table, two rows that disagree about one group, no activator to settle a disagreement,
+  no free position favoured, any aromatic ring that is not a simple benzene ring, two benzene rings that do not give the same answer, an
+  unanswered or unreadable structure.
+- **Where it may show:** only for a general card whose ring side the compound is on (never for the other reactant of a two-reactant card,
+  never for a compound that could also be another participant, such as an aroyl chloride on an acylation of arenes; never on a card about
+  one compound, which states its own product). It changes no verdict.
+- **Switch:** `SHOW_RING_DIRECTING` (`src/app/window/ring-switch.ts`) is OFF until `cases-rules-eas.json` passes 55 of 55.

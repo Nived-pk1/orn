@@ -7,11 +7,15 @@ import { useMemo, useState } from 'react';
 import { compoundView, pairView, reactivityMap, type FamilyCards, type MapRow, type Reactivity } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
 import { CardRow } from './card-line';
+import { CardRing } from './card-ring';
 import { CompoundInput } from './compound-input';
 import type { ToolsPorts } from './contracts';
 import { PickSearch } from './pick-search';
 import { CHECKING_WORDS, useWorld } from './use-world';
 import styles from './tools.module.css';
+
+/** The cards a reactivity map says the compound reacts by. */
+const reacting = (rows: readonly MapRow[]): string[] => rows.flatMap((row) => (row.result === 'reacts' && row.cardId !== undefined ? [row.cardId] : []));
 
 const RESULT: Readonly<Record<Reactivity, string>> = { reacts: 'Reacts', doesnt: 'Does not react', other_way: 'Reacts another way', together: 'Only together', unknown: 'Not known' };
 
@@ -123,6 +127,7 @@ export function AnyCompound(props: { readonly ports: ToolsPorts }) {
             <>
               {map.note === undefined ? null : <p className={styles.notice}>{map.note}</p>}
               <MapTable rows={map.rows} onSelect={ports.select} />
+              {aRef === undefined ? null : <CardRing ports={ports} world={world} compoundId={aRef.id} reactionIds={reacting(map.rows)} named />}
             </>
           )}
           <h3 className={styles.title}>With a second compound</h3>
@@ -136,6 +141,7 @@ export function AnyCompound(props: { readonly ports: ToolsPorts }) {
               {pair.map.note === undefined ? null : <p className={styles.notice}>{pair.map.note}</p>}
               <h4>What the second compound does to the groups of the first</h4>
               <MapTable rows={pair.map.rows} onSelect={ports.select} />
+              {aRef === undefined ? null : <CardRing ports={ports} world={world} compoundId={aRef.id} reactionIds={reacting(pair.map.rows)} named />}
             </>
           )}
         </>

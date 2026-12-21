@@ -14,7 +14,7 @@ export function FoundRoutes(props: {
   readonly routes: readonly RouteView[];
   /** The chosen starting compounds in words, when any were chosen. */
   readonly startName: string | undefined;
-  readonly ports: Pick<PrecursorPorts, 'select' | 'renderCard'>;
+  readonly ports: Pick<PrecursorPorts, 'select' | 'renderCard' | 'whereOnRing'>;
   readonly selected: string | null;
   readonly extrasOf: (route: RouteView) => { readonly savedAs?: { readonly name: string; readonly open: () => void }; readonly onSave?: () => void };
   readonly onContinue: (choice: SubstanceChoice) => void;

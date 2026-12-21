@@ -39,7 +39,7 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
       const raw = read(dir, name);
       const kind = caseFileKind(raw);
       if (kind === 'route') cases.push(...CaseFileSchema.parse(raw));
-      else if (kind === 'distinguish' || kind === 'any_compound') other.push({ kind, name, cases: raw });
+      else if (kind === 'distinguish' || kind === 'any_compound' || kind === 'direct') other.push({ kind, name, cases: raw });
       else lines.push(`not run by the route bank: ${name} (${kind}, ${raw.length} cases)`);
     }
     if (existsSync(join(dir, 'known-failing.json'))) {
@@ -60,7 +60,10 @@ export async function runAccuracy(bytes, folders = caseFolders()) {
   const { runKindFiles } = await import('../src/test-support/case-kinds.ts');
   // a compound the data does not have is read as the page reads it (name reader, structure engine), judged by its groups
   const { createCaseWorld } = await import('../src/test-support/case-world.ts');
-  const kinds = await runKindFiles(state, other, facts.data, createCaseWorld());
+  const { DirectingRulesSchema, DirectingAppliesSchema } = await import('../src/core/ring-directing/index.ts');
+  const table = (name) => JSON.parse(readFileSync(new URL(`../data/rules/${name}`, import.meta.url), 'utf8'));
+  const directing = { rules: DirectingRulesSchema.parse(table('eas-directing.json')), applies: DirectingAppliesSchema.parse(table('eas-directing.applies.json')) };
+  const kinds = await runKindFiles(state, other, facts.data, createCaseWorld(), directing);
   lines.push(...kinds.lines);
   // the results are in the order of the cases
   const blockers = report.results.flatMap((result, index) => {

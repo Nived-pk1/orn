@@ -4,12 +4,13 @@
  * reagents do something else (what they do). Words are the data's; a step the data cannot judge says so and never passes by default.
  */
 import { useMemo, useState } from 'react';
-import { DEFAULT_ROUTE_LIMITS, DEFAULT_ROUTE_MAX_ROUTES, judgeAnswer, routeStepWords, type AnswerStep, type ProjectionContext, type RouteSearchResult, type StepKind } from '@/core/graph';
+import { DEFAULT_ROUTE_LIMITS, DEFAULT_ROUTE_MAX_ROUTES, judgeAnswer, routeStepWords, type AnswerStep, type RouteSearchResult, type StepKind } from '@/core/graph';
 import type { RecordRef } from '@/core/schema';
+import { CardRing } from './card-ring';
 import { CompoundInput } from './compound-input';
 import type { ToolsPorts } from './contracts';
 import { PickSearch } from './pick-search';
-import { CHECKING_WORDS, useWorld } from './use-world';
+import { CHECKING_WORDS, useWorld, type World } from './use-world';
 import styles from './tools.module.css';
 
 const KIND_WORDS: Readonly<Record<StepKind, string>> = {
@@ -20,21 +21,23 @@ const KIND_WORDS: Readonly<Record<StepKind, string>> = {
   not_in_data: 'Not in ORN\'s data.',
 };
 
-function RouteLines(props: { readonly result: RouteSearchResult; readonly ctx: ProjectionContext; readonly describe: (ref: RecordRef) => string; readonly onSelect: (id: string) => void }) {
+function RouteLines(props: { readonly result: RouteSearchResult; readonly ports: ToolsPorts; readonly world: World; readonly onSelect: (id: string) => void }) {
+  const { ctx, describe } = props.world;
   const route = props.result.routes[0];
   if (route === undefined) return <p className={styles.notice}>The data has no route from this compound to that one within five steps.</p>;
-  const said = route.steps.map((step) => routeStepWords(props.ctx, step));
+  const said = route.steps.map((step) => routeStepWords(ctx, step));
   const clean = said.every((words) => words.length === 0);
   return (
     <ol className={styles.list} aria-label={clean ? 'A correct route' : 'A possible route, not fully checked'}>
       {route.steps.map((step, k) => (
         <li key={k} className={styles.card}>
           <span>
-            {props.describe(step.carriedIn)} → {props.describe(step.carriedOut)}
+            {describe(step.carriedIn)} → {describe(step.carriedOut)}
           </span>
           <button type="button" className={styles.cardName} onClick={() => props.onSelect(step.reactionId)}>
             Open the card
           </button>
+          {step.carriedIn.kind === 'species' ? <CardRing ports={props.ports} world={props.world} compoundId={step.carriedIn.id} reactionIds={[step.reactionId]} /> : null}
           {(said[k] ?? []).map((words) => (
             <span key={words} className={styles.words}>
               {words}
@@ -135,6 +138,9 @@ export function CheckAnswer(props: { readonly ports: ToolsPorts }) {
                     </button>
                   </p>
                 )}
+                {(verdict.kind === 'works' || verdict.kind === 'family_only') && verdict.reactionId !== undefined && world.slots[2 * i]?.state === 'ready' ? (
+                  <CardRing ports={ports} world={world} compoundId={(world.slots[2 * i] as { ref: RecordRef }).ref.id} reactionIds={[verdict.reactionId]} />
+                ) : null}
                 {verdict.words.map((word, k) => (
                   <p key={k} className={styles.words}>
                     {word}
@@ -163,7 +169,7 @@ export function CheckAnswer(props: { readonly ports: ToolsPorts }) {
                   </p>
                 )}
                 {routeOf(i)?.state === 'failed' ? <p className={styles.notice}>The route search did not answer: {(routeOf(i) as { message: string }).message}</p> : null}
-                {routeOf(i)?.state === 'done' ? <RouteLines result={(routeOf(i) as { result: RouteSearchResult }).result} ctx={world.ctx} describe={world.describe} onSelect={ports.select} /> : null}
+                {routeOf(i)?.state === 'done' ? <RouteLines result={(routeOf(i) as { result: RouteSearchResult }).result} ports={ports} world={world} onSelect={ports.select} /> : null}
               </div>
             )}
           </section>

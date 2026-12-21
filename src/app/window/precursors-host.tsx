@@ -11,6 +11,7 @@ import type { ExplorerFilter } from '@/ui/state';
 import { EDITING } from '@/app/edition';
 import { useApp } from './context';
 import { useEditors } from './editors-access';
+import { ringPortFor } from './ring-switch';
 import { routeFactsFor } from './route-facts';
 
 /** A route ends at, and starts from, a species or a class. Reagents are asked for apart, to be listed as at hand (step 9.3e). */
@@ -24,8 +25,9 @@ export function PrecursorsHost(props: { readonly onReactions: (filter: Partial<E
   const { services, inspector } = useApp();
   const editors = useEditors();
   const { ports } = useNavigator();
-  const precursors = useMemo<PrecursorPorts>(
-    () => ({
+  const precursors = useMemo<PrecursorPorts>(() => {
+    const ring = ringPortFor(services.chem);
+    return {
       store: ports.store,
       indexes: ports.indexes,
       ui: { precursors: ports.ui.precursors, explorer: ports.ui.explorer, exam: ports.ui.exam, family: ports.ui.family },
@@ -53,10 +55,10 @@ export function PrecursorsHost(props: { readonly onReactions: (filter: Partial<E
         : {}),
       select: (reactionId) => ports.ui.family.getState().selectReaction(reactionId),
       renderCard: (args) => <ReactionCardHost reactionId={args.reactionId} selected={args.selected} onSelect={args.onSelect} fallback={args.fallback} {...(args.outside === undefined ? {} : { outside: args.outside })} {...(args.examples === undefined ? {} : { examples: args.examples })} {...(args.exampleOf === undefined ? {} : { exampleOf: args.exampleOf })} {...(args.selectedId === undefined ? {} : { selectedId: args.selectedId })} {...(args.outsideOf === undefined ? {} : { outsideOf: args.outsideOf })} />,
+      ...(ring === undefined ? {} : { whereOnRing: (reactionId, compoundId) => ring({ state: ports.store.getState(), indexes: ports.indexes.current() }, reactionId, compoundId) }),
       timers: ports.timers,
       log: ports.log,
-    }),
-    [ports, services, onReactions, inspector, editors],
-  );
+    };
+  }, [ports, services, onReactions, inspector, editors]);
   return <PrecursorsView ports={precursors} />;
 }

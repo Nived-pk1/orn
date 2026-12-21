@@ -5,6 +5,7 @@
  */
 import type { ChemFactsData, FactNeeds } from '@/core/applicability';
 import type { RouteQuery, RouteSearchResult } from '@/core/graph';
+import type { RingWords } from '@/core/ring-directing';
 import type { ChangeSet } from '@/core/dataset/contracts';
 import type { ReadonlyIndexes } from '@/core/indexes/contracts';
 import type { CanonicalState, RecordRef, StructureRep } from '@/core/schema';
@@ -47,6 +48,8 @@ export interface ToolsPorts {
   findRoutes?(query: RouteQuery, signal?: AbortSignal): Promise<RoutesAnswer>;
   /** The structure drawn as an image address, or undefined when it cannot be drawn. */
   draw?(structure: StructureRep): Promise<string | undefined>;
+  /** Step 9.13: "Where it goes on the ring" for a card and a compound of this page (typed ones too). Absent: nothing is shown. */
+  whereOnRing?(ctx: { readonly state: CanonicalState; readonly indexes: ReadonlyIndexes }, reactionId: string, compoundId: string): Promise<RingWords | undefined>;
   /** Shows a card in the inspector, as a card of any list does. */
   select(reactionId: string): void;
   readonly timers: { after(ms: number, run: () => void): () => void };
