@@ -63,6 +63,27 @@ describe('Made directly from', () => {
     const card = reaction({ slug: 'child', name: 'Child way', scope: 'specific', participants: [{ ref: sp('s000'), role: 'reactant' }], outcomes: [{ sel: 'major', products: [{ ref: cl('narrow') }] }] });
     setup({ target: { kind: 'class', id: family.id as never } }, { state: stateOf(family, narrow, ...starts(1), card) });
     expect(screen.getByRole('button', { name: 'Child way' })).toBeTruthy();
-    expect(screen.getByText('Makes Narrow, a kind of Family.')).toBeTruthy();
+    const shown = screen.getByRole('button', { name: 'Child way' }).closest('article') as HTMLElement;
+    expect(within(shown).getByText('Makes Narrow, a kind of Family.')).toBeTruthy();
+    expect(screen.getAllByText('Makes Narrow, a kind of Family.')).toHaveLength(1);
+  });
+});
+
+describe('a search that stopped early', () => {
+  const goal = species('goal', 'Goal');
+  const stopped = (truncation: { reason: 'time_budget'; hiddenNodeEstimate: number } | null) =>
+    setup({ target: { kind: 'species', id: goal.id as never }, searched: true }, { state: stateOf(goal), findRoutes: async () => ({ ok: true, result: { routes: [], explored: 1, truncation, dropped: { broader: 0, stated: 0 } } }) });
+
+  it('at its limit of routes: says so, and claims nothing about the steps allowed', async () => {
+    stopped(null);
+    await waitFor(() => expect(screen.getAllByText('No route to Goal among those searched. Longer routes were not searched, so one may exist.').length).toBeGreaterThan(0));
+    expect(screen.queryByText(/within \d+ steps?\./)).toBeNull();
+  });
+
+  it('out of time: the reason is shown, and said aloud with the line', async () => {
+    stopped({ reason: 'time_budget', hiddenNodeEstimate: 0 });
+    await waitFor(() => expect(screen.getByText('No route to Goal among those searched.')).toBeTruthy());
+    expect(screen.getByText(/^No route to Goal among those searched\. The search stopped early, so more routes may exist\./)).toBeTruthy();
+    expect(screen.queryByText(/within \d+ steps?/)).toBeNull();
   });
 });

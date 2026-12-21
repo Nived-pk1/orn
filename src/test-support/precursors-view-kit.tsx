@@ -55,6 +55,7 @@ export function setup(saved: Saved = {}, over: { readonly findRoutes?: Precursor
         <article data-reaction-id={args.reactionId} data-outside={args.outside === undefined ? undefined : ''}>
           <button type="button" onClick={() => args.onSelect(args.reactionId)}>{(state.records.reaction[args.reactionId as never] as Reaction).name}</button>
           {args.outside}
+          {args.note === undefined ? null : <p>{args.note}</p>}
         </article>
       );
     },

@@ -35,13 +35,17 @@ export interface FamilyCardProps {
   readonly selectedId?: string | null;
   /** An example drawn inside its general reaction's disclosure: its title is one level down. */
   readonly nested?: boolean;
+  /** One line about why this card is in the list, under its name ("Makes X, a kind of Y."). */
+  readonly note?: string;
   /** A named reaction whose badge is left out: the card is drawn on that named reaction's own page (7.6 A3). */
   readonly hideNamedId?: string;
 }
 
-export const FamilyCardView = memo(function FamilyCardView({ card, selected, onSelect, onGoToGroup, outside, scopeChip, outsideOf, selectedId, nested, hideNamedId }: FamilyCardProps) {
+export const FamilyCardView = memo(function FamilyCardView({ card, selected, onSelect, onGoToGroup, outside, scopeChip, outsideOf, selectedId, nested, hideNamedId, note }: FamilyCardProps) {
   const titleId = useId();
-  const openNamed = useContext(FamilyEnvContext)?.openNamed;
+  const env = useContext(FamilyEnvContext);
+  const openNamed = env?.openNamed;
+  const confusable = env?.confusablesOf?.(card.reactionId) ?? [];
   return (
     <article className={styles.card} aria-labelledby={titleId} data-reaction-id={card.reactionId} data-selected={selected ? '' : undefined} data-outside={outside === undefined ? undefined : ''} onClick={() => onSelect(card.reactionId)}>
       <header className={styles.cardHeader}>
@@ -68,6 +72,11 @@ export const FamilyCardView = memo(function FamilyCardView({ card, selected, onS
         {card.caveatCount === 0 ? null : <span className={styles.chip}>{plural(card.caveatCount, 'caveat', 'caveats')}</span>}
         <CardMenu card={card} {...(outside === undefined ? {} : { outside })} />
       </header>
+      {note === undefined ? null : (
+        <p className={styles.exampleOf} data-line="child-family">
+          {note}
+        </p>
+      )}
       {card.exampleOf === undefined ? null : (
         <p className={styles.exampleOf}>
           {'Example of '}
@@ -105,6 +114,21 @@ export const FamilyCardView = memo(function FamilyCardView({ card, selected, onS
             </Fragment>
           ))}
         </p>
+      )}
+      {confusable.length === 0 ? null : (
+        <div className={styles.elsewhere} role="group" aria-label={`Don't confuse ${card.name} with`}>
+          <strong>Don't confuse with: </strong>
+          <ul>
+            {confusable.map((pair) => (
+              <li key={pair.reactionId}>
+                <button type="button" className={styles.link} onClick={(event) => (event.stopPropagation(), onSelect(pair.reactionId))}>
+                  {pair.name}
+                </button>{' '}
+                {pair.difference}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {(card.examples ?? []).length === 0 ? null : (
         <details className={styles.examples} data-examples="" onClick={(event) => event.stopPropagation()}>

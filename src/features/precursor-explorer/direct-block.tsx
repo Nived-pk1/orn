@@ -12,12 +12,17 @@ import styles from './precursors-view.module.css';
 
 const reactions = (n: number): string => (n === 1 ? '1 reaction' : `${n} reactions`);
 
-function CompactRow(props: { readonly examples?: ReactNode; readonly exampleCount?: number; readonly exampleOf?: string; readonly notes?: ReactNode; readonly reactionId: string; readonly name: string; readonly equation: string; readonly outside: string | undefined; readonly selected: boolean; readonly onSelect: (id: string) => void }) {
+function CompactRow(props: { readonly examples?: ReactNode; readonly exampleCount?: number; readonly exampleOf?: string; readonly notes?: ReactNode; readonly under?: string | undefined; readonly reactionId: string; readonly name: string; readonly equation: string; readonly outside: string | undefined; readonly selected: boolean; readonly onSelect: (id: string) => void }) {
   return (
     <li className={styles.compactRow} data-reaction-id={props.reactionId} data-selected={props.selected ? '' : undefined} data-outside={props.outside === undefined ? undefined : ''}>
       <button type="button" className={styles.compactName} aria-pressed={props.selected} onClick={() => props.onSelect(props.reactionId)}>
         {props.name}
       </button>
+      {props.under === undefined ? null : (
+        <p className={styles.warning} data-line="child-family">
+          {props.under}
+        </p>
+      )}
       {props.equation === '' ? null : <span className={styles.compactEquation}>{props.equation}</span>}
       {props.outside === undefined ? null : <span className={styles.outsideMark}>{props.outside}</span>}
       {props.exampleOf === undefined ? null : <span className={styles.muted}>{`Example of ${props.exampleOf}`}</span>}
@@ -49,8 +54,9 @@ export function DirectBlock(props: {
   const lookup = exampleLookupOf(props.ctx.state);
   const nameOf = (id: string): string => props.ctx.state.records.reaction[id as never]?.name ?? id;
   const childWords = new Map(direct.groups.flatMap((group) => group.reactions.flatMap((one) => (one.childFamilyWords === undefined ? [] : [[one.reactionId, one.childFamilyWords] as const]))));
+  // the child-family line is not among these: it sits inside the card, under its name
   const notesOf = (reactionId: string): ReactNode =>
-    [...(childWords.has(reactionId) ? [childWords.get(reactionId) as string] : []), ...directStepLines(props.ctx, reactionId, direct.target, (props.startFrom ?? []) as readonly RecordRef[])].map((line) => (
+    directStepLines(props.ctx, reactionId, direct.target, (props.startFrom ?? []) as readonly RecordRef[]).map((line) => (
       <p key={line} className={styles.warning} data-line="verdict">
         {line}
       </p>
@@ -64,6 +70,7 @@ export function DirectBlock(props: {
       <CompactRow
         key={reactionId}
         notes={notesOf(reactionId)}
+        under={childWords.get(reactionId)}
         reactionId={reactionId}
         name={name}
         equation={reason === undefined ? equation : reason}
@@ -104,6 +111,7 @@ export function DirectBlock(props: {
                     reactionId: one.reactionId,
                     selected: props.selected === one.reactionId,
                     onSelect: ports.select,
+                    ...(childWords.has(one.reactionId) ? { note: childWords.get(one.reactionId) as string } : {}),
                     ...(outsideOf(one.outside) === undefined ? {} : { outside: outsideOf(one.outside) as string }),
                     ...((folding.examplesOf.get(one.reactionId) ?? []).length === 0 ? {} : { examples: folding.examplesOf.get(one.reactionId) as readonly string[], selectedId: props.selected, outsideOf: outsideById }),
                     ...(folding.exampleOf.get(one.reactionId) === undefined ? {} : { exampleOf: { id: folding.exampleOf.get(one.reactionId) as string, name: nameOf(folding.exampleOf.get(one.reactionId) as string) } }),

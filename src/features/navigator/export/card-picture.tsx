@@ -10,7 +10,7 @@ import styles from './export.module.css';
 
 /** The environment of a card laid out for a picture: standard sizes, nothing to open. */
 export function exportEnv(env: FamilyEnv): FamilyEnv {
-  const { openStructure: _open, openNamed: _named, equation: _equation, ...rest } = env;
+  const { openStructure: _open, openNamed: _named, equation: _equation, confusablesOf: _confusable, ...rest } = env;
   return { ...rest, exporting: true };
 }
 

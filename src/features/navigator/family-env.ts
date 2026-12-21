@@ -22,6 +22,8 @@ export interface FamilyEnv {
   readonly layout?: LayoutMode;
   /** Opens a structure full size in the inspector (a drawing that scrolls sideways in its box is a button, step 8.5e). Absent: the box only scrolls. */
   readonly openStructure?: (ref: RecordRef) => void;
+  /** "Don't confuse with" (G4) for a general reaction's card. Absent (Study, pictures, other views): nothing is drawn. */
+  readonly confusablesOf?: (reactionId: string) => readonly { readonly reactionId: string; readonly name: string; readonly difference: string }[];
   /** Opens a named reaction's page (7.4 D): the badge on the card becomes a button. Absent: the badge is plain text. */
   readonly openNamed?: (namedReactionId: string) => void;
   /** Laid out for a picture (step 8.6): every drawing at its standard size, nothing shrinks or scrolls. */

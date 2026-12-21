@@ -42,7 +42,10 @@ describe('the routes held back', () => {
     expect(result.total).toBeUndefined();
     expect(routeListWords(10, 11, undefined, false)).toBe('Showing 10 routes. More routes exist.');
     expect(showRoutesButtonWords(10, 11, undefined)).toEqual({ label: 'Show all found routes', name: 'Show all found routes' });
-    expect(routeListWords(11, 11, undefined, false)).toBe('Showing every route found. Longer routes were not searched, so more may exist.');
+    expect(routeListWords(11, 11, undefined, false)).toBe('11 routes found. Longer routes were not searched, so more may exist.');
+    // "only the listed" can leave fewer than the limit from a search that stopped at it: that is said too
+    expect(routeListWords(4, 4, undefined, false)).toBe('4 routes found. Longer routes were not searched, so more may exist.');
+    expect(routeListWords(4, 4, undefined, true)).toBe('4 routes found'); // a cut-short search says why in its own line
     // the same search that went to the end knows the total
     expect(search(11, 1, deeper).total).toBe(11);
   });

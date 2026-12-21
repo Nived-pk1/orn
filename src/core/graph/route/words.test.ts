@@ -54,6 +54,8 @@ describe('the counts in words', () => {
   it('noRouteWords', () => {
     expect(noRouteWords('Phenol', 5)).toBe('No route to Phenol within 5 steps.');
     expect(noRouteWords('Phenol', 1)).toBe('No route to Phenol within 1 step.');
+    expect(noRouteWords('Phenol', 5, 'limit')).toBe('No route to Phenol among those searched. Longer routes were not searched, so one may exist.');
+    expect(noRouteWords('Phenol', 5, 'cut')).toBe('No route to Phenol among those searched.');
   });
   it('routeSizeWords', () => {
     expect(routeSizeWords(3, 'Ethanol')).toBe('3 steps from Ethanol');

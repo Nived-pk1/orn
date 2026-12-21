@@ -1,5 +1,6 @@
 {
   "project": "organic-reaction-navigator",
+  "autonomous20261221": "Part 1 released; M1 (9.13 R2a, switch OFF) and reserve R1-R4 pushed on master, not deployed; 9.9 on wip/9.9-2026-12-21 and 9.7 on wip/9.7-2026-12-21, not deployed; deploy each alone after the reviewer. Report: docs/reviews/autonomous-2026-12-21-report.md",
   "stateFileVersion": 1,
   "lastUpdated": "2026-12-21",
   "currentPhase": 9,

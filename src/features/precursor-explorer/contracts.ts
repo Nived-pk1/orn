@@ -41,6 +41,8 @@ export interface CardArgs {
   readonly exampleOf?: { readonly id: string; readonly name: string };
   readonly selectedId?: string | null;
   readonly outsideOf?: (reactionId: string) => string | undefined;
+  /** One line under the card's name: "Makes X, a kind of Y." */
+  readonly note?: string;
   /** Drawn instead of a card when the reaction has none, with the reason in words. */
   readonly fallback: (reason: string) => ReactNode;
 }

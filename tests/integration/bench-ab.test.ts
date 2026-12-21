@@ -15,6 +15,16 @@ describe('comparing two builds', () => {
     expect(done.compared).toBe(3);
   });
 
+  it('fails only when it is also at least 0.05 ms slower: smaller ones are listed (reviewer, 20 Dec)', () => {
+    const small = compareRuns([entry('a', 0.04)], [entry('a', 0.05)]); // +25%, 0.01 ms
+    expect(small.worse).toEqual([]);
+    expect(small.underFloor).toEqual([expect.objectContaining({ key: 'a::normal::mixed', change: expect.closeTo(0.25, 5) as number })]);
+    expect(compareRuns([entry('a', 0.8)], [entry('a', 1)]).worse).toHaveLength(1); // +25%, 0.2 ms
+    expect(compareRuns([entry('a', 0.1)], [entry('a', 0.15)]).worse).toHaveLength(1); // exactly the floor counts
+    const slow = compareRuns([entry('a', 20 / 3)], [entry('a', (20 / 3) * 1.15)]); // +15%, 1 ms
+    expect([slow.worse, slow.underFloor]).toEqual([[], []]);
+  });
+
   it('says which entries only one side has, and never fails them', () => {
     const done = compareRuns([entry('old', 1), entry('a', 1)], [entry('a', 1), entry('new', 100)]);
     expect(done.worse).toEqual([]);

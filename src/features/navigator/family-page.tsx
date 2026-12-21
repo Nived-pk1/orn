@@ -17,6 +17,8 @@ import { useLayoutMode } from '@/ui/hooks';
 import { useScopeOnly } from '@/ui/state';
 import { HiddenLine } from '@/ui/study-page';
 import { Button, EmptyState, IconButton, Skeleton, VirtualList, type VirtualListHandle } from '@/ui/primitives';
+import { useStudyChrome } from '@/ui/study-chrome';
+import { confusableReader } from './confusable-reader';
 import { equationBindingOf } from './depictions';
 import { FamilyCardView } from './family-card';
 import { FamilyEnvContext, type FamilyEnv } from './family-env';
@@ -60,6 +62,8 @@ export function FamilyPage(props: { readonly hubId: string }) {
     const scroller = body.current?.querySelector('[data-virtual-list]');
     if (!printing && scroller) scroller.scrollTop = place.current;
   }, [printing]);
+  // "Don't confuse with" (G4) on the cards: Studio only, as in the inspector
+  const { compoundTools } = useStudyChrome();
   const layout = useLayoutMode();
   const phone = layout === 'phone';
   const cameFrom = useStore(ports.ui.overview, (s) => s.phoneTab);
@@ -81,6 +85,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
     return {
       describe: scene.describe,
       substanceOf: createDescriber(ports.store.getState()).substanceOf,
+      ...(compoundTools ? { confusablesOf: confusableReader(ports, outsideOf) } : {}),
       keyOf: scene.keyAt,
       manager: binding?.manager,
       timers: ports.timers,
@@ -93,7 +98,7 @@ export function FamilyPage(props: { readonly hubId: string }) {
       equation: { binding, facts: ports.facts, structures: ports.structures },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `structureMode` is read through the binding; it only has to make a new env
-  }, [study, ports, binding, layout, structureMode]);
+  }, [study, ports, binding, layout, structureMode, compoundTools, outsideOf]);
   // the bar of a group takes the partner family's own tone (the page's tone when the partner has none)
   const toneOf = useMemo(() => {
     const tones = new Map<string, string>();

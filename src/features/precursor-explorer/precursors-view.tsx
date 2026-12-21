@@ -172,8 +172,10 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
   const startCompounds = outcome.kind === 'done' ? outcome.startFrom.filter((one) => one.kind !== 'reagent') : [];
   const startName = startCompounds.length > 0 ? startCompounds.map((one) => nameOf(one.kind, one.id)).join(' or ') : undefined;
   const resultLine =
-    outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps) : routeListWords(found.length, held, outcome.result.total, outcome.result.truncation !== null)) : outcome.kind === 'failed' ? outcome.message : '';
-  const line = resultLine !== '' ? resultLine : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;
+    outcome.kind === 'done' ? (outcome.result.routes.length === 0 ? noRouteWords(outcome.targetName, outcome.maxSteps, outcome.result.total !== undefined ? undefined : outcome.result.truncation === null ? 'limit' : 'cut') : routeListWords(found.length, held, outcome.result.total, outcome.result.truncation !== null)) : outcome.kind === 'failed' ? outcome.message : '';
+  // said aloud with the line: a search that stopped early is not only something to read below it
+  const stoppedWords = outcome.kind === 'done' && outcome.result.truncation !== null ? truncationWords(outcome.result.truncation, outcome.maxSteps) : '';
+  const line = resultLine !== '' ? [resultLine, ...(stoppedWords === '' ? [] : [stoppedWords])].join(' ') : direct === null ? '' : `${reactions(direct.reactionCount)} ${direct.reactionCount === 1 ? 'makes' : 'make'} ${targetName} directly`;
   const [said, setSaid] = useState({ message: line, serial: 0 });
   useEffect(() => setSaid((was) => (was.message === line ? was : { message: line, serial: was.serial + 1 })), [line]);
 
@@ -232,7 +234,7 @@ export function PrecursorsView(props: { readonly ports: PrecursorPorts }) {
           {outcome.kind === 'none' || outcome.kind === 'running' ? null : (
             <section className={styles.section} aria-label="Routes found" ref={results}>
               <p className={styles.resultLine}>{resultLine}</p>
-              {outcome.kind === 'done' && outcome.result.truncation !== null ? <p className={styles.muted}>{truncationWords(outcome.result.truncation, outcome.maxSteps)}</p> : null}
+              {stoppedWords === '' ? null : <p className={styles.muted}>{stoppedWords}</p>}
               {outcome.kind === 'done' ? droppedWords(outcome.result.dropped).map((line) => <p key={line} className={styles.muted}>{line}</p>) : null}
               <FoundRoutes routes={found} startName={startName} ports={ports} selected={selected} extrasOf={foundExtras} onContinue={continueFrom} />
               {more === undefined ? null : (

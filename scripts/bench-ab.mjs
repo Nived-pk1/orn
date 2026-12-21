@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareRuns, leftoverTrees, medianRuns, REGRESSION_LIMIT } from './bench-ab-compare.mjs';
+import { compareRuns, FLOOR_MS, leftoverTrees, medianRuns, REGRESSION_LIMIT } from './bench-ab-compare.mjs';
 import { measurePass, memoryWords, runSides, watchMemory } from './bench-ab-run.mjs';
 import { acquireBenchLock } from './bench-guard.mjs';
 
@@ -68,7 +68,8 @@ try {
   console.log(`highest of all passes, ${memoryWords(highest)}`);
   const done = compareRuns(medianRuns(passes.a), medianRuns(passes.b));
   console.log(`compared ${done.compared} entries; only in A: ${done.onlyA.join(', ') || 'none'}; only in B: ${done.onlyB.join(', ') || 'none'}`);
-  if (done.worse.length === 0) console.log(`no entry of B is more than ${REGRESSION_LIMIT * 100}% worse than A`);
+  if (done.worse.length === 0) console.log(`no entry of B is more than ${REGRESSION_LIMIT * 100}% worse than A by ${FLOOR_MS} ms or more`);
+  for (const one of done.underFloor) console.log(`  ${one.key}: p99 ${one.a} ms -> ${one.b} ms (+${(one.change * 100).toFixed(1)}%): slower, under the ${FLOOR_MS} ms floor`);
   for (const one of done.worse) console.error(`  ${one.key}: p99 ${one.a} ms -> ${one.b} ms (+${(one.change * 100).toFixed(1)}%)`);
   if (done.worse.length > 0) process.exitCode = 1;
 } catch (error) {

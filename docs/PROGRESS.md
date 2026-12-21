@@ -8219,3 +8219,10 @@ The owner stopped for the night. Code is committed locally (93ae3f79). Live is s
 - Tests: the real table with the real engine (`tests/integration/ring-directing.test.ts`), schema refusals, card-and-side gate, runner
   kinds, the screen in both editions, the switch. Screenshots ../shots-r2a/ (a local Study build with the switch turned on by hand;
   axe 0 violations).
+
+## Step 9.13, reserve items R1 to R4 (2026-12-21). Committed and pushed on master, NOT deployed
+
+- R1 bench:ab 0.05 ms floor in the script. R2 child-family line inside its card. R3 unsearched routes always said, never "within N
+  steps" after an early stop. R4 "Don't confuse with" on family page cards (Studio only). Self-review findings fixed; see the report
+  `docs/reviews/autonomous-2026-12-21-report.md`.
+

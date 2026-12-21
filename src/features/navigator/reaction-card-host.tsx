@@ -32,6 +32,8 @@ export interface ReactionCardHostProps {
   /** The selected reaction (an example shows it) and the outside words of an example (7.3a C5). */
   readonly selectedId?: string | null;
   readonly outsideOf?: (reactionId: string) => string | undefined;
+  /** One line under the card's name (reserve R2). */
+  readonly note?: string;
   /** 7.6 A3: the named reaction whose own page this card is on; its badge is left out. */
   readonly hideNamedId?: string;
 }
@@ -80,6 +82,7 @@ export function ReactionCardHost(props: ReactionCardHostProps) {
         {...(props.outsideOf === undefined ? {} : { outsideOf: props.outsideOf })}
         {...(props.selectedId === undefined ? {} : { selectedId: props.selectedId })}
         {...(props.hideNamedId === undefined ? {} : { hideNamedId: props.hideNamedId })}
+        {...(props.note === undefined ? {} : { note: props.note })}
       />
     </FamilyEnvContext.Provider>
   );

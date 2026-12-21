@@ -3,7 +3,7 @@
  * Nothing the engine wrote reaches the user: an unknown warning is said in general words, never shown raw.
  */
 import type { LimitEffect } from '../../schema';
-import { DEFAULT_ROUTE_MAX_ROUTES as DEFAULT_SHOWN, MAX_LISTED_ROUTES, type Truncation } from '../contracts';
+import { MAX_LISTED_ROUTES, type Truncation } from '../contracts';
 import { ALSO_REACTS_WARNING, BYPRODUCT_WARNING, COPRODUCT_WARNING, MINOR_PRODUCT_WARNING, PRODUCT_NOT_CHECKED_WARNING } from './applicability';
 import { CHILD_FAMILY_WARNING, CLASS_LEVEL_MATCH_WARNING } from './moves';
 
@@ -100,8 +100,9 @@ export const routeCountWords = (n: number): string => (n === 1 ? '1 route found'
 export function routeListWords(listed: number, held: number, total: number | undefined, truncated: boolean): string {
   if (total !== undefined) return total > listed ? `Showing ${listed} of ${total} routes` : routeCountWords(total);
   if (held > listed) return `Showing ${listed} routes. More routes exist.`;
-  // every route found is shown; a cut-short search says why in its own line
-  if (held > DEFAULT_SHOWN && !truncated) return 'Showing every route found. Longer routes were not searched, so more may exist.';
+  // every route found is shown; a cut-short search says why in its own line. No total and not cut short: the search stopped at its limit of
+  // routes, whether or not "only the listed" then left fewer than that
+  if (!truncated) return `${routeCountWords(listed)}. Longer routes were not searched, so more may exist.`;
   return routeCountWords(listed);
 }
 
@@ -113,7 +114,15 @@ export function showRoutesButtonWords(listed: number, held: number, total: numbe
   return { label: words, name: words };
 }
 
-export const noRouteWords = (targetName: string, maxSteps: number): string => `No route to ${targetName} within ${steps(maxSteps)}.`;
+/**
+ * "Within N steps" is claimed only when the search saw them all. `limit`: it stopped at its limit of routes and none of those held;
+ * `cut`: it ran out of its budget or depth, and the truncation line says why.
+ */
+export function noRouteWords(targetName: string, maxSteps: number, unsearched?: 'limit' | 'cut'): string {
+  if (unsearched === undefined) return `No route to ${targetName} within ${steps(maxSteps)}.`;
+  const said = `No route to ${targetName} among those searched.`;
+  return unsearched === 'limit' ? `${said} Longer routes were not searched, so one may exist.` : said;
+}
 
 /** "3 steps from Ethanol" (the first substance of the route), or just "3 steps". */
 export const routeSizeWords = (stepCount: number, startName: string | undefined): string => (startName === undefined ? steps(stepCount) : `${steps(stepCount)} from ${startName}`);
