@@ -1,7 +1,7 @@
 {
   "project": "organic-reaction-navigator",
   "stateFileVersion": 1,
-  "lastUpdated": "2026-12-20",
+  "lastUpdated": "2026-12-21",
   "currentPhase": 9,
   "currentPhaseStatus": "in progress (step 9.8 Diagnostics part 1 built 15 Dec, Findings + Quarantine; step 9.10; 15 Dec autonomous run: the Check and compare page and Do not confuse with built, see docs/reviews/autonomous-2026-12-15-report.md; step 9.11 child families in route search accepted 20 Dec; step 9.12 Show all past 10 routes and child families in Made directly from committed 20 Dec; neither deployed; waits for the reviewer)",
   "completedPhases": [
@@ -144,23 +144,23 @@
   },
   "releasePreview": {
     "url": "https://reaction-navigator.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-19",
-    "commit": "783624d6",
-    "version": "87fc7fd1-ba4c-459f-b9a8-4b1d4ae7705c",
-    "liveSpecs": "2026-12-15 (9.8): Chromium 45 passed, 1 startup flake in chapters (passed 2 of 2 on rerun), 11 skipped; WebKit 45 passed, 12 skipped (1 worker)"
+    "deployedAt": "2026-12-21",
+    "commit": "44df4644",
+    "version": "fc886523-b804-42af-b455-1a1f6466db92",
+    "liveSpecs": "2026-12-21 (98329643 + 20b data): Chromium 45 passed, 1 failed (a spec written for Studio's single list; fixed, then 7 of 7 live), 11 skipped; WebKit 45 passed, 12 skipped (1 worker)"
   },
   "studioPreview": {
     "workerName": "reaction-navigator-studio",
     "config": "wrangler.studio.jsonc",
     "url": "https://reaction-navigator-studio.organic-reaction-navigator.workers.dev",
-    "deployedAt": "2026-12-19",
-    "version": "5dfb6002-d22a-4dd3-8c51-3549680e1bd6",
+    "deployedAt": "2026-12-21",
+    "version": "82d6c6d1-c5c9-481e-90af-47595924f7a3",
     "protected": true,
     "note": "Cloudflare Access is on for the Worker reaction-navigator-studio only; live check after the 8.4m deploy, 2026-11-16: an unauthenticated request got 302 to cloudflareaccess.com and not the app; the Study site answered 200.",
-    "commit": "783624d6",
-    "protectedCheckedAt": "2026-12-19"
+    "commit": "44df4644",
+    "protectedCheckedAt": "2026-12-21"
   },
-  "nextStep": "Release 1a7af030 is deployed and pushed (19 Dec). Reviewer Part 2 of 19 Dec is committed, NOT deployed (next release). Waits for the reviewer.",
+  "nextStep": "Release of 98329643 with the 20b data is deployed and pushed (21 Dec). Autonomous run of 21 Dec: R2a (phase-9.13) next, then 9.9 and 9.7 on their own branches.",
   "nextStepTitle": "Step 9.10.",
   "canonicalSchemaVersion": 4,
   "gates": {

@@ -121,14 +121,24 @@ test.describe('Studio, desktop', () => {
     await expect(found(page).getByText('Showing 10 of 12 routes')).toBeVisible();
     const routes = found(page).locator('li[data-route]');
     await expect(routes).toHaveCount(10);
-    const keys = () => routes.evaluateAll((items) => items.map((item) => item.getAttribute('data-route')));
-    const first = await keys();
+    // Studio has one list; Study (the live specs) lists the checked routes and folds the others, so the order is asked list by list.
+    const lists = () =>
+      found(page)
+        .locator('ul:has(> li[data-route])')
+        .evaluateAll((all) => all.map((list) => [...list.querySelectorAll(':scope > li[data-route]')].map((item) => item.getAttribute('data-route') ?? '')));
+    const before = await lists();
+    const first = before.flat();
     await found(page).getByRole('button', { name: 'Show all 12 routes' }).click();
     await expect(routes).toHaveCount(12);
-    const all = await keys();
-    expect(new Set(all).size).toBe(12);
-    expect(all.slice(0, 10)).toEqual(first);
-    await expect(routes.nth(10).getByRole('heading', { level: 4 })).toBeFocused();
+    const after = await lists();
+    expect(new Set(after.flat()).size).toBe(12);
+    // nothing shown before moves: in each list the old routes come first, in their old order, and the new ones follow
+    expect(after).toHaveLength(before.length);
+    after.forEach((list, at) => expect(list.slice(0, before[at]?.length)).toEqual(before[at]));
+    const added = after.flat().filter((key) => !first.includes(key));
+    expect(added).toHaveLength(2);
+    const focused = await found(page).locator('li[data-route]:has(h4:focus)').getAttribute('data-route');
+    expect(added).toContain(focused);
     await expect(found(page).getByText('12 routes found')).toBeVisible();
     expect(await axeProblems(page)).toEqual([]);
     await expectClean(seen);
